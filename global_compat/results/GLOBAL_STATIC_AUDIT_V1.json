@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-08T03:09:05.042517+00:00",
+  "generated_utc": "2026-12-08T03:13:38.813092+00:00",
   "base_branch": "latest-unrestricted-cn-2026-12-07",
   "combinations": {
     "CORE": {
@@ -1791,8 +1791,7 @@
         "HOSTILE_PIRATES": {
           "name": "EXPERIMENTAL__HOSTILE_PIRATES",
           "sources": [
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -1809,19 +1808,16 @@
             }
           ],
           "source_paths": [
-            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml",
-            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml"
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__HOSTILE_PIRATES.xml",
-          "entry_count": 27,
-          "workshop_count": 21,
+          "entry_count": 25,
+          "workshop_count": 19,
           "local_count": 5,
           "workshop_ids": [
             "3073925793",
             "3736991687",
             "3822006749",
-            "3816533832",
-            "3755729681",
             "3621263586",
             "3623124595",
             "2811300302",
@@ -1924,102 +1920,84 @@
               "to": 4
             },
             {
-              "package": "W:3816533832",
-              "from": 7,
+              "package": "W:3621263586",
+              "from": 8,
               "to": 5
             },
             {
-              "package": "W:3755729681",
-              "from": 8,
+              "package": "W:3623124595",
+              "from": 9,
               "to": 6
             },
             {
-              "package": "W:3621263586",
+              "package": "W:2811300302",
               "from": 10,
               "to": 7
             },
             {
-              "package": "W:3623124595",
+              "package": "W:3783463427",
               "from": 11,
               "to": 8
             },
             {
-              "package": "W:2811300302",
+              "package": "W:2518816103",
               "from": 12,
               "to": 9
             },
             {
-              "package": "W:3783463427",
-              "from": 13,
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
               "to": 10
             },
             {
-              "package": "W:2518816103",
-              "from": 14,
+              "package": "W:3218219821",
+              "from": 13,
               "to": 11
             },
             {
-              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
-              "from": 1,
+              "package": "W:2772926011",
+              "from": 14,
               "to": 12
             },
             {
-              "package": "W:3218219821",
+              "package": "W:2389600483",
               "from": 15,
               "to": 13
             },
             {
-              "package": "W:2772926011",
+              "package": "W:2544952900",
               "from": 16,
               "to": 14
             },
             {
-              "package": "W:2389600483",
+              "package": "W:2764968387",
               "from": 17,
               "to": 15
             },
             {
-              "package": "W:2544952900",
-              "from": 18,
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
               "to": 16
             },
             {
-              "package": "W:2764968387",
+              "package": "W:2559634234",
               "from": 19,
               "to": 17
             },
             {
-              "package": "L:QYZ EA CN Delta 1.46",
-              "from": 3,
+              "package": "W:3848036735",
+              "from": 7,
               "to": 18
             },
             {
-              "package": "W:2559634234",
-              "from": 21,
-              "to": 19
-            },
-            {
-              "package": "W:3848036735",
-              "from": 9,
-              "to": 20
-            },
-            {
               "package": "W:2852411866",
-              "from": 20,
-              "to": 21
+              "from": 18,
+              "to": 19
             }
           ],
-          "hard_findings": [
-            {
-              "kind": "FORBIDDEN_SINGLETON",
-              "ids": [
-                "3755729681"
-              ],
-              "reason": "Tactical Sonar is currently removed/incompatible on Steam and its exact current package showed intermittent missing-symbol C# compilation in current FULL on 2026-12-08; history/HOLD only, not public default."
-            }
-          ],
+          "hard_findings": [],
           "warnings": [],
-          "pass": false,
+          "pass": true,
           "known_blockers": [
             {
               "kind": "UNPATCHED_ROOT_INCOMPATIBLE",
@@ -2042,8 +2020,7 @@
         "ADAPTIVE_EUROPA": {
           "name": "EXPERIMENTAL__ADAPTIVE_EUROPA",
           "sources": [
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -2056,19 +2033,16 @@
             }
           ],
           "source_paths": [
-            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml",
-            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml"
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__ADAPTIVE_EUROPA.xml",
-          "entry_count": 26,
-          "workshop_count": 20,
+          "entry_count": 24,
+          "workshop_count": 18,
           "local_count": 5,
           "workshop_ids": [
             "3073925793",
             "3736991687",
             "3822006749",
-            "3816533832",
-            "3755729681",
             "3621263586",
             "3623124595",
             "2811300302",
@@ -2170,110 +2144,92 @@
               "to": 4
             },
             {
-              "package": "W:3816533832",
-              "from": 7,
+              "package": "W:3621263586",
+              "from": 8,
               "to": 5
             },
             {
-              "package": "W:3755729681",
-              "from": 8,
+              "package": "W:3623124595",
+              "from": 9,
               "to": 6
             },
             {
-              "package": "W:3621263586",
+              "package": "W:2811300302",
               "from": 10,
               "to": 7
             },
             {
-              "package": "W:3623124595",
+              "package": "W:3783463427",
               "from": 11,
               "to": 8
             },
             {
-              "package": "W:2811300302",
+              "package": "W:2518816103",
               "from": 12,
               "to": 9
             },
             {
-              "package": "W:3783463427",
-              "from": 13,
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
               "to": 10
             },
             {
-              "package": "W:2518816103",
-              "from": 14,
+              "package": "W:3218219821",
+              "from": 13,
               "to": 11
             },
             {
-              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
-              "from": 1,
+              "package": "W:2772926011",
+              "from": 14,
               "to": 12
             },
             {
-              "package": "W:3218219821",
+              "package": "W:2389600483",
               "from": 15,
               "to": 13
             },
             {
-              "package": "W:2772926011",
+              "package": "W:2544952900",
               "from": 16,
               "to": 14
             },
             {
-              "package": "W:2389600483",
+              "package": "W:2764968387",
               "from": 17,
               "to": 15
             },
             {
-              "package": "W:2544952900",
-              "from": 18,
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
               "to": 16
             },
             {
-              "package": "W:2764968387",
+              "package": "W:2559634234",
               "from": 19,
               "to": 17
             },
             {
-              "package": "L:QYZ EA CN Delta 1.46",
-              "from": 3,
+              "package": "W:3848036735",
+              "from": 7,
               "to": 18
             },
             {
-              "package": "W:2559634234",
-              "from": 21,
-              "to": 19
-            },
-            {
-              "package": "W:3848036735",
-              "from": 9,
-              "to": 20
-            },
-            {
               "package": "W:2852411866",
-              "from": 20,
-              "to": 21
+              "from": 18,
+              "to": 19
             }
           ],
-          "hard_findings": [
-            {
-              "kind": "FORBIDDEN_SINGLETON",
-              "ids": [
-                "3755729681"
-              ],
-              "reason": "Tactical Sonar is currently removed/incompatible on Steam and its exact current package showed intermittent missing-symbol C# compilation in current FULL on 2026-12-08; history/HOLD only, not public default."
-            }
-          ],
+          "hard_findings": [],
           "warnings": [],
-          "pass": false,
+          "pass": true,
           "known_blockers": [
             {
-              "kind": "PERSISTENCE_AND_PERFORMANCE_SOAK_GATE",
-              "detail": "30-Crawler A-B is inconclusive/moderate (cpu_mean x1.349, cpu_p95 x1.400, rss_peak x0.872); one longer repeated-run soak is still required alongside campaign persistence/AI behavior."
+              "kind": "MATERIAL_CPU_COST_ACCEPTANCE",
+              "detail": "Accepted fixed-seed 6-run 60-Crawler active-round A/B is no longer inconclusive: Adaptive is ~1.597x COMBAT mean CPU and ~1.553x p95 CPU, with ~1.022x RSS. Rebound recovers roughly 4.5% mean CPU / 8.5% p95 / 1.9% RSS versus Adaptive but does not erase the tax. Treat this as an explicit performance tradeoff, not a missing benchmark."
             },
             {
-              "kind": "PERFORMANCE_SPIKE_GATE",
-              "detail": "Repeated 60-Crawler runs all start and stay crash-free, but the active first-50s window shows ~1.13x mean CPU, ~1.74x p95 CPU and ~1.13x RSS vs COMBAT. Full 120s means are invalid for promotion because the zero-client round-end idle tail dominates. Require an active/kept-alive stress or real campaign session before promotion."
+              "kind": "CAMPAIGN_ADAPTATION_BEHAVIOR_GATE",
+              "detail": "Startup/round stability and the performance cost are established. Promotion still requires campaign-persistent adaptation behavior/AI-quality acceptance, including the directed Adaptive Raider ownership/yield proof in the Enhanced Pirates integration."
             }
           ]
         },
@@ -3494,8 +3450,7 @@
           "name": "EXPERIMENTAL__MIL_MAIN_GLOBAL",
           "sources": [
             "BETTER_HEALTH_UI",
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -3521,12 +3476,11 @@
           ],
           "source_paths": [
             "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_BETTERHEALTHUI_V4.xml",
-            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml",
-            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml"
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__MIL_MAIN_GLOBAL.xml",
-          "entry_count": 33,
-          "workshop_count": 25,
+          "entry_count": 31,
+          "workshop_count": 23,
           "local_count": 7,
           "workshop_ids": [
             "3073925793",
@@ -3534,8 +3488,6 @@
             "3638836658",
             "3231293294",
             "3822006749",
-            "3816533832",
-            "3755729681",
             "3621263586",
             "3623124595",
             "2811300302",
@@ -3670,102 +3622,84 @@
               "to": 7
             },
             {
-              "package": "W:3816533832",
-              "from": 10,
+              "package": "W:3621263586",
+              "from": 11,
               "to": 8
             },
             {
-              "package": "W:3755729681",
-              "from": 11,
+              "package": "W:3623124595",
+              "from": 12,
               "to": 9
             },
             {
-              "package": "W:3621263586",
+              "package": "W:2811300302",
               "from": 13,
               "to": 10
             },
             {
-              "package": "W:3623124595",
+              "package": "W:3783463427",
               "from": 14,
               "to": 11
             },
             {
-              "package": "W:2811300302",
+              "package": "W:2518816103",
               "from": 15,
               "to": 12
             },
             {
-              "package": "W:3783463427",
-              "from": 16,
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
               "to": 13
             },
             {
-              "package": "W:2518816103",
-              "from": 17,
+              "package": "W:3218219821",
+              "from": 16,
               "to": 14
             },
             {
-              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
-              "from": 1,
+              "package": "W:2772926011",
+              "from": 17,
               "to": 15
             },
             {
-              "package": "W:3218219821",
+              "package": "W:2389600483",
               "from": 18,
               "to": 16
             },
             {
-              "package": "W:2772926011",
+              "package": "W:2544952900",
               "from": 19,
               "to": 17
             },
             {
-              "package": "W:2389600483",
+              "package": "W:2764968387",
               "from": 20,
               "to": 18
             },
             {
-              "package": "W:2544952900",
-              "from": 21,
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
               "to": 19
             },
             {
-              "package": "W:2764968387",
+              "package": "W:2559634234",
               "from": 22,
               "to": 20
             },
             {
-              "package": "L:QYZ EA CN Delta 1.46",
-              "from": 3,
+              "package": "W:3848036735",
+              "from": 10,
               "to": 21
             },
             {
-              "package": "W:2559634234",
-              "from": 24,
-              "to": 22
-            },
-            {
-              "package": "W:3848036735",
-              "from": 12,
-              "to": 23
-            },
-            {
               "package": "W:2852411866",
-              "from": 23,
-              "to": 24
+              "from": 21,
+              "to": 22
             }
           ],
-          "hard_findings": [
-            {
-              "kind": "FORBIDDEN_SINGLETON",
-              "ids": [
-                "3755729681"
-              ],
-              "reason": "Tactical Sonar is currently removed/incompatible on Steam and its exact current package showed intermittent missing-symbol C# compilation in current FULL on 2026-12-08; history/HOLD only, not public default."
-            }
-          ],
+          "hard_findings": [],
           "warnings": [],
-          "pass": false,
+          "pass": true,
           "known_blockers": [
             {
               "kind": "CLIENT_BALANCE_VISUAL_GATE",
@@ -3777,8 +3711,7 @@
           "name": "EXPERIMENTAL__TIDEBREAKER_GLOBAL",
           "sources": [
             "BETTER_HEALTH_UI",
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -3796,12 +3729,11 @@
           ],
           "source_paths": [
             "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_BETTERHEALTHUI_V4.xml",
-            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml",
-            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml"
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__TIDEBREAKER_GLOBAL.xml",
-          "entry_count": 31,
-          "workshop_count": 23,
+          "entry_count": 29,
+          "workshop_count": 21,
           "local_count": 7,
           "workshop_ids": [
             "3073925793",
@@ -3809,8 +3741,6 @@
             "3638836658",
             "3231293294",
             "3822006749",
-            "3816533832",
-            "3755729681",
             "3621263586",
             "3623124595",
             "2811300302",
@@ -3943,102 +3873,84 @@
               "to": 7
             },
             {
-              "package": "W:3816533832",
-              "from": 10,
+              "package": "W:3621263586",
+              "from": 11,
               "to": 8
             },
             {
-              "package": "W:3755729681",
-              "from": 11,
+              "package": "W:3623124595",
+              "from": 12,
               "to": 9
             },
             {
-              "package": "W:3621263586",
+              "package": "W:2811300302",
               "from": 13,
               "to": 10
             },
             {
-              "package": "W:3623124595",
+              "package": "W:3783463427",
               "from": 14,
               "to": 11
             },
             {
-              "package": "W:2811300302",
+              "package": "W:2518816103",
               "from": 15,
               "to": 12
             },
             {
-              "package": "W:3783463427",
-              "from": 16,
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
               "to": 13
             },
             {
-              "package": "W:2518816103",
-              "from": 17,
+              "package": "W:3218219821",
+              "from": 16,
               "to": 14
             },
             {
-              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
-              "from": 1,
+              "package": "W:2772926011",
+              "from": 17,
               "to": 15
             },
             {
-              "package": "W:3218219821",
+              "package": "W:2389600483",
               "from": 18,
               "to": 16
             },
             {
-              "package": "W:2772926011",
+              "package": "W:2544952900",
               "from": 19,
               "to": 17
             },
             {
-              "package": "W:2389600483",
+              "package": "W:2764968387",
               "from": 20,
               "to": 18
             },
             {
-              "package": "W:2544952900",
-              "from": 21,
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
               "to": 19
             },
             {
-              "package": "W:2764968387",
+              "package": "W:2559634234",
               "from": 22,
               "to": 20
             },
             {
-              "package": "L:QYZ EA CN Delta 1.46",
-              "from": 3,
+              "package": "W:3848036735",
+              "from": 10,
               "to": 21
             },
             {
-              "package": "W:2559634234",
-              "from": 24,
-              "to": 22
-            },
-            {
-              "package": "W:3848036735",
-              "from": 12,
-              "to": 23
-            },
-            {
               "package": "W:2852411866",
-              "from": 23,
-              "to": 24
+              "from": 21,
+              "to": 22
             }
           ],
-          "hard_findings": [
-            {
-              "kind": "FORBIDDEN_SINGLETON",
-              "ids": [
-                "3755729681"
-              ],
-              "reason": "Tactical Sonar is currently removed/incompatible on Steam and its exact current package showed intermittent missing-symbol C# compilation in current FULL on 2026-12-08; history/HOLD only, not public default."
-            }
-          ],
+          "hard_findings": [],
           "warnings": [],
-          "pass": false,
+          "pass": true,
           "known_blockers": [
             {
               "kind": "CLIENT_BALANCE_VISUAL_GATE",
@@ -5798,8 +5710,7 @@
           "name": "EXPERIMENTAL__MIL_EXPANDED_GLOBAL",
           "sources": [
             "BETTER_HEALTH_UI",
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -5833,12 +5744,11 @@
           ],
           "source_paths": [
             "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_BETTERHEALTHUI_V4.xml",
-            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml",
-            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_TACTICAL_SONAR_V4.xml"
+            "projects/latest_unrestricted_cn_2026-12-07/profiles/QYZ_TEST_KUBEK_V4.xml"
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__MIL_EXPANDED_GLOBAL.xml",
-          "entry_count": 37,
-          "workshop_count": 27,
+          "entry_count": 35,
+          "workshop_count": 25,
           "local_count": 9,
           "workshop_ids": [
             "3073925793",
@@ -5846,8 +5756,6 @@
             "3638836658",
             "3231293294",
             "3822006749",
-            "3816533832",
-            "3755729681",
             "3621263586",
             "3623124595",
             "2811300302",
@@ -6004,102 +5912,84 @@
               "to": 7
             },
             {
-              "package": "W:3816533832",
-              "from": 10,
+              "package": "W:3621263586",
+              "from": 11,
               "to": 8
             },
             {
-              "package": "W:3755729681",
-              "from": 11,
+              "package": "W:3623124595",
+              "from": 12,
               "to": 9
             },
             {
-              "package": "W:3621263586",
+              "package": "W:2811300302",
               "from": 13,
               "to": 10
             },
             {
-              "package": "W:3623124595",
+              "package": "W:3783463427",
               "from": 14,
               "to": 11
             },
             {
-              "package": "W:2811300302",
+              "package": "W:2518816103",
               "from": 15,
               "to": 12
             },
             {
-              "package": "W:3783463427",
-              "from": 16,
+              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
+              "from": 1,
               "to": 13
             },
             {
-              "package": "W:2518816103",
-              "from": 17,
+              "package": "W:3218219821",
+              "from": 16,
               "to": 14
             },
             {
-              "package": "L:QYZ Barotraumatic CN Delta 1.0.282",
-              "from": 1,
+              "package": "W:2772926011",
+              "from": 17,
               "to": 15
             },
             {
-              "package": "W:3218219821",
+              "package": "W:2389600483",
               "from": 18,
               "to": 16
             },
             {
-              "package": "W:2772926011",
+              "package": "W:2544952900",
               "from": 19,
               "to": 17
             },
             {
-              "package": "W:2389600483",
+              "package": "W:2764968387",
               "from": 20,
               "to": 18
             },
             {
-              "package": "W:2544952900",
-              "from": 21,
+              "package": "L:QYZ EA CN Delta 1.46",
+              "from": 3,
               "to": 19
             },
             {
-              "package": "W:2764968387",
+              "package": "W:2559634234",
               "from": 22,
               "to": 20
             },
             {
-              "package": "L:QYZ EA CN Delta 1.46",
-              "from": 3,
+              "package": "W:3848036735",
+              "from": 10,
               "to": 21
             },
             {
-              "package": "W:2559634234",
-              "from": 24,
-              "to": 22
-            },
-            {
-              "package": "W:3848036735",
-              "from": 12,
-              "to": 23
-            },
-            {
               "package": "W:2852411866",
-              "from": 23,
-              "to": 24
+              "from": 21,
+              "to": 22
             }
           ],
-          "hard_findings": [
-            {
-              "kind": "FORBIDDEN_SINGLETON",
-              "ids": [
-                "3755729681"
-              ],
-              "reason": "Tactical Sonar is currently removed/incompatible on Steam and its exact current package showed intermittent missing-symbol C# compilation in current FULL on 2026-12-08; history/HOLD only, not public default."
-            }
-          ],
+          "hard_findings": [],
           "warnings": [],
-          "pass": false,
+          "pass": true,
           "known_blockers": [
             {
               "kind": "CLIENT_BALANCE_VISUAL_ECONOMY_GATE",
@@ -6272,12 +6162,11 @@
         },
         "HOSTILE_PIRATES": {
           "state": "EXPERIMENTAL",
-          "static_pass": false,
+          "static_pass": true,
           "runtime_status": "STALE",
-          "profile_sha256": "f5769412e397a2a570a47a505a598bca147fc40b48273302cc5e9276b7b1c8fa",
+          "profile_sha256": "48c936388a5d8795ca750239475a55222a348801d302ba6e2e482fb602051ffc",
           "sources": [
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -6315,12 +6204,11 @@
         },
         "ADAPTIVE_EUROPA": {
           "state": "EXPERIMENTAL",
-          "static_pass": false,
+          "static_pass": true,
           "runtime_status": "STALE",
-          "profile_sha256": "253d0e079500273bc99d8a0f7c273e3a9f586e6598dc42ddcc8cbc11b70343f7",
+          "profile_sha256": "84bfcbdb51c57c1ef48f88fae3fab8d5bcc1ff2186be98f8822d2fb006a4620d",
           "sources": [
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -6334,12 +6222,12 @@
           ],
           "known_blockers": [
             {
-              "kind": "PERSISTENCE_AND_PERFORMANCE_SOAK_GATE",
-              "detail": "30-Crawler A-B is inconclusive/moderate (cpu_mean x1.349, cpu_p95 x1.400, rss_peak x0.872); one longer repeated-run soak is still required alongside campaign persistence/AI behavior."
+              "kind": "MATERIAL_CPU_COST_ACCEPTANCE",
+              "detail": "Accepted fixed-seed 6-run 60-Crawler active-round A/B is no longer inconclusive: Adaptive is ~1.597x COMBAT mean CPU and ~1.553x p95 CPU, with ~1.022x RSS. Rebound recovers roughly 4.5% mean CPU / 8.5% p95 / 1.9% RSS versus Adaptive but does not erase the tax. Treat this as an explicit performance tradeoff, not a missing benchmark."
             },
             {
-              "kind": "PERFORMANCE_SPIKE_GATE",
-              "detail": "Repeated 60-Crawler runs all start and stay crash-free, but the active first-50s window shows ~1.13x mean CPU, ~1.74x p95 CPU and ~1.13x RSS vs COMBAT. Full 120s means are invalid for promotion because the zero-client round-end idle tail dominates. Require an active/kept-alive stress or real campaign session before promotion."
+              "kind": "CAMPAIGN_ADAPTATION_BEHAVIOR_GATE",
+              "detail": "Startup/round stability and the performance cost are established. Promotion still requires campaign-persistent adaptation behavior/AI-quality acceptance, including the directed Adaptive Raider ownership/yield proof in the Enhanced Pirates integration."
             }
           ],
           "generated_profile": "global_compat/generated/EXPERIMENTAL__ADAPTIVE_EUROPA.xml"
@@ -6490,13 +6378,12 @@
         },
         "MIL_MAIN_GLOBAL": {
           "state": "EXPERIMENTAL",
-          "static_pass": false,
+          "static_pass": true,
           "runtime_status": "STALE",
-          "profile_sha256": "968e1c360103a7d28ca7a885815ae185d78758f004f309ed6484fe94331a86ed",
+          "profile_sha256": "2f4a662c5ab65bf62f17d9aabf33bfe607d88b1907d5fcc846dfc5d439b90d14",
           "sources": [
             "BETTER_HEALTH_UI",
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -6530,13 +6417,12 @@
         },
         "TIDEBREAKER_GLOBAL": {
           "state": "EXPERIMENTAL",
-          "static_pass": false,
+          "static_pass": true,
           "runtime_status": "STALE",
-          "profile_sha256": "a2a76b98b93e1fdf5056f17c70829c5ae5cd49bb5c4945af3d94b54446237f17",
+          "profile_sha256": "d1d12ec167eeced606c1f213a13bd32cb319fdcb099005e01849a8fc5aa9ff04",
           "sources": [
             "BETTER_HEALTH_UI",
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -6760,13 +6646,12 @@
         },
         "MIL_EXPANDED_GLOBAL": {
           "state": "EXPERIMENTAL",
-          "static_pass": false,
+          "static_pass": true,
           "runtime_status": "NOT_TESTED",
-          "profile_sha256": "d05ccbf430feba6d076f2356432b7a4ad18c6d826a147fff6c01f3f553436057",
+          "profile_sha256": "453a8bb9c2eb0ee6e282cd877288e259df4f9eb525a9815680b3c7e9e600abdf",
           "sources": [
             "BETTER_HEALTH_UI",
-            "KUBEK",
-            "TACTICAL_SONAR"
+            "KUBEK"
           ],
           "workshop_additions": [
             {
@@ -6814,9 +6699,9 @@
       "branch": "agent/military-industrial-2026-12-08",
       "ref": "origin/agent/military-industrial-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 281,
+      "ahead_of_base": 289,
       "behind_base": 0,
-      "changed_files": 664,
+      "changed_files": 670,
       "status_mentions": {
         "OPTIONAL": 30,
         "MAIN": 43,
@@ -6851,6 +6736,7 @@
       "observed_workshop_ids": [
         "1046892820",
         "110371315",
+        "127443241",
         "1315994197",
         "1411312718",
         "1423174155",
@@ -7245,16 +7131,20 @@
       "branch": "agent/qol-ui-campaign-2026-12-08",
       "ref": "origin/agent/qol-ui-campaign-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 48,
+      "ahead_of_base": 53,
       "behind_base": 0,
-      "changed_files": 65,
+      "changed_files": 67,
       "status_mentions": {
         "MAIN": 11,
-        "OPTIONAL": 39,
-        "HOLD": 49
+        "OPTIONAL": 40,
+        "HOLD": 52,
+        "EXPERIMENTAL": 1
       },
       "candidate_workshop_ids": [
+        "2299240718",
+        "2485758502",
         "2499918466",
+        "2651565409",
         "2652506080",
         "2754680120",
         "2767049553",
@@ -7273,6 +7163,7 @@
         "3169182250",
         "3189828754",
         "3231293294",
+        "3291935932",
         "3342076717",
         "3356750073",
         "3406279065",
@@ -7311,6 +7202,7 @@
         "3788673654",
         "3819670743",
         "3847124130",
+        "3849731807",
         "3851478070"
       ],
       "observed_workshop_ids": [
@@ -7391,11 +7283,16 @@
         "3822006749",
         "3847124130",
         "3848036735",
+        "3849731807",
         "3851478070",
+        "5368106625",
         "5549269790"
       ],
       "workshop_ids": [
+        "2299240718",
+        "2485758502",
         "2499918466",
+        "2651565409",
         "2652506080",
         "2754680120",
         "2767049553",
@@ -7414,6 +7311,7 @@
         "3169182250",
         "3189828754",
         "3231293294",
+        "3291935932",
         "3342076717",
         "3356750073",
         "3406279065",
@@ -7452,6 +7350,7 @@
         "3788673654",
         "3819670743",
         "3847124130",
+        "3849731807",
         "3851478070"
       ],
       "evidence_files": [
@@ -7507,11 +7406,14 @@
         {
           "path": "projects/latest_unrestricted_cn_2026-12-07/qol/QOL_DECISIONS_V1.csv",
           "statuses": [
+            "EXPERIMENTAL_HOLD_FABRICATOR_CRASH_REPORT",
             "HOLD_BROAD_OVERRIDE_PROGRESSION",
             "HOLD_BROAD_VANILLA_OVERRIDE",
             "HOLD_BROKEN_BALANCE_MP",
             "HOLD_BROKEN_OLD_API_CN",
             "HOLD_CSHARP_POLLUTION",
+            "HOLD_CURRENT_UPDATE_COMPILE_BROKEN",
+            "HOLD_DEFAULT_BALANCE_OVERSIZED_CONTAINER",
             "HOLD_DEFAULT_BALANCE_THEMATIC",
             "HOLD_DEFAULT_CN_BROAD_PATCH_SURFACE",
             "HOLD_DEFAULT_CN_OLD_API",
@@ -7529,12 +7431,14 @@
             "HOLD_HOTKEY_COLLISION",
             "HOLD_INCOMPATIBLE",
             "HOLD_ITEMIO_FAMILY_LOW_ROI",
+            "HOLD_OBSOLETE_BASEGAME",
             "HOLD_OLD_ENGLISH_PROGRESSION",
             "HOLD_ORDER_OVERRIDE_CN_SCOPE",
             "HOLD_STALE_CRASH_HISTORY",
             "HOLD_UPSTREAM_CONFIG_BUG",
             "HOLD_XML_OVERRIDE_CONFLICT",
             "MAIN",
+            "OPTIONAL_CONTENT_LOW_PRIORITY",
             "OPTIONAL_CONTENT_REVIEW",
             "OPTIONAL_HOLD_DEFAULT_PERF_BALANCE",
             "OPTIONAL_MAJOR_PROFILE_NOT_DEFAULT_QOL",
@@ -7560,7 +7464,10 @@
             "OPTIONAL_VERIFIED"
           ],
           "workshop_ids": [
+            "2299240718",
+            "2485758502",
             "2499918466",
+            "2651565409",
             "2652506080",
             "2754680120",
             "2767049553",
@@ -7579,6 +7486,7 @@
             "3169182250",
             "3189828754",
             "3231293294",
+            "3291935932",
             "3342076717",
             "3356750073",
             "3406279065",
@@ -7616,6 +7524,7 @@
             "3788673654",
             "3819670743",
             "3847124130",
+            "3849731807",
             "3851478070"
           ]
         }
@@ -7625,7 +7534,7 @@
       "branch": "agent/world-exploration-ecosystem-20261208",
       "ref": "origin/agent/world-exploration-ecosystem-20261208",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 275,
+      "ahead_of_base": 283,
       "behind_base": 0,
       "changed_files": 282,
       "status_mentions": {
@@ -8415,9 +8324,9 @@
       "branch": "fleet/super-submarines-2026-12-08",
       "ref": "origin/fleet/super-submarines-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 171,
+      "ahead_of_base": 181,
       "behind_base": 0,
-      "changed_files": 217,
+      "changed_files": 223,
       "status_mentions": {
         "HOLD": 1910,
         "OPTIONAL": 405,
@@ -12828,7 +12737,7 @@
       "branch": "hostile-ecology-2026-12-08",
       "ref": "origin/hostile-ecology-2026-12-08",
       "relation_to_base": "CLEAN_AHEAD",
-      "ahead_of_base": 170,
+      "ahead_of_base": 175,
       "behind_base": 0,
       "changed_files": 89,
       "status_mentions": {
@@ -35531,7 +35440,7 @@
       "branch": "performance/freeze-diagnostics-2026-12-08",
       "ref": "origin/performance/freeze-diagnostics-2026-12-08",
       "relation_to_base": "DIVERGED",
-      "ahead_of_base": 284,
+      "ahead_of_base": 286,
       "behind_base": 370,
       "changed_files": 218,
       "status_mentions": {
@@ -36131,7 +36040,7 @@
     {
       "kind": "ROUTE_BRANCH_DIVERGED",
       "branch": "performance/freeze-diagnostics-2026-12-08",
-      "ahead": 284,
+      "ahead": 286,
       "behind": 370,
       "detail": "do not merge blindly; rebase/cherry-pick route-owned commits onto current baseline"
     },
@@ -36297,7 +36206,7 @@
       "pass": true
     },
     "composed_runtime": {
-      "generated_utc": "2026-12-08T02:52:54.588050+00:00",
+      "generated_utc": "2026-12-08T03:11:11.023838+00:00",
       "records": [
         {
           "profile": "COMBAT",
