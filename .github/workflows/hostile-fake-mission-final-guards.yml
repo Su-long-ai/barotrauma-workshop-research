@@ -55,7 +55,7 @@ jobs:
           )
           out["beacon"]=contexts(
             "CSharp/Shared/IntrigueBeacons.cs",
-            [r"FactionIntrigueRewards\.Grant\(faction, money, 150",r"ApplyOwnership\(",r"pendingState",r"choiceOffered",r"ReadChoice\(",r"ResetRound\(",r"Save",r"Load"],
+            [r"FactionIntrigueRewards\.Grant\(faction, money, 150",r"ApplyOwnership\(",r"pendingState",r"choiceOffered",r"ReadChoice\(",r"private static int ReadChoice",r"CampaignMetadata\.SetValue\(",r"ResetRound\(",r"Save",r"Load"],
             28,42
           )
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/fake_mission_semantics")
@@ -71,7 +71,8 @@ jobs:
             "beacon_has_apply_ownership": bool(re.search(r"ApplyOwnership\(",beacon_text)),
             "beacon_has_pending_state": "pendingState" in beacon_text,
             "beacon_has_choice_state": "choiceOffered" in beacon_text,
-            "beacon_has_reset_round": bool(re.search(r"ResetRound\(",beacon_text))
+            "beacon_has_reset_round": bool(re.search(r"ResetRound\(",beacon_text)),
+            "beacon_readchoice_consumes_value": bool(re.search(r"ReadChoice\(CampaignMode campaign, Identifier key\).*?CampaignMetadata\.SetValue\(key, 0f\)",beacon_text,re.I|re.S))
           }
           (d/"FINAL_REWARD_GUARD_SUMMARY.json").write_text(json.dumps(summary,indent=2),encoding="utf-8")
           print(json.dumps(summary,indent=2))
