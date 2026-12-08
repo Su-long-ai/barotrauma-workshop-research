@@ -12,16 +12,24 @@ VERSION = re.compile(r"^\s*Barotrauma (?:Dedicated Server\s+|v)(\d+\.\d+\.\d+\.\
 SELECTED = re.compile(r"^\s*Selected (?:submarine|sub):\s*(.*?)\s*$", re.M | re.I)
 
 
+def normalize_selected(raw: str) -> str:
+    # The dedicated-server console may append a parenthesized diagnostic after
+    # the exact submarine name. Accept only that suffix; never substring-match.
+    return re.sub(r"\s+\([^()\r\n]*\)\s*$", "", raw).strip()
+
+
 def clean(text: str) -> str:
     return ANSI.sub("", text).replace("\r\n", "\n").replace("\r", "\n")
 
 
 def inspect(path: Path) -> dict:
     raw = clean(path.read_text(encoding="utf-8", errors="replace"))
+    selected_raw = [x.strip() for x in SELECTED.findall(raw)]
     return {
         "path": str(path),
         "versions": sorted(set(VERSION.findall(raw))),
-        "selected_submarines": [x.strip() for x in SELECTED.findall(raw)],
+        "selected_submarines_raw": selected_raw,
+        "selected_submarines": [normalize_selected(x) for x in selected_raw],
     }
 
 
