@@ -62,7 +62,7 @@ def main() -> None:
     s=replace_once(s,unlocked,unlocked_new,"capture first Raider destination")
 
     sync=' if added>0 then syncMap(camp) end'
-    sync_new='if added>0 then pcall(function() if __testDestination then camp.Map.SelectLocation(__testDestination) end end); syncMap(camp) end\n print("[HOSTILE_AE_UNLOCK] count="..tostring(added).." destination="..tostring(__testDestination and __testDestination.DisplayName or "-"))'
+    sync_new='if added>0 then pcall(function() if __testDestination then camp.Map.SelectLocation(__testDestination) end end); syncMap(camp); local transitionOk,transitionErr=pcall(function() camp.LoadNewLevel() end); print("[HOSTILE_AE_TRANSITION] ok="..tostring(transitionOk).." error="..tostring(transitionErr)) end\n print("[HOSTILE_AE_UNLOCK] count="..tostring(added).." destination="..tostring(__testDestination and __testDestination.DisplayName or "-"))'
     s=replace_once(s,sync,sync_new,"select unlocked Raider destination")
     round=' reset(); st.scanUntil=now()+60\n local outpost=false; pcall(function() outpost=Level.IsLoadedOutpost==true end)'
     round_new='reset(); st.scanUntil=now()+60\n local outpost=false; pcall(function() outpost=Level.IsLoadedOutpost==true end)\n local camp=campaign()\n local location="-"; local routes=0\n pcall(function() if camp and camp.Map and camp.Map.CurrentLocation then location=tostring(camp.Map.CurrentLocation.DisplayName); for c in camp.Map.CurrentLocation.Connections do routes=routes+1 end end end)\n print("[HOSTILE_AE_ROUNDSTART] campaign="..tostring(camp~=nil).." outpost="..tostring(outpost).." location="..location.." routes="..tostring(routes))'
@@ -97,7 +97,7 @@ def main() -> None:
 
     p.write_text(s,encoding="utf-8")
     rp=pathlib.Path(a.report);rp.parent.mkdir(parents=True,exist_ok=True)
-    rec={"file":str(p),"markers":["HOSTILE_AE_BIND","HOSTILE_AE_PHASE","HOSTILE_AE_NAV","HOSTILE_AE_FORCEBIND","HOSTILE_AE_ACTIVATE","HOSTILE_AE_ROUNDSTART","HOSTILE_AE_UNLOCK"],"test_only_forcebind":True}
+    rec={"file":str(p),"markers":["HOSTILE_AE_BIND","HOSTILE_AE_PHASE","HOSTILE_AE_NAV","HOSTILE_AE_FORCEBIND","HOSTILE_AE_ACTIVATE","HOSTILE_AE_ROUNDSTART","HOSTILE_AE_UNLOCK","HOSTILE_AE_TRANSITION"],"test_only_forcebind":True}
     rp.write_text(json.dumps(rec,indent=2),encoding="utf-8")
     print(rp.read_text())
 
