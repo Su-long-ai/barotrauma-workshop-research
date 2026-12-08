@@ -198,6 +198,11 @@ jobs:
               compile_errors=[x for x in lines if re.search(r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|assembly compilation failed|Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier",x,re.I)]
               rejected=[x for x in lines if re.search(r"(cannot|can't|invalid|unknown command|failed).*start|start.*(cannot|can't|invalid|failed)",x,re.I)]
               round_signals=[x for x in lines if re.search(r"(round started|starting (?:a )?round|loading.*level|campaign.*started|game started)",x,re.I)]
+              military_variant=variant in {"MIL_MAIN_GLOBAL","MIL_EXPANDED_GLOBAL"}
+              advancedarmor_repair_errors=[x for x in lines if "AdvancedArmor" in x and re.search(r"Error in the fabrication recipe|Could not find the ingredient",x,re.I)]
+              advancedarmor_bridge_lines=[x for x in lines if "QYZ AdvancedArmor Repair Tag Bridge" in x]
+              advancedarmor_bridge_summary=[x for x in advancedarmor_bridge_lines if "SUMMARY" in x]
+              advancedarmor_bridge_ready=any("ready=True/True/True" in x and "failed=0" in x for x in advancedarmor_bridge_summary)
               pr=ET.parse(pp).getroot()
               profile_payload={"root":{"tag":pr.tag.split("}")[-1],"attrs":sorted(pr.attrib.items())},
                                "entries":[{"tag":e.tag.split("}")[-1],"attrs":sorted(e.attrib.items())} for e in list(pr)]}
@@ -210,9 +215,14 @@ jobs:
                 "round_started":bool(round_signals),"terminal_cursor_queries_answered":terminal_queries,
                 "probe_error":probe_error,"compile_or_package_errors":compile_errors,
                 "start_rejections":rejected,"round_signals":round_signals,
+                "advancedarmor_repair_errors":advancedarmor_repair_errors if military_variant else [],
+                "advancedarmor_bridge_summary":advancedarmor_bridge_summary if military_variant else [],
+                "advancedarmor_bridge_ready":advancedarmor_bridge_ready if military_variant else None,
                 "tail":lines[-500:]
               }
               rec["pass"]=rec["server_started"] and rec["round_started"] and not probe_error and not compile_errors and not rejected
+              if military_variant:
+                  rec["pass"]=rec["pass"] and not advancedarmor_repair_errors and advancedarmor_bridge_ready
               results.append(rec)
               print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
               time.sleep(2)
