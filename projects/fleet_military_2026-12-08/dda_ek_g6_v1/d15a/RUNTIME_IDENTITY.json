@@ -1,0 +1,83 @@
+{
+  "schema": "qyz.g6.runtime-log-identity.v2",
+  "expected_version": "1.15.34.1",
+  "expected_submarine": "[LRSS] D-15歼星舰",
+  "identity_authority": "campaign-save-root",
+  "result_path": "projects/fleet_military_2026-12-08/dda_ek_g6_v1/d15a/RESULT.json",
+  "save_identity": [
+    {
+      "label": "phase1.a_save",
+      "save_version": "1.15.34.1",
+      "submarine_name": "Azimuth",
+      "sha256": "22c8d00a470aa840895f27bf9bbdef639a27886112099172d4cf8addf6843dfb"
+    },
+    {
+      "label": "phase1.b_save",
+      "save_version": "1.15.34.1",
+      "submarine_name": "Azimuth",
+      "sha256": "8c332401e04cb0526a02196da14a8e7e25c34d68a6cbe0e3aa13ea7b86fcc21d"
+    },
+    {
+      "label": "phase2.b_save",
+      "save_version": "1.15.34.1",
+      "submarine_name": "Azimuth",
+      "sha256": "8dd094f66a50fce5db8c56ac8656cd324eedf2a24f74654e7085c89e91d5eb42"
+    }
+  ],
+  "phase1": {
+    "path": "projects/fleet_military_2026-12-08/dda_ek_g6_v1/d15a/phase1.server.txt",
+    "versions": [
+      "1.15.34.1"
+    ],
+    "selected_submarines_raw": [
+      "Azimuth",
+      "Azimuth"
+    ],
+    "selected_submarines": [
+      "Azimuth",
+      "Azimuth"
+    ],
+    "transition_leaving_submarines_raw": [
+      "Azimuth",
+      "Azimuth"
+    ],
+    "transition_leaving_submarines": [
+      "Azimuth",
+      "Azimuth"
+    ]
+  },
+  "phase2": {
+    "path": "projects/fleet_military_2026-12-08/dda_ek_g6_v1/d15a/phase2.server.txt",
+    "versions": [
+      "1.15.34.1"
+    ],
+    "selected_submarines_raw": [
+      "Azimuth"
+    ],
+    "selected_submarines": [
+      "Azimuth"
+    ],
+    "transition_leaving_submarines_raw": [
+      "Azimuth"
+    ],
+    "transition_leaving_submarines": [
+      "Azimuth"
+    ]
+  },
+  "console_submarine_diagnostic": {
+    "selected": [
+      "Azimuth",
+      "Azimuth"
+    ],
+    "transition_leaving": [
+      "Azimuth",
+      "Azimuth"
+    ]
+  },
+  "pass": false,
+  "errors": [
+    "phase1.a_save: exact saved submarine 'Azimuth' != '[LRSS] D-15歼星舰'",
+    "phase1.b_save: exact saved submarine 'Azimuth' != '[LRSS] D-15歼星舰'",
+    "phase2.b_save: exact saved submarine 'Azimuth' != '[LRSS] D-15歼星舰'"
+  ]
+}
