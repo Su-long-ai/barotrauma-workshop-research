@@ -49,6 +49,27 @@ The open tradeoff is **rare simulation-update maximum latency**:
 - therefore this is not dismissed as a single malformed arm;
 - mean and P99 still improve, so removing the whole optimizer would discard real network/allocation gains.
 
+## Stable-window tail shape
+
+The aggregate maximum alone hides an important shape difference. The accepted harness keeps the last four completed 10-second windows from each repetition, giving eight stable windows per arm.
+
+For `max_update_ms > 15 ms`:
+- baseline: **2 / 8** stable windows;
+- optimized: **6 / 8** stable windows.
+
+Stable-window maxima:
+- baseline: 6.01, 5.82, 24.34, 5.20, 6.11, 6.45, 22.64, 7.14 ms;
+- optimized: 22.16, 7.23, 21.37, 20.86, 6.80, 19.81, 19.41, 18.66 ms.
+
+At the same time, the stable-window P99 update distribution remains mostly favorable to optimized:
+- baseline P99 windows are mostly about 4.59–5.09 ms;
+- optimized P99 windows are mostly about 4.21–4.73 ms, with one 5.57 ms window.
+
+Interpretation:
+- the evidence is better described as **more frequent rare long-update maxima while the central/tail-through-P99 distribution improves**;
+- peak magnitude is not uniquely worse in optimized (baseline itself reaches 22–24 ms);
+- this is precisely why the two parallel physics paths are being isolated rather than disabling the whole optimizer.
+
 ## Successor isolation
 
 The next authority is the dedicated three-arm parallel-path isolation:
