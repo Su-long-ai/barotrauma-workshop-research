@@ -1,0 +1,18 @@
+{
+  "schema": "qyz.performance.itemoptimizer-server-dedup-harness-correction.v1",
+  "failed_run_id": 48156995626,
+  "failed_job_id": 147799178554,
+  "candidate": "ItemOptimizer safe-degraded server HashSet dedup only",
+  "observed": {
+    "control_requested_seconds": 60,
+    "control_actual_samples": 60,
+    "dedup_requested_via_env_seconds": 60,
+    "dedup_actual_command_seconds": 192,
+    "dedup_disconnects": 32,
+    "dedup_last_error": "Kicked for sending too much data to the server"
+  },
+  "root_cause": "The workflow used environment variable name SECONDS. In Bash, SECONDS is a special shell timer that increments automatically. By the second arm it had advanced to 192, so the dedup arm ran far longer than the control and hit the server's rate limiter.",
+  "correction": "Renamed to PROBE_SECONDS and kept the actual 3 Contains + 3 Enqueue transpiler-hit witness mandatory.",
+  "candidate_verdict_from_failed_run": "NO_CANDIDATE_VERDICT",
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
