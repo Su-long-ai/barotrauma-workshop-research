@@ -249,8 +249,20 @@ def main():
     args = ap.parse_args()
     if not args.content:
         ap.error("at least one --content root is required")
-    report = audit(args.content, args.support_root)
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        report = audit(args.content, args.support_root)
+    except Exception as exc:
+        report = {
+            "schema": "qyz.b0-static-compat.v1",
+            "outcome": "FATAL_PRECHECK",
+            "fatal_error_type": type(exc).__name__,
+            "fatal_error": str(exc),
+        }
+        args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 2
+
     args.out.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({
         "profile_sha256": report["profile_sha256"],
