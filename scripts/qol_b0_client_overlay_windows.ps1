@@ -1,0 +1,280 @@
+param(
+    [ValidateSet("Status","Prepare","Activate","Rollback")]
+    [string]$Action = "Status",
+    [string]$BarotraumaDir = "D:\\steam\\steamapps\\common\\Barotrauma"
+)
+
+$ErrorActionPreference = "Stop"
+$RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
+$PlanPath = Join-Path $RepoRoot "docs\preplay\qol\client_acceptance\B0_QOL_CLIENT_OVERLAY_V1.json"
+$Plan = Get-Content -Raw -Encoding UTF8 $PlanPath | ConvertFrom-Json
+
+$Game = (Resolve-Path $BarotraumaDir).Path
+$ConfigPath = Join-Path $Game "config_player.xml"
+$StatePath = Join-Path $Game "QYZ_QOL_B0_CLIENT_OVERLAY_STATE.json"
+$LocalModsRoot = Join-Path $Game "LocalMods"
+$WorkshopInstalledRoot = Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\WorkshopMods\Installed"
+$SteamApps = Split-Path (Split-Path $Game -Parent) -Parent
+$WorkshopSteamRoot = Join-Path $SteamApps "workshop\content\602960"
+
+function Get-RunningGameProcesses {
+    return @(Get-Process -Name "Barotrauma","DedicatedServer" -ErrorAction SilentlyContinue)
+}
+
+function Assert-Stopped {
+    $p = Get-RunningGameProcesses
+    if ($p.Count -gt 0) {
+        throw "Refusing mutation while Barotrauma/DedicatedServer is running."
+    }
+}
+
+function Get-ConfigPackagePaths {
+    if (-not (Test-Path $ConfigPath)) { return @() }
+    [xml]$cfg = Get-Content -Raw -Encoding UTF8 $ConfigPath
+    return @($cfg.config.contentpackages.regularpackages.package | ForEach-Object { [string]$_.path })
+}
+
+function Get-WorkshopIdFromPath([string]$Path) {
+    $m = [regex]::Match($Path, "(?<!\d)(\d{10})(?!\d)")
+    if ($m.Success) { return $m.Groups[1].Value }
+    return ""
+}
+
+function Resolve-WorkshopFileList([string]$Id) {
+    $installed = Join-Path (Join-Path $WorkshopInstalledRoot $Id) "filelist.xml"
+    if (Test-Path $installed) { return $installed }
+    $steam = Join-Path (Join-Path $WorkshopSteamRoot $Id) "filelist.xml"
+    if (Test-Path $steam) { return $steam }
+    return $null
+}
+
+function Read-PackageName([string]$FileList) {
+    [xml]$x = Get-Content -Raw -Encoding UTF8 $FileList
+    return [string]$x.contentpackage.name
+}
+
+function Get-BaseStatus {
+    $paths = Get-ConfigPackagePaths
+    $ids = @($paths | ForEach-Object { Get-WorkshopIdFromPath $_ } | Where-Object { $_ })
+    $missingPublic = @($Plan.expected_public_active_ids | Where-Object { $_ -notin $ids })
+    $forbidden = @($Plan.forbidden_active_ids | Where-Object { $_ -in $ids })
+
+    $overlayIds = @($Plan.additions | Where-Object { $_.kind -eq "workshop" } | ForEach-Object { [string]$_.workshop_id })
+    $overlayAlreadyActive = @($overlayIds | Where-Object { $_ -in $ids })
+
+    $missingWorkshopPayloads = @($overlayIds | Where-Object { -not (Resolve-WorkshopFileList $_) })
+
+    return [ordered]@{
+        RegularPackageCount = $paths.Count
+        ExpectedBaseCount = [int]$Plan.base_regular_package_count
+        MissingBasePublicIds = $missingPublic
+        ForbiddenActiveIds = $forbidden
+        OverlayWorkshopIdsAlreadyActive = $overlayAlreadyActive
+        MissingOverlayWorkshopPayloads = $missingWorkshopPayloads
+        BaseMatched = (
+            $paths.Count -eq [int]$Plan.base_regular_package_count -and
+            $missingPublic.Count -eq 0 -and
+            $forbidden.Count -eq 0 -and
+            $overlayAlreadyActive.Count -eq 0
+        )
+    }
+}
+
+function Get-CanonicalLocalSource($Addition) {
+    $source = Join-Path $RepoRoot ([string]$Addition.source -replace "/","\")
+    $filelist = Join-Path $source "filelist.xml"
+    if (-not (Test-Path $filelist)) { throw "Canonical support missing: $filelist" }
+    $actualName = Read-PackageName $filelist
+    if ($actualName -ne [string]$Addition.package_name) {
+        throw "Canonical support name mismatch: expected '$($Addition.package_name)', got '$actualName'"
+    }
+    return $source
+}
+
+function Write-Result([hashtable]$Extra = @{}) {
+    $base = Get-BaseStatus
+    $result = [ordered]@{
+        GeneratedUtc = [DateTime]::UtcNow.ToString("o")
+        Action = $Action
+        GameDir = $Game
+        Plan = $PlanPath
+        RunningProcesses = @(Get-RunningGameProcesses | ForEach-Object {
+            [ordered]@{ Name=$_.ProcessName; Id=$_.Id; MainWindowTitle=$_.MainWindowTitle }
+        })
+        BaseStatus = $base
+        StatePresent = Test-Path $StatePath
+        SafeToMutate = ((Get-RunningGameProcesses).Count -eq 0)
+    }
+    foreach ($k in $Extra.Keys) { $result[$k] = $Extra[$k] }
+    $result | ConvertTo-Json -Depth 10
+}
+
+if ($Action -eq "Status") {
+    Write-Result @{ Mutated=$false }
+    exit 0
+}
+
+if ($Action -eq "Prepare") {
+    Assert-Stopped
+    if (Test-Path $StatePath) { throw "Overlay state already exists: $StatePath" }
+
+    $base = Get-BaseStatus
+    if (-not $base.BaseMatched) {
+        Write-Result @{ Mutated=$false; Blocker="BASE_B0_NOT_EXACT" }
+        exit 2
+    }
+    if ($base.MissingOverlayWorkshopPayloads.Count -gt 0) {
+        Write-Result @{ Mutated=$false; Blocker="MISSING_OVERLAY_WORKSHOP_PAYLOADS" }
+        exit 3
+    }
+
+    $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
+    $backup = Join-Path $Game "_QYZ_Backup\qol-b0-client-overlay-$stamp"
+    New-Item -ItemType Directory -Force -Path $backup,$LocalModsRoot | Out-Null
+    Copy-Item -Force $ConfigPath (Join-Path $backup "config_player.xml")
+
+    $installed = @()
+    foreach ($addition in @($Plan.additions | Where-Object { $_.kind -eq "local_support" })) {
+        $src = Get-CanonicalLocalSource $addition
+        $leaf = Split-Path $src -Leaf
+        $dst = Join-Path $LocalModsRoot $leaf
+        $prior = $null
+        if (Test-Path $dst) {
+            $prior = Join-Path $backup ("LocalMods_" + $leaf)
+            Copy-Item -Recurse -Force $dst $prior
+            Remove-Item -Recurse -Force $dst
+        }
+        Copy-Item -Recurse -Force $src $dst
+        $installed += [ordered]@{
+            Name=[string]$addition.package_name
+            Source=$src
+            Destination=$dst
+            PriorBackup=$prior
+            RelativePath=("LocalMods/" + $leaf + "/filelist.xml")
+        }
+    }
+
+    $state = [ordered]@{
+        PreparedUtc=[DateTime]::UtcNow.ToString("o")
+        Plan=$PlanPath
+        BackupRoot=$backup
+        ConfigBackup=(Join-Path $backup "config_player.xml")
+        InstalledLocalSupports=$installed
+        Activated=$false
+    }
+    $state | ConvertTo-Json -Depth 10 | Set-Content -Encoding UTF8 $StatePath
+    Write-Result @{ Mutated=$true; Prepared=$true; BackupRoot=$backup; InstalledLocalSupports=$installed }
+    exit 0
+}
+
+if ($Action -eq "Activate") {
+    Assert-Stopped
+    if (-not (Test-Path $StatePath)) { throw "Run -Action Prepare first." }
+
+    $state = Get-Content -Raw -Encoding UTF8 $StatePath | ConvertFrom-Json
+    if ($state.Activated) {
+        Write-Result @{ Mutated=$false; Activated=$true; AlreadyActivated=$true }
+        exit 0
+    }
+
+    $base = Get-BaseStatus
+    if (-not $base.BaseMatched) {
+        Write-Result @{ Mutated=$false; Blocker="BASE_B0_CHANGED_AFTER_PREPARE" }
+        exit 2
+    }
+
+    $localPathByName = @{}
+    foreach ($item in @($state.InstalledLocalSupports)) {
+        $localPathByName[[string]$item.Name] = [string]$item.RelativePath
+    }
+
+    [xml]$cfg = Get-Content -Raw -Encoding UTF8 $ConfigPath
+    $regular = $cfg.config.contentpackages.regularpackages
+    if (-not $regular) { throw "regularpackages missing from config_player.xml" }
+
+    function Find-Anchor([string]$WorkshopId) {
+        foreach ($node in @($regular.package)) {
+            if ((Get-WorkshopIdFromPath ([string]$node.path)) -eq $WorkshopId) { return $node }
+        }
+        return $null
+    }
+
+    function Insert-PackageBefore($Anchor,[string]$Comment,[string]$Path) {
+        $commentNode = $cfg.CreateComment($Comment)
+        $pkg = $cfg.CreateElement("package")
+        $pkg.SetAttribute("path",$Path)
+        $null = $regular.InsertBefore($commentNode,$Anchor)
+        $null = $regular.InsertBefore($pkg,$Anchor)
+    }
+
+    foreach ($addition in @($Plan.additions)) {
+        $anchor = Find-Anchor ([string]$addition.insert_before_workshop_id)
+        if (-not $anchor) { throw "Anchor Workshop ID missing: $($addition.insert_before_workshop_id)" }
+
+        if ($addition.kind -eq "local_support") {
+            $name = [string]$addition.package_name
+            $path = [string]$localPathByName[$name]
+            if (-not $path) { throw "Prepared local support missing from state: $name" }
+            Insert-PackageBefore $anchor $name $path
+        } elseif ($addition.kind -eq "workshop") {
+            $id = [string]$addition.workshop_id
+            $fl = Resolve-WorkshopFileList $id
+            if (-not $fl) { throw "Workshop payload missing: $id" }
+            Insert-PackageBefore $anchor ("$($addition.package_name) [$id]") ($fl -replace "\\","/")
+        } else {
+            throw "Unsupported addition kind: $($addition.kind)"
+        }
+    }
+
+    $settings = New-Object System.Xml.XmlWriterSettings
+    $settings.Indent = $true
+    $settings.Encoding = New-Object System.Text.UTF8Encoding($true)
+    $writer = [System.Xml.XmlWriter]::Create($ConfigPath,$settings)
+    try { $cfg.Save($writer) } finally { $writer.Close() }
+
+    $paths = Get-ConfigPackagePaths
+    if ($paths.Count -ne [int]$Plan.expected_overlay_regular_package_count) {
+        Copy-Item -Force ([string]$state.ConfigBackup) $ConfigPath
+        throw "Overlay verification failed: expected $($Plan.expected_overlay_regular_package_count) packages, got $($paths.Count). Config restored."
+    }
+
+    $ids = @($paths | ForEach-Object { Get-WorkshopIdFromPath $_ } | Where-Object { $_ })
+    foreach ($addition in @($Plan.additions | Where-Object { $_.kind -eq "workshop" })) {
+        if ([string]$addition.workshop_id -notin $ids) {
+            Copy-Item -Force ([string]$state.ConfigBackup) $ConfigPath
+            throw "Overlay verification failed for Workshop $($addition.workshop_id). Config restored."
+        }
+    }
+
+    $state.Activated = $true
+    $state | Add-Member -NotePropertyName ActivatedUtc -NotePropertyValue ([DateTime]::UtcNow.ToString("o")) -Force
+    $state | ConvertTo-Json -Depth 10 | Set-Content -Encoding UTF8 $StatePath
+    Write-Result @{ Mutated=$true; Activated=$true; OverlayPackageCount=$paths.Count }
+    exit 0
+}
+
+if ($Action -eq "Rollback") {
+    Assert-Stopped
+    if (-not (Test-Path $StatePath)) {
+        Write-Result @{ Mutated=$false; RolledBack=$false; Reason="NO_OVERLAY_STATE" }
+        exit 0
+    }
+
+    $state = Get-Content -Raw -Encoding UTF8 $StatePath | ConvertFrom-Json
+    if ($state.ConfigBackup -and (Test-Path ([string]$state.ConfigBackup))) {
+        Copy-Item -Force ([string]$state.ConfigBackup) $ConfigPath
+    }
+
+    foreach ($item in @($state.InstalledLocalSupports)) {
+        $dst = [string]$item.Destination
+        if ($dst -and (Test-Path $dst)) { Remove-Item -Recurse -Force $dst }
+        $prior = [string]$item.PriorBackup
+        if ($prior -and (Test-Path $prior)) {
+            Copy-Item -Recurse -Force $prior $dst
+        }
+    }
+
+    Remove-Item -Force $StatePath
+    Write-Result @{ Mutated=$true; RolledBack=$true; RestoredConfig=$true }
+    exit 0
+}
