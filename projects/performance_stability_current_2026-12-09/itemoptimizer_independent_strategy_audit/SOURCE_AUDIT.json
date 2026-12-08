@@ -1,0 +1,19 @@
+{
+  "schema": "qyz.performance.itemoptimizer-independent-strategy-audit.v1",
+  "registry_id": "workshop:3706355579",
+  "itemoptimizer_source_commit": "892e00ae0b79a52824209d2c86d3c28ba8296e78",
+  "findings": [
+    "EnableColdStorageSkip and EnableGroundItemThrottle are consumed by UpdateAllTakeover's frame flags/item dispatch path; they do not register independent Harmony patches in ItemOptimizerPlugin.Initialize.",
+    "ItemOptimizerPlugin.Initialize always registers UpdateAllTakeover; the current 1.15.34.1 compatibility patch deliberately fail-closes that takeover because the old tick/interval semantics are gone.",
+    "Therefore cold-storage and ground-item targeted benchmarks would not be meaningful under the safe-degraded compatibility profile: their intended optimization path is inactive.",
+    "EnableServerHashSetDedup is independent: server initialization conditionally registers ServerOptimizer on GameServer.ClientWriteIngame.",
+    "ServerOptimizer replaces Queue<Entity>.Contains/Enqueue with a per-thread shadow HashSet path and is therefore appropriately tested under high-client network write load."
+  ],
+  "decision": {
+    "ground_only": "DEFER_UNTIL_CORE_TAKEOVER_IS_SEMANTICALLY_REDESIGNED",
+    "cold_only": "DEFER_UNTIL_CORE_TAKEOVER_IS_SEMANTICALLY_REDESIGNED",
+    "server_dedup": "ACTIVE_TARGETED_32_CLIENT_ABBA",
+    "principle": "Only benchmark strategies whose code path is actually active in the safe-degraded 1.15.34.1 port."
+  },
+  "historical_freeze_attribution": "UNATTRIBUTED"
+}
