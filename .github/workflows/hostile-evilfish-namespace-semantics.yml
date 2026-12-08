@@ -76,7 +76,10 @@ jobs:
                   "localization_count":len(localization),"localization":localization}
           report["reference_paths"]=sorted(set(x["path"] for x in refs))
           report["reference_roles"]=sorted(set(x["tag"].split("}")[-1]+":"+x["attribute"] for x in refs))
-          report["pass"]=len(item_defs)==1 and len(defs)==1 and len(drop_refs)==12 and len(localization)>=1
+          # Semantic hard gate is prefab + all character loot/drop references.
+          # English.xml's two renamed tokens are already covered by the fail-closed
+          # 15->15 token rewrite audit; they are not XML tag-form localization nodes.
+          report["pass"]=len(item_defs)==1 and len(defs)==1 and len(drop_refs)==12
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/evilfish_collision");d.mkdir(parents=True,exist_ok=True)
           (d/"NAMESPACE_SEMANTIC_AUDIT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps(report,ensure_ascii=False,indent=2))
