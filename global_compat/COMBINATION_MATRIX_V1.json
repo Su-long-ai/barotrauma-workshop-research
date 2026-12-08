@@ -773,6 +773,136 @@
             "movable_sellable_wrecks": "OPTIONAL_SALVAGE",
             "artifacts_ruins_enhanced": "EXPERIMENTAL / DLC fix pending"
           }
+        },
+        "QOL_AI_GEAR_UP": {
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3851478070",
+              "name": "AI Gear Up"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "KUBEK_BEHAVIOR_OWNERSHIP_CONFIG_GATE",
+              "detail": "Current 1.2.1 / 1.15.34.1, native Simplified Chinese, zero content Overrides; standalone and Kubek-combined Dedicated Server true-round PASS. Before client/behavior acceptance, disable Kubek SmarterLoadItems so suit/refill ownership is explicit; verify F6/Shift UI, bot gear/refill and campaign persistence."
+            }
+          ],
+          "route_evidence": "QOL wave6 run 47974418989"
+        },
+        "QOL_PRESS_R_RELOAD": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3413495302",
+              "name": "Press R to Reload"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "WINDOWS_CLIENT_RELOAD_BEHAVIOR_GATE",
+              "detail": "Current package 1.0.26 / game 1.15.33.2, native Simplified Chinese, zero definitions/Overrides, Dedicated Server true-round PASS. Require representative Enhanced Armaments client reload, partial-mag merge, launcher/multi-slot and dual-wield behavior."
+            }
+          ],
+          "route_evidence": "QOL wave7 run 47976237074"
+        },
+        "QOL_AUTO_RECYCLE_LOOT": {
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3819670743",
+              "name": "AutoRecycleLoot(自动回收战利品)"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "LOOT_ECONOMY_BEHAVIOR_GATE",
+              "detail": "Current 1.0.6 / 1.15.34.1, native Simplified Chinese, event-driven server Lua and true-round PASS. Require actual monster-loot transfer, campaign economy effect, Kubek coexistence and live Barotraumatic FractalPylon regression; unlimited-range auto-loot remains a balance choice."
+            }
+          ],
+          "route_evidence": "QOL wave7 run 47976237074"
+        },
+        "QOL_SCANNABLE_PLANTS": {
+          "sources": [
+            "NEUTRAL"
+          ],
+          "workshop_additions": [
+            {
+              "id": "3701257910",
+              "name": "Simple Scannable Plants"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "SCANNER_BEHAVIOR_GATE",
+              "detail": "Low-interference additive RandomEvents only, zero Overrides/Lua/DLL, Dedicated Server true-round PASS. Verify wild plants appear in mineral scanner and temporary ore tag is removed after detachment without affecting unintended plants."
+            }
+          ],
+          "route_evidence": "QOL wave8 run 47978170337"
+        },
+        "HOSTILE_AVP_ALIENS": {
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2510534927",
+              "name": "AVP-Aliens"
+            },
+            {
+              "id": "3659141035",
+              "name": "AVP-Aliens CN"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "SPAWN_PRESSURE_BALANCE_GATE",
+              "detail": "Route behavior proof: real killxenoqueen round, explicit queen chestburster spawn accepted, ~120s pressure sample, zero hard/command errors. Remaining decision is aggregate spawn/difficulty pressure beside Barotraumatic, not compatibility recovery."
+            }
+          ],
+          "route_evidence": "hostile-ecology Round13 recovered behavior proof"
+        },
+        "HOSTILE_EUROPAWAR": {
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2902324647",
+              "name": "EuropaWar"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "BROAD_ENEMY_ROUTE_ISOLATION",
+              "detail": "Real killEWmonster1 mission round PASS beside Barotraumatic + Kubek with zero hard/command errors. Keep isolated OPTIONAL because >40-enemy/event surface broadly duplicates Barotraumatic ecology."
+            }
+          ],
+          "route_evidence": "hostile-ecology Round12/13"
+        },
+        "HOSTILE_HIGH_DIFFICULTY_HUNTING": {
+          "sources": [
+            "KUBEK"
+          ],
+          "workshop_additions": [
+            {
+              "id": "2750789266",
+              "name": "高难狩猎"
+            }
+          ],
+          "known_blockers": [
+            {
+              "kind": "MISSION_REWARD_AND_PRESSURE_GATE",
+              "detail": "Real killcrawlerswarm10DH mission round PASS, 120s pressure sampling, zero hard/command errors. Remaining gates are mission completion/reward semantics and aggregate encounter pressure."
+            }
+          ],
+          "route_evidence": "hostile-ecology Round10/13"
         }
       },
       "runtime": "selected_variant",
@@ -1026,5 +1156,17 @@
     "3748775860": "2.1.1",
     "3822006749": "3.5.5",
     "3847124130": "1.1"
+  },
+  "specialized_route_evidence": {
+    "XCOM_TFTA": {
+      "state": "OPTIONAL_ISOLATED_CROSS_PLATFORM_COMPAT_PASS",
+      "reason": "Requires XCOM source compatibility patch plus VCE binary bridge; do not run raw Workshop in generic candidate probe.",
+      "evidence": "hostile-ecology-2026-12-08 ROUND_13_CROSS_PLATFORM_CLOSURES: Windows workflow PASS; Linux real XCOM_ocean_floater round PASS; zero hard/command errors."
+    },
+    "EVIL_FISH": {
+      "state": "OPTIONAL_BOSS_NAMESPACE_PATCH_REQUIRED",
+      "reason": "Raw fishscale identifier materially collides with Barotraumatic; only namespaced temporary-copy patch is eligible.",
+      "evidence": "global patched Evil Fish mission run 47975912468 PASS + hostile Round12/13; loot/drop semantics remains."
+    }
   }
 }
