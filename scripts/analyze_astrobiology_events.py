@@ -68,6 +68,50 @@ for filelist_tag,p in xmls:
                 "text":(node.text or "").strip()[:300]
             })
 
+
+# Resolve exact authored MonsterEvent routes through their parent EventSet chain.
+# This is the decisive static evidence for interpreting natural-generation misses:
+# EventSet eligibility is inherited through nested sets and cannot be inferred from
+# MonsterEvent rows in isolation.
+monster_event_routes=[]
+EVENT_KEYS={
+    "identifier","commonness","additive","selectalways","leveltype","biome",
+    "biomeidentifier","locationtype","minmapposition","maxmapposition",
+    "mindistancetraveled","minmissiontime","minintensity","maxintensity",
+    "allowatstart","ignorecooldown","ignoreintensity","onceperlevel",
+    "chooserandom","eventcount","setcount","campaign","disableinhuntinggrounds"
+}
+def compact_attrs(node):
+    return {str(k).lower():str(v) for k,v in node.attrib.items()
+            if str(k).lower() in EVENT_KEYS}
+
+def walk_event_tree(node, rel, chain):
+    tag=lname(node.tag)
+    next_chain=chain
+    if tag.lower()=="eventset":
+        next_chain=chain+[{"tag":tag,"attrs":compact_attrs(node)}]
+    if tag.lower()=="monsterevent":
+        attrs={str(k).lower():str(v) for k,v in node.attrib.items()}
+        rawval=attrs.get("speciesname","") or attrs.get("characterfile","")
+        species_hit=next((sp for sp in species if sp.lower()==rawval.lower()),None)
+        if species_hit:
+            monster_event_routes.append({
+                "file":rel,
+                "species":species_hit,
+                "monster_attrs":attrs,
+                "eventset_chain":next_chain,
+            })
+    for child in list(node):
+        walk_event_tree(child,rel,next_chain)
+
+for filelist_tag,p in xmls:
+    if filelist_tag.lower()=="character": continue
+    try:
+        xr=ET.parse(p).getroot()
+    except Exception:
+        continue
+    walk_event_tree(xr,p.relative_to(root).as_posix(),[])
+
 report={
     "schema":"qyz.world.astrobiology.event-structure.v1",
     "workshop_id":"3745737955",
@@ -76,6 +120,7 @@ report={
     "species_with_raw_event_reference":sorted(sp for sp,rows in raw_refs.items() if rows),
     "tag_counts":dict(sorted(tag_counts.items())),
     "interesting_event_nodes":event_nodes,
+    "monster_event_routes":monster_event_routes,
 }
 a.report.parent.mkdir(parents=True,exist_ok=True)
 a.report.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
@@ -84,6 +129,7 @@ print(json.dumps({
     "species_with_raw_event_reference":report["species_with_raw_event_reference"],
     "event_node_count":len(event_nodes),
     "interesting_event_nodes":event_nodes[:120],
+    "monster_event_routes":monster_event_routes[:120],
 },ensure_ascii=True,indent=2))
 if not species:
     raise SystemExit("no species")
