@@ -1,0 +1,59 @@
+# Passive Windows Client Snapshot — 2026-12-08
+
+Purpose: preserve evidence from the user's currently running Barotrauma client **without** changing the live configuration, focusing the window, restarting the game, or performing an A/B switch.
+
+This is observational evidence only. It is not a controlled performance benchmark.
+
+## Live process
+
+- Barotrauma client was observed running from the Steam installation.
+- Initial passive process snapshot:
+  - working set: about 1307.6 MiB;
+  - private bytes: about 1961.5 MiB.
+- No game-window automation or configuration write was performed.
+
+## Active performance-relevant packages in live config
+
+Observed in the live config:
+
+| Workshop ID | Package | Version | Declared game version | Live config |
+|---|---|---:|---:|---|
+| 3621263586 | Shadow Culling | 3.2.3 | 1.15.34.1 | ACTIVE |
+| 3623124595 | Enhanced Loading | 2.2 | 1.15.34.1 | ACTIVE |
+| 2559634234 | LuaCsForBarotrauma | current installed package | — | ACTIVE |
+| 3848036735 | Rebound Guard / Performance & Anti-Rubberband | 0.4.17 target candidate | 1.15.34.1 target | **NOT PRESENT in this live config** |
+| 3706355579 | ItemOptimizer | 1.0.30 | legacy/incompatible | NOT PRESENT |
+| 3818688419 | NoMoreRubberbanding | 0.3.2 | 1.15.33.2 | NOT PRESENT |
+| 3742831029 | NG Logger And Optimizations | 1.3.5 | current candidate | NOT PRESENT |
+
+Exact local filelist evidence:
+- Shadow Culling expectedhash: `1409BFB253E07CCA96DFC6F894E01BCC`;
+- Enhanced Loading expectedhash: `104D1F2E3D426E3EB0DE29AF555088A7`.
+
+## Canonical-profile warning
+
+The running client config is **not treated as the current canonical CORE/FULL/COMBAT/FLEET profile**.
+
+Reason:
+- current canonical generated profiles require Rebound Guard + Enhanced Loading + Shadow Culling;
+- the live config lacks Rebound Guard;
+- it also contains local/probe packages, including a `__V10_PROBE_SKIPGATE__` entry.
+
+Therefore:
+- current live observations can inform Shadow Culling / Enhanced Loading client behavior;
+- they must not be used as evidence for the final three-mod performance composition;
+- a future controlled client A/B should begin only after the user is no longer actively playing.
+
+## Rebound report provenance
+
+Existing local ReboundGuardReports files predate this current live session. Since Rebound Guard is absent from the active config, those reports are historical client evidence only and are already summarized separately in `REBOUND_WINDOWS_CLIENT_EVIDENCE_V1.md`.
+
+## Safety rule while live game is running
+
+Until the active Barotrauma process exits:
+- do not rewrite `config_player.xml`;
+- do not switch Workshop packages;
+- do not close/restart/focus the game;
+- allow only passive process/log/package inspection.
+
+The previous complete freeze remains F0 / UNATTRIBUTED.
