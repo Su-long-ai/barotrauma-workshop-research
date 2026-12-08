@@ -22,6 +22,18 @@ def runtime_label_map(path):
 def root_name(root):
     return (root.attrib.get("name") or root.attrib.get("Name") or "").strip()
 
+def description_needs_translation(text):
+    state=classify(text)
+    if state=="ENGLISH_ONLY":
+        return True
+    if state!="MIXED":
+        return False
+    cjk=len(re.findall(r"[\u3400-\u9fff]",text))
+    latin=len(re.findall(r"[A-Za-z]",text))
+    # Chinese-dominant descriptions may contain author/model tokens such as ICU or Hamster0.
+    # Keep blocking genuinely English-heavy mixed descriptions.
+    return not (cjk>=20 and cjk>=latin*2)
+
 def parse_selected(steam_root,ids,wanted):
     found={};parse_errors=[]
     for wid in ids:
@@ -53,16 +65,17 @@ def main():
     if "2852411866" not in ids:ids.append("2852411866")
     cn_keys,cn_files=collect_cn_keys(a.localization_root)
     runtime=runtime_label_map(a.runtime_lua)
+    allow_cfg=spec.get("visible_text_allowlist",{})
     found,parse_errors=parse_selected(a.steam_root,ids,set(wanted))
     records=[];by_sub={};missing_subs=[]
     for sub in wanted:
         rec={"submarine":sub,"found":sub in found,"workshop_id":None,"file":None,"description_blockers":[],
-             "itemlabel_blockers":[],"runtime_covered":[],"cn_key_resolved":[],"duplicates":[]}
+             "itemlabel_blockers":[],"runtime_covered":[],"cn_key_resolved":[],"allowed_literals":[],"duplicates":[]}
         if sub not in found:
             missing_subs.append(sub);by_sub[sub]=rec;continue
         f=found[sub];r=f["root"];rec["workshop_id"]=f["workshop_id"];rec["file"]=f["file"];rec["duplicates"]=f["duplicates"]
         desc=(r.attrib.get("description") or r.attrib.get("Description") or "").strip()
-        if desc and classify(desc) in {"ENGLISH_ONLY","MIXED"}:
+        if desc and description_needs_translation(desc):
             rec["description_blockers"].append(desc)
         for e in r.iter():
             if str(e.tag).split("}")[-1].lower()!="itemlabel":continue
@@ -73,6 +86,9 @@ def main():
                 rec["cn_key_resolved"].append({"source":text,"cn":cn_keys[text]["sample"]});continue
             if text in runtime.get(sub,{}):
                 rec["runtime_covered"].append({"source":text,"replacement":runtime[sub][text]});continue
+            allowed={x.get("text"):x.get("reason","explicit allowlist") for x in allow_cfg.get(sub,{}).get("itemlabel",[]) if isinstance(x,dict)}
+            if text in allowed:
+                rec["allowed_literals"].append({"text":text,"reason":allowed[text]});continue
             rec["itemlabel_blockers"].append({"text":text,"ignore_localization":ignore})
         rec["pass"]=not rec["description_blockers"] and not rec["itemlabel_blockers"] and not rec["duplicates"]
         by_sub[sub]=rec;records.append(rec)
