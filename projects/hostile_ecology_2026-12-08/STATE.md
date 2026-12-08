@@ -234,3 +234,14 @@ The active blocker is required `Vanilla_Components_Expanded` 3606054332:
 - the Workshop package contains compiled DLLs but no C# source.
 
 A focused VCE/current-ItemPrefab binary bridge audit is the next XCOM step. XCOM remains isolated regardless because its Alien Intelligence patch overlaps Kubek/Adaptive controller methods.
+
+## Latest checkpoint — Round 13
+
+Current authoritative follow-up: `ROUND_13_CROSS_PLATFORM_CLOSURES.md`.
+
+- XCOM:TFTA isolated route: Windows full startup workflow PASS + Linux real `XCOM_ocean_floater` round PASS with current XCOM/VCE compatibility bridges.
+- EuropaWar: real `killEWmonster1` mission PASS; isolated OPTIONAL, not MAIN.
+- Military x Enhanced Pirates bridge: both EP and EP+Adaptive Windows profiles PASS.
+- Evil Fish: material `fishscale` collision repaired by fail-closed namespace patch; real `killfish` round PASS; loot semantics remain.
+- Fake Mission: campaign create/end/restart/reload PASS plus final static reward guard audits PASS; direct repeated-settlement A/B remains.
+- Adaptive Raider: real `ae_raiders_small` round healthy, but EP yield ownership marker remains unproven. A dedicated state-machine audit now replaces repeated full behavior-wave reruns for this issue.
