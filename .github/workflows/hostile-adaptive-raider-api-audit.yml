@@ -47,7 +47,7 @@ jobs:
           rx=re.compile("|".join(patterns))
           out={}
           for p in root.rglob("*"):
-            if not p.is_file() or p.suffix.lower() not in {".lua",".cs",".xml"}: continue
+            if not p.is_file() or p.suffix.lower() not in {".lua",".cs"}: continue
             try: lines=p.read_text(encoding="utf-8",errors="ignore").splitlines()
             except Exception: continue
             hits=[]
@@ -63,6 +63,7 @@ jobs:
           dest=pathlib.Path("projects/hostile_ecology_2026-12-08/adaptive_raider_api")
           dest.mkdir(parents=True,exist_ok=True)
           (dest/"RAIDER_API_AUDIT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("=== RAIDER_CODE_ONLY ===")
           print(json.dumps(out,ensure_ascii=False,indent=2))
           PY
 
