@@ -42,7 +42,7 @@ severe=[x for x in lines if re.search(r"unhandled exception|fatal|error in conte
 report={
  "seeds":seeds,"rounds_started":sum("Round started." in x for x in lines),
  "adv_loaded":any("Loading content package ADV Beacon Stations" in x for x in lines),
- "support_loaded":any(re.search(r"\\[QYZ ADV CN\\] runtime support loaded v\\d+(?:\\.\\d+)*",x) for x in lines),
+ "support_loaded":any(re.search(r"\[QYZ ADV CN\] runtime support loaded v\d+(?:\.\d+)*",x) for x in lines),
  "new_wrecks_loaded":any("Loading content package New Wrecks" in x for x in lines),
  "patch_counts":counts,"cumulative_patch_counts":cumulative,"max_cumulative":max(cumulative) if cumulative else 0,
  "unresolved_counts":unresolved,"max_unresolved":max(unresolved) if unresolved else None,
