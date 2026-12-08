@@ -127,6 +127,16 @@ for p in sorted(P.glob("*.xml")):
         if IDS["MSW"] in s: err("BOS optional V1 must stay on content-only MAIN V6, without M&S")
         if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
             err("BOS optional V1 must retain New Wrecks Chinese runtime support")
+    if p.name=="QYZ_WORLD_MORE_CONTENT_TRIAL_V3.xml":
+        req={IDS["TSM"],IDS["ASTRO"],IDS["BT"],IDS["ADV"],IDS["NW"],IDS["MORE_CONTENT"],IDS["LUA"]}
+        if not req.issubset(s): err("More Content trial V3 is missing MAIN V6 or More Content")
+        if IDS["MSW"] in s: err("More Content trial V3 must stay on MAIN V6 without M&S")
+        if {IDS["MORE_OUTPOSTS"],IDS["MORE_WRECKS"],IDS["MORE_BEACONS"]} & s:
+            err("More Content trial V3 must not stack legacy More-* component roots")
+        if IDS["DE"] in s or IDS["ARE"] in s or IDS["AA"] in s:
+            err("More Content trial V3 must isolate unrelated experimental world roots")
+        if "QYZ New Wrecks CN Runtime 1.0" not in local_names:
+            err("More Content trial V3 must retain New Wrecks Chinese runtime support")
     rows.append({"profile":p.name,"mods":len(mods),"ids":mods})
 
 report={"profiles":rows,"errors":errors,"warnings":warnings}
