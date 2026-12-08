@@ -220,3 +220,17 @@ Other Wave9 package outcomes:
 No Wave9 root was added to the recommended default staging stack. See `evidence/QOL_WAVE9_SUCCESSOR_AUDIT_V1.md` and `evidence/MISSING_NO_DEEP_AUDIT_V1.md`.
 
 The current recommended staging focus remains BetterHealthUI, ConditionBars Fixed, Remove GUI Restrictions, QuickInventoryKeys, All Jobs Lua, Medical Icons, More Orders, Press R and Simple Scannable Plants.
+
+## Wave10 stability/network successor pass
+
+GitHub Actions **47984680030 PASS** downloaded/parses 4/4 current roots. Exact small-source capture **47985075648 PASS** produced artifact `qol-rolling-wave10` ID **16132764866**, SHA-256 `6361b5941da98607e3380e6132474a1a37b6fe90168475d327bdb9334d73ebdf`.
+
+- **Dont Open Debug Console On Errors 2807566753** — **OPTIONAL_TEST_NEAR_MAIN_CLIENT_ONLY**. Current 1.0.6 / 1.15.33.2. Client-only Lua Before+After patches `DebugConsole.ThrowError`; it preserves the user's prior console-open state when `createMessageBox=false` and does not suppress errors/message boxes. No custom visible text. Isolated profile added; only a Windows error-trigger smoke remains.
+- **Don't Crash 3462357985** — **HOLD_DEFAULT_BROAD_EXCEPTION_SUPPRESSION**. Current 1.1.0 / 1.15.33.2. Its client/server Harmony finalizers wrap `GameMain.Update`, `GameMain.Draw`, and `GameServer.Update`, suppress arbitrary lifecycle exceptions until a 100-frame error queue saturates and run simplified Update/Draw paths meanwhile. This can preserve a partially-failed state and harms freeze/desync attribution; diagnostic experiment only.
+- **NetworkTweaks 3329396988** — **HOLD_DEFAULT_GLOBAL_NETWORK_POLICY**. Exact source globally rewrites health/position/event/hull sync intervals, event/kick/removal timing, round-start sync duration and mid-round sync timeout. It overlaps ReboundGuard/performance ownership and is declared against 1.5.9.2.
+- **Disconnect Kill And Stun Remover 2658872348** — **OPTIONAL_MP_SEMANTICS_LEGACY**. Exact implementation is one call, `Game.DisableDisconnectCharacter(true)`; tiny but deliberately changes multiplayer disconnect semantics and is declared against 1.0.13.2.
+
+The stability-risk ordering is now evidence-based: presentation-only No-Debug-Console < narrow Missing No fail-soft < explicit disconnect semantics < global NetworkTweaks policy < broad Don't Crash exception suppression.
+
+See `evidence/QOL_WAVE10_STABILITY_AUDIT_V1.md`.
+
