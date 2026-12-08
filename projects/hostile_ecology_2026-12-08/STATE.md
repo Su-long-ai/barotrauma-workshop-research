@@ -245,3 +245,9 @@ Current authoritative follow-up: `ROUND_13_CROSS_PLATFORM_CLOSURES.md`.
 - Evil Fish: material `fishscale` collision repaired by fail-closed namespace patch; real `killfish` round PASS; loot semantics remain.
 - Fake Mission: campaign create/end/restart/reload PASS plus final static reward guard audits PASS; direct repeated-settlement A/B remains.
 - Adaptive Raider: real `ae_raiders_small` round healthy, but EP yield ownership marker remains unproven. A dedicated state-machine audit now replaces repeated full behavior-wave reruns for this issue.
+
+## Current profile handoff
+
+- Current profile authority: `HOSTILE_PROFILES_V2.md`.
+- Machine-readable roots/patch/isolation table: `HOSTILE_PROFILE_ROOTS_V2.csv`.
+- `HOSTILE_PROFILES_V1.md` is retained as history and must not override V2 runtime status.
