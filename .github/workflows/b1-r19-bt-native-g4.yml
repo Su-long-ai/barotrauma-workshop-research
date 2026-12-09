@@ -1,0 +1,201 @@
+name: B1 revision-19 Barotraumatic native G4
+
+on:
+  push:
+    branches:
+      - runtime/b1-r18-semantic-g4-2026-12-10
+    paths:
+      - '.github/workflows/b1-r19-bt-native-g4.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: b1-r19-bt-native-g4
+  cancel-in-progress: true
+
+jobs:
+  native-g4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install current server and Barotraumatic closure
+        shell: bash
+        run: |
+          set -euxo pipefail
+          pip install --disable-pip-version-check pexpect
+          SC="$RUNNER_TEMP/sc"; SV="$RUNNER_TEMP/sv"; LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit
+          DL="$RUNNER_TEMP/dl.txt"
+          {
+            echo '@ShutdownOnFailedCommand 0'
+            echo "force_install_dir $LIB"
+            echo 'login anonymous'
+            echo 'workshop_download_item 602960 2559634234 validate'
+            echo 'workshop_download_item 602960 2518816103 validate'
+            echo quit
+          } > "$DL"
+          "$SC/steamcmd.sh" +runscript "$DL"
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize current exact Barotraumatic payload
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,os,pathlib,shutil
+          sv=pathlib.Path(os.environ["SERVER"]); lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          lm=sv/"LocalMods"; lm.mkdir(exist_ok=True)
+          for wid in ("2559634234","2518816103"):
+              src=lib/wid
+              if not (src/"filelist.xml").is_file(): raise SystemExit(f"missing {wid}")
+              shutil.copytree(src,lm/wid,dirs_exist_ok=True)
+          bt=lib/"2518816103"
+          h=hashlib.sha256()
+          for f in sorted(x for x in bt.rglob("*") if x.is_file()):
+              h.update(f.relative_to(bt).as_posix().encode()); h.update(b"\0"); h.update(f.read_bytes())
+          tree=h.hexdigest()
+          expected="9e2c46a147e96ec7dc096970c28f9e41e866bad74e983c67e31e6f013637e9e1"
+          if tree!=expected: raise SystemExit(f"BT tree drift {tree}")
+          cfg='''<?xml version="1.0" encoding="utf-8"?>
+          <config language="English" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">
+            <contentpackages><corepackage path="Content/ContentPackages/Vanilla.xml" /><regularpackages>
+              <package path="LocalMods/2559634234/filelist.xml" enabled="true" />
+              <package path="LocalMods/2518816103/filelist.xml" enabled="true" />
+            </regularpackages></contentpackages>
+          </config>
+          '''
+          (sv/"config_player.xml").write_text(cfg,encoding="utf-8")
+          (sv/"serversettings.xml").write_text('<?xml version="1.0" encoding="utf-8"?><serversettings name="QYZ BT Native G4" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" RequireAuthentication="False" MaxPlayers="4" autorestart="false" StartWhenClientsReady="False" AllowSpectating="True" />\n',encoding="utf-8")
+          out=pathlib.Path("projects/product_candidate/runtime/b1_final_r19_bt_native_g4_v1"); out.mkdir(parents=True,exist_ok=True)
+          (out/"TREE_SHA256.txt").write_text(tree+"\n")
+          print("BT exact tree",tree)
+          PY
+
+      - name: Run native campaign round and observe BT engine events
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,os,pathlib,re,time,pexpect
+          sv=pathlib.Path(os.environ["SERVER"])
+          out=pathlib.Path("projects/product_candidate/runtime/b1_final_r19_bt_native_g4_v1")
+          log=out/"server.txt"
+          p=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",codec_errors="replace",timeout=180,dimensions=(220,90))
+          buf=[]
+          def wait(pattern,timeout=180):
+              p.timeout=timeout
+              p.expect(pattern); buf.append(p.before); buf.append(p.after); return True
+          def send(cmd,delay=.5):
+              buf.append("\n>>> "+cmd+"\n"); p.sendline(cmd); time.sleep(delay)
+          try:
+              wait(r"Server started",180)
+              send('sub "Azimuth"'); send('seed "QYZ-BT-G4-01"'); send("gamemode campaign")
+              wait(r"Do you want to start a new campaign",20); send("y")
+              wait(r"Enter a save name",20); send("qyz-bt-native-r19")
+              wait(r"Campaign started!",120)
+              wait(r"Round started\.",180)
+              # Give EventManager and authored BT MonsterEvents a real selection/initialization window.
+              end=time.monotonic()+45
+              while time.monotonic()<end and p.isalive():
+                  try:
+                      p.expect(r".+",timeout=1)
+                      buf.append(p.before); buf.append(p.after)
+                  except pexpect.TIMEOUT:
+                      pass
+              try: send("exit",.2)
+              except Exception: pass
+          finally:
+              try:
+                  while p.isalive():
+                      try:p.expect(r".+",timeout=.5);buf.append(p.before);buf.append(p.after)
+                      except Exception:break
+              except Exception:pass
+              try:
+                  if p.isalive():p.terminate(force=True)
+              except Exception:pass
+          text="".join(buf).replace("\r","")
+          log.write_text(text,encoding="utf-8")
+          init=re.findall(r"Initialized MonsterEvent \(([^)]+)\)",text,re.I)
+          bt_paths=re.findall(r"LocalMods/2518816103/Characters/([^/]+)/",text,re.I)
+          spawned=re.findall(r"Writing character spawn data:\s*([^\r\n]+)",text,re.I)
+          hard=[x for x in text.splitlines() if re.search(r"Unhandled Exception|Fatal Error|failed to load content|Compilation failed|error CS\d{4}",x,re.I)]
+          direct=[x for x in text.splitlines() if re.search(r">>>\s+(triggerevent|monster|spawncharacter|spawn\s)",x,re.I)]
+          result={
+            "schema":"qyz.b1-r19-bt-native-g4.v1",
+            "product_revision":19,
+            "game_version":"1.15.38.1",
+            "final_composition_sha256":"c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+            "workshop_id":"2518816103",
+            "barotraumatic_tree_sha256":"9e2c46a147e96ec7dc096970c28f9e41e866bad74e983c67e31e6f013637e9e1",
+            "server_started":"Server started" in text,
+            "campaign_started":"Campaign started!" in text,
+            "round_started":"Round started." in text,
+            "initialized_monster_events":sorted(set(init)),
+            "barotraumatic_character_paths":sorted(set(bt_paths)),
+            "spawn_data_species":sorted(set(spawned))[:200],
+            "direct_event_or_monster_spawn_commands":direct,
+            "hard_errors":hard[-50:],
+          }
+          bt_specific=bool(result["barotraumatic_character_paths"])
+          result["pass"]=all([
+            result["server_started"],result["campaign_started"],result["round_started"],
+            len(result["initialized_monster_events"])>0,bt_specific,
+            not direct,not hard
+          ])
+          (out/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({k:v for k,v in result.items() if k not in {"spawn_data_species","hard_errors"}},ensure_ascii=True,indent=2))
+          if not result["pass"]: raise SystemExit(2)
+          PY
+
+      - name: Bind actual campaign save version
+        shell: bash
+        run: |
+          SAVE="$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/qyz-bt-native-r19.save"
+          test -f "$SAVE"
+          python scripts/inspect_barotrauma_save.py "$SAVE" --out projects/product_candidate/runtime/b1_final_r19_bt_native_g4_v1/SAVE_IDENTITY.json
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path("projects/product_candidate/runtime/b1_final_r19_bt_native_g4_v1")
+          d=json.loads((root/"RESULT.json").read_text())
+          s=json.loads((root/"SAVE_IDENTITY.json").read_text())
+          v=(s.get("root_attrib") or {}).get("version")
+          d["observed_save_version"]=v
+          d["pass"]=bool(d.get("pass") and v=="1.15.38.1")
+          (root/"RESULT.json").write_text(json.dumps(d,ensure_ascii=False,indent=2)+"\n")
+          print("observed save version",v,"pass",d["pass"])
+          if not d["pass"]: raise SystemExit(2)
+          PY
+
+      - name: Persist native G4 receipt
+        if: always()
+        shell: bash
+        run: |
+          ROOT="projects/product_candidate/runtime/b1_final_r19_bt_native_g4_v1"
+          RUN="$ROOT/runs/$GITHUB_RUN_ID"
+          mkdir -p "$RUN"
+          for f in RESULT.json SAVE_IDENTITY.json TREE_SHA256.txt; do test ! -f "$ROOT/$f" || cp "$ROOT/$f" "$RUN/"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$RUN"
+          if ! git diff --cached --quiet; then
+            git commit -m "[G4][B1 r19] record native Barotraumatic witness $GITHUB_RUN_ID"
+            git push origin HEAD:runtime/b1-r18-semantic-g4-2026-12-10
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b1-r19-bt-native-g4-${{ github.run_id }}
+          path: projects/product_candidate/runtime/b1_final_r19_bt_native_g4_v1
+          if-no-files-found: warn
+          retention-days: 30
