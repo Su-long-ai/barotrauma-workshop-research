@@ -20,29 +20,47 @@ jobs:
           python-version: '3.12'
       - name: Unit tests
         run: python -m unittest scripts/tests/test_product_progress_gate.py scripts/tests/test_workflow_growth_gate.py -v
-      - name: Resolve current PR base from synthetic merge ref
-        if: github.event_name == 'pull_request'
+      - name: Resolve and enforce fresh PR base
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
         shell: bash
         run: |
           set -euo pipefail
-          base_ref="$(git rev-parse HEAD^1)"
-          head_ref="$(git rev-parse HEAD)"
+          git fetch origin main --quiet
+          synthetic_base="$(git rev-parse HEAD^1)"
           event_base="${{ github.event.pull_request.base.sha }}"
-          echo "PR_BASE_REF=$base_ref" >> "$GITHUB_ENV"
-          echo "merge_ref=$head_ref"
-          echo "current_base_parent=$base_ref"
-          echo "event_base_sha=$event_base"
-          if [ "$base_ref" != "$event_base" ]; then
-            echo "NOTICE: pull_request.base.sha is stale relative to the current synthetic merge parent; using HEAD^1."
+          current_main="$(git rev-parse origin/main)"
+          echo "synthetic_base=$synthetic_base"
+          echo "event_base=$event_base"
+          echo "current_main=$current_main"
+          if [ "$synthetic_base" != "$current_main" ] || [ "$event_base" != "$current_main" ]; then
+            echo "::error::Stale PR base. Update/rebase this branch onto the current main before requesting merge."
+            exit 1
           fi
+          echo "PR_BASE_REF=$current_main" >> "$GITHUB_ENV"
+      - name: Validate held research draft declaration
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          python - <<'PY'
+          import os, re, sys
+          body = os.environ.get("PR_BODY", "")
+          fields = ("Product-Impact", "Workstream", "Next-Consumer", "Outcome", "Merge-Intent")
+          missing = [f for f in fields if not re.search(r"^\\s*" + re.escape(f) + r"\\s*:", body, re.I | re.M)]
+          if missing:
+              raise SystemExit("Draft PR is missing declarations: " + ", ".join(missing))
+          if not re.search(r"^\\s*Merge-Intent\\s*:\\s*HOLD\\s*$", body, re.I | re.M):
+              raise SystemExit("Draft PR must declare Merge-Intent: HOLD")
+          print("PASS: held research draft; it is not mergeable and does not consume maintenance budget")
+          PY
       - name: Validate product direction
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
         env:
           PR_BODY: ${{ github.event.pull_request.body }}
           PR_DRAFT: ${{ github.event.pull_request.draft }}
         run: python scripts/validate_product_progress.py --base-ref "$PR_BASE_REF" --head-ref HEAD --pr-body "$PR_BODY" --pr-draft "$PR_DRAFT"
       - name: Prevent workflow sprawl
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft == false
         run: python scripts/validate_workflow_growth.py --base-ref "$PR_BASE_REF" --head-ref HEAD
       - name: Validate canonical product execution plan
         if: github.event_name == 'workflow_dispatch'
