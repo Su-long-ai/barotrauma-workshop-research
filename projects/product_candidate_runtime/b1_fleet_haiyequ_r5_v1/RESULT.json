@@ -19,7 +19,7 @@
         "type": "Workshop",
         "id": "2518816103",
         "name": "Barotraumatic",
-        "tree_sha256": "f96c157fe5c3089047b2ae5b3624ddc2b97a6d988f8b4c77abc0b886d36eea20",
+        "tree_sha256": "9e2c46a147e96ec7dc096970c28f9e41e866bad74e983c67e31e6f013637e9e1",
         "filelist": "LocalMods/2518816103/filelist.xml"
       },
       {
@@ -166,7 +166,7 @@
         "type": "Workshop",
         "id": "3790825866",
         "name": "Enhanced Pirates and Faction Bounty",
-        "tree_sha256": "cfdc6994a78c1c015d6d5319fb3c85453f08338499d3743a38b34ac91f232f17",
+        "tree_sha256": "807bd58fea08893b015ca3b2293a44f5dc22c791dd3af02339cb74a35f76712a",
         "filelist": "LocalMods/3790825866/filelist.xml"
       },
       {
@@ -471,64 +471,340 @@
     "outcome": "MATCH"
   },
   "content": {
-    "server_started": false,
-    "round_started": false,
-    "selection_confirmed": false,
+    "server_started": true,
+    "round_started": true,
+    "selection_confirmed": true,
     "per_package": {
       "2764968387": {
         "name": "Enhanced Armaments",
-        "attempted": 0,
-        "successful": 0,
-        "pass": false
+        "attempted": 5,
+        "successful": 5,
+        "pass": true
       },
       "3341377109": {
         "name": "S.A.F.S",
-        "attempted": 0,
-        "successful": 0,
-        "pass": false
+        "attempted": 5,
+        "successful": 5,
+        "pass": true
       },
       "2964069479": {
         "name": "先进装甲AdvancedArmor",
-        "attempted": 0,
-        "successful": 0,
-        "pass": false
+        "attempted": 5,
+        "successful": 5,
+        "pass": true
       },
       "3732248096": {
         "name": "Ammo Storage",
-        "attempted": 0,
-        "successful": 0,
-        "pass": false
+        "attempted": 5,
+        "successful": 5,
+        "pass": true
       },
       "3516482057": {
         "name": "Tidebreaker Arsenals",
-        "attempted": 0,
-        "successful": 0,
-        "pass": false
+        "attempted": 5,
+        "successful": 5,
+        "pass": true
       }
     },
-    "probes": [],
+    "probes": [
+      {
+        "workshop_id": "2764968387",
+        "package": "Enhanced Armaments",
+        "identifier": "scp_arevolverduraround",
+        "source": "Weapons\\Enhanced_Armaments.xml",
+        "score": 30,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "2764968387",
+        "package": "Enhanced Armaments",
+        "identifier": "harpooncoilrifle",
+        "source": "Weapons\\overrides.xml",
+        "score": 26,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "2764968387",
+        "package": "Enhanced Armaments",
+        "identifier": "scp_scar20",
+        "source": "Weapons\\Enhanced_Armaments.xml",
+        "score": 26,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "2764968387",
+        "package": "Enhanced Armaments",
+        "identifier": "scp_fnx45",
+        "source": "Weapons\\hightierweapons.xml",
+        "score": 25,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "2764968387",
+        "package": "Enhanced Armaments",
+        "identifier": "scp_m3a1",
+        "source": "Weapons\\vintageweapons.xml",
+        "score": 25,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3341377109",
+        "package": "S.A.F.S",
+        "identifier": "SAFSChipsContained",
+        "source": "Weapons.xml",
+        "score": 19,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3341377109",
+        "package": "S.A.F.S",
+        "identifier": "bladeammo",
+        "source": "Weapons.xml",
+        "score": 18,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3341377109",
+        "package": "S.A.F.S",
+        "identifier": "Pull",
+        "source": "Weapons.xml",
+        "score": 18,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3341377109",
+        "package": "S.A.F.S",
+        "identifier": "sonic_wave",
+        "source": "Weapons.xml",
+        "score": 18,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3341377109",
+        "package": "S.A.F.S",
+        "identifier": "Throw",
+        "source": "Weapons.xml",
+        "score": 18,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "2964069479",
+        "package": "先进装甲AdvancedArmor",
+        "identifier": "advancedarmor_exosuit_armorplate",
+        "source": "Xml\\Items.xml",
+        "score": 22,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "2964069479",
+        "package": "先进装甲AdvancedArmor",
+        "identifier": "advancedarmor_exosuit_ceramicplate",
+        "source": "Xml\\Items.xml",
+        "score": 22,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "2964069479",
+        "package": "先进装甲AdvancedArmor",
+        "identifier": "advancedarmor_exosuit_compositeplate",
+        "source": "Xml\\Items.xml",
+        "score": 22,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "2964069479",
+        "package": "先进装甲AdvancedArmor",
+        "identifier": "advancedarmor_exosuit_emfieldgenerator",
+        "source": "Xml\\Items.xml",
+        "score": 22,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "2964069479",
+        "package": "先进装甲AdvancedArmor",
+        "identifier": "advancedarmor_exosuit_nanorepairplate",
+        "source": "Xml\\Items.xml",
+        "score": 22,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3732248096",
+        "package": "Ammo Storage",
+        "identifier": "chaingunammoboxrack",
+        "source": "item.xml",
+        "score": 28,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3732248096",
+        "package": "Ammo Storage",
+        "identifier": "depthchargerack",
+        "source": "item.xml",
+        "score": 28,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3732248096",
+        "package": "Ammo Storage",
+        "identifier": "flakcannonammoboxrack",
+        "source": "item.xml",
+        "score": 28,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3732248096",
+        "package": "Ammo Storage",
+        "identifier": "pulselaserammoboxrack",
+        "source": "item.xml",
+        "score": 28,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3732248096",
+        "package": "Ammo Storage",
+        "identifier": "universalammoboxrack",
+        "source": "item.xml",
+        "score": 28,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3516482057",
+        "package": "Tidebreaker Arsenals",
+        "identifier": "ExladlaserMachinegunmag",
+        "source": "Weapons\\LaserWeapons.xml",
+        "score": 24,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3516482057",
+        "package": "Tidebreaker Arsenals",
+        "identifier": "Clatter_Carbine_AR",
+        "source": "Weapons\\Special_Weapons.xml",
+        "score": 23,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3516482057",
+        "package": "Tidebreaker Arsenals",
+        "identifier": "M41A2EX_ASFA",
+        "source": "Weapons\\Pulse_Rifle.xml",
+        "score": 23,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3516482057",
+        "package": "Tidebreaker Arsenals",
+        "identifier": "M41A3EX_ASFA",
+        "source": "Weapons\\Pulse_Rifle.xml",
+        "score": 23,
+        "spawn_error": false,
+        "error_lines": []
+      },
+      {
+        "workshop_id": "3516482057",
+        "package": "Tidebreaker Arsenals",
+        "identifier": "MK46_BR_ALB",
+        "source": "Weapons\\Weapons_New.xml",
+        "score": 23,
+        "spawn_error": false,
+        "error_lines": []
+      }
+    ],
     "hard_errors": [],
-    "pass": false
+    "pass": true
   },
   "lifecycle": {
-    "server_started": false,
+    "server_started": true,
     "requested_cycles": 2,
-    "records": [],
-    "observed_round_started_lines": 0,
+    "records": [
+      {
+        "cycle": 1,
+        "round_started": true,
+        "metrics_after_start": {
+          "rss": 2259492864,
+          "vms": 2214785024,
+          "cpu_time": 178.765625,
+          "threads": 30,
+          "handles": 795
+        },
+        "end_command_seen": true,
+        "metrics_after_end": {
+          "rss": 2255843328,
+          "vms": 2208464896,
+          "cpu_time": 181.375,
+          "threads": 30,
+          "handles": 793
+        }
+      },
+      {
+        "cycle": 2,
+        "round_started": true,
+        "metrics_after_start": {
+          "rss": 2499194880,
+          "vms": 2339975168,
+          "cpu_time": 233.203125,
+          "threads": 28,
+          "handles": 807
+        },
+        "end_command_seen": true,
+        "metrics_after_end": {
+          "rss": 2497802240,
+          "vms": 2338127872,
+          "cpu_time": 236.0625,
+          "threads": 28,
+          "handles": 792
+        }
+      }
+    ],
+    "observed_round_started_lines": 2,
     "hard_errors": [],
     "submarine": "海夜曲护航型无人机母舰",
     "path_assert_token": "",
     "save_name": "qyz-b1-haiyequ-g7",
     "path_assert_count": 0,
     "path_assert_lines": [],
-    "selected_lines": [],
+    "selected_lines": [
+      "Selected sub: Azimuth                                                                    ",
+      "Selected sub: ???????????                                                                "
+    ],
     "selected_exact": false,
     "selected_console_prefix_match": false,
-    "identity_confirmed": false,
-    "rss_start_bytes": null,
-    "rss_end_bytes": null,
-    "rss_growth_bytes": null,
-    "pass": false
+    "save_identity": {
+      "checked": true,
+      "match": true,
+      "expected_submarine": "海夜曲护航型无人机母舰",
+      "actual_submarine": "海夜曲护航型无人机母舰",
+      "save": "C:\\Users\\runneradmin\\AppData\\Local\\Daedalic Entertainment GmbH\\Barotrauma\\Multiplayer\\qyz-b1-haiyequ-g7.save",
+      "inspect_rc": 0
+    },
+    "identity_confirmed": true,
+    "rss_start_bytes": 2259492864,
+    "rss_end_bytes": 2499194880,
+    "rss_growth_bytes": 239702016,
+    "pass": true
   },
   "samples": {
     "packages": [
@@ -745,7 +1021,7 @@
     ]
   },
   "enhanced_pirates_patch": {
-    "generated_utc": "2026-12-08T20:56:42.129503+00:00",
+    "generated_utc": "2026-12-09T07:17:05.651832+00:00",
     "source_workshop_id": "3790825866",
     "target_gameversion": "1.15.34.1",
     "source_package": {
@@ -929,6 +1205,15 @@
       },
       {
         "file": "Lua/PirateAI/ShipCommandTweaks.lua",
+        "owner": "EnhancedPirates ShipCommandManager API compatibility",
+        "source_sha256": "e6c311a5733da28918701085ce8da3e6c179c68f2eb89dd67f103703e0b16111",
+        "old_member": "character",
+        "current_member": "Commander",
+        "rebound_accesses": 5,
+        "evidence": "Barotrauma 1.15.34.1 ShipCommandManager public AICharacter Commander { get; private set; }"
+      },
+      {
+        "file": "Lua/PirateAI/ShipCommandTweaks.lua",
         "owner": "QYZ combined-campaign compatibility",
         "neutralized_global_order_hooks": [
           "ShipCommandTweaks.5/AddCurrentOrder",
@@ -945,9 +1230,9 @@
     "world_source": "a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084",
     "military_support_source": "44168d85fa4854c6a8b5ef24b476bc81a0cbf924",
     "compat_source": "cc35fc0db9988c75bdc33393d0d618082121a26d",
-    "hostile_source": "e2d71a9cd3f3f47328ba9209aacac9873327b1c0",
+    "hostile_source": "90845a92341b7a9564c121a822f411052ba12e2d",
     "ep_patch_blob": "fb468f1a79b4deda37145c44c19422d5455f823c",
-    "hostile_patch_blob": "287446559a3cb3040c73646f47ee651ca6ecd490"
+    "hostile_patch_blob": "fecc2b6b754961bdd60cddb7e10cf092d12246e8"
   },
   "required_product_ids": [
     "2510534927",
@@ -960,5 +1245,5 @@
     "3732248096",
     "3790825866"
   ],
-  "pass": false
+  "pass": true
 }
