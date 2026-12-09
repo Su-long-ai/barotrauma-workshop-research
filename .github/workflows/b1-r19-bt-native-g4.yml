@@ -66,7 +66,7 @@ jobs:
           for f in sorted(x for x in bt.rglob("*") if x.is_file()):
               h.update(f.relative_to(bt).as_posix().encode()); h.update(b"\0"); h.update(f.read_bytes())
           tree=h.hexdigest()
-          expected="9e2c46a147e96ec7dc096970c28f9e41e866bad74e983c67e31e6f013637e9e1"
+          expected="b289a849b9ba2b9c0d630249bb189f33df810215a397d2567db3cadf4f6c0542"
           if tree!=expected: raise SystemExit(f"BT tree drift {tree}")
           cfg='''<?xml version="1.0" encoding="utf-8"?>
           <config language="English" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">
@@ -137,7 +137,7 @@ jobs:
             "game_version":"1.15.38.1",
             "final_composition_sha256":"c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
             "workshop_id":"2518816103",
-            "barotraumatic_tree_sha256":"9e2c46a147e96ec7dc096970c28f9e41e866bad74e983c67e31e6f013637e9e1",
+            "barotraumatic_tree_sha256":"b289a849b9ba2b9c0d630249bb189f33df810215a397d2567db3cadf4f6c0542",
             "server_started":"Server started" in text,
             "campaign_started":"Campaign started!" in text,
             "round_started":"Round started." in text,
