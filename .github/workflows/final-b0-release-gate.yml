@@ -156,13 +156,14 @@ jobs:
           ids=[e.attrib["id"] for e in parsed if e.tag.split("}")[-1]=="Workshop"]
           download_ids=ids+source_extra
           pathlib.Path("sp1_roots.txt").write_text("\n".join(dict.fromkeys(download_ids))+"\n",encoding="utf-8")
+          regular_count=sum(1 for e in parsed if e.tag.split("}")[-1]!="Vanilla")
           with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
               f.write("SP1_PROFILE="+str(profile)+"\n")
               f.write("SP1_COMPOSITION_HASH="+h+"\n")
               f.write("SP1_CANDIDATE="+candidate+"\n")
               f.write("SP1_TARGET="+target+"\n")
-              f.write("SP1_EXPECTED_PACKAGES="+str(len(list(parsed)))+"\n")
-          print(json.dumps({"target":target,"profile":str(profile),"composition_sha256":h,"enabled_packages":len(list(parsed)),"workshop_download_roots":len(download_ids),"candidate":candidate},ensure_ascii=True))
+              f.write("SP1_EXPECTED_PACKAGES="+str(regular_count)+"\n")
+          print(json.dumps({"target":target,"profile":str(profile),"composition_sha256":h,"regular_packages":regular_count,"workshop_download_roots":len(download_ids),"candidate":candidate},ensure_ascii=True))
           '@ | python -
 
       - name: Install Dedicated Server and exact Workshop dependency closure
