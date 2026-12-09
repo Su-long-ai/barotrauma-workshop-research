@@ -1,0 +1,33 @@
+{
+  "schema": "qyz.product-b1-hostile-counterbalance-runtime.v1",
+  "derivation": "imported-from-successful-actions-artifact",
+  "source_run_id": 48253110396,
+  "artifact_id": 16259448020,
+  "artifact_sha256": "c51ae40c9d0014c53b8f3fab2d6c12a15395d9148049840b822e634808082b78",
+  "product_source_commit": "2903556de5ba7c9ea2ac16755549cc23bc0aa361",
+  "current_product_main_at_import": "94d46f9661b75aeccc94d42fdd1c4ab783d786d2",
+  "profile": "projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml",
+  "composition_git_blob": "45266a9ca36769d2d92279573208d53b9de0ec4d",
+  "package_count": 38,
+  "checks": {
+    "tested_current_composition_same_git_blob": true,
+    "every_enabled_package_hashed": true,
+    "required_hostile_and_inherited_military_ids_present": true,
+    "b0_public_payload_match": true,
+    "representative_content_instantiation_pass": true,
+    "two_cycle_lifecycle_pass": true,
+    "server_started": true,
+    "identity_confirmed": true,
+    "observed_round_started_lines": 2,
+    "hard_errors_zero": true
+  },
+  "delivery_equivalence": {
+    "state": "NOT_PROVEN",
+    "blocker": "Enhanced Pirates 3790825866 was patched before runtime using the proven 1.15.34.1 API/stack compatibility transforms. This RUNTIME_PASS does not claim that the raw Workshop payload is one-click equivalent.",
+    "consequence": "CLIENT_PASS/READY/Steam sync must close or explicitly replace the raw-Workshop delivery gap."
+  },
+  "pass": true,
+  "composition_repo_sha256": "69c7ae0cc896b740dc69ac4c47d65ac03b818d0e75b45bbde72fe94675b3f1e8",
+  "runtime_profile_sha256": "92eae7db095bf6d21407c940071d65300c7165a6743364bb5623fd88db499de8",
+  "binding_note": "The tested/current composition is the same Git blob 45266a9ca36769d2d92279573208d53b9de0ec4d. GitHub Actions Windows checkout normalized line endings, so runtime_profile_sha256 differs from the canonical repository-byte composition_repo_sha256."
+}
