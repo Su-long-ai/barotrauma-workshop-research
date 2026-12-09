@@ -147,6 +147,16 @@ def parse_sub(path: pathlib.Path) -> dict | None:
             if child.tag not in {"ItemContainer", "Inventory"}:
                 continue
             entry = {"tag": child.tag, "attributes": _safe_attrs(child.attrib, drop_layout=False), "children": []}
+            contained_ids = [x.strip() for x in child.attrib.get("contained", "").split(",") if x.strip()]
+            entry["contained_targets"] = [
+                {
+                    "id": cid,
+                    "tag": by_id[cid].tag if cid in by_id else None,
+                    "identifier": by_id[cid].attrib.get("identifier") if cid in by_id else None,
+                    "attributes": _safe_attrs(by_id[cid].attrib) if cid in by_id else None,
+                }
+                for cid in contained_ids[:20]
+            ]
             for gc in list(child)[:20]:
                 entry["children"].append({
                     "tag": gc.tag,
