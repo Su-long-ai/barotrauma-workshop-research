@@ -1,6 +1,6 @@
 # 项目当前状态
 
-> 本文件是全仓库唯一的人类可读当前状态入口。更新日期：2026-12-09。B0 交付事实仍以本页与 Steam owner receipt 为准；B1 开发事实唯一认 docs/governance/PRODUCT_TARGET.json 和 PRODUCT_EXECUTION_PLAN.json。
+> 本文件是全仓库唯一的人类可读当前状态入口。更新日期：2026-12-10。B0 交付事实仍以本页与 Steam owner receipt 为准；B1 开发事实唯一认 docs/governance/PRODUCT_TARGET.json 和 PRODUCT_EXECUTION_PLAN.json。
 
 ## 一句话结论
 
@@ -26,7 +26,7 @@
 - [六条工作线、下游消费者与唯一 Steam 交付目标](docs/governance/PRODUCT_EXECUTION_PLAN.json)
 - [产品方向与 PR 机器门禁](docs/governance/PRODUCT_PROGRESS_GATE.md)
 
-后续只推进这一个 B1：先闭合选定批次，再构建一个 B1_FINAL，做精确组合 G0-G8 和 Windows 客户端验收，最后才更新原有私人合集。研究候选仍留在仓库，不自动进入合集。
+后续只推进这一个 B1：冻结当前 revision-14 B1_FINAL 组合，优先闭合 exact runtime、G8、支持绑定、合集回读与 Windows 客户端验收；新候选只作为替换比较，不自动进入合集。
 
 **探索底座历史：** [World NO_BT](docs/preplay/world-first/README.md) 是本版使用的较小世界组合，不是另一个合集。原始 5 公开/4 自制的专服与本机只读预检可追溯；11 项是当时的订阅范围（仅 9 启用）。35 与 36 项的旧大型安装包保留在历史分支，不能替代 B0。
 
