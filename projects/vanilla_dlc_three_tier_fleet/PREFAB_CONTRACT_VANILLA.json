@@ -6,7 +6,22 @@
     "artifact_sha256": "1f70713a8c8567975db4661e72291ea1445c4a4f1784509432b20061e182d4cf",
     "source": "current public Barotrauma Dedicated Server depot 1026341",
     "observed_latest_sub_serialization_marker": "1.15.35.0",
-    "note": "Role mappings are extracted from official .sub files. Saved gameversion markers are not treated as executable-version proof."
+    "note": "Role mappings are extracted from official .sub files. Saved gameversion markers are not treated as executable-version proof.",
+    "door_ladder_evidence": {
+      "actions_run": 48368156716,
+      "artifact_id": 16316825372,
+      "artifact_sha256": "eba7480c83f0b83b6ae4b95fbefabe2c1fd040934ba25e372a07831c299f70b1",
+      "observed_player_ship_counts": {
+        "doorwbuttons": 18,
+        "hatchwbuttons": 20,
+        "ladder": 23
+      },
+      "relation_contract": {
+        "vertical_door": "door item linked -> Gap(horizontal=true); path waypoint uses gap=<gap ID>",
+        "horizontal_hatch": "hatch item linked -> Gap(horizontal=false); ladder path waypoint can use both gap=<gap ID> and ladders=<ladder ID>",
+        "ladder": "waypoints along shaft use ladders=<ladder item ID>"
+      }
+    }
   },
   "prefabs": {
     "navigation": {
@@ -175,6 +190,9 @@
     },
     "wire_signal": {
       "identifier": "bluewire"
+    },
+    "ladder": {
+      "identifier": "ladder"
     }
   },
   "structures": {
@@ -187,6 +205,7 @@
   "rules": {
     "no_workshop_dependency": true,
     "generator_must_not_inline_official_ship_layout": true,
-    "exact_dlc_prefabs_pending_licensed_install": true
+    "exact_dlc_prefabs_pending_licensed_install": true,
+    "door_gap_link_must_follow_official_relation": true
   }
 }
