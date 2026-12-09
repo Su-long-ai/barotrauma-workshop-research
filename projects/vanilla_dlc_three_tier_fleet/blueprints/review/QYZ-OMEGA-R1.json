@@ -1,6 +1,6 @@
 {
   "schema": "qyz.vessel.review-blueprint.v1",
-  "status": "owner_review_pending",
+  "status": "system_design_complete_physical_design_pending",
   "vessel": {
     "id": "QYZ-OMEGA",
     "name_zh": "乾元·极",
@@ -117,5 +117,17 @@
     "no_fake_cargo_capacity",
     "no_workshop_dependency",
     "no_custom_code_required"
-  ]
+  ],
+  "physical_design": {
+    "status": "pending",
+    "absolute_dimensions": null,
+    "hull_silhouette": null,
+    "deck_heights": null,
+    "world_space_rooms": false,
+    "exact_prefab_footprints": false,
+    "turret_arc_geometry": false,
+    "docking_geometry": false,
+    "final_waypoint_geometry": false,
+    "ballast_center_of_mass_layout": false
+  }
 }
