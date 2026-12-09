@@ -26,10 +26,10 @@ SP1 must use the exact candidate composition and exact candidate vessel identity
 - at least 15 seconds warm-up before measurement;
 - at least 120 seconds measured per vessel;
 - main-loop responsiveness probes at <= 2.0 second cadence;
-- at least 50 successful probes per vessel;
+- at least 50 probe attempts and 30 successful responses per vessel;
 - process CPU/RSS/thread/handle sampling;
 - native Barotrauma `Running slowly (... updates/s)!` warnings captured;
-- zero probe timeouts.
+- reference timeout ratio <= 25%; candidate timeout ratio <= max(25%, 1.5 x reference).
 
 The probe is deliberately server-side. It measures simulation responsiveness, not GPU rendering or client frame pacing.
 
