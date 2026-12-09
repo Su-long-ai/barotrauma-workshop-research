@@ -99,10 +99,34 @@ class ProductProgressGateTests(unittest.TestCase):
             "Workstream: fleet-military\n"
             "Next-Consumer: B1 final composition and exact client acceptance\n"
             "Outcome: Composed and validated the military candidate batch\n"
+            "Merge-Intent: MERGE\n"
         )
         self.assertEqual(validate_pr_contract(body, [("military-core","SELECTED","COMPOSED")], [], plan), [])
         bad = body.replace("Product-Impact: military-core", "Product-Impact: NONE")
         self.assertTrue(validate_pr_contract(bad, [("military-core","SELECTED","COMPOSED")], [], plan))
+
+    def test_draft_hold_is_not_blocked_by_maintenance_budget(self):
+        plan = self.execution_plan()
+        body = (
+            "Product-Impact: NONE\n"
+            "Workstream: fleet-military\n"
+            "Next-Consumer: Split exact receipts into narrow product PRs for B1\n"
+            "Outcome: Continue research without merging the long-lived branch\n"
+            "Merge-Intent: HOLD\n"
+        )
+        self.assertEqual(validate_pr_contract(body, [], [], plan, is_draft=True), [])
+
+    def test_hold_requires_draft_and_merge_requires_non_draft(self):
+        plan = self.execution_plan()
+        hold = (
+            "Product-Impact: NONE\nWorkstream: fleet-military\n"
+            "Next-Consumer: Split exact receipts into narrow product PRs for B1\n"
+            "Outcome: Continue research without merging the long-lived branch\n"
+            "Merge-Intent: HOLD\n"
+        )
+        self.assertTrue(validate_pr_contract(hold, [], [], plan, is_draft=False))
+        merge = hold.replace("Merge-Intent: HOLD", "Merge-Intent: MERGE")
+        self.assertTrue(validate_pr_contract(merge, [], [], plan, is_draft=True))
 
     def test_composed_stage_requires_composition_changed_in_same_pr(self):
         base = {"batches":[]}
