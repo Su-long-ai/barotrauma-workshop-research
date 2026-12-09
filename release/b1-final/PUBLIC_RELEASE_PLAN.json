@@ -117,13 +117,13 @@
       "evidence": []
     },
     "owner_double_readback": {
-      "status": "PENDING",
-      "evidence": null
+      "status": "PASS_TWICE",
+      "evidence": "release/b1-final/PREGRAPHICAL_COLLECTION_SYNC_PUBLIC.json"
     }
   },
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision-13 B1_FINAL has exact direct-delivery runtime PASS; owner graphical client acceptance, exact final G8, and post-update owner double-readback remain pending."
+    "reason": "Revision-13 B1_FINAL has exact direct-delivery runtime PASS and the existing Private collection is already synchronized/read back twice; only exact final machine G8 and owner graphical client acceptance remain before READY."
   }
 }
