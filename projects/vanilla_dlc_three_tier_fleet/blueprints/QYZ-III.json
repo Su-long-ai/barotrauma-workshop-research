@@ -1,0 +1,490 @@
+{
+  "schema": "qyz.vessel.blueprint.v1",
+  "vessel": {
+    "id": "QYZ-III",
+    "name": "乾元 III",
+    "tier": 3,
+    "class": "Attack",
+    "crew": {
+      "min": 6,
+      "max": 12
+    },
+    "intent": "dominant_but_failable_late_campaign_flagship"
+  },
+  "coordinate_model": {
+    "kind": "logical_grid",
+    "columns": 20,
+    "rows": 7,
+    "note": "Flagship grid. SP1 is mandatory regardless of numerical entity thresholds."
+  },
+  "rooms": [
+    {
+      "id": "fore_sensor",
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "sensor_weapon"
+    },
+    {
+      "id": "forward_bridge",
+      "x": 3,
+      "y": 0,
+      "w": 4,
+      "h": 1,
+      "role": "navigation_command"
+    },
+    {
+      "id": "combat_center",
+      "x": 7,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "combat_control"
+    },
+    {
+      "id": "main_bridge",
+      "x": 10,
+      "y": 0,
+      "w": 4,
+      "h": 1,
+      "role": "navigation_command"
+    },
+    {
+      "id": "medical_triage",
+      "x": 14,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "medical"
+    },
+    {
+      "id": "aft_airlock",
+      "x": 17,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "airlock"
+    },
+    {
+      "id": "fore_armory",
+      "x": 0,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "armory"
+    },
+    {
+      "id": "fabrication_a",
+      "x": 3,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "fabrication"
+    },
+    {
+      "id": "cargo_upper",
+      "x": 6,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "cargo"
+    },
+    {
+      "id": "research_medical",
+      "x": 9,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "medical"
+    },
+    {
+      "id": "engineering_control",
+      "x": 12,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "power_distribution"
+    },
+    {
+      "id": "reactor_a",
+      "x": 15,
+      "y": 1,
+      "w": 2,
+      "h": 1,
+      "role": "power_generation"
+    },
+    {
+      "id": "reactor_support",
+      "x": 17,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "power_support"
+    },
+    {
+      "id": "fore_airlock",
+      "x": 0,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "airlock"
+    },
+    {
+      "id": "crew_a",
+      "x": 2,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "crew_supply"
+    },
+    {
+      "id": "cargo_main_a",
+      "x": 5,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "cargo"
+    },
+    {
+      "id": "cargo_main_b",
+      "x": 8,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "cargo"
+    },
+    {
+      "id": "battery_a",
+      "x": 11,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "battery"
+    },
+    {
+      "id": "engine_control_a",
+      "x": 14,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "propulsion_control"
+    },
+    {
+      "id": "aft_weapon_upper",
+      "x": 17,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "damage_control_fore",
+      "x": 0,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "damage_control"
+    },
+    {
+      "id": "weapon_fore",
+      "x": 3,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "service_center_a",
+      "x": 6,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "service"
+    },
+    {
+      "id": "battery_b",
+      "x": 9,
+      "y": 3,
+      "w": 2,
+      "h": 1,
+      "role": "battery"
+    },
+    {
+      "id": "service_center_b",
+      "x": 11,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "service"
+    },
+    {
+      "id": "weapon_aft",
+      "x": 14,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "aft_damage",
+      "x": 17,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "damage_control"
+    },
+    {
+      "id": "ballast_fore_a",
+      "x": 0,
+      "y": 4,
+      "w": 3,
+      "h": 1,
+      "role": "ballast"
+    },
+    {
+      "id": "ballast_fore_b",
+      "x": 3,
+      "y": 4,
+      "w": 3,
+      "h": 1,
+      "role": "ballast"
+    },
+    {
+      "id": "weapon_lower_fore",
+      "x": 6,
+      "y": 4,
+      "w": 3,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "central_airlock",
+      "x": 9,
+      "y": 4,
+      "w": 2,
+      "h": 1,
+      "role": "airlock"
+    },
+    {
+      "id": "weapon_lower_aft",
+      "x": 11,
+      "y": 4,
+      "w": 3,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "ballast_aft_a",
+      "x": 14,
+      "y": 4,
+      "w": 3,
+      "h": 1,
+      "role": "ballast"
+    },
+    {
+      "id": "ballast_aft_b",
+      "x": 17,
+      "y": 4,
+      "w": 3,
+      "h": 1,
+      "role": "ballast"
+    },
+    {
+      "id": "keel_engineering_fore",
+      "x": 0,
+      "y": 5,
+      "w": 3,
+      "h": 1,
+      "role": "engineering"
+    },
+    {
+      "id": "keel_ballast_fore",
+      "x": 3,
+      "y": 5,
+      "w": 3,
+      "h": 1,
+      "role": "ballast"
+    },
+    {
+      "id": "keel_armory",
+      "x": 6,
+      "y": 5,
+      "w": 3,
+      "h": 1,
+      "role": "armory"
+    },
+    {
+      "id": "keel_center",
+      "x": 9,
+      "y": 5,
+      "w": 3,
+      "h": 1,
+      "role": "service"
+    },
+    {
+      "id": "keel_ballast_aft",
+      "x": 12,
+      "y": 5,
+      "w": 3,
+      "h": 1,
+      "role": "ballast"
+    },
+    {
+      "id": "keel_engineering_aft",
+      "x": 15,
+      "y": 5,
+      "w": 3,
+      "h": 1,
+      "role": "engineering"
+    },
+    {
+      "id": "drone_dock",
+      "x": 18,
+      "y": 5,
+      "w": 2,
+      "h": 1,
+      "role": "drone_dock"
+    },
+    {
+      "id": "keel_access_fore",
+      "x": 0,
+      "y": 6,
+      "w": 3,
+      "h": 1,
+      "role": "airlock"
+    },
+    {
+      "id": "reserve_cargo",
+      "x": 3,
+      "y": 6,
+      "w": 3,
+      "h": 1,
+      "role": "cargo"
+    },
+    {
+      "id": "reserve_power",
+      "x": 6,
+      "y": 6,
+      "w": 3,
+      "h": 1,
+      "role": "battery"
+    },
+    {
+      "id": "deep_service",
+      "x": 9,
+      "y": 6,
+      "w": 3,
+      "h": 1,
+      "role": "service"
+    },
+    {
+      "id": "reserve_armory",
+      "x": 12,
+      "y": 6,
+      "w": 3,
+      "h": 1,
+      "role": "armory"
+    },
+    {
+      "id": "keel_access_aft",
+      "x": 15,
+      "y": 6,
+      "w": 3,
+      "h": 1,
+      "role": "airlock"
+    },
+    {
+      "id": "drone_support",
+      "x": 18,
+      "y": 6,
+      "w": 2,
+      "h": 1,
+      "role": "drone_support"
+    }
+  ],
+  "access": {
+    "horizontal_policy": "all_same_deck_touching_rooms_get_door",
+    "vertical_policy": "minimum_3_redundant_shafts_per_deck_transition",
+    "design_note": "Main personnel movement uses three separated shafts; service/ballast access is isolated enough to prevent flooding from becoming a ship-wide open column."
+  },
+  "buses": {
+    "LIFE": [
+      "forward_bridge",
+      "combat_center",
+      "main_bridge",
+      "medical_triage",
+      "research_medical",
+      "fore_airlock",
+      "aft_airlock",
+      "central_airlock"
+    ],
+    "PROP": [
+      "engine_control_a",
+      "keel_engineering_fore",
+      "keel_engineering_aft",
+      "ballast_fore_a",
+      "ballast_fore_b",
+      "ballast_aft_a",
+      "ballast_aft_b"
+    ],
+    "WEAPON": [
+      "fore_armory",
+      "aft_weapon_upper",
+      "weapon_fore",
+      "weapon_aft",
+      "weapon_lower_fore",
+      "weapon_lower_aft",
+      "keel_armory",
+      "reserve_armory"
+    ],
+    "SERVICE": [
+      "fabrication_a",
+      "cargo_upper",
+      "cargo_main_a",
+      "cargo_main_b",
+      "reserve_cargo",
+      "crew_a"
+    ]
+  },
+  "systems": {
+    "reactor_target": 1,
+    "battery_bank_target": 8,
+    "supercapacitor_target": 7,
+    "engine_target": 4,
+    "ballast_pump_target": 7,
+    "local_sump_pump_target": 12,
+    "docking_ports": 3,
+    "airlocks": 4,
+    "weapon_stations_target": 12,
+    "fabricator": 2,
+    "deconstructor": 2,
+    "medical_fabricator": 2,
+    "drone_slots_target": 1
+  },
+  "weapon_plan": {
+    "conventional_stations": 8,
+    "heavy_or_dlc_stations": 4,
+    "note": "Common weapons form the continuous defense ring; 4 high-end stations are for large/late-game targets. No single rare-ammo system is mission-critical."
+  },
+  "drone_policy": {
+    "target": 1,
+    "ship_without_drone_must_remain_fully_functional": true,
+    "keep_only_if_docking_ai_and_sp1_pass": true
+  },
+  "failure_isolation": {
+    "bridge_and_reactor_same_compartment": false,
+    "medical_and_reactor_same_compartment": false,
+    "all_ballast_single_compartment": false,
+    "weapon_bus_can_blackout_life_bus": false,
+    "vertical_route_single_point_failure": false,
+    "secondary_command_survives_main_bridge_loss": true
+  },
+  "initial_gate_targets": {
+    "items_max": 2600,
+    "logic_items_max": 420,
+    "hulls_min": 40,
+    "hulls_max": 60,
+    "sp1_expected": true
+  }
+}
