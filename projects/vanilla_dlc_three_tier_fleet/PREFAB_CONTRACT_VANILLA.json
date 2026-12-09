@@ -43,6 +43,11 @@
           "OnInsertedEffectsApplied=True"
         ]
       }
+    },
+    "oxygen_distribution_evidence": {
+      "actions_run": 48369444371,
+      "observation": "Official oxygenerator root Item uses linked=<vent item IDs>; Azimuth sample links one oxygenerator to multiple vent/loosevent Item entities.",
+      "rule": "QYZ oxygen generators must explicitly link to distributed vent items; a powered generator without linked vents is not accepted as a complete life-support system."
     }
   },
   "prefabs": {
@@ -224,6 +229,9 @@
     },
     "coilgun_ammo_box": {
       "identifier": "coilgunammobox"
+    },
+    "vent": {
+      "identifier": "vent"
     }
   },
   "structures": {
