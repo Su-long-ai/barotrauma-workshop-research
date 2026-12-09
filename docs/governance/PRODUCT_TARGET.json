@@ -2,7 +2,7 @@
   "schema": "qyz.product-target.v1",
   "target_release": "B1-candidate",
   "baseline_release": "B0",
-  "objective": "Build one Chinese-first, large and comprehensive collection aligned to the latest supported game version. Candidate discovery is unrestricted, but the shipped product is curated for high coverage per mod, low maintenance and replacement-first evolution instead of mod-count growth.",
+  "objective": "Build one Chinese-first, large and comprehensive collection aligned to the latest supported game version. Candidate discovery is unrestricted; shipping is replacement-first and low-churn by default, while genuinely high-value large mods may exceed the current soft package budget through an explicit curation exception.",
   "stage_order": [
     "SELECTED",
     "COMPOSED",
@@ -183,6 +183,9 @@
       ],
       "client_evidence": [],
       "g8_evidence": []
+    },
+    "curation_exception": {
+      "status": "NONE"
     }
   },
   "game_version": "1.15.34.1"
