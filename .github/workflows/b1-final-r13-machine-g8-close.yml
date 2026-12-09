@@ -1,0 +1,53 @@
+name: B1 FINAL revision-13 machine G8 close
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: b1-final-r13-machine-g8-close
+  cancel-in-progress: false
+
+jobs:
+  close-machine-g8:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Aggregate exact revision-13 machine G8
+        run: |
+          python scripts/aggregate_b1_final_r13_g8.py
+
+      - name: Promote exact G8 registry evidence only
+        run: |
+          python scripts/promote_registry_b1_final_r13_g8.py
+          python scripts/validate_global_mod_registry.py
+
+      - name: Persist exact machine G8 closure
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add             projects/product_candidate/runtime/b1_final_r13_g8_v1/RESULT.json             docs/governance/GLOBAL_MOD_REGISTRY.csv
+          if git diff --cached --quiet; then
+            echo "No G8 closure delta to persist."
+            exit 0
+          fi
+          git commit -m "[G8][B1_FINAL] close revision-13 exact machine acceptance"
+          if git push origin HEAD:integration/b1-final-g8-r13-2026-12-09; then
+            exit 0
+          fi
+          git restore --worktree --staged .
+          git clean -ffd
+          git fetch origin integration/b1-final-g8-r13-2026-12-09
+          git rebase origin/integration/b1-final-g8-r13-2026-12-09
+          git push origin HEAD:integration/b1-final-g8-r13-2026-12-09
