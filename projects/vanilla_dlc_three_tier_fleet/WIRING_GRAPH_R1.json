@@ -449,7 +449,6 @@
         "singularity_reactor": {
           "output": "SINGULARITY-SOURCE",
           "exact_ports_pending": false,
-          "max_power_output": 10000,
           "connections": [
             "power_out",
             "shutdown",
@@ -482,7 +481,9 @@
               ],
               "official_reference": "Knuckleduster: two stabilizers fed from one relaycomponent power_out"
             }
-          }
+          },
+          "max_power_output_archive_1_15_34_1": 10000,
+          "max_power_output_current_public": "READ_AT_RELEASE_GATE"
         }
       },
       "source_edges": [
@@ -744,14 +745,16 @@
           "dedicated_supercap": true
         },
         "cuttinglaserturret": {
-          "power_consumption": 600,
           "connections": [
             "power_in",
             "position_in",
             "trigger_in",
             "set_auto_operate",
             "toggle_auto_operate"
-          ]
+          ],
+          "power_consumption_archive_1_15_34_1": 600,
+          "power_consumption_current_public": "READ_AT_RELEASE_GATE",
+          "known_drift": "v1.29.3.1 changelog says Sarissa Cutting Laser uses less power"
         },
         "swarmlauncher": {
           "power_consumption": 5000,
