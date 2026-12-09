@@ -109,12 +109,15 @@
       ]
     },
     "exact_final_server_performance": {
-      "status": "PENDING",
+      "status": "BLOCKED",
       "required": true,
       "gate": "SP1",
       "candidate": "海夜曲护航型无人机母舰",
       "reference": "Bastion F 1.06",
-      "evidence": []
+      "evidence": [
+        "projects/product_candidate/runtime/b1_final_sp1_haiyequ_v1/RESULT.json"
+      ],
+      "blocker": "Haiyequ exact-final SP1 latency/stall regression"
     },
     "exact_final_windows_client": {
       "status": "PENDING",
@@ -134,6 +137,6 @@
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision-13 exact runtime, machine G8, collection synchronization and double owner readback are closed; SP1 exact-final heavy-vessel dedicated-server performance and owner Windows graphical client acceptance remain READY blockers."
+    "reason": "Revision-13 exact runtime, machine G8, collection synchronization and double owner readback are closed; current Haiyequ B1_FINAL is SP1-BLOCKED and owner Windows graphical client acceptance remains pending. A performance-safe fleet replacement is being qualified before READY."
   }
 }
