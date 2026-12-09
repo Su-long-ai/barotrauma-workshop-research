@@ -138,6 +138,30 @@ def parse_sub(path: pathlib.Path) -> dict | None:
                 ]
                 build_samples[tag].append(sample)
 
+    loader_inventory_samples = []
+    for item in root.findall("Item"):
+        if item.attrib.get("identifier") not in {"coilgunloader", "chaingunloader", "pulselaserloader", "railgunloadersmall"}:
+            continue
+        nested = []
+        for child in item:
+            if child.tag not in {"ItemContainer", "Inventory"}:
+                continue
+            entry = {"tag": child.tag, "attributes": _safe_attrs(child.attrib, drop_layout=False), "children": []}
+            for gc in list(child)[:20]:
+                entry["children"].append({
+                    "tag": gc.tag,
+                    "identifier": gc.attrib.get("identifier"),
+                    "attributes": _safe_attrs(gc.attrib, drop_layout=False),
+                })
+            nested.append(entry)
+        loader_inventory_samples.append({
+            "identifier": item.attrib.get("identifier"),
+            "id": item.attrib.get("ID"),
+            "nested": nested,
+        })
+        if len(loader_inventory_samples) >= 8:
+            break
+
     waypoint_link_samples = []
     for wp in root.findall("WayPoint"):
         if wp.attrib.get("gap") or wp.attrib.get("ladders"):
@@ -188,6 +212,7 @@ def parse_sub(path: pathlib.Path) -> dict | None:
         },
         "build_serialization_samples": dict(build_samples),
         "waypoint_link_samples": waypoint_link_samples,
+        "loader_inventory_samples": loader_inventory_samples,
     }
 
 
