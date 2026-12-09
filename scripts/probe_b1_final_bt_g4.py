@@ -198,9 +198,10 @@ def main():
         if not tw.get("pass"): raise RuntimeError("travel witness missing")
         rec["travel_witness"]=tw
 
+        mark_init=sv.mark()
         send_bt_init(sv)
-        if not sv.wait_for_new(r"\[QYZ BT\] init ok",20,sv.mark()-0 if False else 0):
-            pass
+        if not sv.wait_for_new(r"\[QYZ BT\] init ok",20,mark_init):
+            raise RuntimeError("native BT Lua init receipt missing")
         send_bt_state(sv,"t0",1)
         progress_receipts=[]
         scoped_receipts=[]
