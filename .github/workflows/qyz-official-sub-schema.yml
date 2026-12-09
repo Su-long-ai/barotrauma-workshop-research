@@ -1,13 +1,7 @@
 name: qyz-official-sub-schema
 
 on:
-  push:
-    branches:
-      - feature/vanilla-dlc-three-tier-fleet
-    paths:
-      - "scripts/inspect_official_sub_schema.py"
-      - ".github/workflows/qyz-official-sub-schema.yml"
-      - "projects/vanilla_dlc_three_tier_fleet/**"
+  # Manual-only while an owner design review is pending.
   workflow_dispatch:
 
 permissions:
