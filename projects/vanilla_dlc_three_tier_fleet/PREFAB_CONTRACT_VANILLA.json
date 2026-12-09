@@ -53,6 +53,20 @@
       "runtime_run": 48370239053,
       "warning": "No hidden containers caused the game to auto-convert a vent to a loose vent.",
       "official_reference": "Current official boats use loosevent, and oxygen generators may link to loosevent alongside vent."
+    },
+    "storage_evidence": {
+      "actions_run": 48370395354,
+      "artifact_id": 16316916935,
+      "artifact_sha256": "2fcd19a715203844e9af0ca31535a73e329ff2dce7579cc81c1ecce3c7ac5e9e",
+      "player_ship_frequency": {
+        "divingsuitlocker": 20,
+        "mediumsteelcabinet": 19,
+        "oxygentankshelf2": 18,
+        "suppliescabinet": 18,
+        "medcabinet": 17,
+        "coilgunammoshelf": 17
+      },
+      "note": "Powered suit lockers and oxygen-tank shelves expose power_in on current official player submarines."
     }
   },
   "prefabs": {
@@ -240,6 +254,27 @@
     },
     "loose_vent": {
       "identifier": "loosevent"
+    },
+    "diving_suit_locker": {
+      "identifier": "divingsuitlocker",
+      "connections": {
+        "power": "power_in"
+      }
+    },
+    "oxygen_tank_shelf": {
+      "identifier": "oxygentankshelf2",
+      "connections": {
+        "power": "power_in"
+      }
+    },
+    "supplies_cabinet": {
+      "identifier": "suppliescabinet"
+    },
+    "medical_cabinet": {
+      "identifier": "medcabinet"
+    },
+    "medium_steel_cabinet": {
+      "identifier": "mediumsteelcabinet"
     }
   },
   "structures": {
