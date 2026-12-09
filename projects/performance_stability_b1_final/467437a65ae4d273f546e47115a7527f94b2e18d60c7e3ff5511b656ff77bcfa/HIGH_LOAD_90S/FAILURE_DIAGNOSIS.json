@@ -1,0 +1,30 @@
+{
+  "schema": "qyz.performance.b1-final-probe-failure-diagnosis.v1",
+  "composition_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+  "source_run_id": 48252857947,
+  "source_head_sha": "c6591a58b16b003fc19e9afad52350b734a8feae",
+  "source_artifact_id": 16259799409,
+  "source_artifact_digest": "sha256:166d6ce509b8746a9d95f6dd6e88010b6b9e7a861e305ec9c5cbb1d70f110e67",
+  "component": "HIGH_LOAD_90S",
+  "product_failure": false,
+  "observed": {
+    "probe_error": "RuntimeError('round did not start')",
+    "hard_errors": [],
+    "samples": 0,
+    "transcript_round_started": true,
+    "transcript_round_started_timestamp": "2026-12-09T07:48:41Z",
+    "submarine": "Bastion F 1.06",
+    "spawned_crawlers_requested": 30
+  },
+  "root_cause": {
+    "kind": "HARNESS_REGEX_DOUBLE_ESCAPE",
+    "bad_pattern": "r\"Round started\\\\.\"",
+    "correct_pattern": "r\"Round started\\.\"",
+    "related_bad_patterns": [
+      "r\"Round ended\\\\.\"",
+      "r\"error CS\\\\d{4}\""
+    ],
+    "explanation": "In a Python raw regex, the doubled backslash requires a literal backslash before the next token. The server transcript contains a real 'Round started.' line, so the old probe could never satisfy its start predicate."
+  },
+  "action": "Fix raw-regex escaping, keep the exact-hash 8-cycle PASS, rerun only failed/missing components, then continue long-residency and protocol gates."
+}
