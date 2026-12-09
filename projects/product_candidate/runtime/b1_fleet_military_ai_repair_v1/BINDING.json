@@ -1,0 +1,35 @@
+{
+  "schema": "qyz.product-runtime-binding.v1",
+  "scope": "B1 fleet-military three-ship crew AI repair behavior",
+  "composition_inputs": [
+    "projects/product_candidate/B1_MILITARY_CORE_V1.xml",
+    "projects/product_candidate/B1_FLEET_EXPANSION_HAIYEQU_V1.xml"
+  ],
+  "profile": "projects/fleet_military_2026-12-08/profiles/QYZ_FLEET_AI_REPAIR_B1_THREE_SHIP_V1.xml",
+  "evidence_commit": "6ca3cfab",
+  "actions_run": 48252599068,
+  "ships": [
+    {
+      "name": "[LRSS] D-15歼星舰",
+      "workshop_id": "3116931023",
+      "pass": true,
+      "condition_growth": 65
+    },
+    {
+      "name": "Bastion F 1.06",
+      "workshop_id": "3850067179",
+      "pass": true,
+      "condition_growth": 64.9803466796875
+    },
+    {
+      "name": "海夜曲护航型无人机母舰",
+      "workshop_id": "3330701878",
+      "pass": true,
+      "condition_growth": 65
+    }
+  ],
+  "overall_behavior_pass": true,
+  "workflow_conclusion": "failure",
+  "workflow_failure_boundary": "After all three behavior probes and aggregate RESULT.json were written, printing the Unicode aggregate to a cp1252 console raised UnicodeEncodeError. The following enforce step read RESULT.json and succeeded. Future stdout was made ASCII-safe in workbench commit f1d54bd57441a9b69b98e7143b9ab71ae504f860; no behavioral rerun is needed for this receipt.",
+  "pass": true
+}
