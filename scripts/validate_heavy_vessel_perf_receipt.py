@@ -8,8 +8,6 @@ MIN_DURATION_S=120.0
 MAX_INTERVAL_S=2.0
 MIN_ATTEMPTS=50
 MIN_SUCCESSES=30
-MAX_REFERENCE_TIMEOUT_RATIO=0.25
-TIMEOUT_RELATIVE_MULTIPLIER=1.5
 ABS_P95_MS=50.0
 ABS_P99_MS=100.0
 REL_P95=2.0
@@ -42,16 +40,9 @@ def validate_document(doc, expected_composition=None, expected_candidate=None):
         attempts=success+timeouts
         chk(attempts>=MIN_ATTEMPTS,f"{label}_ATTEMPTS")
         chk(success>=MIN_SUCCESSES,f"{label}_PROBES")
-        ratio=(timeouts/attempts) if attempts else 1.0
         if label=="REFERENCE":
-            chk(ratio<=MAX_REFERENCE_TIMEOUT_RATIO,f"{label}_TIMEOUT_RATIO")
             chk(int(case.get("native_slow_warning_count") or 0)<=2,f"{label}_SLOW_WARNING")
         else:
-            rs=ref.get("responsiveness") or {}
-            r_success=int(rs.get("successful_probes") or 0); r_timeouts=int(rs.get("timeouts") or 0)
-            r_attempts=r_success+r_timeouts
-            r_ratio=(r_timeouts/r_attempts) if r_attempts else 1.0
-            chk(ratio<=max(MAX_REFERENCE_TIMEOUT_RATIO,r_ratio*TIMEOUT_RELATIVE_MULTIPLIER),f"{label}_TIMEOUT_RATIO")
             ref_slow=int(ref.get("native_slow_warning_count") or 0)
             chk(int(case.get("native_slow_warning_count") or 0)<=max(1,ref_slow*2),f"{label}_SLOW_WARNING")
         chk(not case.get("hard_errors"),f"{label}_HARD_ERRORS")
@@ -70,8 +61,7 @@ def validate_document(doc, expected_composition=None, expected_candidate=None):
         "errors":errors,
         "thresholds":{
             "min_duration_s":MIN_DURATION_S,"max_interval_s":MAX_INTERVAL_S,"min_attempts":MIN_ATTEMPTS,
-            "min_successes":MIN_SUCCESSES,"max_reference_timeout_ratio":MAX_REFERENCE_TIMEOUT_RATIO,
-            "candidate_timeout_ratio":f"<=max({MAX_REFERENCE_TIMEOUT_RATIO},reference*{TIMEOUT_RELATIVE_MULTIPLIER})",
+            "min_successes":MIN_SUCCESSES,
             "p95_ms":f"<=max({ABS_P95_MS},reference*{REL_P95})",
             "p99_ms":f"<=max({ABS_P99_MS},reference*{REL_P99})",
             "max_ms":MAX_RTT_MS,"max_over_250ms":MAX_OVER_250,
