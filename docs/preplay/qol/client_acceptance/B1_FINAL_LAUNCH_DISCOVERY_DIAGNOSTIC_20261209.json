@@ -1,0 +1,27 @@
+{
+  "schema": "qyz.b1-final-launch-discovery-diagnostic.v1",
+  "observed_local_time": "2026-12-09T19:41:54+08:00",
+  "game_version": "1.15.34.1",
+  "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "prelaunch_activation": {
+    "regular_package_count": 46,
+    "exact_token_order": true
+  },
+  "postlaunch_observation": {
+    "regular_package_count": 15,
+    "barotrauma_running": true,
+    "debug_log": "D:\\steam\\steamapps\\common\\Barotrauma\\ConsoleLogs\\DebugConsoleLog_Client_12092026_1937.txt",
+    "current_config": "D:\\steam\\steamapps\\common\\Barotrauma\\config_player.xml"
+  },
+  "root_cause": {
+    "local_supports": "transaction support packages were staged one directory below a grouping directory, outside the discovery shape retained by the client mod manager",
+    "workshop_additions": "activation preferred an external steamcmd cache path over Barotrauma-managed WorkshopMods/Installed or Steam workshop paths",
+    "ordering_direction": "not reversed globally; patch-above-root remains intentional where patch/override priority requires it"
+  },
+  "remediation": {
+    "local_supports": "stage every transaction support package as a direct child of LocalMods",
+    "workshop_additions": "prefer Barotrauma-managed Installed path, then Steam workshop path; external cache only as last-resort payload source",
+    "mutation_boundary": "do not mutate the live config while Barotrauma or DedicatedServer is running"
+  },
+  "client_gate": "INVALIDATED_PENDING_DISCOVERY_SAFE_REACTIVATION"
+}
