@@ -16,12 +16,17 @@ def reader():
 threading.Thread(target=reader,daemon=True).start()
 def snap():
     with lock:return "".join(buf)
+def clean_pty(s):
+    # Full product stacks use cursor-addressing/SGR while loading. Match semantic
+    # receipts on a cleaned view so ANSI sequences cannot split "Server started"
+    # or "Round started." and create a false runtime failure.
+    return re.sub(r"\x1b\[[0-9;?]*[A-Za-z]", "", s).replace("\r", "")
 def wait_for(rx,timeout=60,start=0):
     end=time.time()+timeout;r=re.compile(rx,re.I)
     while time.time()<end and p.isalive():
-        if r.search(snap()[start:]):return True
+        if r.search(clean_pty(snap()[start:])):return True
         time.sleep(.2)
-    return bool(r.search(snap()[start:]))
+    return bool(r.search(clean_pty(snap()[start:])))
 def send(s,delay=1.0):
     with lock:buf.append("\n>>> "+s+"\n")
     p.write(s+"\r\n");time.sleep(delay)
