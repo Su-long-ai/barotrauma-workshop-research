@@ -1,6 +1,6 @@
 # QYZ I / II / III 三舰统一设计验收包 R1
 
-状态：**DESIGN_COMPLETE / OWNER_REVIEW_READY / NO_NEW_RUNTIME_TESTS**
+状态：**SYSTEM_DESIGN_COMPLETE / PHYSICAL_DESIGN_PENDING / NO_NEW_RUNTIME_TESTS**
 
 本文件用于最终 owner 验收前汇总三舰当前设计。历史 QYZ-I runtime PASS 属于旧版，不代表当前设计已测试。
 
@@ -107,7 +107,7 @@
 7. 情报/状态感知逐级增强；
 8. 仍保持同一套操作习惯。
 
-## 设计闭合状态
+## 系统设计闭合状态
 
 本轮功能设计已闭合：
 
@@ -139,3 +139,22 @@ Owner 通过后才会：
 - 实装 QYZ-I R2.2；
 - 运行任何新的 build / Dedicated Server / G5 / G6 / G7 / ClientGate；
 - 再从成熟 QYZ-I 模块派生 QYZ-II / III。
+
+
+## 物理设计尚未闭合
+
+当前完成的是系统架构、逻辑舱室拓扑、容量、冗余和故障目标；**尚不能称为最终工程设计**。
+
+在提交 owner 最终验收前，必须继续锁定：
+- 船体绝对长度/高度与外轮廓；
+- 每层 deck 高度；
+- 每个舱室的实际 world-space rect；
+- 主通道/梯井/门/舱口的实际净宽；
+- ULD、柜体、反应堆、电池、氧机、发动机的真实 prefab 尺寸与摆位；
+- 炮塔硬点坐标、射界与互相遮挡；
+- Dock / EVA / 附属艇的实际几何；
+- Hull / Gap / Waypoint 的最终坐标；
+- 重心、压载面积与推进布局；
+- 视觉比例和外形。
+
+上述锁定后，状态才能升级为 `PHYSICAL_DESIGN_COMPLETE_OWNER_REVIEW_READY`。
