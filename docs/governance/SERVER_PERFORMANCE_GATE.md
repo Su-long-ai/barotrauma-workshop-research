@@ -1,0 +1,63 @@
+# Server Performance Gate (SP1)
+
+SP1 is a dedicated-server simulation-performance gate. It is separate from G7 lifecycle stability and from Windows graphical-client acceptance.
+
+A candidate can be stable (G7 PASS) while still producing unacceptable main-loop latency. SP1 exists to fail closed on that case.
+
+## Automatic heavy-vessel trigger
+
+A vessel is SP1-required when any of these static conditions is true:
+
+- Item count >= 3000
+- Wire count >= 1500
+- signal / logic component count >= 500
+- explicitly designated flagship / super-heavy / carrier where the expected gameplay load is materially above the normal fleet baseline
+
+Run `scripts/classify_heavy_vessel_perf.py <submarine.sub>` to produce the static classification.
+
+## Minimum runtime evidence
+
+SP1 must use the exact candidate composition and exact candidate vessel identity. A valid receipt requires:
+
+- fresh DedicatedServer process for the reference vessel;
+- fresh DedicatedServer process for the candidate vessel;
+- same runner, same exact composition, same game version and same probe implementation;
+- real campaign round start;
+- at least 15 seconds warm-up before measurement;
+- at least 120 seconds measured per vessel;
+- main-loop responsiveness probes at <= 0.5 second cadence;
+- at least 180 successful probes per vessel;
+- process CPU/RSS/thread/handle sampling;
+- native Barotrauma `Running slowly (... updates/s)!` warnings captured;
+- zero probe timeouts.
+
+The probe is deliberately server-side. It measures simulation responsiveness, not GPU rendering or client frame pacing.
+
+## Initial fail-closed thresholds
+
+The candidate passes only when all are true:
+
+- native slow-warning count = 0;
+- p95 console main-loop RTT <= max(50 ms, 2.0 x reference p95);
+- p99 console main-loop RTT <= max(100 ms, 2.5 x reference p99);
+- maximum RTT <= 500 ms;
+- RTT samples >250 ms <= 1;
+- no material server/load/compile/runtime error;
+- exact vessel identity is confirmed for both reference and candidate.
+
+These are release-safety thresholds, not a claim that a 50 ms server stall is visually acceptable on a client. Windows ClientPerf remains independent and can be stricter.
+
+## Promotion rule
+
+For an SP1-required vessel:
+
+- `PENDING`, `STALE`, `BLOCKED` and `NOT_PROVEN` are promotion blockers.
+- Only `PASS_EXACT` or `PASS_PROFILE` can satisfy SP1.
+- Missing SP1 evidence cannot be substituted by G7 lifecycle, memory soak, protocol-client load, G6 transition or graphical-client acceptance.
+- Exact final compositions containing an SP1-required default vessel cannot become READY until the exact-final SP1 gate passes.
+
+Machine tools:
+
+- `scripts/classify_heavy_vessel_perf.py`
+- `scripts/probe_heavy_vessel_server_perf.py`
+- `scripts/validate_heavy_vessel_perf_receipt.py`
