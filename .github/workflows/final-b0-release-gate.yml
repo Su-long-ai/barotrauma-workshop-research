@@ -284,6 +284,24 @@ jobs:
           if(-not(Test-Path "$env:RUNNER_TEMP\sp1\RESULT.json")){throw "SP1 receipt missing"}
           python scripts/validate_heavy_vessel_perf_receipt.py "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SP1_COMPOSITION_HASH" --candidate "$env:SP1_CANDIDATE"
 
+      - name: Verify DTV-N direct runtime-CN audit
+        if: always() && inputs.sp1_target == 'DTVN_DIRECT'
+        shell: pwsh
+        run: |
+          if(-not(Test-Path "$env:RUNNER_TEMP\sp1\RESULT.json")){throw "SP1 receipt missing before CN audit"}
+          @'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"sp1"/"RESULT.json"
+          d=json.loads(p.read_text(encoding="utf-8"))
+          cand=d.get("candidate") or {}
+          markers=cand.get("dtvn_cn_markers") or []
+          loaded=any("runtime support loaded" in x for x in markers)
+          audit=any("audit unresolved_labels=0 unresolved_descriptions=0" in x for x in markers)
+          print(json.dumps({"loaded":loaded,"audit_zero":audit,"markers":markers[-20:]},ensure_ascii=True,indent=2))
+          if not loaded: raise SystemExit("DTV-N runtime CN support did not load")
+          if not audit: raise SystemExit("DTV-N runtime CN audit did not reach zero residual")
+          '@ | python -
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
