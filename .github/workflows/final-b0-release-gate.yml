@@ -389,6 +389,20 @@ jobs:
               task.get("historical_exact_reuse") or
               (not fresh.get("explicit_thread_creation_hits") and not fresh.get("task_run_or_async_worker_hits"))
           ))
+          life_signal=((life or {}).get("resource_trend") or {}).get("signal")
+          long_summary=(long or {}).get("summary") or {}
+          long_first=long_summary.get("rss_first_quartile_mean")
+          long_delta=long_summary.get("rss_quartile_delta")
+          long_thread_delta=long_summary.get("threads_quartile_delta")
+          long_ratio=(long_delta/max(long_first,1)) if isinstance(long_delta,(int,float)) and isinstance(long_first,(int,float)) else None
+          review_flags=[]
+          if life_signal and life_signal!="NO_MONOTONIC_RESIDUE_SIGNAL":
+              review_flags.append("lifecycle:"+life_signal)
+          if isinstance(long_delta,(int,float)) and isinstance(long_ratio,(int,float)) and long_delta>512*1024*1024 and long_ratio>0.40:
+              review_flags.append("long_residency_rss_growth")
+          if isinstance(long_thread_delta,(int,float)) and long_thread_delta>8:
+              review_flags.append("long_residency_thread_growth")
+          resource_guard_ok=bool(life and long and not review_flags)
           r={
             "schema":"qyz.performance.b1-final-stability.v1",
             "composition_sha256":h,
@@ -396,7 +410,15 @@ jobs:
               "enhanced_loading_task_identity_or_fresh_audit":task_boundary_ok,
               "lifecycle_8":bool(life and life.get("pass")),
               "high_load_90s":bool(high and high.get("pass")),
-              "long_residency_300s":bool(long and long.get("pass"))
+              "long_residency_300s":bool(long and long.get("pass")),
+              "resource_residue_guard":resource_guard_ok
+            },
+            "resource_review_flags":review_flags,
+            "resource_guard_policy":{
+              "lifecycle_signal_required":"NO_MONOTONIC_RESIDUE_SIGNAL",
+              "long_residency_rss_block":"last-quartile mean exceeds first-quartile mean by >512 MiB and >40%",
+              "long_residency_thread_block":"last-quartile mean exceeds first-quartile mean by >8 threads",
+              "cpu_policy":"observational only; no arbitrary absolute CPU budget"
             },
             "resource_observations":{
               "lifecycle":(life or {}).get("resource_trend"),
