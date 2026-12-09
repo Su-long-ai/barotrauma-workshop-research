@@ -1,6 +1,6 @@
 {
   "schema": "qyz.vessel.product-target.v1",
-  "game_version": "1.15.34.1",
+  "game_version": "runtime_detected",
   "content_boundary": {
     "vanilla": true,
     "home_and_harbor_dlc": true,
@@ -22,7 +22,10 @@
       "name_zh": "乾元 I",
       "tier": 1,
       "class": "Attack",
-      "crew_recommended": [2, 5],
+      "crew_recommended": [
+        2,
+        5
+      ],
       "role": "early_campaign_all_round_attack_expedition",
       "combat_feel": "comfortable_advantage",
       "systems": {
@@ -39,7 +42,10 @@
       "name_zh": "乾元 II",
       "tier": 2,
       "class": "Attack",
-      "crew_recommended": [4, 8],
+      "crew_recommended": [
+        4,
+        8
+      ],
       "role": "mid_campaign_expedition_cruiser",
       "combat_feel": "clear_advantage",
       "systems": {
@@ -56,7 +62,10 @@
       "name_zh": "乾元 III",
       "tier": 3,
       "class": "Attack",
-      "crew_recommended": [6, 12],
+      "crew_recommended": [
+        6,
+        12
+      ],
       "role": "late_campaign_deep_flagship",
       "combat_feel": "dominant_but_failable",
       "systems": {
@@ -99,5 +108,12 @@
     "derive_QYZ-II",
     "derive_QYZ-III",
     "run_campaign_and_client_acceptance"
-  ]
+  ],
+  "game_version_policy": "current_public_build",
+  "version_evidence": {
+    "current_public_sub_serialization_observed": [
+      "1.15.35.0"
+    ],
+    "note": "Do not treat a saved submarine gameversion alone as executable-version proof; release gates pin exact distributed content/hash."
+  }
 }
