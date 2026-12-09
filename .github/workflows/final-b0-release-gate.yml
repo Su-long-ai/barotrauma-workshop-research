@@ -8,6 +8,11 @@ on:
         required: false
         default: false
         type: boolean
+      run_b1_g6:
+        description: Run revision-14 exact final DTV-N canonical G6
+        required: false
+        default: false
+        type: boolean
       run_b1_sp1:
         description: Run B1 heavy-vessel SP1 server performance
         required: false
@@ -52,7 +57,7 @@ jobs:
           python scripts/validate_b1_release_plan.py
 
   canonical-readiness:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_b1_sp1 != true && inputs.run_b1_runtime != true
+    if: github.event_name == 'workflow_dispatch' && inputs.run_b1_sp1 != true && inputs.run_b1_runtime != true && inputs.run_b1_g6 != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -76,7 +81,7 @@ jobs:
   # Repository inventory is intentionally separate: an Actions-history/API outage
   # must not redefine a playable release as failed.
   public-workshop-drift:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_b1_sp1 != true && inputs.run_b1_runtime != true
+    if: github.event_name == 'workflow_dispatch' && inputs.run_b1_sp1 != true && inputs.run_b1_runtime != true && inputs.run_b1_g6 != true
     uses: ./.github/workflows/b0-public-payload-drift.yml
     permissions:
       contents: read
@@ -628,3 +633,162 @@ jobs:
         shell: pwsh
         run: |
           python -c "import json,sys,pathlib; p=pathlib.Path('projects/product_candidate/runtime/b1_final_r14_runtime_v1/RESULT.json'); r=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; sys.exit(0 if r.get('pass') else 2)"
+
+  exact-g6:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_b1_g6 == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: f37f6ff9fafb916c779e31971abb4dde8e298909
+          path: g6-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Compile pinned canonical G6 tooling
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python -m py_compile g6-source/scripts/probe_station_transition_g6.py g6-source/scripts/validate_g6_result.py g6-source/scripts/validate_g6_runtime_logs.py g6-source/scripts/pack_g6_receipt.py g6-source/scripts/materialize_g6_profile.py g6-source/scripts/patch_g6_fakeclient.py g6-source/scripts/run_g6_profile_gate.py
+          pip install --disable-pip-version-check pexpect
+
+      - name: Bind revision-14 exact final identity
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import hashlib,pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml")
+          raw=p.read_bytes().replace(b"\r\n",b"\n")
+          h=hashlib.sha256(raw).hexdigest()
+          expected="4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe"
+          if h!=expected: raise SystemExit(f"revision-14 final drift {h} != {expected}")
+          root=ET.fromstring(raw)
+          nodes=[e for e in root if e.tag.split("}")[-1]!="Vanilla"]
+          ws=[e.attrib["id"] for e in nodes if e.tag.split("}")[-1]=="Workshop"]
+          local=[e.attrib["name"] for e in nodes if e.tag.split("}")[-1]=="Local"]
+          if len(nodes)!=47 or len(ws)!=30 or len(local)!=17: raise SystemExit((len(nodes),len(ws),len(local)))
+          if "3851090051" not in ws or "3330701878" in ws: raise SystemExit("DTV-N/Haiyequ identity drift")
+          pathlib.Path("g6-roots.txt").write_text("\n".join(ws)+"\n",encoding="utf-8")
+          print(h,len(nodes),len(ws),len(local))
+          PY
+
+      - name: Install Linux server and revision-14 Workshop roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"; SV="$RUNNER_TEMP/sv"; LIB="$RUNNER_TEMP/workshoplib"; WS="$LIB/steamapps/workshop/content/602960"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          DL="$RUNNER_TEMP/g6-workshop.txt"
+          { echo '@ShutdownOnFailedCommand 0'; echo "force_install_dir $LIB"; echo 'login anonymous'; while IFS= read -r id; do test -n "$id" && echo "workshop_download_item 602960 $id validate"; done < g6-roots.txt; echo 'quit'; } > "$DL"
+          for attempt in 1 2 3; do
+            "$SC/steamcmd.sh" +runscript "$DL" || true
+            missing=0
+            while IFS= read -r id; do test -f "$WS/$id/filelist.xml" || missing=$((missing+1)); done < g6-roots.txt
+            test "$missing" -eq 0 && break
+            sleep $((attempt*5))
+          done
+          while IFS= read -r id; do test -f "$WS/$id/filelist.xml"; done < g6-roots.txt
+          test -f "$WS/2559634234/Content/Publicized/Linux/DedicatedServer.dll"
+          echo "G6_SERVER_SOURCE=$SV" >> "$GITHUB_ENV"
+          echo "G6_WORKSHOP_ROOT=$WS" >> "$GITHUB_ENV"
+          echo "G6_PUB=$WS/2559634234/Content/Publicized/Linux" >> "$GITHUB_ENV"
+
+      - name: Materialize exact 47-package revision-14 final for G6
+        shell: bash
+        run: |
+          set -euxo pipefail
+          OUT="$RUNNER_TEMP/b1-r14-g6"; EVID="projects/product_candidate/runtime/b1_final_r14_g6_v1"; mkdir -p "$EVID"
+          python g6-source/scripts/materialize_g6_profile.py --profile projects/product_candidate/B1_FINAL_V1.xml --server-source "$G6_SERVER_SOURCE" --workshop-root "$G6_WORKSHOP_ROOT" --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --local-root docs/preplay/localization/support --local-root docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 --out-root "$OUT" --identity-out "$EVID/IDENTITY.json" --server-name "QYZ B1 FINAL r14 G6" --expected-profile-sha256 "4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe"
+          echo "G6_SERVER=$OUT" >> "$GITHUB_ENV"; echo "G6_EVID=$EVID" >> "$GITHUB_ENV"
+
+      - name: Build canonical production-protocol witness
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python g6-source/scripts/patch_g6_fakeclient.py rebound-upstream/tools/fakeclients/Program.cs
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients" -p:GameDir="$G6_SERVER" -p:PubDir="$G6_PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "G6_FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Run canonical DTV-N A-B-save-reload-B-C G6
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python g6-source/scripts/run_g6_profile_gate.py --server "$G6_SERVER" --fake-client "$G6_FAKE" --identity "$G6_EVID/IDENTITY.json" --out "$G6_EVID/dtvn" --variant "b1-final-r14-dtvn" --source-commit "$GITHUB_SHA" --game-version "1.15.34.1" --sub "DTV-N" --campaign-seed "QYZG6V1-01" --probe-timeout 1200
+
+      - name: Aggregate revision-14 G6 receipt
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,pathlib,sys
+          root=pathlib.Path("projects/product_candidate/runtime/b1_final_r14_g6_v1")
+          result=root/"dtvn/RESULT.json"; acc=root/"dtvn/ACCEPTANCE.json"; runtime=root/"dtvn/RUNTIME_IDENTITY.json"; ident=root/"IDENTITY.json"
+          def load(p): return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else None
+          r,a,ri,i=map(load,(result,acc,runtime,ident))
+          h=hashlib.sha256(pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml").read_bytes().replace(b"\r\n",b"\n")).hexdigest()
+          checks={"composition_sha_match":bool(i and i.get("profile_sha256")==h=="4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe"),"g6_transition":bool(r and r.get("pass")),"runtime_identity":bool(ri and ri.get("pass") and ri.get("expected_submarine")=="DTV-N"),"acceptance":bool(a and a.get("pass"))}
+          out={"schema":"qyz.b1-final-r14-g6-summary.v1","composition_sha256":h,"profile_sha256":None if i is None else i.get("profile_sha256"),"logical_package_count":None if i is None else len(i.get("packages") or []),"checks":checks,"evidence":{"identity":str(ident),"acceptance":str(acc),"runtime_identity":str(runtime),"raw_result":str(result)},"evidence_boundary":"Revision-14 exact logical composition on Linux canonical G6 runner; DTV-N campaign A->B station arrival, save, clean-process reload at B, then B->C real travel round. Windows exact bytes remain release authority.","pass":all(checks.values())}
+          (root/"RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          if not out["pass"]: sys.exit(2)
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b1-final-r14-g6-${{ github.run_id }}-${{ github.run_attempt }}
+          path: projects/product_candidate/runtime/b1_final_r14_g6_v1
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Enforce revision-14 G6 result
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path("projects/product_candidate/runtime/b1_final_r14_g6_v1/RESULT.json")
+          r=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+          sys.exit(0 if r.get("pass") else 2)
+          PY
+
