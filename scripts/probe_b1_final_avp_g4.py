@@ -3,6 +3,7 @@ import json,pathlib,re,sys,threading,time
 from winpty import PtyProcess
 
 root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);out.parent.mkdir(parents=True,exist_ok=True)
+composition_expected=sys.argv[3] if len(sys.argv)>3 else "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155"
 target="killxenoqueen"
 p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(240,100))
 buf=[];lock=threading.Lock();stop=False
@@ -99,7 +100,7 @@ for x in states:
     if m:progress.append(int(m.group(1)))
 rec={
  "schema":"qyz.b1-final.avp-g4-native.v1",
- "composition_expected":"701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+ "composition_expected":composition_expected,
  "transport":"native LuaCs debug-console lua command; no injected ContentPackage",
  "target":target,"server_started":started,"round_started":round_started,"probe_error":probe_error,
  "prefab_receipts":pref[-20:],"start_receipts":starts[-20:],"state_receipts":states[-50:],
