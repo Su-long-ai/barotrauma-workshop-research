@@ -14,8 +14,8 @@
 | B1 批次 | 阶段 | 当前含义 |
 |---|---|---|
 | military-core | RUNTIME_PASS | revision-19 exact final 超集已在 1.15.38.1 真实 server/round start，军工组合不扩张 |
-| hostile-counterbalance | RUNTIME_PASS | Barotraumatic + AVP 已随当前 exact final 运行；1.15.38.1 targeted G4 正在单独重验 |
-| fleet-expansion | RUNTIME_PASS | DTV-N exact runtime 已过；A→B→独立重载→B→C G6 已 PASS_EXACT，SP1 独立复测中 |
+| hostile-counterbalance | RUNTIME_PASS | AVP、AdvancedArmor bridge 与 Barotraumatic 自然事件语义已在 1.15.38.1 闭合；BT 后置 harness 故障不借作 G7 稳定性证据 |
+| fleet-expansion | RUNTIME_PASS | DTV-N exact runtime/G6/SP1 均 PASS_EXACT；高分辨率 SP1 以 194/155 个主探针样本闭合，未放宽数值阈值 |
 | qol-client-cn | RUNTIME_PASS | 当前精简 UI 组合已在 exact final 运行；LuaCs/BetterHealthUI 当前树已纳入同一 39 包身份，图形客户端仍由 owner 验收 |
 | qol-utility-expansion | RUNTIME_PASS | More Orders 保留并随 exact final 重绑定；Medical Icons 继续移出默认 |
 
@@ -26,7 +26,7 @@
 - [六条工作线、下游消费者与唯一 Steam 交付目标](docs/governance/PRODUCT_EXECUTION_PLAN.json)
 - [产品方向与 PR 机器门禁](docs/governance/PRODUCT_PROGRESS_GATE.md)
 
-后续只推进这一个 B1：冻结 revision-19 的 26 Workshop + 13 support 精确组合。当前只剩 SP1 第二独立样本、1.15.38.1 targeted G4→machine G8、唯一新增 `QYZ DTV-N CN Runtime 1.0` 的 owner 绑定、39-member Steam 回读与 Windows 图形客户端验收；新候选不自动进入默认。
+后续只推进这一个 B1：冻结 revision-19 的 26 Workshop + 13 support 精确组合。**机器侧 exact runtime、dependency closure、SP1、semantic G4、DTV-N G6、8-cycle G7 与 machine G8 已全部闭合。** 当前只剩唯一新增 `QYZ DTV-N CN Runtime 1.0` 的 owner/private Workshop 绑定、Windows 图形客户端验收，以及这些前置闭合后对现有私人合集 3852311895 的 39-member 更新与双回读；新候选不自动进入默认。
 
 **探索底座历史：** [World NO_BT](docs/preplay/world-first/README.md) 是本版使用的较小世界组合，不是另一个合集。原始 5 公开/4 自制的专服与本机只读预检可追溯；11 项是当时的订阅范围（仅 9 启用）。35 与 36 项的旧大型安装包保留在历史分支，不能替代 B0。
 
@@ -88,9 +88,9 @@ Steam 所有者执行后两次回读，并由独立 Steamworks 进程再次双�
 
 现在只围绕 revision-19 的唯一 B1_FINAL 收尾，不再把“扩候选、补更多 Mod、重跑所有历史路线”当主线：
 
-1. exact runtime、DTV-N G6、8-cycle G7 与 39-member Required Items 闭包均已闭合；只完成 SP1 第二独立样本与 1.15.38.1 targeted G4 后聚合 machine G8。
-2. 12 个旧 owner/local support 绑定已证明可精确复用；只补新增 `QYZ DTV-N CN Runtime 1.0` 的 owner 绑定，并在获准更新现有私人合集后完成 39-member 双回读。
-3. 由用户在 Windows 图形客户端完成最终 UI、热键、中文、DTV-N 实战与帧节奏验收；机器不得替代视觉结论。
+1. exact runtime、DTV-N G6、8-cycle G7、39-member Required Items 闭包、SP1、semantic G4 与 machine G8 均已闭合；不再做无漂移机器重测。
+2. 12 个旧 owner/local support 绑定已证明可精确复用；只补新增 `QYZ DTV-N CN Runtime 1.0` 的 owner/private Workshop 绑定。
+3. 由用户在 Windows 图形客户端完成最终 UI、热键、中文、DTV-N 实战与帧节奏验收；这两项 owner gate 闭合后才更新现有私人合集到 39 项并执行双回读。机器不得替代视觉结论。
 4. 发现新候选时先做“是否值得替换当前项”的比较；若候选确实是高覆盖、深度高、成熟、中文条件好、依赖简单、不可替代且低维护的大型 Mod，可带例外净增加，不因 30/47 这两个数字直接淘汰。
 5. Workshop 漂移只重验受影响证据；不因无关更新触发全组合重测。
 
