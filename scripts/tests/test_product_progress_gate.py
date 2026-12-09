@@ -32,9 +32,36 @@ class ProductProgressGateTests(unittest.TestCase):
         head = self.target("SELECTED")
         self.assertEqual(classify(base, head), [])
 
-    def test_stage_regression_rejected(self):
+    def test_stage_regression_rejected_without_revalidation_reset(self):
         with self.assertRaises(ValueError):
             classify(self.target("RUNTIME_PASS"), self.target("COMPOSED"))
+
+    def test_product_change_may_reset_batch_to_composed(self):
+        base = self.target("RUNTIME_PASS")
+        head = self.target("COMPOSED")
+        head["batches"][0]["registry_ids"] = ["workshop:2"]
+        head["batches"][0]["revalidation_reset"] = {
+            "from_stage":"RUNTIME_PASS",
+            "to_stage":"COMPOSED",
+            "reason":"Curation removed redundant or incompatible default content.",
+            "trigger":"Exact composition changed and old runtime evidence hash no longer transfers."
+        }
+        self.assertEqual(classify(base, head), [("military-core","RUNTIME_PASS","COMPOSED")])
+
+    def test_final_may_reset_to_composed_after_exact_hash_change(self):
+        base = self.target("RUNTIME_PASS")
+        head = self.target("RUNTIME_PASS")
+        base["final_candidate"] = {"id":"B1_FINAL","stage":"RUNTIME_PASS"}
+        head["final_candidate"] = {
+            "id":"B1_FINAL","stage":"COMPOSED",
+            "revalidation_reset":{
+                "from_stage":"RUNTIME_PASS",
+                "to_stage":"COMPOSED",
+                "reason":"Final package membership changed during low-churn curation.",
+                "trigger":"The exact B1 composition hash changed so prior runtime evidence is historical only."
+            }
+        }
+        self.assertIn(("B1_FINAL","RUNTIME_PASS","COMPOSED"), classify(base, head))
 
     def test_final_candidate_stage_is_product_progress(self):
         base = self.target("READY")
