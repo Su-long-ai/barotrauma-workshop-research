@@ -1,6 +1,6 @@
 # Dedicated-server acceptance gates
 
-This is the repository-wide server-side acceptance contract for Barotrauma 1.15.34.1 candidates and exact composed profiles. It does **not** replace Windows graphical-client acceptance.
+This is the repository-wide server-side acceptance contract for candidates and exact composed profiles on the **current Steam public Barotrauma build** defined by `docs/governance/GAME_VERSION_TARGET.json`. It does **not** replace Windows graphical-client acceptance.
 
 ## Gate chain
 
@@ -70,6 +70,6 @@ Registry gate cells use:
 
 A row may use `PromotionState=PROMOTE` only when every gate named in `RequiredServerGates` is `PASS_EXACT`, `PASS_PROFILE` or `NOT_REQUIRED`, with the latter justified. If the row is listed as SP1-required in `SERVER_PERFORMANCE_REQUIREMENTS.csv`, SP1 must also be `PASS_EXACT` or `PASS_PROFILE`. If `ClientRequired=YES`, `ClientGate` must also pass before final default release.
 
-Workshop/payload drift invalidates only the evidence whose identity assumptions changed. Do not restart all research automatically: classify the drift, mark affected gates STALE, and rerun the smallest sufficient subset.
+Workshop/payload drift **or an upstream Steam public game-version change** invalidates only the evidence whose identity assumptions changed. Do not restart all research automatically: classify the drift, mark affected gates STALE (use `STALE_GAME_VERSION` at release-plan level for version changes), and rerun the smallest sufficient subset. A newer observed Steam public runtime must never be treated as test-environment noise merely because repository documentation still names an older version.
 
 Machine validation: `python scripts/validate_global_mod_registry.py`.
