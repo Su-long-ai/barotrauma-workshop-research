@@ -40,11 +40,14 @@ server_started=wait(r"Server started",90);campaign_started=False;outpost_round=F
 probe_error=None;progress=[]
 if server_started:
     try:
-        send("sub Dugong",.8);send("gamemode campaign",.8)
-        m=mark();send("start",.8)
-        if wait(r"Do you want to start a new campaign",15,m):
-            send("y",.4)
-            if wait(r"Enter a save name",15,m):send("qyz-b1-r13-bt-g4",.8)
+        send("sub Dugong",.8)
+        m=mark();send("gamemode campaign",.8)
+        if not wait(r"Do you want to start a new campaign",15,m):
+            raise RuntimeError("campaign setup prompt missing")
+        send("y",.4)
+        if not wait(r"Enter a save name",15,m):
+            raise RuntimeError("campaign save-name prompt missing")
+        send("qyz-b1-r13-bt-g4",.8)
         campaign_started=wait(r"Campaign started!",90,m)
         outpost_round=wait(r"Round started\.",120,m)
         if not (campaign_started and outpost_round):raise RuntimeError("campaign/outpost round did not start")
