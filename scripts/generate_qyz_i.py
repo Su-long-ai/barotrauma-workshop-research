@@ -499,7 +499,7 @@ class Builder:
         for rid in ("ballast_fore", "ballast_mid", "ballast_aft"):
             ballast_pumps.append(item("pump", rid, components=[("Pump", {"IsOn": "True", "FlowPercentage": "0"})]))
 
-        sump_rooms = ("bridge", "medical", "fabrication", "reactor_battery")
+        sump_rooms = ("bridge", "medical", "fabrication", "reactor_battery", "upper_aft_airlock", "lower_airlock")
         sump_pairs = []
         for rid in sump_rooms:
             detector = item("water_detector", rid, -52, -36)
