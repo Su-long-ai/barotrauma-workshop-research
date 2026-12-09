@@ -1,6 +1,6 @@
 # 乾元 I · R2 设计验收稿
 
-状态：**DESIGN_REVIEW_PENDING / R2.1 已吸收优秀社区舰设计 / 未开始本轮测试**
+状态：**DESIGN_REVIEW_PENDING / R2.2 囤货与生存强化 / 未开始本轮测试**
 
 这份 R2 是在已经通过 G1/G2/G3/G5 的乾元 I 基础系统之上，为用户的两个新要求重新设计：
 
@@ -73,13 +73,13 @@ R2 允许比普通 T1 更大、更豪华，因为这条舰系本来就是“舒�
 
 ### 3.1 购买物资/货箱
 
-R2 目标：**96 crates**
+R2.2 目标：**120 crates**
 
 实现：
-- 货舱 A：4 × Home & Harbor Unit Load Device
-- 货舱 B：4 × Home & Harbor Unit Load Device
+- 货舱 A：5 × Home & Harbor Unit Load Device
+- 货舱 B：5 × Home & Harbor Unit Load Device
 - 单个 ULD 官方容量：12 crates
-- 总计：8 × 12 = **96 crates**
+- 总计：10 × 12 = **120 crates**
 
 这一级别已经等于/高于大部分官方后期运输艇的货运能力；这是有意设计。
 
@@ -102,7 +102,7 @@ R2 目标：**96 crates**
 - 医疗：4 × Medicine Cabinet = 140 医疗槽
 - 艏/艉军械：至少 8 个弹药架，弹药物理分散
 
-不含 ULD/弹药架/潜水服柜时，固定常规+医疗储存目标约 **530 slots**。
+不含 ULD/弹药架/潜水服柜时，固定常规+医疗储存目标提升到 **>=650 slots**。
 
 原则：
 - 材料靠制造机；
@@ -235,7 +235,7 @@ R2 不继续无脑加炮。
 R2 要求：
 - Cargo A / Cargo B 独立水密
 - 各自独立排水
-- 96 箱容量平均拆成 48 + 48
+- 120 箱容量平均拆成 60 + 60
 - 爆炸物/化学采购箱不会和反应堆处于同一舱
 - 货舱失守一侧时，另一侧仍可保住约一半采购物
 - ULD 本身优先用于长期固定箱体，不让大量可移动货箱散在主通道
@@ -263,9 +263,9 @@ R2 软预算仍远低于 SP1 heavy 阈值；不为了“看起来豪华”堆无
 
 | 舰型 | 货箱目标 | 固定储物 | 生存等级 |
 |---|---:|---:|---|
-| 乾元 I / T1 | **96 crates** | >= 500 slots | 双 LIFE、4 Battery、全关键舱局部排水 |
-| 乾元 II / T2 | >= 144 crates | >= 750 slots | 更强分区、备用供电/损管 |
-| 乾元 III / T3 | >= 192 crates | >= 1000 slots | 最终远征旗舰级冗余 |
+| 乾元 I / T1 | **120 crates** | **>=650 slots** | 双 LIFE、4 Battery、全关键舱局部排水 |
+| 乾元 II / T2 | **192 crates** | **>=1050 slots** | 更强分区、备用供电/损管 |
+| 乾元 III / T3 | **288 crates** | **>=1600 slots** | 最终远征旗舰级冗余 |
 
 因此 T1 虽然已经很强，但后两档仍有明显升级空间。
 
@@ -276,7 +276,7 @@ R2 软预算仍远低于 SP1 heavy 阈值；不为了“看起来豪华”堆无
 只有 owner 明确接受本 R2 后才允许：
 
 1. 将 R2 review blueprint 晋升为 active QYZ-I blueprint；
-2. 修改 generator 实装 96-crate Cargo A/B；
+2. 修改 generator 实装 120-crate Cargo A/B；
 3. 实装双 LIFE、4 Battery、全关键舱 sump、备用 nav、8 suit；
 4. 补 Home & Harbor ULD / DLC prefab 精确 contract；
 5. 跑静态 Gate；
@@ -324,7 +324,7 @@ R2 软预算仍远低于 SP1 heavy 阈值；不为了“看起来豪华”堆无
 乾元 I 采用：
 - 艏部增加 **牺牲式防撞缓冲舱 / void**，不放关键设备；
 - 主压力壳外侧关键方向使用间隙外壳思路，而不是简单把所有墙体血量拉高；
-- 两个独立货舱继续作为核心卖点，目标 96 crates。
+- 两个独立货舱继续作为核心卖点，目标 120 crates。
 
 ### BOS Ula「蓝宝石」
 
@@ -435,7 +435,7 @@ R2 软预算仍远低于 SP1 heavy 阈值；不为了“看起来豪华”堆无
 
 Cargo A / Cargo B：
 - 左右/前后分离；
-- 各 48 crates；
+- 各 60 crates；
 - 各自独立 sump；
 - 之间有真实水密门；
 - 主要 ULD 靠外侧排列，中央留连续人员/AI 通道；
@@ -472,3 +472,27 @@ Cargo A / Cargo B：
 - 一台发动机失效：仍保留返航推进能力。
 
 这比单纯“墙更厚、泵更大”优先级更高。
+
+
+## 12. R2.2 囤货目标最终修订
+
+为与 QYZ-II / III 的家族定位一致，QYZ-I 不再停留在 96-crate 版本。
+
+最终设计目标：
+- Cargo A: 60 crates
+- Cargo B: 60 crates
+- Total: **120 crates**
+- Fixed storage: **>=650 slots**
+- 两个货区完全水密隔离
+- 每区独立 sump / detector / extinguisher
+- 任一区失守后仍保留 60 crates
+
+固定储物最低分配：
+- Fabrication / materials >=210
+- Engineering >=105
+- Medical >=140
+- General / crew >=70
+- Weapons >=70
+- Quick damage-control caches >=55
+
+本修订只更新设计，不改变 active runtime blueprint，也不触发测试。
