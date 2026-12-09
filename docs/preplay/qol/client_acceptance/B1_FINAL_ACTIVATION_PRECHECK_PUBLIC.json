@@ -4,7 +4,7 @@
   "candidate": "B1_FINAL",
   "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
   "activation": {
-    "state": "ACTIVATED_AWAITING_OWNER_GRAPHICAL_ACCEPTANCE",
+    "state": "INVALIDATED_AFTER_CLIENT_LAUNCH_DISCOVERY_REBUILD",
     "regular_package_count": 46,
     "expected_package_count": 46,
     "exact_token_order": true,
@@ -14,7 +14,10 @@
     "transaction_local_support_count": 16,
     "all_local_supports_transaction_isolated": true,
     "activated_config_sha256": "81ac31830fb354ac1e5e5ce355dcd9a37301b7ae3f1eeb1802f66bfbb292cc56",
-    "game_or_dedicated_server_running_at_verification": 0
+    "game_or_dedicated_server_running_at_verification": 0,
+    "postlaunch_regular_package_count": 15,
+    "postlaunch_exact_final": false,
+    "discovery_safe_reactivation_required": true
   },
   "collection": {
     "collection_id": "3852311895",
@@ -28,5 +31,5 @@
     "backup_root": "D:\\steam\\steamapps\\common\\Barotrauma\\_QYZ_Backup\\b1-final-client-20261209-190737",
     "old_local_support_directories_modified_in_place": false
   },
-  "evidence_boundary": "This proves exact local configuration activation only. Barotrauma was not launched. No graphical UI/input/render/language observation is claimed; CLIENT_PASS and READY remain false until owner graphical acceptance."
+  "evidence_boundary": "The prelaunch 46-token write was exact, but the first real client launch rebuilt the mod list to 15 regular packages because transaction-local supports and cache-root Workshop paths were not all retained by Barotrauma discovery. This precheck is invalidated for CLIENT_PASS; use the launch-discovery diagnostic and the corrected discovery-safe controller before owner graphical acceptance."
 }
