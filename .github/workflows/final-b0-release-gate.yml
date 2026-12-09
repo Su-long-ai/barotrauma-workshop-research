@@ -722,40 +722,17 @@ jobs:
         run: |
           set -euxo pipefail
           SC="$RUNNER_TEMP/sc"; SV="$RUNNER_TEMP/sv"; LIB="$RUNNER_TEMP/workshoplib"; WS="$LIB/steamapps/workshop/content/602960"
-          SERVER_DEPOT=1026342
-          SERVER_MANIFEST=1702627610738568005
           mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
           curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf "$SC/sc.tgz" -C "$SC"
-
-          # B1 is version-locked to 1.15.34.1. Never let Steam's moving public
-          # branch silently turn a compatibility/G6 gate into a newer-game test.
           ok=0
           for i in 1 2 3 4; do
-            "$SC/steamcmd.sh" +login anonymous +download_depot 1026340 "$SERVER_DEPOT" "$SERVER_MANIFEST" +quit && ok=1 && break
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
             sleep $((i*3))
           done
           test "$ok" = 1
-
-          DEPOT=""
-          for candidate in \
-            "$HOME/.local/share/Steam/steamapps/content/app_1026340/depot_$SERVER_DEPOT" \
-            "$HOME/Steam/steamapps/content/app_1026340/depot_$SERVER_DEPOT" \
-            "$SC/steamapps/content/app_1026340/depot_$SERVER_DEPOT"; do
-            if test -f "$candidate/DedicatedServer"; then DEPOT="$candidate"; break; fi
-          done
-          if test -z "$DEPOT"; then
-            DEPOT="$(find "$HOME" "$SC" -type f -path "*/app_1026340/depot_$SERVER_DEPOT/DedicatedServer" -printf '%h\n' -quit 2>/dev/null || true)"
-          fi
-          test -n "$DEPOT"
-          test -f "$DEPOT/DedicatedServer"
-          rm -rf "$SV"
-          mkdir -p "$SV"
-          cp -a "$DEPOT/." "$SV/"
           cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
           chmod +x "$SV/DedicatedServer"
-          echo "G6_SERVER_DEPOT=$SERVER_DEPOT" >> "$GITHUB_ENV"
-          echo "G6_SERVER_MANIFEST=$SERVER_MANIFEST" >> "$GITHUB_ENV"
           DL="$RUNNER_TEMP/g6-workshop.txt"
           { echo '@ShutdownOnFailedCommand 0'; echo "force_install_dir $LIB"; echo 'login anonymous'; while IFS= read -r id; do test -n "$id" && echo "workshop_download_item 602960 $id validate"; done < g6-roots.txt; echo 'quit'; } > "$DL"
           for attempt in 1 2 3; do
