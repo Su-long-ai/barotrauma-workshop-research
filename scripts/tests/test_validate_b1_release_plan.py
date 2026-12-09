@@ -25,5 +25,17 @@ class TestB1ReleasePlan(unittest.TestCase):
         p=self.base(); p["collection"]["id"]="3852311896"; self.assertIn("COLLECTION_ID_DRIFT",self.run_plan(p)["errors"])
     def test_premature_ready_fails(self):
         p=self.base(); p["decision"]["ready"]=True; self.assertIn("PREMATURE_READY_CLAIM",self.run_plan(p)["errors"])
+    def test_dependency_receipt_type_drift_fails(self):
+        p=self.base(); p["release_gates"]["subscription_dependency_closure"]["evidence"]="release/b1-final/OWNER_SUPPORT_BINDING_PUBLIC.json"
+        self.assertIn("DEPENDENCY_RECEIPT_SCHEMA",self.run_plan(p)["errors"])
+    def test_dependency_member_count_drift_fails(self):
+        p=self.base(); p["release_gates"]["subscription_dependency_closure"]["exact_collection_member_count"]=50
+        self.assertIn("DEPENDENCY_RECEIPT_MEMBER_COUNT_DRIFT",self.run_plan(p)["errors"])
+    def test_support_receipt_type_drift_fails(self):
+        p=self.base(); p["release_gates"]["owner_private_support_bindings"]["evidence"]="release/b1-final/DEPENDENCY_CLOSURE_PUBLIC.json"
+        self.assertIn("SUPPORT_RECEIPT_SCHEMA",self.run_plan(p)["errors"])
+    def test_runtime_receipt_list_drift_fails(self):
+        p=self.base(); p["release_gates"]["exact_final_runtime"]["evidence"]=p["release_gates"]["exact_final_runtime"]["evidence"][:1]
+        self.assertIn("RUNTIME_RECEIPT_LIST_DRIFT",self.run_plan(p)["errors"])
 
 if __name__=="__main__": unittest.main()
