@@ -9,7 +9,7 @@ on:
         default: false
         type: boolean
       sp1_target:
-        description: SP1 target (HAIYEQU, DTVN generated-local, or DTVN_DIRECT publishable route)
+        description: SP1 target (HAIYEQU, DTVN, DTVN_DIRECT final, or DTVN_FLEET_DIRECT fleet profile)
         required: false
         default: HAIYEQU
         type: string
@@ -129,7 +129,11 @@ jobs:
           profile=base
           candidate="海夜曲护航型无人机母舰"
           source_extra=[]
-          if target in {"DTVN","DTVN_DIRECT"}:
+          if target=="DTVN_FLEET_DIRECT":
+              profile=pathlib.Path("projects/product_candidate/B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml")
+              source_extra=[]
+              candidate="DTV-N"
+          elif target in {"DTVN","DTVN_DIRECT"}:
               replaced=False
               children=list(root)
               for i,e in enumerate(children):
@@ -149,7 +153,7 @@ jobs:
               profile.write_bytes(ET.tostring(root,encoding="utf-8",xml_declaration=True))
               candidate="DTV-N"
           elif target!="HAIYEQU":
-              raise SystemExit("SP1_TARGET must be HAIYEQU, DTVN or DTVN_DIRECT")
+              raise SystemExit("SP1_TARGET must be HAIYEQU, DTVN, DTVN_DIRECT or DTVN_FLEET_DIRECT")
           profile_raw=profile.read_bytes().replace(b"\r\n",b"\n")
           h=hashlib.sha256(profile_raw).hexdigest()
           parsed=ET.fromstring(profile_raw)
@@ -256,7 +260,7 @@ jobs:
         run: |
           if($env:SP1_TARGET -eq "DTVN"){
             $sub=Get-ChildItem C:\generated\QYZ-DTVN-CN -Recurse -File -Filter *.sub | Where-Object{$_.BaseName -eq "DTV-N"} | Select-Object -First 1
-          } elseif($env:SP1_TARGET -eq "DTVN_DIRECT"){
+          } elseif($env:SP1_TARGET -in @("DTVN_DIRECT","DTVN_FLEET_DIRECT")){
             $sub=Get-ChildItem C:\workshop\3851090051 -Recurse -File -Filter *.sub | Where-Object{$_.BaseName -eq "DTV-N"} | Select-Object -First 1
           } else {
             $sub=Get-ChildItem C:\workshop\3330701878 -Recurse -File -Filter *.sub | Sort-Object Length -Descending | Select-Object -First 1
@@ -286,7 +290,7 @@ jobs:
           python scripts/validate_heavy_vessel_perf_receipt.py "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SP1_COMPOSITION_HASH" --candidate "$env:SP1_CANDIDATE"
 
       - name: Verify DTV-N direct runtime-CN audit
-        if: always() && inputs.sp1_target == 'DTVN_DIRECT'
+        if: always() && (inputs.sp1_target == 'DTVN_DIRECT' || inputs.sp1_target == 'DTVN_FLEET_DIRECT')
         shell: pwsh
         run: |
           if(-not(Test-Path "$env:RUNNER_TEMP\sp1\RESULT.json")){throw "SP1 receipt missing before CN audit"}
