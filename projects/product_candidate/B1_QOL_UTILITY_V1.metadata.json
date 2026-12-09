@@ -1,0 +1,26 @@
+{
+  "schema": "qyz.product-candidate.qol-utility.v1",
+  "composition": "projects/product_candidate/B1_QOL_UTILITY_V1.xml",
+  "parent_batch": "qol-client-cn",
+  "parent_composition": "projects/product_candidate/B1_QOL_CLIENT_V1.xml",
+  "stage": "COMPOSED",
+  "delta_registry_ids": [
+    "workshop:3748775860",
+    "support:QYZ Medical Icons CN Delta 2.1.1",
+    "workshop:3574799606",
+    "support:QYZ More Orders CN Delta 1.2.2"
+  ],
+  "enabled_package_count": 30,
+  "rationale": {
+    "medical_icons": "Exact 37/37 current UI-key CN support; G0/G1/G2 already PASS; client menu/icon/persistence remains separate.",
+    "more_orders": "Current 1.2.2 command/broadcast layer; CN support closed; combined Windows client with Kubek contextual LeftAlt already PASS_PROFILE.",
+    "exclusions": [
+      "Press R to Reload is excluded because current client evidence has a real R/R/R binding conflict.",
+      "Extra Info Repair Markers is excluded because its LeftAlt default conflicts with More Orders.",
+      "Soundproof Walls is excluded because client Lua/fabricator/overlap acceptance is still pending."
+    ]
+  },
+  "load_order": "Preserves every B0 and inherited qol-client-cn token in relative order; inserts Medical Icons support/root then More Orders support/root after QuickInventoryKeys and before Beacons Extended, matching the historical recommended QOL ordering domain.",
+  "runtime_evidence": [],
+  "client_evidence": []
+}

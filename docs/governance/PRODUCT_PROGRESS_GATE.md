@@ -1,53 +1,90 @@
-# Product progress gate
+# Product direction and delivery gates
 
-B0 is now a **rollback baseline**, not the development finish line.
+B0 is the frozen rollback baseline. There is exactly one active next product: `B1-candidate`. Research profiles and route MAIN lists are evidence producers, not separate products or release candidates.
 
-The project previously allowed long sequences of evidence migration, gate tooling, CI/inventory work and re-validation while the playable composition stayed unchanged. This gate makes that failure mode machine-visible and bounded.
+## Canonical product topology
+
+- `PRODUCT_TARGET.json` is the only B1 batch/stage authority.
+- `PRODUCT_TARGET.final_candidate` is the only final B1 composition. Its `included_batches` must contain every target batch exactly once.
+- `PRODUCT_EXECUTION_PLAN.json` assigns every batch to exactly one of at most six workstreams and records the next action, downstream consumer and exit condition.
+- The only maintained Steam delivery target is the existing Private collection `3852311895`. A second optional collection is forbidden.
+- B0 remains unchanged until the final B1 candidate is READY and the owner readback receipt is available.
+
+## Product stages
+
+Batch stages:
+
+`SELECTED -> COMPOSED -> RUNTIME_PASS -> CLIENT_PASS -> READY`
+
+Final product stages:
+
+`NOT_COMPOSED -> COMPOSED -> RUNTIME_PASS -> CLIENT_PASS -> READY`
+
+A batch READY is not the same as B1 READY. B1 READY requires:
+- every included batch READY;
+- one exact final composition containing the B0 baseline and all declared batch/support additions, with B0 relative order preserved;
+- final-composition runtime, Windows client and explicit G8 evidence bound to the exact final composition SHA-256;
+- all required G0-G8 and ClientGate conditions satisfied.
+
+Steam delivery is a separate state. `SYNCED` requires B1 READY plus an owner readback receipt containing the exact final composition SHA-256 and collection ID. A GitHub merge or a generated XML does not prove Steam delivery.
 
 ## What counts as product progress
 
-A PR is a product delta only when at least one canonical B1 candidate batch in `PRODUCT_TARGET.json` advances forward:
+A PR is a product delta only when a canonical B1 batch or `B1_FINAL` advances, or when declared batch contents change (registry IDs, support additions, inheritance or composition). A same-stage product-content change must also update the exact composition artifact.
 
-`SELECTED -> COMPOSED -> RUNTIME_PASS -> CLIENT_PASS -> READY`.
+These do not count as B1 progress:
+- adding SELECTED-only ideas;
+- importing historical evidence without advancing a product batch;
+- rewording evidence or changing registry import status only;
+- inventory, Actions history, governance or documentation-only work;
+- adding validators/harnesses without removing a current product blocker;
+- repeating an unchanged exact-profile test.
 
-Adding another SELECTED idea does not count. Rewording evidence does not count. Closing an unchanged-B0 registry gate does not count.
+A real product delta increments `product_revision` exactly once. A B0 gate closure is tracked separately and cannot weaken the B0 contract.
 
-Stage meaning:
+## Required PR contract
 
-- **SELECTED**: chosen for the next coherent product batch.
-- **COMPOSED**: an exact candidate composition artifact exists and contains the intended batch.
-- **RUNTIME_PASS**: that new composition has real runtime evidence, not just static review.
-- **CLIENT_PASS**: required Windows graphical/client behavior for the new composition has passed.
-- **READY**: the batch is ready to replace/extend the released composition under the normal G0-G8 rules.
+Every PR body must include exactly one line for each field:
 
-## Maintenance budget
+```text
+Product-Impact: <comma-separated batch IDs | B1_FINAL | B0_GATE | NONE>
+Workstream: <ID from PRODUCT_EXECUTION_PLAN.json>
+Next-Consumer: <specific downstream batch, final composition, gate or advisory consumer>
+Outcome: <concrete deliverable>
+```
 
-Pure maintenance is allowed because real blockers exist, but it is bounded without serializing parallel agents on one mutable counter.
+The machine compares Product-Impact with the actual target/registry transition. It rejects mismatches, missing fields, unknown workstreams, workstreams that do not own the changed batches, vague consumers and empty outcomes.
 
-- Maximum consecutive maintenance PRs: **2**.
-- The gate computes the consecutive maintenance-merge streak from main first-parent history; maintenance PRs do **not** edit a shared counter file.
-- A real product delta increments `product_revision`; that merge becomes the new history anchor automatically.
-- After two consecutive maintenance merges, another maintenance-only PR fails CI until a product delta lands.
+PR templates are provided. Editing a PR body triggers the gate.
 
-Examples that **do not** reset the budget:
+## Same-PR evidence rule
 
-- importing historical evidence;
-- changing PENDING to PASS for the unchanged B0 without changing the next product;
-- repository inventory / Actions history repair;
-- governance/documentation-only cleanup;
-- creating more validators or test harnesses without advancing a B1 batch.
+Advancing a stage must update the corresponding artifact in that PR:
+- COMPOSED: exact composition XML;
+- RUNTIME_PASS: at least one runtime receipt bound to that composition SHA-256;
+- CLIENT_PASS: at least one Windows graphical/client receipt bound to that composition SHA-256;
+- B1_FINAL READY: explicit final G8 receipt bound to the final composition SHA-256.
 
-This does not lower compatibility standards. Existing G0-G8 and ClientGate requirements still decide whether a new composition can become READY. The purpose of this gate is to stop compatibility work from replacing product work.
+A historical receipt can be reused when its exact scope and hash match, but the PR must update the canonical reference/target and the evidence path must already exist in the checked-out tree. A different profile's PASS never transfers.
 
-Machine check: `python scripts/validate_product_progress.py --base-ref <base> --head-ref <head>`.
+## Maintenance and execution limits
 
+- Maximum consecutive maintenance-only merges: **2**. A real product delta resets the streak.
+- No net growth in `.github/workflows/`; extend or reuse existing workflows.
+- At most six active workstreams; each product batch has exactly one owner.
+- Every workstream must state a concrete next action, downstream consumer and exit condition.
+- Inventory and governance failures must not block a playable release unless they are directly part of the product's required evidence.
+- Do not create parallel product targets, optional Steam collections or route-local release identities.
 
-## Acceleration guards
+## Machine enforcement
 
-The product gate also protects development speed itself:
+The existing Product Progress workflow runs unit tests, canonical target/execution-plan validation, PR contract validation, stage-transition checks, same-PR artifact checks, maintenance-budget checks and workflow-growth checks:
 
-- **No workflow sprawl after bootstrap.** The repository already carries a very large historical Actions surface. After this gate is installed, a PR may not increase the net number of files under `.github/workflows/`; reuse or retire an existing driver instead.
-- **Repository inventory is advisory metadata.** Pull requests only run collector unit tests when inventory code/workflows change. Full all-branch and Actions-history collection runs only on the scheduled/manual audit. Branch create/delete events do not trigger it.
-- **Inventory is not a release-semantic gate.** An Actions-history API failure cannot turn a playable release into a failed release; public Workshop payload drift remains release-semantic.
-- **Next-product compositions are minimal deltas.** A composed B1 batch must retain every B0 baseline member, preserve B0 relative load order, and contain only the declared batch plus explicit support additions.
-- **Runtime/client evidence is exact-composition bound.** Advancing to RUNTIME_PASS or CLIENT_PASS requires checked-in evidence that contains the SHA-256 of the candidate composition XML. Historical evidence from another profile cannot advance the product stage.
+```bash
+python -m unittest scripts/tests/test_product_progress_gate.py scripts/tests/test_workflow_growth_gate.py -v
+python scripts/validate_product_progress.py --canonical-only
+python scripts/validate_product_progress.py --base-ref <base> --head-ref <head> --pr-body "$PR_BODY"
+python scripts/validate_workflow_growth.py --base-ref <base> --head-ref <head>
+```
+
+No stage, release or Steam delivery claim is accepted solely from a route summary, branch name, PR title, server PASS or commit count.

@@ -4,6 +4,7 @@ import csv
 import hashlib
 import io
 import json
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -12,6 +13,9 @@ from pathlib import Path
 STATE = "docs/governance/PRODUCT_PROGRESS_STATE.json"
 TARGET = "docs/governance/PRODUCT_TARGET.json"
 REGISTRY = "docs/governance/GLOBAL_MOD_REGISTRY.csv"
+PLAN = "docs/governance/PRODUCT_EXECUTION_PLAN.json"
+FINAL_STAGES = ["NOT_COMPOSED", "COMPOSED", "RUNTIME_PASS", "CLIENT_PASS", "READY"]
+FINAL_RANK = {name: i for i, name in enumerate(FINAL_STAGES)}
 STAGES = ["SELECTED", "COMPOSED", "RUNTIME_PASS", "CLIENT_PASS", "READY"]
 RANK = {name: i for i, name in enumerate(STAGES)}
 PASS = {"PASS_EXACT", "PASS_PROFILE", "NOT_REQUIRED"}
@@ -213,6 +217,256 @@ def require_bound_evidence(bid, kind, evidence_paths, composition_path):
         errors.append(f"{bid}: no {kind} evidence is bound to composition sha256 {profile_hash}")
     return errors
 
+def validate_final_candidate(target, registry, batches):
+    errors = []
+    final = target.get("final_candidate")
+    if not isinstance(final, dict):
+        return ["PRODUCT_TARGET must define exactly one final_candidate (B1_FINAL)"]
+    if final.get("id") != "B1_FINAL":
+        errors.append("final_candidate.id must be B1_FINAL")
+    stage = final.get("stage")
+    if stage not in FINAL_RANK:
+        return errors + [f"B1_FINAL: invalid stage {stage}"]
+    included = final.get("included_batches") or []
+    expected = set(batches)
+    if len(included) != len(set(included)) or set(included) != expected:
+        errors.append(
+            "B1_FINAL.included_batches must contain every PRODUCT_TARGET batch exactly once; "
+            f"expected={sorted(expected)} actual={included}"
+        )
+    artifacts = final.get("artifacts") or {}
+    composition = artifacts.get("composition")
+    if FINAL_RANK[stage] == 0:
+        if composition or any(artifacts.get(k) for k in ("runtime_evidence", "client_evidence", "g8_evidence")):
+            errors.append("B1_FINAL NOT_COMPOSED must not claim composition or runtime/client/G8 evidence")
+        return errors
+
+    if not path_exists_in_head(composition):
+        errors.append(f"B1_FINAL: missing final composition {composition}")
+        return errors
+    if any(RANK[batches[bid]["stage"]] < RANK["COMPOSED"] for bid in included if bid in batches):
+        errors.append("B1_FINAL composition requires every included batch to be COMPOSED or later")
+    try:
+        baseline = composition_tokens(target.get("baseline_composition", ""))
+        candidate = composition_tokens(composition)
+        allowed = set()
+        for bid in included:
+            if bid in batches:
+                allowed |= cumulative_delta_tokens(bid, batches, registry)
+    except (ValueError, OSError, ET.ParseError) as e:
+        return errors + [f"B1_FINAL composition validation failed: {e}"]
+
+    if len(candidate) != len(set(candidate)):
+        errors.append("B1_FINAL composition contains duplicate package entries")
+    baseline_set, candidate_set = set(baseline), set(candidate)
+    missing_baseline = sorted(baseline_set - candidate_set)
+    if missing_baseline:
+        errors.append(f"B1_FINAL removed B0 baseline members: {missing_baseline}")
+    if [x for x in candidate if x in baseline_set] != baseline:
+        errors.append("B1_FINAL changed B0 relative load order")
+    missing = sorted(allowed - candidate_set)
+    if missing:
+        errors.append(f"B1_FINAL missing selected batch/support packages: {missing}")
+    unexpected = sorted(candidate_set - baseline_set - allowed)
+    if unexpected:
+        errors.append(f"B1_FINAL contains undeclared packages: {unexpected}")
+
+    if FINAL_RANK[stage] >= FINAL_RANK["RUNTIME_PASS"]:
+        errors.extend(require_bound_evidence(
+            "B1_FINAL", "runtime", artifacts.get("runtime_evidence") or [], composition))
+    if FINAL_RANK[stage] >= FINAL_RANK["CLIENT_PASS"]:
+        errors.extend(require_bound_evidence(
+            "B1_FINAL", "client", artifacts.get("client_evidence") or [], composition))
+    if stage == "READY":
+        if not artifacts.get("g8_evidence"):
+            errors.append("B1_FINAL READY requires explicit final-composition G8 evidence")
+        else:
+            errors.extend(require_bound_evidence(
+                "B1_FINAL", "G8", artifacts.get("g8_evidence") or [], composition))
+        not_ready = [bid for bid in included if bid in batches and batches[bid]["stage"] != "READY"]
+        if not_ready:
+            errors.append(f"B1_FINAL READY requires every included batch READY: {not_ready}")
+    return errors
+
+
+def validate_execution_plan(target, plan):
+    errors = []
+    if plan.get("schema") != "qyz.product-execution-plan.v1":
+        errors.append("PRODUCT_EXECUTION_PLAN schema mismatch")
+    if plan.get("active_product") != target.get("target_release"):
+        errors.append("execution plan active_product must match PRODUCT_TARGET.target_release")
+    if plan.get("rollback_product") != target.get("baseline_release"):
+        errors.append("execution plan rollback_product must match PRODUCT_TARGET.baseline_release")
+    policy = plan.get("policy") or {}
+    if policy.get("one_active_product_candidate") is not True:
+        errors.append("execution plan must enforce one active product candidate")
+    if policy.get("one_maintained_steam_collection") is not True:
+        errors.append("execution plan must enforce one maintained Steam collection")
+    if policy.get("max_active_workstreams") != 6:
+        errors.append("execution plan max_active_workstreams must remain 6")
+    if policy.get("max_consecutive_maintenance_prs") != 2:
+        errors.append("execution plan maintenance budget must remain 2")
+    if policy.get("workflow_growth") != "NO_NET_ADDITIONS":
+        errors.append("execution plan must reuse existing workflows (NO_NET_ADDITIONS)")
+
+    delivery = plan.get("steam_delivery") or {}
+    if delivery.get("maintained_collection_count") != 1:
+        errors.append("exactly one maintained Steam collection is allowed")
+    if str(delivery.get("collection_id")) != "3852311895":
+        errors.append("the existing private Steam collection 3852311895 is the only delivery target")
+    if delivery.get("visibility") != "Private":
+        errors.append("the maintained Steam collection must remain Private")
+    if delivery.get("separate_optional_collection") is not False:
+        errors.append("separate optional Steam collections are not allowed")
+    status = delivery.get("delivery_status")
+    if status not in {"NOT_SYNCED", "SYNCED"}:
+        errors.append("steam_delivery.delivery_status must be NOT_SYNCED or SYNCED")
+    if status == "NOT_SYNCED" and delivery.get("owner_receipt"):
+        errors.append("NOT_SYNCED delivery must not claim an owner receipt")
+    if status == "SYNCED":
+        final = target.get("final_candidate") or {}
+        comp = (final.get("artifacts") or {}).get("composition")
+        receipt = delivery.get("owner_receipt")
+        if final.get("stage") != "READY":
+            errors.append("Steam delivery cannot be SYNCED before B1_FINAL is READY")
+        if not path_exists_in_head(receipt):
+            errors.append("SYNCED delivery requires an owner readback receipt")
+        elif path_exists_in_head(comp):
+            receipt_text = Path(receipt).read_text(encoding="utf-8", errors="replace")
+            profile_hash = hashlib.sha256(Path(comp).read_bytes()).hexdigest()
+            if profile_hash not in receipt_text or "3852311895" not in receipt_text:
+                errors.append("owner receipt must bind the exact B1 composition hash and collection ID")
+
+    workstreams = plan.get("workstreams") or []
+    max_streams = policy.get("max_active_workstreams", 0)
+    if not workstreams or len(workstreams) > max_streams:
+        errors.append(f"workstreams must contain 1..{max_streams} entries")
+    by_id = {}
+    assignments = {}
+    for stream in workstreams:
+        sid = stream.get("id")
+        if not sid or sid in by_id:
+            errors.append("workstream IDs must be non-empty and unique")
+            continue
+        by_id[sid] = stream
+        for field in ("next_action", "consumer", "exit_condition"):
+            value = str(stream.get(field) or "").strip()
+            if len(value) < 20 or value.lower() in {"tbd", "todo", "none", "n/a"}:
+                errors.append(f"{sid}: {field} must describe actionable work and its downstream consumer")
+        for bid in stream.get("batch_ids") or []:
+            if bid not in {b.get("id") for b in target.get("batches", [])}:
+                errors.append(f"{sid}: unknown product batch {bid}")
+            assignments.setdefault(bid, []).append(sid)
+    for bid in [b.get("id") for b in target.get("batches", [])]:
+        owners = assignments.get(bid, [])
+        if len(owners) != 1:
+            errors.append(f"{bid}: must have exactly one owning workstream; found {owners}")
+    return errors
+
+
+def parse_pr_contract(body):
+    values = {}
+    for line in (body or "").splitlines():
+        match = re.match(r"^\s*(Product-Impact|Workstream|Next-Consumer|Outcome)\s*:\s*(.*?)\s*$", line, re.I)
+        if match:
+            key = match.group(1).lower()
+            if key in values:
+                raise ValueError(f"PR contract repeats {match.group(1)}")
+            values[key] = match.group(2)
+    missing = [k for k in ("product-impact", "workstream", "next-consumer", "outcome") if not values.get(k)]
+    if missing:
+        raise ValueError("PR body must declare Product-Impact, Workstream, Next-Consumer and Outcome")
+    return values
+
+
+def validate_pr_contract(body, advanced, b0_advanced, plan):
+    try:
+        contract = parse_pr_contract(body)
+    except ValueError as e:
+        return [str(e)]
+    expected = {item[0] for item in advanced}
+    if b0_advanced:
+        expected.add("B0_GATE")
+    raw = contract["product-impact"]
+    actual = set() if raw.upper() == "NONE" else {x.strip() for x in raw.split(",") if x.strip()}
+    errors = []
+    if actual != expected:
+        errors.append(
+            "PR Product-Impact must exactly match machine-detected progress; "
+            f"expected={sorted(expected) or ['NONE']} actual={sorted(actual) or ['NONE']}"
+        )
+    streams = {s.get("id"): s for s in plan.get("workstreams", [])}
+    sid = contract["workstream"]
+    stream = streams.get(sid)
+    if not stream:
+        return errors + [f"PR Workstream is not in PRODUCT_EXECUTION_PLAN: {sid}"]
+    consumer = contract["next-consumer"]
+    outcome = contract["outcome"]
+    placeholders = {"none", "n/a", "na", "tbd", "todo", "later", "main", "product"}
+    if len(consumer) < 16 or consumer.lower() in placeholders:
+        errors.append("PR Next-Consumer must identify a concrete downstream consumer or explicitly advisory audit")
+    if len(outcome) < 16 or outcome.lower() in placeholders:
+        errors.append("PR Outcome must state a concrete deliverable")
+    batch_impacts = expected - {"B1_FINAL", "B0_GATE"}
+    owned = set(stream.get("batch_ids") or [])
+    if batch_impacts and sid != "integration-acceptance" and not batch_impacts.issubset(owned):
+        errors.append(f"PR Workstream {sid} does not own impacted batches {sorted(batch_impacts)}")
+    if ({"B1_FINAL", "B0_GATE"} & expected) and sid != "integration-acceptance":
+        errors.append("final-product or B0 release-gate progress must use integration-acceptance workstream")
+    if sid == "governance-maintenance" and expected:
+        errors.append("governance-maintenance cannot claim product progress")
+    return errors
+
+
+def validate_advanced_artifacts(base_target, head_target, advanced, changed_paths):
+    errors = []
+    changed = set(changed_paths)
+    old_batches = batches_by_id(base_target)
+    new_batches = batches_by_id(head_target)
+
+    def require_changed(paths, label):
+        paths = [p for p in paths if p]
+        if not paths or not any(p in changed for p in paths):
+            errors.append(f"{label}: stage advancement requires a new/updated evidence artifact in this PR")
+
+    for bid, old_stage, new_stage in advanced:
+        if bid == "B1_FINAL":
+            old_final = base_target.get("final_candidate") or {"stage": "NOT_COMPOSED"}
+            new_final = head_target.get("final_candidate") or {}
+            old_rank = FINAL_RANK.get(old_final.get("stage"), 0)
+            new_rank = FINAL_RANK.get(new_final.get("stage"), 0)
+            art = new_final.get("artifacts") or {}
+            if old_rank < FINAL_RANK["COMPOSED"] <= new_rank:
+                require_changed([art.get("composition")], "B1_FINAL COMPOSED")
+            if old_rank < FINAL_RANK["RUNTIME_PASS"] <= new_rank:
+                require_changed(art.get("runtime_evidence") or [], "B1_FINAL RUNTIME_PASS")
+            if old_rank < FINAL_RANK["CLIENT_PASS"] <= new_rank:
+                require_changed(art.get("client_evidence") or [], "B1_FINAL CLIENT_PASS")
+            if old_rank < FINAL_RANK["READY"] <= new_rank:
+                require_changed(art.get("g8_evidence") or [], "B1_FINAL READY/G8")
+            continue
+
+        old = old_batches.get(bid)
+        new = new_batches.get(bid)
+        if not new:
+            errors.append(f"{bid}: advanced batch is missing from head target")
+            continue
+        old_rank = RANK[old["stage"]] if old else -1
+        new_rank = RANK[new["stage"]]
+        art = new.get("artifacts") or {}
+        if old_rank < RANK["COMPOSED"] <= new_rank:
+            require_changed([art.get("composition")], f"{bid} COMPOSED")
+        if old_rank < RANK["RUNTIME_PASS"] <= new_rank:
+            require_changed(art.get("runtime_evidence") or [], f"{bid} RUNTIME_PASS")
+        if old_rank < RANK["CLIENT_PASS"] <= new_rank:
+            require_changed(art.get("client_evidence") or [], f"{bid} CLIENT_PASS")
+        if old_rank < RANK["READY"] <= new_rank:
+            require_changed([REGISTRY], f"{bid} READY registry gates")
+        if old and old_rank == new_rank:
+            require_changed([art.get("composition")], f"{bid} same-stage product composition change")
+    return errors
+
+
 def validate_target(target, registry):
     errors = []
     batches = batches_by_id(target)
@@ -262,6 +516,7 @@ def validate_target(target, registry):
                         errors.append(f"{bid}: READY candidate {rid} still lacks required {g}")
                 if row.get("ClientRequired") == "YES" and row.get("ClientGate") not in PASS:
                     errors.append(f"{bid}: READY candidate {rid} still lacks ClientGate")
+    errors.extend(validate_final_candidate(target, registry, batches))
     return errors
 
 def classify(base_target, head_target):
@@ -276,11 +531,30 @@ def classify(base_target, head_target):
         ob = old[bid]
         if RANK[nb["stage"]] < RANK[ob["stage"]]:
             raise ValueError(f"{bid}: stage regression {ob['stage']} -> {nb['stage']}")
-        if RANK[nb["stage"]] > RANK[ob["stage"]]:
+        stage_advanced = RANK[nb["stage"]] > RANK[ob["stage"]]
+        product_payload_changed = any(
+            ob.get(key) != nb.get(key)
+            for key in ("registry_ids", "support_additions", "inherits_batches")
+        ) or (ob.get("artifacts") or {}).get("composition") != (nb.get("artifacts") or {}).get("composition")
+        if stage_advanced or product_payload_changed:
             advanced.append((bid, ob["stage"], nb["stage"]))
     for bid in old:
         if bid not in new:
             raise ValueError(f"{bid}: deleting a target batch is not product progress; replace it explicitly")
+
+    old_final = base_target.get("final_candidate")
+    new_final = head_target.get("final_candidate")
+    if old_final and not new_final:
+        raise ValueError("B1_FINAL cannot be deleted once declared")
+    if new_final:
+        old_stage = (old_final or {}).get("stage", "NOT_COMPOSED")
+        new_stage = new_final.get("stage", "NOT_COMPOSED")
+        if old_stage not in FINAL_RANK or new_stage not in FINAL_RANK:
+            raise ValueError("B1_FINAL has an invalid stage")
+        if FINAL_RANK[new_stage] < FINAL_RANK[old_stage]:
+            raise ValueError(f"B1_FINAL stage regression {old_stage} -> {new_stage}")
+        if FINAL_RANK[new_stage] > FINAL_RANK[old_stage]:
+            advanced.append(("B1_FINAL", old_stage, new_stage))
     return advanced
 
 def classify_b0_release_progress(base_registry, head_registry):
@@ -350,27 +624,38 @@ def validate_transition(base_state, head_state, advanced, streak, b0_release_adv
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--base-ref", required=True)
+    ap.add_argument("--base-ref")
     ap.add_argument("--head-ref", default="HEAD")
+    ap.add_argument("--pr-body", default="")
+    ap.add_argument("--canonical-only", action="store_true")
     args = ap.parse_args()
 
     head_state_text = git_show(args.head_ref, STATE)
     head_target_text = git_show(args.head_ref, TARGET)
     head_registry_text = git_show(args.head_ref, REGISTRY)
-    if not all([head_state_text, head_target_text, head_registry_text]):
-        return fail("head is missing product-progress state/target/registry")
+    head_plan_text = git_show(args.head_ref, PLAN)
+    if not all([head_state_text, head_target_text, head_registry_text, head_plan_text]):
+        return fail("head is missing product-progress state/target/registry/execution-plan")
 
     try:
         head_state = load_json_text(head_state_text, "head state")
         head_target = load_json_text(head_target_text, "head target")
         registry = load_registry(head_registry_text)
+        plan = load_json_text(head_plan_text, "head execution plan")
         errors = validate_target(head_target, registry)
+        errors.extend(validate_execution_plan(head_target, plan))
     except ValueError as e:
         return fail(str(e))
     if errors:
         for e in errors:
             print("ERROR:", e)
         return 1
+
+    if args.canonical_only:
+        print("PASS: canonical B1 target, one final candidate, six owned workstreams and single private Steam delivery target")
+        return 0
+    if not args.base_ref:
+        return fail("--base-ref is required unless --canonical-only is used")
 
     base_state_text = git_show(args.base_ref, STATE)
     base_target_text = git_show(args.base_ref, TARGET)
@@ -387,8 +672,13 @@ def main():
         base_registry = load_registry(base_registry_text)
         advanced = classify(base_target, head_target)
         b0_release_advanced = classify_b0_release_progress(base_registry, registry)
+        changed_paths = git_output("diff", "--name-only", f"{args.base_ref}...{args.head_ref}").splitlines()
+        artifact_errors = validate_advanced_artifacts(base_target, head_target, advanced, changed_paths)
+        contract_errors = validate_pr_contract(args.pr_body, advanced, b0_release_advanced, plan)
         streak = maintenance_streak(args.base_ref, head_state.get("maintenance_epoch_main_sha"))
         errors = validate_transition(base_state, head_state, advanced, streak, b0_release_advanced)
+        errors.extend(artifact_errors)
+        errors.extend(contract_errors)
     except ValueError as e:
         return fail(str(e))
 
@@ -402,6 +692,7 @@ def main():
         print("PASS: B0_RELEASE_DELTA", json.dumps(b0_release_advanced, ensure_ascii=False))
     else:
         print("PASS: MAINTENANCE; prior consecutive maintenance merges", streak)
+    print("PASS: PR contract and changed-artifact gates")
     return 0
 
 if __name__ == "__main__":

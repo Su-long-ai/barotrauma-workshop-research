@@ -1,5 +1,8 @@
 import unittest
-from scripts.validate_product_progress import classify, classify_b0_release_progress, validate_transition
+from scripts.validate_product_progress import (
+    classify, classify_b0_release_progress, validate_transition,
+    validate_execution_plan, validate_pr_contract, validate_advanced_artifacts,
+)
 
 class ProductProgressGateTests(unittest.TestCase):
     def target(self, stage="SELECTED"):
@@ -31,6 +34,83 @@ class ProductProgressGateTests(unittest.TestCase):
     def test_stage_regression_rejected(self):
         with self.assertRaises(ValueError):
             classify(self.target("RUNTIME_PASS"), self.target("COMPOSED"))
+
+    def test_final_candidate_stage_is_product_progress(self):
+        base = self.target("READY")
+        head = self.target("READY")
+        base["final_candidate"] = {"id":"B1_FINAL","stage":"NOT_COMPOSED"}
+        head["final_candidate"] = {"id":"B1_FINAL","stage":"COMPOSED"}
+        self.assertIn(("B1_FINAL","NOT_COMPOSED","COMPOSED"), classify(base, head))
+
+    def test_same_stage_batch_content_change_is_product_progress(self):
+        base = self.target("COMPOSED")
+        head = self.target("COMPOSED")
+        head["batches"][0]["support_additions"] = [{"kind":"Local","name":"QYZ support"}]
+        self.assertEqual(classify(base, head), [("military-core","COMPOSED","COMPOSED")])
+
+    def execution_plan(self):
+        return {
+            "schema":"qyz.product-execution-plan.v1",
+            "active_product":"B1-candidate",
+            "rollback_product":"B0",
+            "policy":{
+                "one_active_product_candidate":True,
+                "one_maintained_steam_collection":True,
+                "max_active_workstreams":6,
+                "max_consecutive_maintenance_prs":2,
+                "workflow_growth":"NO_NET_ADDITIONS",
+            },
+            "steam_delivery":{
+                "collection_id":"3852311895","visibility":"Private",
+                "maintained_collection_count":1,"separate_optional_collection":False,
+                "delivery_status":"NOT_SYNCED","owner_receipt":None,
+            },
+            "workstreams":[{
+                "id":"fleet-military","batch_ids":["military-core"],
+                "next_action":"Finish the selected fleet candidate and exact runtime proof.",
+                "consumer":"B1 final composition",
+                "exit_condition":"Exact composition, runtime and applicable client proof are complete.",
+            }],
+        }
+
+    def test_execution_plan_requires_one_owner_per_batch(self):
+        target = self.target("SELECTED")
+        target["target_release"] = "B1-candidate"
+        target["baseline_release"] = "B0"
+        target["final_candidate"] = {
+            "id":"B1_FINAL","stage":"NOT_COMPOSED",
+            "included_batches":["military-core"],
+            "artifacts":{"composition":None,"runtime_evidence":[],"client_evidence":[],"g8_evidence":[]},
+        }
+        self.assertEqual(validate_execution_plan(target, self.execution_plan()), [])
+        plan = self.execution_plan()
+        plan["workstreams"].append({
+            "id":"second-owner","batch_ids":["military-core"],
+            "next_action":"Finish the selected fleet candidate and exact runtime proof.",
+            "consumer":"B1 final composition",
+            "exit_condition":"Exact composition, runtime and applicable client proof are complete.",
+        })
+        self.assertTrue(any("exactly one owning workstream" in e for e in validate_execution_plan(target, plan)))
+
+    def test_pr_contract_must_match_detected_batch_delta(self):
+        plan = self.execution_plan()
+        body = (
+            "Product-Impact: military-core\n"
+            "Workstream: fleet-military\n"
+            "Next-Consumer: B1 final composition and exact client acceptance\n"
+            "Outcome: Composed and validated the military candidate batch\n"
+        )
+        self.assertEqual(validate_pr_contract(body, [("military-core","SELECTED","COMPOSED")], [], plan), [])
+        bad = body.replace("Product-Impact: military-core", "Product-Impact: NONE")
+        self.assertTrue(validate_pr_contract(bad, [("military-core","SELECTED","COMPOSED")], [], plan))
+
+    def test_composed_stage_requires_composition_changed_in_same_pr(self):
+        base = {"batches":[]}
+        head = self.target("COMPOSED")
+        head["batches"][0]["artifacts"]["composition"] = "candidate.xml"
+        advanced = [("military-core",None,"COMPOSED")]
+        self.assertTrue(validate_advanced_artifacts(base, head, advanced, []))
+        self.assertEqual(validate_advanced_artifacts(base, head, advanced, ["candidate.xml"]), [])
 
     def registry_row(self, g3="NOT_PROVEN", client="PENDING", client_required="YES"):
         return {
