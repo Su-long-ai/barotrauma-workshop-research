@@ -1,0 +1,220 @@
+{
+  "schema": "qyz.vessel.review-blueprint.v1",
+  "status": "owner_review_pending",
+  "vessel": {
+    "id": "QYZ-I",
+    "tier": 1,
+    "class": "Attack",
+    "crew": [
+      2,
+      5
+    ],
+    "cargo_crates": 120,
+    "fixed_storage_min": 650
+  },
+  "grid": {
+    "columns": 15,
+    "rows": 5,
+    "cell_note": "logical only; active runtime blueprint remains unchanged until owner approval"
+  },
+  "rooms": [
+    {
+      "id": "fore_sacrificial_buffer",
+      "x": 0,
+      "y": 0,
+      "w": 1,
+      "h": 1,
+      "role": "impact_buffer"
+    },
+    {
+      "id": "upper_fore_weapon",
+      "x": 1,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "bridge",
+      "x": 3,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "main_command",
+      "citadel": true
+    },
+    {
+      "id": "medical",
+      "x": 6,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "role": "medical",
+      "citadel": true
+    },
+    {
+      "id": "emergency_life",
+      "x": 8,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "role": "backup_oxygen_power",
+      "citadel": true
+    },
+    {
+      "id": "upper_airlock_dock",
+      "x": 10,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "role": "docking_eva"
+    },
+    {
+      "id": "aft_weapon",
+      "x": 12,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "fore_armory",
+      "x": 0,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "armory"
+    },
+    {
+      "id": "fabrication",
+      "x": 3,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "fabrication_materials"
+    },
+    {
+      "id": "engineering_control",
+      "x": 6,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "power_control",
+      "citadel": true
+    },
+    {
+      "id": "reactor_battery",
+      "x": 9,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "generation_primary"
+    },
+    {
+      "id": "aft_engineering",
+      "x": 12,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "propulsion_distribution"
+    },
+    {
+      "id": "fore_access_dc",
+      "x": 0,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "eva_damage_control"
+    },
+    {
+      "id": "crew_supplies",
+      "x": 2,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "quick_storage"
+    },
+    {
+      "id": "cargo_a",
+      "x": 4,
+      "y": 2,
+      "w": 4,
+      "h": 1,
+      "role": "cargo",
+      "capacity_crates": 60
+    },
+    {
+      "id": "cargo_b",
+      "x": 8,
+      "y": 2,
+      "w": 4,
+      "h": 1,
+      "role": "cargo",
+      "capacity_crates": 60
+    },
+    {
+      "id": "engine_room",
+      "x": 12,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "propulsion"
+    },
+    {
+      "id": "ballast_fore",
+      "x": 0,
+      "y": 3,
+      "w": 4,
+      "h": 2,
+      "role": "ballast"
+    },
+    {
+      "id": "lower_weapon",
+      "x": 4,
+      "y": 3,
+      "w": 2,
+      "h": 2,
+      "role": "weapon_control"
+    },
+    {
+      "id": "ballast_mid",
+      "x": 6,
+      "y": 3,
+      "w": 3,
+      "h": 2,
+      "role": "ballast"
+    },
+    {
+      "id": "lower_airlock",
+      "x": 9,
+      "y": 3,
+      "w": 2,
+      "h": 2,
+      "role": "eva"
+    },
+    {
+      "id": "ballast_aft",
+      "x": 11,
+      "y": 3,
+      "w": 4,
+      "h": 2,
+      "role": "ballast"
+    }
+  ],
+  "survivability": {
+    "oxygen_sources": 2,
+    "batteries": 4,
+    "damage_control_stations": 2,
+    "ballast_zones": 3,
+    "backup_navigation": true,
+    "cargo_zones": 2,
+    "all_major_dry_rooms_local_sump": true
+  },
+  "constraints": [
+    "cargo_a_and_b_water_tight",
+    "no_cargo_blocks_main_path",
+    "reactor_not_co_located_with_all_batteries",
+    "dual_life_buses",
+    "two_independent_eva_paths"
+  ]
+}
