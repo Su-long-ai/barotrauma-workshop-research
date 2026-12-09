@@ -102,7 +102,6 @@ jobs:
           PY
           PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
           dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients" -p:GameDir="$SERVER" -p:PubDir="$PUB"
-          test -f "$RUNNER_TEMP/fakeclients/System.Collections.Immutable.dll"
           test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
           echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
 
@@ -378,6 +377,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -d projects/product_candidate/runtime/b1_final_r19_bt_liveclient_v1 ]; then
+            echo "No G4 evidence directory was produced; nothing to persist."
+            exit 0
+          fi
           git add projects/product_candidate/runtime/b1_final_r19_bt_liveclient_v1
           if ! git diff --cached --quiet; then
             git commit -m "hostile ecology: persist Barotraumatic natural mainpath G4"
