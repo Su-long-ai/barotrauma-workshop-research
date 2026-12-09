@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Run a headless Barotrauma Dedicated Server smoke test for one submarine."""
+"""Run a Barotrauma Dedicated Server submarine smoke test through a real PTY.
+
+Barotrauma intentionally ignores redirected stdin, so Windows CI must use
+ConPTY/pywinpty rather than subprocess pipes for interactive console commands.
+"""
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import pathlib
 import queue
-import subprocess
 import threading
 import time
 
@@ -21,6 +25,8 @@ def main() -> None:
     ap.add_argument("--round-timeout", type=float, default=150)
     args = ap.parse_args()
 
+    from winpty import PtyProcess
+
     exe = pathlib.Path(args.server).resolve()
     cwd = exe.parent
     log_path = pathlib.Path(args.log)
@@ -28,24 +34,33 @@ def main() -> None:
     receipt_path = pathlib.Path(args.receipt)
     receipt_path.parent.mkdir(parents=True, exist_ok=True)
 
+    env = os.environ.copy()
+    env["PYTHONUTF8"] = "1"
+    proc = PtyProcess.spawn([str(exe)], cwd=str(cwd), env=env, dimensions=(40, 160))
+
     lines: list[str] = []
     q: queue.Queue[str] = queue.Queue()
-    proc = subprocess.Popen(
-        [str(exe)],
-        cwd=str(cwd),
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        bufsize=1,
-    )
 
     def reader() -> None:
-        assert proc.stdout is not None
-        for line in proc.stdout:
-            line = line.rstrip("\r\n")
+        pending = ""
+        while True:
+            try:
+                chunk = proc.read(4096)
+            except EOFError:
+                break
+            if not chunk:
+                if not proc.isalive():
+                    break
+                continue
+            pending += chunk.replace("\r\n", "\n").replace("\r", "\n")
+            while "\n" in pending:
+                line, pending = pending.split("\n", 1)
+                line = line.rstrip()
+                lines.append(line)
+                print(line, flush=True)
+                q.put(line)
+        if pending:
+            line = pending.rstrip()
             lines.append(line)
             print(line, flush=True)
             q.put(line)
@@ -54,87 +69,101 @@ def main() -> None:
     thread.start()
 
     def wait_for(needle: str, timeout: float) -> bool:
-        deadline = time.monotonic() + timeout
-        if any(needle.lower() in x.lower() for x in lines):
+        needle_l = needle.lower()
+        if any(needle_l in x.lower() for x in lines):
             return True
+        deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
-            if proc.poll() is not None:
+            if not proc.isalive() and q.empty():
                 return False
             try:
                 line = q.get(timeout=min(1.0, max(0.05, deadline - time.monotonic())))
             except queue.Empty:
                 continue
-            if needle.lower() in line.lower():
+            if needle_l in line.lower():
                 return True
         return False
 
     def send(command: str) -> None:
-        if proc.stdin is None:
-            raise RuntimeError("server stdin unavailable")
         print(f">>> {command}", flush=True)
-        proc.stdin.write(command + "\n")
-        proc.stdin.flush()
+        proc.write(command + "\r\n")
 
     status = "FAIL"
     failure = None
     selected = False
     round_started = False
+    server_started = False
     try:
-        if not wait_for("Server started", args.startup_timeout):
+        server_started = wait_for("Server started", args.startup_timeout)
+        if not server_started:
             raise RuntimeError("Dedicated Server did not reach 'Server started'")
         send("gamemode 0")
-        time.sleep(0.5)
+        time.sleep(0.8)
         send(f"sub {args.sub_name}")
-        selected = wait_for(f"Selected sub: {args.sub_name}", 15)
+        selected = wait_for(f"Selected sub: {args.sub_name}", 20)
         if not selected:
-            raise RuntimeError(f"server did not select submarine {args.sub_name!r}")
+            # Preserve the current selected-sub line to distinguish an encoding
+            # problem from the candidate being absent from the submarine list.
+            current = [x for x in lines if "selected sub:" in x.lower()]
+            raise RuntimeError(
+                f"server did not select submarine {args.sub_name!r}; "
+                f"selection lines={current[-10:]}"
+            )
         send("start")
         round_started = wait_for("Round started.", args.round_timeout)
         if not round_started:
-            tail = "\n".join(lines[-120:])
+            tail = "\n".join(lines[-160:])
             raise RuntimeError("round did not start\n" + tail)
         status = "PASS"
     except Exception as exc:
         failure = str(exc)
     finally:
-        if proc.poll() is None:
+        if proc.isalive():
             try:
-                send("end")
-                time.sleep(1)
+                if round_started:
+                    send("end")
+                    time.sleep(1)
                 send("quit")
-                proc.wait(timeout=20)
+                deadline = time.monotonic() + 20
+                while proc.isalive() and time.monotonic() < deadline:
+                    time.sleep(0.2)
             except Exception:
-                proc.kill()
-                proc.wait(timeout=10)
-        thread.join(timeout=3)
+                pass
+        if proc.isalive():
+            try:
+                proc.close(force=True)
+            except Exception:
+                pass
+        thread.join(timeout=4)
         log_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    error_markers = [
+    suspicious = [
         line for line in lines
         if any(token in line.lower() for token in (
             "error loading submarine",
             "loading submarine",
-            "exception",
             "could not find item prefab",
             "could not find structure prefab",
             "failed to start a new round",
+            "exception",
         ))
+        # Missing serversettings.xml on an ephemeral clean CI install is expected.
+        and "serversettings.xml" not in line.lower()
     ]
-    # A successful round start is the primary runtime gate, but preserve all
-    # suspicious lines for review rather than silently discarding them.
     receipt = {
-        "schema": "qyz.dedicated-smoke.v1",
+        "schema": "qyz.dedicated-smoke.v2",
         "status": status,
         "sub_name": args.sub_name,
+        "server_started": server_started,
         "selected": selected,
         "round_started": round_started,
-        "process_exit_code": proc.returncode,
+        "process_exit_code": proc.exitstatus if not proc.isalive() else None,
         "failure": failure,
-        "suspicious_lines": error_markers[-100:],
+        "suspicious_lines": suspicious[-100:],
         "log": str(log_path),
     }
     receipt_path.write_text(json.dumps(receipt, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(json.dumps(receipt, ensure_ascii=False))
+    print(json.dumps(receipt, ensure_ascii=True))
     if status != "PASS":
         raise SystemExit(1)
 
