@@ -1,0 +1,106 @@
+{
+  "schema": "qyz.equipment-envelope.v1",
+  "status": "design_reserved_not_prefab_measurement",
+  "note": "These are reserved placement envelopes, intentionally conservative. Exact DLC prefab geometry will be pinned from a licensed Home & Harbor install before implementation; a prefab may be smaller, but must fit inside its reserved bay without changing room topology.",
+  "unit": "display_units",
+  "envelopes": {
+    "human_main_corridor": {
+      "w": 512,
+      "h": 256,
+      "min_clear_width": 384
+    },
+    "vertical_shaft": {
+      "w": 256,
+      "h": 256
+    },
+    "unit_load_device_bay": {
+      "w": 384,
+      "h": 224,
+      "clearance_front": 192
+    },
+    "steel_cabinet_bay": {
+      "w": 160,
+      "h": 224,
+      "clearance_front": 160
+    },
+    "med_cabinet_bay": {
+      "w": 160,
+      "h": 224,
+      "clearance_front": 160
+    },
+    "medium_steel_cabinet_bay": {
+      "w": 144,
+      "h": 224,
+      "clearance_front": 160
+    },
+    "conventional_reactor_bay": {
+      "w": 768,
+      "h": 256,
+      "clearance_front": 256
+    },
+    "singularity_reactor_bay": {
+      "w": 896,
+      "h": 256,
+      "clearance_front": 320
+    },
+    "engine_bay": {
+      "w": 768,
+      "h": 256,
+      "clearance_front": 256
+    },
+    "plasma_thruster_control_bay": {
+      "w": 384,
+      "h": 256,
+      "clearance_front": 192
+    },
+    "oxygen_generator_bay": {
+      "w": 384,
+      "h": 256,
+      "clearance_front": 192
+    },
+    "two_battery_compartment": {
+      "w": 512,
+      "h": 256,
+      "clearance_front": 192
+    },
+    "fabrication_bay": {
+      "w": 768,
+      "h": 256,
+      "clearance_front": 256
+    },
+    "medical_bay_workzone": {
+      "w": 768,
+      "h": 256,
+      "clearance_front": 256
+    },
+    "large_weapon_hardpoint_reserved": {
+      "w": 512,
+      "h": 256,
+      "external_clearance_radius": 768
+    },
+    "small_weapon_hardpoint_reserved": {
+      "w": 384,
+      "h": 256,
+      "external_clearance_radius": 512
+    },
+    "docking_bay_reserved": {
+      "w": 768,
+      "h": 512,
+      "external_clearance": 1024
+    }
+  },
+  "cargo_bay_rule": {
+    "room_width_units": 1536,
+    "uld_count_per_room": 8,
+    "arrangement": "4 wall bays upper/4 wall bays lower with central aisle",
+    "central_aisle_min_units": 384,
+    "note": "Exact ULD sprite/interaction footprint is pending licensed DLC extraction; room width has margin for rearrangement."
+  },
+  "fixed_storage_basis": {
+    "steelcabinet_slots": 40,
+    "medcabinet_slots": 40,
+    "mediumsteelcabinet_slots": 23,
+    "crateshelf_crates": 4,
+    "unitloaddevice_crates": 12
+  }
+}
