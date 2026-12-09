@@ -147,6 +147,7 @@ def main():
                     continue
                 observed=False
                 exact_lines=[]
+                prev_sec=0
                 for sec in (2,5,8,12,18):
                     sv.pump(2 if sec==2 else sec-prev_sec)
                     prev_sec=sec
