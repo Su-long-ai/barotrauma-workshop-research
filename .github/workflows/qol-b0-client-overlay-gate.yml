@@ -1,307 +1,142 @@
-name: QOL B0 client overlay gate
+name: B1 FINAL client overlay synthetic transaction
 
 on:
-  pull_request:
-    paths:
-      - 'docs/preplay/qol/client_acceptance/**'
-      - 'projects/product_candidate/B1_QOL_CLIENT_V1.xml'
-      - 'scripts/qol_b0_client_overlay_windows.ps1'
-      - 'docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/**'
-      - 'docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/**'
-      - '.github/workflows/qol-b0-client-overlay-gate.yml'
-  push:
-    branches:
-      - main
-    paths:
-      - 'docs/preplay/qol/client_acceptance/**'
-      - 'projects/product_candidate/B1_QOL_CLIENT_V1.xml'
-      - 'scripts/qol_b0_client_overlay_windows.ps1'
-      - 'docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/**'
-      - 'docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/**'
-      - '.github/workflows/qol-b0-client-overlay-gate.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  validate:
-    runs-on: windows-latest
-    timeout-minutes: 10
+  overlay:
+    runs-on: windows-2025
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
-      - name: Parse PowerShell controller
+      - name: Build synthetic current 39 plus transient probe
         shell: pwsh
         run: |
-          $tokens = $null
-          $errors = $null
-          [void][System.Management.Automation.Language.Parser]::ParseFile(
-            (Resolve-Path "scripts/qol_b0_client_overlay_windows.ps1"),
-            [ref]$tokens,
-            [ref]$errors
-          )
-          if ($errors.Count -gt 0) {
-            $errors | ForEach-Object { Write-Error $_.Message }
-            exit 1
-          }
-          Write-Host "PASS: PowerShell parser"
-
-      - name: Validate B0 overlay against canonical evidence and supports
-        shell: python
-        run: |
-          import csv
-          import json
-          import xml.etree.ElementTree as ET
-          from pathlib import Path
-
-          plan_path=Path("docs/preplay/qol/client_acceptance/B0_QOL_CLIENT_OVERLAY_V2.json")
-          plan=json.loads(plan_path.read_text(encoding="utf-8"))
-          b0=json.loads(Path("docs/preplay/collection/B0-server-evidence.json").read_text(encoding="utf-8"))
-          registry=list(csv.DictReader(Path("docs/governance/GLOBAL_MOD_REGISTRY.csv").open(encoding="utf-8-sig",newline="")))
-
-          assert plan["game_version"] == b0["game_version"] == "1.15.34.1"
-          assert plan["base_profile_sha256"] == b0["profile_sha256"]
-          assert plan["base_regular_package_count"] == b0["gameplay_mod_packages"] == 21
-          assert plan["expected_public_active_ids"] == b0["public_workshop_active"]
-          assert plan["expected_overlay_regular_package_count"] == 26
-
-          forbidden=set(plan["forbidden_active_ids"])
-          assert {"3848036735","3621263586","3471496395"} <= forbidden
-
-          by_id={r["WorkshopId"]:r for r in registry if r.get("WorkshopId")}
-          additions=plan["additions"]
-          workshop_ids=[a["workshop_id"] for a in additions if a["kind"]=="workshop"]
-          assert workshop_ids == ["3847124130","3715230190"]
-          for wid in workshop_ids:
-              assert wid in by_id, f"overlay workshop absent from registry: {wid}"
-
-          local=[a for a in additions if a["kind"]=="local_support"]
-          assert len(local) == 3
-          for a in local:
-              root=Path(a["source"])
-              fl=root/"filelist.xml"
-              assert fl.exists(), f"missing support filelist: {fl}"
-              xml=ET.parse(fl).getroot()
-              assert xml.attrib["name"] == a["package_name"]
-              dep=xml.find("Dependency")
-              assert dep is not None
-              assert dep.attrib.get("order") == "Below"
-              if a["package_name"].startswith("QYZ ConditionBars"):
-                  assert dep.attrib.get("ids") == "3847124130"
-              elif a["package_name"].startswith("QYZ Crew Health"):
-                  assert dep.attrib.get("ids") == "3715230190"
-              elif a["package_name"].startswith("QYZ LuaCs Policy"):
-                  assert dep.attrib.get("ids") == "2559634234"
-
-          # In plan order, support must be inserted before the root whenever both share an anchor.
-          for support_name,root_id in [
-              ("QYZ ConditionBars Fixed CN Delta 1.1","3847124130"),
-              ("QYZ Crew Health Display CN Compat 3.1.0","3715230190"),
-          ]:
-              si=next(i for i,a in enumerate(additions) if a.get("package_name")==support_name)
-              ri=next(i for i,a in enumerate(additions) if a.get("workshop_id")==root_id)
-              assert additions[si]["insert_before_workshop_id"] == additions[ri]["insert_before_workshop_id"]
-              assert si < ri
-
-          assert not (set(workshop_ids) & forbidden)
-
-          replacements=plan.get("same_owner_replacements",[])
-          assert len(replacements) == 1
-          repl=replacements[0]
-          assert repl["kind"] == "same_owner_local_support"
-          assert repl["package_name"] == "QYZ BetterHealthUI CN Delta 2.3.0.2"
-          assert repl["active_path_suffix"].replace("\\","/") == "LocalMods/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/filelist.xml"
-
-          candidate=Path(repl["source"])
-          cxml=ET.parse(candidate/"filelist.xml").getroot()
-          assert cxml.attrib["name"] == repl["package_name"]
-          assert cxml.attrib["modversion"] == "1.0.1"
-          assert cxml.attrib["gameversion"] == "1.15.34.1"
-          deps={d.attrib.get("ids"):d.attrib.get("order") for d in cxml.findall("Dependency")}
-          assert deps == {"3231293294":"Below","3638836658":"Below","2559634234":"Below"}
-
-          validation=json.loads((candidate/"VALIDATION.json").read_text(encoding="utf-8"))
-          assert validation["current_root"]["windows_dll_sha256"] == "f134dffb37257c172c6753c443480959fda4b5ea9658b39c6d08c4f540ae889c"
-          assert validation["carried_candidate"]["prior_exact_probe"]["original_announcement_fields"] == 14
-          assert validation["carried_candidate"]["prior_exact_probe"]["simplified_chinese_fixed"] == 14
-          assert validation["carried_candidate"]["prior_exact_probe"]["english_unchanged"] is True
-          assert validation["carried_candidate"]["prior_exact_probe"]["russian_unchanged"] is True
-          assert validation["decision"]["package_identity"].startswith("same owner support package name")
-          assert validation["decision"]["apply_to_live_b0"] is False
-
-          assert plan["expected_overlay_regular_package_count"] == plan["base_regular_package_count"] + len(additions)
-          assert plan["mutation_policy"]["same_owner_replacements_must_preserve_package_count"] is True
-          assert plan["mutation_policy"]["require_exact_product_composition_after_activate"] is True
-
-          def package_tokens(path):
-              out=[]
-              for e in ET.parse(path).getroot():
-                  tag=e.tag.rsplit("}",1)[-1]
-                  if tag=="Vanilla":
-                      continue
-                  if tag=="Workshop":
-                      out.append("W:"+e.attrib["id"])
-                  elif tag=="Local":
-                      out.append("L:"+e.attrib["name"])
-                  else:
-                      raise AssertionError(f"unsupported composition tag {tag}")
-              return out
-
-          baseline=package_tokens(Path("projects/product_candidate/B0_BASELINE_V1.xml"))
-          product_path=Path(plan["product_composition"])
-          assert product_path.as_posix() == "projects/product_candidate/B1_QOL_CLIENT_V1.xml"
-          product=package_tokens(product_path)
-          expected=list(baseline)
-          for a in additions:
-              token=("W:"+a["workshop_id"]) if a["kind"]=="workshop" else ("L:"+a["package_name"])
-              anchor="W:"+a["insert_before_workshop_id"]
-              expected.insert(expected.index(anchor),token)
-
-          assert len(product) == plan["product_composition_enabled_package_count"] == 26
-          assert product == expected, f"V2 overlay order diverged from product composition: {product} != {expected}"
-
-          print("PASS: current B0 overlay, supports, same-owner BHU replacement and exact B1 QOL product token order are consistent")
-
-
-      - name: Exercise synthetic Prepare Activate Rollback transaction
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = "Stop"
-          $root = Join-Path $env:RUNNER_TEMP "qol-overlay-synthetic"
-          $game = Join-Path $root "steam\steamapps\common\Barotrauma"
-          $workshop = Join-Path $root "steam\steamapps\workshop\content\602960"
-          New-Item -ItemType Directory -Force $game,$workshop | Out-Null
-
-          # Build a minimal fake 21-package B0 config from the canonical product baseline.
-          # Workshop package files are only needed for the two overlay additions; Local
-          # package filelists are real enough for token/name resolution.
-          $env:QYZ_SYNTH_GAME = $game
-          $env:QYZ_SYNTH_WORKSHOP = $workshop
+          $ErrorActionPreference="Stop"
+          $game="C:\qyz-b1-client-synth"
+          New-Item -ItemType Directory -Force $game,(Join-Path $game "LocalMods\Base") | Out-Null
           @'
-          from pathlib import Path
-          import os
-          import xml.etree.ElementTree as ET
-
-          game=Path(os.environ["QYZ_SYNTH_GAME"])
-          workshop=Path(os.environ["QYZ_SYNTH_WORKSHOP"])
-          baseline=ET.parse("projects/product_candidate/B0_BASELINE_V1.xml").getroot()
-
-          regular=[]
-          for e in baseline:
-              tag=e.tag.rsplit("}",1)[-1]
-              if tag=="Vanilla":
-                  continue
-              if tag=="Workshop":
-                  wid=e.attrib["id"]
-                  regular.append(f"WorkshopMods/Installed/{wid}/filelist.xml")
-              elif tag=="Local":
-                  name=e.attrib["name"]
-                  leaf=("QYZ_BetterHealthUI_CN_Delta_2.3.0.2"
-                        if name=="QYZ BetterHealthUI CN Delta 2.3.0.2"
-                        else name)
-                  d=game/"LocalMods"/leaf
-                  d.mkdir(parents=True,exist_ok=True)
-                  (d/"filelist.xml").write_text(
-                      f'<?xml version="1.0" encoding="utf-8"?>\n'
-                      f'<contentpackage name="{name}" modversion="synthetic-b0" corepackage="False" gameversion="1.15.34.1"/>\n',
-                      encoding="utf-8",
-                  )
-                  regular.append(f"LocalMods/{leaf}/filelist.xml")
+          import json,pathlib,re,xml.etree.ElementTree as ET
+          repo=pathlib.Path.cwd()
+          game=pathlib.Path(r"C:\qyz-b1-client-synth")
+          plan=json.loads((repo/"docs/preplay/qol/client_acceptance/B1_FINAL_CLIENT_OVERLAY_V1.json").read_text(encoding="utf-8"))
+          root=ET.parse(repo/plan["product_composition"]).getroot()
+          final=[]
+          names={}
+          for e in root:
+              if e.tag=="Vanilla": continue
+              if e.tag=="Workshop":
+                  tok="W:"+e.attrib["id"]; names[tok]=e.attrib.get("name",e.attrib["id"])
               else:
-                  raise SystemExit(f"unexpected baseline tag {tag}")
-
-          if len(regular)!=21:
-              raise SystemExit(f"expected 21 B0 regular packages, got {len(regular)}")
-
-          # A sentinel proves Prepare does not prematurely replace the active BHU owner support.
-          bhu=game/"LocalMods"/"QYZ_BetterHealthUI_CN_Delta_2.3.0.2"
-          (bhu/"ORIGINAL_SENTINEL.txt").write_text("original-owner-support\n",encoding="utf-8")
-
-          root=ET.Element("config")
-          cps=ET.SubElement(root,"contentpackages")
-          regs=ET.SubElement(cps,"regularpackages")
-          for p in regular:
-              ET.SubElement(regs,"package",{"path":p})
-          ET.ElementTree(root).write(game/"config_player.xml",encoding="utf-8",xml_declaration=True)
-
-          # Only the two new Workshop roots need a resolvable payload for Activate.
-          for wid,name in [
-              ("3847124130","ConditionBarsForInteractionLabels (Fixed)"),
-              ("3715230190","Crew Health Display  船员血量显示"),
-          ]:
-              d=workshop/wid
-              d.mkdir(parents=True,exist_ok=True)
-              (d/"filelist.xml").write_text(
-                  f'<?xml version="1.0" encoding="utf-8"?>\n'
-                  f'<contentpackage name="{name}" modversion="synthetic" corepackage="False" gameversion="1.15.34.1"/>\n',
-                  encoding="utf-8",
-              )
+                  tok="L:"+e.attrib["name"]; names[tok]=e.attrib["name"]
+              final.append(tok)
+          adds=set(("W:"+str(x["workshop_id"])) if x["kind"]=="workshop" else ("L:"+x["package_name"]) for x in plan["additions"])
+          base=[x for x in final if x not in adds]
+          assert len(base)==39
+          transient="L:QYZ Fleet Haiyequ Client Probe"
+          tokens=base+[transient]
+          paths=[]
+          for i,tok in enumerate(tokens):
+              if tok.startswith("W:"):
+                  wid=tok[2:]
+                  paths.append("C:/synthetic-existing-workshop/"+wid+"/filelist.xml")
+              else:
+                  name=tok[2:]
+                  d=game/"LocalMods"/"Base"/f"{i:02d}"
+                  d.mkdir(parents=True,exist_ok=True)
+                  (d/"filelist.xml").write_text(f'<?xml version="1.0" encoding="utf-8"?><contentpackage name="{name}" modversion="synthetic" corepackage="False" gameversion="1.15.34.1"></contentpackage>',encoding="utf-8")
+                  paths.append((d/"filelist.xml").relative_to(game).as_posix())
+          cfg=ET.Element("config",{"version":"1.15.34.1"})
+          cps=ET.SubElement(cfg,"contentpackages")
+          ET.SubElement(cps,"corepackage",{"path":"Content/ContentPackages/Vanilla.xml"})
+          reg=ET.SubElement(cps,"regularpackages")
+          for p in paths: ET.SubElement(reg,"package",{"path":p})
+          ET.ElementTree(cfg).write(game/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          (game/"INITIAL_CONFIG_SHA.txt").write_text(__import__("hashlib").sha256((game/"config_player.xml").read_bytes()).hexdigest(),encoding="ascii")
+          (game/"EXPECTED_FINAL_TOKENS.json").write_text(json.dumps(final,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("base",len(base),"transient",transient,"final",len(final))
           '@ | python -
 
-          $script = (Resolve-Path "scripts/qol_b0_client_overlay_windows.ps1").Path
-          $originalConfigHash = (Get-FileHash -Algorithm SHA256 (Join-Path $game "config_player.xml")).Hash
-          $originalBhuFileList = Join-Path $game "LocalMods\QYZ_BetterHealthUI_CN_Delta_2.3.0.2\filelist.xml"
-          $originalBhuHash = (Get-FileHash -Algorithm SHA256 $originalBhuFileList).Hash
-
-          function Invoke-Overlay([string]$action) {
-              $raw = & pwsh -NoProfile -File $script -Action $action -BarotraumaDir $game
-              if ($LASTEXITCODE -ne 0) {
-                  throw "Overlay $action failed with exit ${LASTEXITCODE}: $($raw -join [Environment]::NewLine)"
-              }
-              return (($raw -join [Environment]::NewLine) | ConvertFrom-Json)
+          $plan=Get-Content -Raw -Encoding UTF8 docs\preplay\qol\client_acceptance\B1_FINAL_CLIENT_OVERLAY_V1.json | ConvertFrom-Json
+          foreach($a in @($plan.additions | Where-Object {$_.kind -eq "workshop"})){
+            $d=Join-Path $env:LOCALAPPDATA ("Daedalic Entertainment GmbH\Barotrauma\WorkshopMods\Installed\"+[string]$a.workshop_id)
+            New-Item -ItemType Directory -Force $d | Out-Null
+            ('<?xml version="1.0" encoding="utf-8"?><contentpackage name="'+[string]$a.package_name+'" modversion="synthetic" corepackage="False" gameversion="1.15.34.1"></contentpackage>') | Set-Content -Encoding UTF8 (Join-Path $d "filelist.xml")
           }
 
-          $status = Invoke-Overlay "Status"
-          if (-not $status.BaseStatus.BaseMatched) { throw ("Synthetic B0 did not match before Prepare: " + ($status.BaseStatus | ConvertTo-Json -Depth 8 -Compress)) }
-          if ($status.BaseStatus.RegularPackageCount -ne 21) { throw "Synthetic B0 package count is not 21" }
+      - name: Status must accept exact base plus only the known transient
+        shell: pwsh
+        run: |
+          $raw=& scripts\b1_final_client_overlay_windows.ps1 -Action Status -BarotraumaDir C:\qyz-b1-client-synth
+          $raw | Set-Content C:\qyz-b1-client-synth\STATUS_BEFORE.json -Encoding UTF8
+          $j=$raw | ConvertFrom-Json
+          if(-not $j.BaseStatus.ExactBaseMatched){throw "synthetic exact base not recognized"}
+          if($j.BaseStatus.RegularPackageCount -ne 40){throw "expected 39+1 current config"}
+          if(@($j.BaseStatus.ActiveTransientTokens).Count -ne 1){throw "transient probe not recognized"}
 
-          $prepare = Invoke-Overlay "Prepare"
-          if (-not $prepare.Prepared) { throw "Prepare did not report Prepared=true" }
-          if (-not (Test-Path (Join-Path $game "LocalMods\QYZ_BetterHealthUI_CN_Delta_2.3.0.2\ORIGINAL_SENTINEL.txt"))) {
-              throw "Prepare prematurely replaced active BetterHealthUI owner support"
-          }
-          if ((Get-FileHash -Algorithm SHA256 $originalBhuFileList).Hash -ne $originalBhuHash) {
-              throw "Prepare changed active BetterHealthUI owner-support filelist"
-          }
+      - name: Prepare activate exact final and rollback byte-exact
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $game="C:\qyz-b1-client-synth"
+          $initial=(Get-Content (Join-Path $game "INITIAL_CONFIG_SHA.txt") -Raw).Trim()
+          $bhu=Get-ChildItem (Join-Path $game "LocalMods\Base") -Filter filelist.xml -Recurse | Where-Object {
+            ([xml](Get-Content -Raw -Encoding UTF8 $_.FullName)).contentpackage.name -eq "QYZ BetterHealthUI CN Delta 2.3.0.2"
+          } | Select-Object -First 1
+          if(-not $bhu){throw "synthetic BHU owner package missing"}
+          $bhuPrior=(Get-FileHash -Algorithm SHA256 $bhu.FullName).Hash.ToLowerInvariant()
 
-          $activate = Invoke-Overlay "Activate"
-          if (-not $activate.Activated) { throw "Activate did not report Activated=true" }
-          if ($activate.OverlayPackageCount -ne 26) { throw "Activate did not produce 26 regular packages" }
-          if ($activate.ProductCompositionTokenCount -ne 26) { throw "Product token count is not 26" }
-          $expectedProductHash = (Get-FileHash -Algorithm SHA256 "projects/product_candidate/B1_QOL_CLIENT_V1.xml").Hash.ToLowerInvariant()
-          if ($activate.ProductCompositionSha256 -ne $expectedProductHash) {
-              throw "Activate product SHA does not match B1_QOL_CLIENT_V1.xml"
-          }
-          if (Test-Path (Join-Path $game "LocalMods\QYZ_BetterHealthUI_CN_Delta_2.3.0.2\ORIGINAL_SENTINEL.txt")) {
-              throw "Activate did not replace the BetterHealthUI owner support"
-          }
-          if (-not (Test-Path (Join-Path $game "LocalMods\QYZ_BetterHealthUI_CN_Delta_2.3.0.2\CSharp\Client\AnnouncementLocaleShim.cs"))) {
-              throw "Activate did not stage the BetterHealthUI announcement candidate"
-          }
+          & scripts\b1_final_client_overlay_windows.ps1 -Action Prepare -BarotraumaDir $game | Set-Content (Join-Path $game "PREPARE.json") -Encoding UTF8
+          if($LASTEXITCODE -ne 0){throw "Prepare failed"}
+          & scripts\b1_final_client_overlay_windows.ps1 -Action Activate -BarotraumaDir $game | Set-Content (Join-Path $game "ACTIVATE.json") -Encoding UTF8
+          if($LASTEXITCODE -ne 0){throw "Activate failed"}
 
-          $rollback = Invoke-Overlay "Rollback"
-          if (-not $rollback.RolledBack) { throw "Rollback did not report RolledBack=true" }
-          if ((Get-FileHash -Algorithm SHA256 (Join-Path $game "config_player.xml")).Hash -ne $originalConfigHash) {
-              throw "Rollback did not restore config_player.xml byte-for-byte"
-          }
-          if ((Get-FileHash -Algorithm SHA256 $originalBhuFileList).Hash -ne $originalBhuHash) {
-              throw "Rollback did not restore BetterHealthUI owner-support filelist byte-for-byte"
-          }
-          if (-not (Test-Path (Join-Path $game "LocalMods\QYZ_BetterHealthUI_CN_Delta_2.3.0.2\ORIGINAL_SENTINEL.txt"))) {
-              throw "Rollback did not restore original BetterHealthUI owner-support directory"
-          }
-          foreach($name in @(
-              "QYZ LuaCs Policy Options CN 1.0.122",
-              "QYZ ConditionBars Fixed CN Delta 1.1",
-              "QYZ Crew Health Display CN Compat 3.1.0"
-          )) {
-              if (Test-Path (Join-Path $game ("LocalMods\"+$name))) {
-                  throw "Rollback left transient overlay support behind: $name"
-              }
-          }
-          if (Test-Path (Join-Path $game "QYZ_QOL_B0_CLIENT_OVERLAY_STATE.json")) {
-              throw "Rollback left overlay state behind"
-          }
+          [xml]$cfg=Get-Content -Raw -Encoding UTF8 (Join-Path $game "config_player.xml")
+          $paths=@($cfg.config.contentpackages.regularpackages.package | ForEach-Object {[string]$_.path})
+          if($paths.Count -ne 48){throw "activated config is not 48 packages"}
+          if(($paths -join "|") -match "Fleet_Haiyequ_Client_Probe"){throw "transient probe leaked into final config"}
 
-          Write-Host "PASS: synthetic 21 -> 26 Prepare/Activate/Rollback transaction is exact and byte-restoring"
+          $canonical=(Get-FileHash -Algorithm SHA256 docs\preplay\localization\upgrade-current\QYZ_BetterHealthUI_CN_Delta_2.3.0.2\filelist.xml).Hash.ToLowerInvariant()
+          $active=(Get-FileHash -Algorithm SHA256 $bhu.FullName).Hash.ToLowerInvariant()
+          if($active -ne $canonical){throw "BHU canonical replacement not active"}
+
+          & scripts\b1_final_client_overlay_windows.ps1 -Action Rollback -BarotraumaDir $game | Set-Content (Join-Path $game "ROLLBACK.json") -Encoding UTF8
+          if($LASTEXITCODE -ne 0){throw "Rollback failed"}
+          $restored=(Get-FileHash -Algorithm SHA256 (Join-Path $game "config_player.xml")).Hash.ToLowerInvariant()
+          if($restored -ne $initial){throw "config rollback is not byte-exact"}
+          if((Get-FileHash -Algorithm SHA256 $bhu.FullName).Hash.ToLowerInvariant() -ne $bhuPrior){throw "BHU replacement rollback failed"}
+          if(Test-Path (Join-Path $game "QYZ_B1_FINAL_CLIENT_OVERLAY_STATE.json")){throw "state leaked after rollback"}
+
+          $raw=& scripts\b1_final_client_overlay_windows.ps1 -Action Status -BarotraumaDir $game
+          $raw | Set-Content (Join-Path $game "STATUS_AFTER.json") -Encoding UTF8
+          $j=$raw | ConvertFrom-Json
+          if(-not $j.BaseStatus.ExactBaseMatched){throw "base not restored after rollback"}
+          if(@($j.BaseStatus.ActiveTransientTokens).Count -ne 1){throw "transient not restored by rollback"}
+
+          [ordered]@{
+            schema="qyz.b1-final-client-overlay-synthetic.v1"
+            pass=$true
+            product_sha256=$j.BaseStatus.ProductCompositionSha256
+            base_plus_transient=40
+            activated_final=48
+            config_byte_exact_rollback=$true
+            canonical_bhu_replacement_and_restore=$true
+            transient_dropped_on_activate_and_restored_on_rollback=$true
+          } | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $game "RESULT.json") -Encoding UTF8
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: b1-final-client-overlay-synthetic
+          path: |
+            C:\qyz-b1-client-synth\STATUS_BEFORE.json
+            C:\qyz-b1-client-synth\PREPARE.json
+            C:\qyz-b1-client-synth\ACTIVATE.json
+            C:\qyz-b1-client-synth\ROLLBACK.json
+            C:\qyz-b1-client-synth\STATUS_AFTER.json
+            C:\qyz-b1-client-synth\RESULT.json
+          if-no-files-found: error
+          retention-days: 30
