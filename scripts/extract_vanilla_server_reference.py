@@ -97,6 +97,7 @@ def parse_sub(path: pathlib.Path) -> dict | None:
     if root.tag != "Submarine":
         return None
 
+    by_id = {e.attrib.get("ID"): e for e in root if e.attrib.get("ID")}
     counts = collections.Counter(e.tag for e in root.iter())
     identifiers = collections.Counter(
         e.attrib["identifier"]
@@ -123,7 +124,44 @@ def parse_sub(path: pathlib.Path) -> dict | None:
             if ident:
                 component_to_ids[tag].add(ident)
             if tag in SAMPLE_COMPONENTS and len(build_samples[tag]) < 2:
-                build_samples[tag].append(_sample_item(elem))
+                sample = _sample_item(elem)
+                linked_ids = [x.strip() for x in elem.attrib.get("linked", "").split(",") if x.strip()]
+                sample["linked_targets"] = [
+                    {
+                        "id": lid,
+                        "tag": by_id[lid].tag if lid in by_id else None,
+                        "identifier": by_id[lid].attrib.get("identifier") if lid in by_id else None,
+                        "rect": by_id[lid].attrib.get("rect") if lid in by_id else None,
+                        "horizontal": by_id[lid].attrib.get("horizontal") if lid in by_id else None,
+                    }
+                    for lid in linked_ids
+                ]
+                build_samples[tag].append(sample)
+
+    waypoint_link_samples = []
+    for wp in root.findall("WayPoint"):
+        if wp.attrib.get("gap") or wp.attrib.get("ladders"):
+            waypoint_link_samples.append({
+                "attributes": dict(wp.attrib),
+                "gap_target": (
+                    {
+                        "tag": by_id[wp.attrib["gap"]].tag,
+                        "rect": by_id[wp.attrib["gap"]].attrib.get("rect"),
+                        "horizontal": by_id[wp.attrib["gap"]].attrib.get("horizontal"),
+                    }
+                    if wp.attrib.get("gap") in by_id else None
+                ),
+                "ladder_target": (
+                    {
+                        "tag": by_id[wp.attrib["ladders"]].tag,
+                        "identifier": by_id[wp.attrib["ladders"]].attrib.get("identifier"),
+                        "rect": by_id[wp.attrib["ladders"]].attrib.get("rect"),
+                    }
+                    if wp.attrib.get("ladders") in by_id else None
+                ),
+            })
+            if len(waypoint_link_samples) >= 12:
+                break
 
     return {
         "path": path.as_posix(),
@@ -149,6 +187,7 @@ def parse_sub(path: pathlib.Path) -> dict | None:
             k: sorted(v) for k, v in sorted(component_to_ids.items())
         },
         "build_serialization_samples": dict(build_samples),
+        "waypoint_link_samples": waypoint_link_samples,
     }
 
 
