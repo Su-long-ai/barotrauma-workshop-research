@@ -2,6 +2,14 @@ name: B1 FINAL revision-13 exact semantic G8 one-shot
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - integration/b1-final-g8-r13-2026-12-09
+    paths:
+      - '.github/workflows/b1-final-r13-semantic-g8-once.yml'
+      - 'scripts/probe_b1_final_haiyequ_g4.py'
+      - 'scripts/probe_b1_final_avp_g4.py'
+      - 'scripts/probe_b1_final_bt_g4.py'
 
 permissions:
   contents: write
