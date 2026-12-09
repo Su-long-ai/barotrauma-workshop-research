@@ -56,6 +56,7 @@ def validate(root: Path, plan_path: Path):
     chk(actual==p["candidate"]["composition_sha256"]==binding["composition_sha256"],"B1_HASH_DRIFT")
     chk(binding["candidate"]=="B1_FINAL","B1_BINDING_CANDIDATE_DRIFT")
     final=target["final_candidate"]
+    target_game_version=target["game_version"]
     chk(final["id"]=="B1_FINAL" and final["artifacts"]["composition"]==p["candidate"]["composition"],"B1_TARGET_DRIFT")
     chk(final["stage"]==p["candidate"]["stage"],"B1_STAGE_DRIFT")
     chk(binding["stage"]==p["candidate"]["stage"],"B1_BINDING_STAGE_DRIFT")
@@ -105,7 +106,12 @@ def validate(root: Path, plan_path: Path):
         chk(rr is not None and rb is not None and ra is not None,"RUNTIME_RECEIPT_SCHEMA")
         if rr is not None and rb is not None and ra is not None:
             chk(rr.get("composition_repo_sha256")==actual and rr.get("binding",{}).get("composition_repo_sha256")==actual,"RUNTIME_RECEIPT_HASH_DRIFT")
+            chk(rr.get("game_version")==target_game_version,"RUNTIME_RECEIPT_GAME_VERSION")
+            runtime_info=rr.get("runtime",{})
+            chk(runtime_info.get("reference_observed_game_version")==target_game_version and runtime_info.get("candidate_observed_game_version")==target_game_version,"RUNTIME_OBSERVED_GAME_VERSION")
             chk(rb.get("composition_repo_sha256")==actual and rb.get("runtime_profile_sha256")==actual,"RUNTIME_BINDING_HASH_DRIFT")
+            chk(rb.get("game_version")==target_game_version,"RUNTIME_BINDING_GAME_VERSION")
+            chk(ra.get("game_version")==target_game_version,"RUNTIME_ACTIONS_GAME_VERSION")
             chk(rb.get("workshop_count")==len(workshops) and rb.get("local_count")==len(locals_) and rb.get("package_count")==len(workshops)+len(locals_),"RUNTIME_BINDING_COUNT_DRIFT")
             chk(ra.get("gate")=="B1_FINAL_RUNTIME_PASS" and ra.get("composition_sha256")==actual and ra.get("workflow_conclusion")=="success","RUNTIME_ACTIONS_RECEIPT_NOT_EXACT")
             chk(ra.get("enabled_packages_excluding_vanilla")==len(workshops)+len(locals_) and ra.get("workshop_packages")==len(workshops) and ra.get("local_support_packages")==len(locals_),"RUNTIME_ACTIONS_COUNT_DRIFT")
@@ -125,7 +131,7 @@ def validate(root: Path, plan_path: Path):
         chk(isinstance(perf_paths,list) and len(perf_paths)==1,"SERVER_PERF_RECEIPT_LIST")
         if isinstance(perf_paths,list) and len(perf_paths)==1:
             perf_doc=load_json(root/perf_paths[0])
-            perf_result=sp1.validate_document(perf_doc,actual,perf_gate["candidate"])
+            perf_result=sp1.validate_document(perf_doc,actual,perf_gate["candidate"],target_game_version)
             for code in perf_result["errors"]:
                 errors.append("SERVER_PERF_"+code)
 
