@@ -7,7 +7,7 @@ selected route until EventManager.distanceTraveled >= 0.20. It never forces an
 event or spawns a target creature.
 """
 from __future__ import annotations
-import argparse,importlib.util,json,pathlib,re,sys,time
+import argparse,importlib.util,json,os,pathlib,re,subprocess,sys,time
 
 HARD_RE=re.compile(
     r"\berror\s+CS\d{4}\b|Compilation failed for assembly|Package Error:|"
@@ -68,7 +68,15 @@ def main():
          "target_event_or_monster_command_used":False}
     try:
         if not sv.wait_for(r"Server started",90): raise RuntimeError("server did not start")
-        fakeproc,ff=g6.start_fake(a.fake_client,a.server,flog,seconds=420,name="BTG4Bot")
+        # Use the canonical protocol client but keep WALK=0. This preserves the
+        # real campaign/network witness while avoiding 20 Hz CharacterInput spam
+        # from a headless client that cannot own/render its assigned character.
+        ff=flog.open("w",encoding="utf-8",errors="replace")
+        fakeproc=subprocess.Popen(
+            ["dotnet",str(a.fake_client),"127.0.0.1","27015","1","420","BTG4Bot","0"],
+            cwd=str(a.server),env={**os.environ,"BARO_DIR":str(a.server)},
+            stdout=ff,stderr=subprocess.STDOUT,text=True,
+        )
         lobby=g6.wait_fake(flog,lambda st:st.get("connected")==1 and st.get("lobby")==1,90)
         if lobby.get("connected")!=1: raise RuntimeError(f"client connect failed: {lobby}")
         rec["client_lobby"]=lobby
