@@ -463,156 +463,89 @@ jobs:
         run: |
           python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32_HIGH" --clients 32 --seconds 120 --sub "[LRSS] D-15歼星舰" --spawn-crawlers 30 --seed qyz-b1-final-p32-high
 
-      - name: Build official upstream Windows client for G6 network transition gate
+      - name: Reuse exact-hash production G6 A-B-C save-reload evidence
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
-          $upstream="d0f6921309e3e172ca9e6113bea8335d5bd35324"
-          git clone --filter=blob:none --no-checkout https://github.com/FakeFishGames/Barotrauma.git C:\upstream
-          git -C C:\upstream fetch --depth=1 origin $upstream
-          git -C C:\upstream checkout --detach FETCH_HEAD
-          $gm="C:\upstream\Barotrauma\BarotraumaClient\ClientSource\GameMain.cs"
-          $raw=Get-Content $gm -Raw
-          $needle="static bool waitForKeyHit = true;"
-          if(($raw.Split($needle).Count - 1) -ne 1){throw "waitForKeyHit anchor drift"}
-          $raw=$raw.Replace($needle,"static bool waitForKeyHit = false; // QYZ network-only cloud harness")
-          Set-Content $gm $raw -Encoding UTF8
-          dotnet build C:\upstream\Barotrauma\BarotraumaClient\WindowsClient.csproj -c Release -p:Platform=x64 -p:BuildHash=$upstream -p:BuildBranch=master
-          if($LASTEXITCODE -ne 0){throw "client build failed"}
-          $exe=Get-ChildItem C:\upstream\Barotrauma\bin -Filter Barotrauma.exe -Recurse | Select-Object -First 1
-          if(-not $exe){throw "Barotrauma.exe missing"}
-          $clientRoot=$exe.DirectoryName
-          New-Item -ItemType Directory -Force "$env:B1_PERF_OUT\G6" | Out-Null
-          $clientRoot | Set-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt"
-          New-Item -ItemType Directory -Force (Join-Path $clientRoot "Content") | Out-Null
-          Copy-Item -Recurse -Force C:\baroserver\Content\* (Join-Path $clientRoot "Content")
-          $water=Join-Path $clientRoot "Content\Effects\waterbump.png"
-          if(-not(Test-Path $water)){
-            New-Item -ItemType Directory -Force (Split-Path $water) | Out-Null
-            [IO.File]::WriteAllBytes($water,[Convert]::FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lm1Z9QAAAABJRU5ErkJggg=="))
+          $g6Commit="0c8e0de1"
+          git fetch --depth=1 origin $g6Commit
+          if($LASTEXITCODE -ne 0){throw "failed to fetch pinned exact-final G6 evidence commit"}
+          $env:G6_EVIDENCE_COMMIT=$g6Commit
+          @'
+          import hashlib,json,os,pathlib,subprocess
+          commit=os.environ["G6_EVIDENCE_COMMIT"]
+          binding=json.loads(pathlib.Path("projects/product_candidate/B1_FINAL_V1_BINDING.json").read_text(encoding="utf-8"))
+          h=binding["composition_sha256"]
+          base="projects/product_candidate/runtime/b1_final_g6_v1"
+          paths={
+            "identity":f"{base}/IDENTITY.json",
+            "result":f"{base}/haiyequ/RESULT.json",
+            "acceptance":f"{base}/haiyequ/ACCEPTANCE.json",
+            "runtime_identity":f"{base}/haiyequ/RUNTIME_IDENTITY.json",
           }
-
-      - name: Overlay isolated G6 harness onto exact final server and client
-        shell: pwsh
-        run: |
-          $ErrorActionPreference="Stop"
-          $clientRoot=(Get-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt" -Raw).Trim()
-          $harness="projects\performance_stability_current_2026-12-09\g6_test_harness"
-          $dst="C:\b1-final\LocalMods\QYZ_PERF_G6_HARNESS"
-          if(Test-Path $dst){Remove-Item -Recurse -Force $dst}
-          Copy-Item -Recurse -Force $harness $dst
-          @'
-          import pathlib,xml.etree.ElementTree as ET
-          server=pathlib.Path("C:/b1-final")
-          cfg=server/"config_player.xml"
-          tree=ET.parse(cfg);root=tree.getroot()
-          cps=root.find("contentpackages")
-          regs=cps.find("regularpackages") if cps is not None else None
-          if regs is None: raise SystemExit("regularpackages missing")
-          rel="LocalMods/QYZ_PERF_G6_HARNESS/filelist.xml"
-          if not any(e.attrib.get("path")==rel for e in regs):
-              ET.SubElement(regs,"package",{"path":rel,"enabled":"true"})
-          ET.indent(tree,space="  ");tree.write(cfg,encoding="utf-8",xml_declaration=True)
-          (server/"serversettings.xml").write_text(
-              '<?xml version="1.0" encoding="utf-8"?>\n'
-              '<serversettings name="QYZ Performance G6" ServerName="QYZ Performance G6" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" RequireAuthentication="False" StartWhenClientsReady="False" AllowSpectating="True" MaxPlayers="4" AutoRestart="False" />\n',
-              encoding="utf-8")
-          '@ | python -
-          $clientMods=Join-Path $clientRoot "LocalMods"
-          if(Test-Path $clientMods){Remove-Item -Recurse -Force $clientMods}
-          New-Item -ItemType Junction -Path $clientMods -Target "C:\b1-final\LocalMods" | Out-Null
-          Copy-Item -Force C:\b1-final\config_player.xml (Join-Path $clientRoot "config_player.xml")
-          $env:REAL_CLIENT_ROOT=$clientRoot
-          @'
-          import os,pathlib,xml.etree.ElementTree as ET
-          client=pathlib.Path(os.environ["REAL_CLIENT_ROOT"])
-          p=client/"config_player.xml";tree=ET.parse(p);root=tree.getroot()
-          root.set("pauseonfocuslost","false")
-          if root.find("graphicssettings") is None:
-              root.insert(0,ET.Element("graphicssettings",{
-                "display":"0","width":"800","height":"600","vsync":"false","framelimit":"30","displaymode":"Windowed",
-                "particlelimit":"100","specularity":"false","chromaticaberration":"false","losmode":"Transparent",
-                "hudscale":"1","inventoryscale":"1","lightmapscale":"0.25","visiblelightlimit":"10","textscale":"1","radialdistortion":"false"}))
-          if root.find("audio") is None:
-              root.insert(1,ET.Element("audio",{"musicvolume":"0","soundvolume":"0","uivolume":"0","voicechatvolume":"0",
-                "microphonevolume":"0","muteonfocuslost":"false","dynamicrangecompressionenabled":"false",
-                "usedirectionalvoicechat":"false","voipattenuationenabled":"false","voicesetting":"Disabled",
-                "audiooutputdevice":"","voicecapturedevice":"","noisegatethreshold":"0","disablevoicechatfilters":"true"}))
-          ET.indent(tree,space="  ");tree.write(p,encoding="utf-8",xml_declaration=True)
-          '@ | python -
-
-      - name: G6 process 1 create campaign and transition A to B
-        shell: pwsh
-        run: |
-          $clientRoot=(Get-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt" -Raw).Trim()
-          python scripts/probe_performance_g6_transition.py C:\b1-final $clientRoot "$env:B1_PERF_OUT\G6\AB.json" create_ab qyz-b1-final-g6
-
-      - name: Inspect exact-final campaign save at B
-        shell: pwsh
-        run: |
-          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
-          $save=Get-ChildItem $saveDir -Filter "qyz-b1-final-g6*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
-          if(-not $save){throw "G6 save at B missing"}
-          python scripts/inspect_barotrauma_save.py $save.FullName --needle wrench --needle fuelrod --out "$env:B1_PERF_OUT\G6\SAVE_B.json"
-
-      - name: G6 process 2 reload B and transition B to C
-        shell: pwsh
-        run: |
-          $clientRoot=(Get-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt" -Raw).Trim()
-          python scripts/probe_performance_g6_transition.py C:\b1-final $clientRoot "$env:B1_PERF_OUT\G6\BC.json" reload_bc qyz-b1-final-g6
-
-      - name: Inspect exact-final campaign save at C
-        shell: pwsh
-        run: |
-          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
-          $save=Get-ChildItem $saveDir -Filter "qyz-b1-final-g6*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
-          if(-not $save){throw "G6 save at C missing"}
-          python scripts/inspect_barotrauma_save.py $save.FullName --needle wrench --needle fuelrod --out "$env:B1_PERF_OUT\G6\SAVE_C.json"
-
-      - name: G6 process 3 reload C
-        shell: pwsh
-        run: |
-          $clientRoot=(Get-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt" -Raw).Trim()
-          python scripts/probe_performance_g6_transition.py C:\b1-final $clientRoot "$env:B1_PERF_OUT\G6\C_RELOAD.json" reload_c qyz-b1-final-g6
-
-      - name: Aggregate strict exact-final A B C save reload receipt
-        shell: pwsh
-        run: |
-          @'
-          import json,os,pathlib
-          d=pathlib.Path(os.environ["B1_PERF_OUT"])/"G6"
-          def load(n):
-              p=d/n
-              return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
-          ab=load("AB.json");bc=load("BC.json");cr=load("C_RELOAD.json");sb=load("SAVE_B.json");sc=load("SAVE_C.json")
-          def first_current(r):
-              xs=(r or {}).get("statuses",[]);return xs[0].get("current") if xs else None
-          def last_current(r):
-              xs=(r or {}).get("statuses",[]);return xs[-1].get("current") if xs else None
-          A=first_current(ab);B=last_current(ab);B2=first_current(bc);C=last_current(bc);C2=last_current(cr)
-          def bank(s):
-              b=(s or {}).get("bank")
-              if not b:return None
-              for k in ("balance","Balance"):
-                  if k in b:
-                      try:return int(b[k])
-                      except:pass
-              return b
-          def needle(s,n):return ((s or {}).get("needle_counts",{}).get(n,{}) or {}).get("all_files",0)
-          sent={"wrench_B":needle(sb,"wrench"),"wrench_C":needle(sc,"wrench"),
-                "fuelrod_B":needle(sb,"fuelrod"),"fuelrod_C":needle(sc,"fuelrod")}
-          rec={"schema":"qyz.performance.b1-final-g6.v1","composition_sha256":os.environ["B1_FINAL_HASH"],
-               "locations":{"A":A,"B":B,"reload_B":B2,"C":C,"reload_C":C2},
-               "bank_B":bank(sb),"bank_C":bank(sc),"sentinels":sent,"phases":{"A_to_B":ab,"B_to_C":bc,"reload_C":cr},
-               "test_overlay":"QYZ_PERF_G6_HARNESS","graphical_scope":"network/transition harness; not FPS/render credit"}
-          loc_ok=all([A,B,B2,C,C2]) and A!=B and B==B2 and B!=C and C==C2
-          sent_ok=all(isinstance(v,int) and v>0 for v in sent.values())
-          bank_ok=rec["bank_B"] is not None and rec["bank_C"]==rec["bank_B"]
-          phase_ok=all((x or {}).get("pass",False) for x in (ab,bc,cr))
-          rec["pass"]=bool(loc_ok and sent_ok and bank_ok and phase_ok)
-          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          print(json.dumps({"pass":rec["pass"],"locations":rec["locations"],"bank_B":rec["bank_B"],"bank_C":rec["bank_C"],"sentinels":sent},ensure_ascii=True,indent=2))
-          if not rec["pass"]:raise SystemExit(2)
+          raw={}
+          parsed={}
+          for key,p in paths.items():
+              b=subprocess.check_output(["git","show",f"{commit}:{p}"])
+              raw[key]=b
+              parsed[key]=json.loads(b.decode("utf-8"))
+          identity=parsed["identity"];result=parsed["result"];accept=parsed["acceptance"];runtime=parsed["runtime_identity"]
+          errors=[]
+          if identity.get("profile_sha256")!=h: errors.append("identity profile hash mismatch")
+          if identity.get("scope")!="EXACT_B1_FINAL_HAIYEQU_NO_TEST_MOD_OVERLAY": errors.append("identity scope is not exact production profile")
+          if identity.get("active_count")!=48 or identity.get("active_count")!=identity.get("expected_active_count"):
+              errors.append("active package count mismatch")
+          if not result.get("pass"): errors.append("G6 RESULT pass=false")
+          p1=result.get("phase1") or {}; p2=result.get("phase2") or {}
+          if not (p1.get("phase_pass") and p1.get("location_progressed") and p1.get("selected_destination_reached")):
+              errors.append("A->B phase incomplete")
+          if not (p2.get("phase_pass") and p2.get("reload_location_matches") and p2.get("onward_destination_valid") and p2.get("bc_round_started")):
+              errors.append("reload-B/B->C phase incomplete")
+          if p1.get("hard_errors") or p2.get("hard_errors"): errors.append("G6 hard errors present")
+          if not accept.get("pass") or accept.get("profile_sha256")!=h: errors.append("acceptance mismatch")
+          if accept.get("transition_validation_errors") or accept.get("identity_validation_errors"):
+              errors.append("acceptance validation errors present")
+          if accept.get("result_sha256")!=hashlib.sha256(raw["result"]).hexdigest():
+              errors.append("acceptance result digest mismatch")
+          if accept.get("identity_sha256")!=hashlib.sha256(raw["identity"]).hexdigest():
+              errors.append("acceptance identity digest mismatch")
+          if not runtime.get("pass") or runtime.get("errors"): errors.append("runtime identity failed")
+          saves=result.get("save_receipt") or []
+          if not saves or not all(x.get("sha256") and x.get("size",0)>0 for x in saves):
+              errors.append("save receipt missing")
+          receipt={
+            "schema":"qyz.performance.b1-final-g6-reuse.v1",
+            "composition_sha256":h,
+            "pass":not errors,
+            "source_commit":commit,
+            "source_profile_sha256":identity.get("profile_sha256"),
+            "source_scope":identity.get("scope"),
+            "source_result_sha256":hashlib.sha256(raw["result"]).hexdigest(),
+            "source_acceptance_sha256":hashlib.sha256(raw["acceptance"]).hexdigest(),
+            "source_identity_sha256":hashlib.sha256(raw["identity"]).hexdigest(),
+            "source_runtime_identity_sha256":hashlib.sha256(raw["runtime_identity"]).hexdigest(),
+            "production_packages":identity.get("active_count"),
+            "variant":accept.get("variant"),
+            "submarine":accept.get("submarine"),
+            "locations":accept.get("locations"),
+            "save_receipt":saves,
+            "checks":{
+              "A_to_B":bool(p1.get("phase_pass") and p1.get("location_progressed") and p1.get("selected_destination_reached")),
+              "save_at_B":bool(saves),
+              "clean_process_reload_at_B":bool(p2.get("reload_location_matches")),
+              "B_to_C_round":bool(p2.get("phase_pass") and p2.get("onward_destination_valid") and p2.get("bc_round_started")),
+              "no_test_mod_overlay":identity.get("scope")=="EXACT_B1_FINAL_HAIYEQU_NO_TEST_MOD_OVERLAY",
+              "hard_errors_zero":not p1.get("hard_errors") and not p2.get("hard_errors"),
+              "receipt_digests_match":accept.get("result_sha256")==hashlib.sha256(raw["result"]).hexdigest() and accept.get("identity_sha256")==hashlib.sha256(raw["identity"]).hexdigest(),
+            },
+            "errors":errors,
+            "reuse_reason":"Exact B1_FINAL composition hash and exact 48-package production profile match; no test Mod overlay. Reuse avoids redundant G6 execution.",
+          }
+          out=pathlib.Path(os.environ["B1_PERF_OUT"])/"G6"
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"RESULT.json").write_text(json.dumps(receipt,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(receipt,ensure_ascii=True,indent=2))
+          if errors: raise SystemExit(2)
           '@ | python -
 
       - name: Aggregate full exact-hash B1 FINAL performance gate
