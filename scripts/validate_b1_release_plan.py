@@ -114,7 +114,11 @@ def validate(root: Path, plan_path: Path):
     perf_gate=gates["exact_final_server_performance"]
     chk(perf_gate.get("required") is True,"SERVER_PERF_GATE_NOT_REQUIRED")
     chk(perf_gate.get("gate")=="SP1","SERVER_PERF_GATE_ID")
-    chk(perf_gate.get("candidate")=="海夜曲护航型无人机母舰","SERVER_PERF_CANDIDATE_DRIFT")
+    perf_candidate=str(perf_gate.get("candidate") or "")
+    candidate_workshop={"海夜曲护航型无人机母舰":"3330701878","DTV-N":"3851090051"}
+    chk(perf_candidate in candidate_workshop,"SERVER_PERF_CANDIDATE_DRIFT")
+    if perf_candidate in candidate_workshop:
+        chk(candidate_workshop[perf_candidate] in workshops,"SERVER_PERF_CANDIDATE_NOT_IN_COMPOSITION")
     chk(perf_gate.get("reference")=="Bastion F 1.06","SERVER_PERF_REFERENCE_DRIFT")
     if perf_gate.get("status")=="PASS_EXACT":
         perf_paths=perf_gate.get("evidence",[])
