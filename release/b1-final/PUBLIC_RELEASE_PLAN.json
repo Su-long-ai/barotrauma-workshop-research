@@ -9,13 +9,13 @@
   },
   "candidate": {
     "id": "B1_FINAL",
-    "stage": "RUNTIME_PASS",
+    "stage": "COMPOSED",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-    "composition_sha256": "4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe",
+    "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
-    "nodes_including_vanilla": 48,
-    "active_workshop_count": 30,
-    "active_local_support_count": 17,
+    "nodes_including_vanilla": 40,
+    "active_workshop_count": 26,
+    "active_local_support_count": 13,
     "composition_hash_mode": "sha256_lf_canonical"
   },
   "active_order": {
@@ -33,18 +33,14 @@
       "3847124130",
       "2811300302",
       "3783463427",
-      "3715230190",
       "3638836658",
       "3231293294",
       "3822006749",
       "3603749650",
-      "3748775860",
       "3574799606",
       "2389600483",
       "3736991687",
       "2764968387",
-      "3516482057",
-      "3341377109",
       "2964069479",
       "3732248096",
       "3850067179",
@@ -59,14 +55,10 @@
       "QYZ ADV Beacon CN Runtime 1.0",
       "QYZ T.S.M CN Delta 1.0",
       "QYZ ConditionBars Fixed CN Delta 1.1",
-      "QYZ Crew Health Display CN Compat 3.1.0",
       "QYZ BetterHealthUI CN Delta 2.3.0.2",
       "QYZ Kubek CN Full 3.5.6",
-      "QYZ Medical Icons CN Delta 2.1.1",
       "QYZ More Orders CN Delta 1.2.2",
       "QYZ EA CN Delta 1.45",
-      "QYZ Tidebreaker CN Delta 1.0.59",
-      "QYZ SAFS Hide Effect Fix 1.15.34.1",
       "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
       "QYZ DTV-N CN Runtime 1.0"
     ]
@@ -88,7 +80,7 @@
     "subscription_dependency_closure": {
       "status": "PENDING",
       "evidence": [],
-      "exact_collection_member_count": 49,
+      "exact_collection_member_count": 41,
       "subscription_only_ids": [
         "2772926011",
         "3846835191"
@@ -97,7 +89,7 @@
     "owner_private_support_bindings": {
       "status": "PENDING",
       "evidence": [],
-      "expected_active_supports": 17,
+      "expected_active_supports": 13,
       "private_ids_in_public_plan": false
     },
     "exact_final_runtime": {
@@ -105,14 +97,12 @@
       "evidence": []
     },
     "exact_final_server_performance": {
-      "status": "PASS_EXACT",
+      "status": "PENDING",
       "required": true,
       "gate": "SP1",
       "candidate": "DTV-N",
       "reference": "Bastion F 1.06",
-      "evidence": [
-        "projects/product_candidate/runtime/b1_final_sp1_dtvn_direct_v1/RESULT.json"
-      ]
+      "evidence": []
     },
     "exact_final_windows_client": {
       "status": "PENDING",
@@ -130,6 +120,6 @@
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 14 replaces SP1-blocked Haiyequ with DTV-N plus QYZ DTV-N CN Runtime 1.0. Exact DTV-N SP1/runtime-CN qualification passes; new-hash generic runtime, G8, 17-support binding, 49-member collection closure/readback and owner Windows graphical acceptance must be reclosed."
+    "reason": "Revision 16 curates four default Workshop roots plus four support layers out of B1. The exact candidate is now 26 Workshop + 13 local supports; old revision-14 hash-bound runtime/G8/collection receipts are historical and minimal exact revalidation is required before READY."
   }
 }
