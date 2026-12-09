@@ -108,6 +108,14 @@
         "projects/product_candidate/runtime/b1_final_no_ep_v1/ACTIONS_RECEIPT.json"
       ]
     },
+    "exact_final_server_performance": {
+      "status": "PENDING",
+      "required": true,
+      "gate": "SP1",
+      "candidate": "海夜曲护航型无人机母舰",
+      "reference": "Bastion F 1.06",
+      "evidence": []
+    },
     "exact_final_windows_client": {
       "status": "PENDING",
       "evidence": []
@@ -126,6 +134,6 @@
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision-13 exact runtime, machine G8, collection synchronization and double owner readback are closed; owner Windows graphical client acceptance is the only remaining READY blocker."
+    "reason": "Revision-13 exact runtime, machine G8, collection synchronization and double owner readback are closed; SP1 exact-final heavy-vessel dedicated-server performance and owner Windows graphical client acceptance remain READY blockers."
   }
 }
