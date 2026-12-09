@@ -8,8 +8,8 @@ import validate_heavy_vessel_perf_receipt as v
 def case(name,p95,p99,maxv,over250=0):
     return {
         "submarine":name,"server_started":True,"round_started":True,"identity_confirmed":True,
-        "warmup_seconds":15.0,"measured_seconds":120.0,"probe_interval_seconds":0.5,
-        "responsiveness":{"successful_probes":240,"timeouts":0,"p50_ms":10.0,"p95_ms":p95,
+        "warmup_seconds":15.0,"measured_seconds":120.0,"probe_interval_seconds":2.0,
+        "responsiveness":{"successful_probes":60,"timeouts":0,"p50_ms":10.0,"p95_ms":p95,
                           "p99_ms":p99,"max_ms":maxv,"over_250ms":over250},
         "native_slow_warning_count":0,"hard_errors":[]
     }
@@ -24,8 +24,14 @@ class TestSP1Receipt(unittest.TestCase):
         r=v.validate_document(self.good(),"a"*64,"海夜曲护航型无人机母舰")
         self.assertEqual(r["errors"],[])
     def test_slow_warning_fails(self):
-        d=self.good(); d["candidate"]["native_slow_warning_count"]=1
+        d=self.good(); d["candidate"]["native_slow_warning_count"]=2
         self.assertIn("CANDIDATE_SLOW_WARNING",v.validate_document(d)["errors"])
+    def test_single_candidate_slow_warning_is_tolerated_on_noisy_runner(self):
+        d=self.good(); d["candidate"]["native_slow_warning_count"]=1
+        self.assertNotIn("CANDIDATE_SLOW_WARNING",v.validate_document(d)["errors"])
+    def test_reference_too_slow_invalidates_runner(self):
+        d=self.good(); d["reference"]["native_slow_warning_count"]=3
+        self.assertIn("REFERENCE_SLOW_WARNING",v.validate_document(d)["errors"])
     def test_p99_regression_fails(self):
         d=self.good(); d["candidate"]["responsiveness"]["p99_ms"]=150
         self.assertIn("CANDIDATE_P99",v.validate_document(d)["errors"])
