@@ -70,6 +70,6 @@ def main(argv=None):
         print(json.dumps({"status":"FAIL","errors":[f"MALFORMED:{e}"]}))
         return 2
     out=validate_document(doc,a.composition,a.candidate)
-    print(json.dumps(out,ensure_ascii=False,indent=2))
+    print(json.dumps(out,ensure_ascii=True,indent=2))
     return 0 if not out["errors"] else 2
 if __name__=="__main__": sys.exit(main())
