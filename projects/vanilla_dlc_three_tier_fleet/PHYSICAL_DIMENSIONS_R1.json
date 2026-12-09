@@ -1,13 +1,7 @@
 {
   "schema": "qyz.physical-dimensions.v1",
-  "status": "physical_envelope_locked",
+  "status": "reopened_after_endgame_warning_correction",
   "units_per_meter": 100,
-  "endgame_hard_limit": {
-    "width_units": 8000,
-    "height_units": 3200,
-    "width_m": 80,
-    "height_m": 32
-  },
   "vessels": [
     {
       "id": "QYZ-I",
@@ -32,15 +26,24 @@
     },
     {
       "id": "QYZ-OMEGA",
-      "width": 7936,
-      "height": 3072,
-      "width_m": 79.36,
-      "height_m": 30.72
+      "width": null,
+      "height": null,
+      "width_m": null,
+      "height_m": null,
+      "status": "physical_envelope_reopened",
+      "note": "100m+ candidate allowed; final size requires Endgame Fit Gate, AI travel, sonar, and performance review"
     }
   ],
   "source_basis": {
     "physics_ratio": "Physics.DisplayToRealWorldRatio = 1/100",
-    "endgame_warning": "TooLargeForEndGame when width>80m or height>32m",
+    "endgame_warning": "TooLargeForEndGame warning at width>80m or height>32m; not a save/load hard limit",
     "current_public_reference": "qyz-vanilla-server-reference-v2"
+  },
+  "endgame_warning_threshold": {
+    "width_units": 8000,
+    "height_units": 3200,
+    "width_m": 80,
+    "height_m": 32,
+    "hard_limit": false
   }
 }
