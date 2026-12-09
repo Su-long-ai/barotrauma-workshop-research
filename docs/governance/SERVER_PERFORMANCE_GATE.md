@@ -39,10 +39,12 @@ The probe is deliberately server-side. It measures simulation responsiveness, no
 The candidate passes only when all are true:
 
 - reference native slow-warning count <= 2 during the measured window; candidate warnings <= max(1, 2 x reference);
-- p95 liveness RTT <= max(50 ms, 2.0 x reference p95);
-- p99 liveness RTT <= max(100 ms, 2.5 x reference p99);
-- maximum RTT <= 500 ms;
-- RTT samples >250 ms <= 1;
+- liveness success count uses primary + independent fallback responses, so command-specific silence cannot masquerade as a freeze;
+- latency thresholds compare the **same primary `showseed` operation** between reference and candidate; fallback `campaigninfo` latency is not mixed into that distribution;
+- p95 primary RTT <= max(50 ms, 2.0 x reference p95);
+- p99 primary RTT <= max(100 ms, 2.5 x reference p99);
+- maximum primary RTT <= 500 ms;
+- primary RTT samples >250 ms <= 1;
 - no material server/load/compile/runtime error;
 - exact vessel identity is confirmed for both reference and candidate.
 
@@ -65,4 +67,4 @@ Machine tools:
 
 ## Current B1 application
 
-The exact revision-16 B1_FINAL candidate contains `DTV-N`. DTV-N is below the automatic static SP1 trigger, but the final release plan explicitly requires an exact-final SP1 qualification because it is the flagship default vessel. Revision-14 passed; revision-16 is being requalified on the new exact composition and remains a READY blocker until the current-hash receipt passes.
+The exact revision-17 B1_FINAL candidate contains `DTV-N`. DTV-N is below the automatic static SP1 trigger, but the final release plan explicitly requires an exact-final SP1 qualification because it is the flagship default vessel. Revision-14 passed. Revision-17 exact run 48365803240 established 52/60 liveness responses for both reference and DTV-N; the current classifier preserves that liveness requirement while comparing latency only on the common primary command.

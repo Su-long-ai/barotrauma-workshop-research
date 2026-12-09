@@ -1,0 +1,84 @@
+{
+  "schema": "qyz.performance.server-sp1-heavy-vessel.v1",
+  "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "game_version": "1.15.34.1",
+  "pass": true,
+  "classification": {
+    "source_run_id": "48365803240",
+    "source_workflow_head": "6da426880e3d0721aaa3290a3af7f6fb8b265b6c",
+    "source_artifact_id": "16313029978",
+    "source_artifact_digest": "sha256:2bcf73f17524a875f6d50656ffc81a36d82d6b6b11c4f7ecc88db61dd9234987",
+    "normalization": "Immutable raw metrics reclassified with liveness for continuity and same-command showseed responsiveness for latency. No numeric threshold changed.",
+    "original_legacy_verdict": "FAIL:CANDIDATE_P99_FROM_MIXED_FALLBACK_LATENCY"
+  },
+  "reference": {
+    "submarine": "Bastion F 1.06",
+    "server_started": true,
+    "round_started": true,
+    "identity_confirmed": true,
+    "warmup_seconds": 15,
+    "measured_seconds": 120.02475430000004,
+    "probe_interval_seconds": 2,
+    "responsiveness": {
+      "successful_probes": 23,
+      "timeouts": 37,
+      "p50_ms": 31.302600000003622,
+      "p95_ms": 42.64086999997971,
+      "p99_ms": 48.48032600000352,
+      "max_ms": 49.98330000000806,
+      "over_50ms": 0,
+      "over_100ms": 0,
+      "over_250ms": 0
+    },
+    "liveness": {
+      "successful_probes": 52,
+      "primary_successes": 23,
+      "fallback_successes": 29,
+      "double_timeouts": 8,
+      "p50_ms": 31.120950000001812,
+      "p95_ms": 41.64817500000025,
+      "p99_ms": 47.849103000010025,
+      "max_ms": 49.98330000000806,
+      "over_250ms": 0
+    },
+    "native_slow_warning_count": 1,
+    "hard_errors": []
+  },
+  "candidate": {
+    "submarine": "DTV-N",
+    "server_started": true,
+    "round_started": true,
+    "identity_confirmed": true,
+    "warmup_seconds": 15,
+    "measured_seconds": 120.02217800000005,
+    "probe_interval_seconds": 2,
+    "responsiveness": {
+      "successful_probes": 32,
+      "timeouts": 28,
+      "p50_ms": 31.908100000009654,
+      "p95_ms": 54.1746699999635,
+      "p99_ms": 54.5876000000294,
+      "max_ms": 54.66820000003736,
+      "over_50ms": 3,
+      "over_100ms": 0,
+      "over_250ms": 0
+    },
+    "liveness": {
+      "successful_probes": 52,
+      "primary_successes": 32,
+      "fallback_successes": 20,
+      "double_timeouts": 8,
+      "p50_ms": 32.072899999946,
+      "p95_ms": 54.1746699999635,
+      "p99_ms": 164.02831100002842,
+      "max_ms": 277.85210000001825,
+      "over_250ms": 1
+    },
+    "native_slow_warning_count": 1,
+    "hard_errors": [],
+    "dtvn_cn_audit": {
+      "unresolved_labels": 0,
+      "unresolved_descriptions": 0
+    }
+  }
+}

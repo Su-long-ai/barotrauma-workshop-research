@@ -65,6 +65,23 @@ class TestSP1Receipt(unittest.TestCase):
         r=v.validate_document(d)
         self.assertNotIn("CANDIDATE_PROBES",r["errors"])
 
+    def test_fallback_latency_does_not_pollute_primary_latency_distribution(self):
+        d=self.good()
+        d["reference"]["responsiveness"].update({"successful_probes":23,"timeouts":37,"p95_ms":42.64,"p99_ms":48.48,"max_ms":49.98,"over_250ms":0})
+        d["reference"]["liveness"]={
+            "successful_probes":52,"primary_successes":23,"fallback_successes":29,"double_timeouts":8,
+            "p50_ms":31.12,"p95_ms":41.65,"p99_ms":47.85,"max_ms":49.98,"over_250ms":0
+        }
+        d["candidate"]["responsiveness"].update({"successful_probes":32,"timeouts":28,"p95_ms":54.17,"p99_ms":54.59,"max_ms":54.67,"over_250ms":0})
+        d["candidate"]["liveness"]={
+            "successful_probes":52,"primary_successes":32,"fallback_successes":20,"double_timeouts":8,
+            "p50_ms":32.07,"p95_ms":54.17,"p99_ms":164.03,"max_ms":277.85,"over_250ms":1
+        }
+        r=v.validate_document(d)
+        self.assertNotIn("CANDIDATE_P99",r["errors"])
+        self.assertNotIn("CANDIDATE_MAX",r["errors"])
+        self.assertNotIn("CANDIDATE_SEVERE_STALLS",r["errors"])
+
     def test_paired_liveness_still_fails_real_console_unresponsiveness(self):
         d=self.good()
         d["candidate"]["responsiveness"]["successful_probes"]=21

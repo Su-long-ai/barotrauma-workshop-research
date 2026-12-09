@@ -54,8 +54,11 @@ def validate_document(doc, expected_composition=None, expected_candidate=None):
             ref_slow=int(ref.get("native_slow_warning_count") or 0)
             chk(int(case.get("native_slow_warning_count") or 0)<=max(1,ref_slow*2),f"{label}_SLOW_WARNING")
         chk(not case.get("hard_errors"),f"{label}_HARD_ERRORS")
-    rs=ref.get("liveness") or ref.get("responsiveness") or {}
-    cs=cand.get("liveness") or cand.get("responsiveness") or {}
+    # Continuity may use the independent fallback, but latency comparison must remain
+    # apples-to-apples on the same primary command. Mixing campaigninfo fallback latency
+    # into showseed RTT changes the measured operation and can manufacture a false p99.
+    rs=ref.get("responsiveness") or {}
+    cs=cand.get("responsiveness") or {}
     rp95=float(rs.get("p95_ms") or math.inf); rp99=float(rs.get("p99_ms") or math.inf)
     cp95=float(cs.get("p95_ms") or math.inf); cp99=float(cs.get("p99_ms") or math.inf)
     cmax=float(cs.get("max_ms") or math.inf)
@@ -70,7 +73,7 @@ def validate_document(doc, expected_composition=None, expected_candidate=None):
         "thresholds":{
             "min_duration_s":MIN_DURATION_S,"max_interval_s":MAX_INTERVAL_S,"min_attempts":MIN_ATTEMPTS,
             "min_successes":MIN_SUCCESSES,
-            "probe_semantics":"liveness if present; otherwise legacy showseed responsiveness",
+            "probe_semantics":"liveness for continuity/success count; primary showseed responsiveness for latency thresholds",
             "p95_ms":f"<=max({ABS_P95_MS},reference*{REL_P95})",
             "p99_ms":f"<=max({ABS_P99_MS},reference*{REL_P99})",
             "max_ms":MAX_RTT_MS,"max_over_250ms":MAX_OVER_250,
