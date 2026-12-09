@@ -1,17 +1,9 @@
 name: qyz-i-build
 
 on:
+  # Runtime/static test workflows are manual-only until the owner accepts
+  # the current design revision.
   workflow_dispatch:
-  push:
-    branches:
-      - feature/vanilla-dlc-three-tier-fleet
-    paths:
-      - "scripts/generate_qyz_i.py"
-      - "scripts/validate_qyz_sub.py"
-      - "scripts/inspect_official_sub_schema.py"
-      - "projects/vanilla_dlc_three_tier_fleet/blueprints/QYZ-I.json"
-      - "projects/vanilla_dlc_three_tier_fleet/PREFAB_CONTRACT_VANILLA.json"
-      - ".github/workflows/qyz-i-build.yml"
 
 permissions:
   contents: read
