@@ -47,23 +47,9 @@
       "package_name": "ConditionBarsForInteractionLabels (Fixed)",
       "insert_before_workshop_id": "2811300302",
       "purpose": "interaction-label and planter/fabricator client acceptance"
-    },
-    {
-      "kind": "local_support",
-      "package_name": "QYZ Crew Health Display CN Compat 3.1.0",
-      "source": "docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0",
-      "insert_before_workshop_id": "3638836658",
-      "purpose": "38/38 fail-closed Crew Health client UI translation"
-    },
-    {
-      "kind": "workshop",
-      "workshop_id": "3715230190",
-      "package_name": "Crew Health Display  船员血量显示",
-      "insert_before_workshop_id": "3638836658",
-      "purpose": "Crew Health HUD/settings/Alt+U client acceptance"
     }
   ],
-  "expected_overlay_regular_package_count": 26,
+  "expected_overlay_regular_package_count": 24,
   "mutation_policy": {
     "live_game_or_server_running": "BLOCK",
     "preserve_existing_base_order": true,
@@ -84,5 +70,6 @@
     }
   ],
   "product_composition": "projects/product_candidate/B1_QOL_CLIENT_V1.xml",
-  "product_composition_enabled_package_count": 26
+  "product_composition_enabled_package_count": 24,
+  "scope_note": "Revision-16 overlay now tracks the retained B1 QOL client delta only: LuaCs policy labels + ConditionBars. Crew Health Display was deliberately removed from the default product and remains historical evidence."
 }

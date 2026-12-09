@@ -22,6 +22,8 @@ Final product stages:
 
 `NOT_COMPOSED -> COMPOSED -> RUNTIME_PASS -> CLIENT_PASS -> READY`
 
+When exact package membership changes, an affected batch or B1_FINAL may deliberately reset from a higher stage back to `COMPOSED` through a machine-checked `revalidation_reset`. This is evidence invalidation, not a test failure: the previous receipts remain historical, but hash-bound runtime/client/G8 credit cannot transfer to the new composition.
+
 A batch READY is not the same as B1 READY. B1 READY requires:
 - every included batch READY;
 - one exact final composition containing the B0 baseline and all declared batch/support additions, with B0 relative order preserved;
@@ -54,7 +56,7 @@ These do not count as B1 progress:
 - adding validators/harnesses without removing a current product blocker;
 - repeating an unchanged exact-profile test.
 
-A real product delta increments `product_revision` exactly once. A B0 gate closure is tracked separately and cannot weaken the B0 contract.
+A real product delta increments `product_revision` exactly once. A composition-changing revalidation reset is also a real product delta. A B0 gate closure is tracked separately and cannot weaken the B0 contract.
 
 ## Required PR contract
 
