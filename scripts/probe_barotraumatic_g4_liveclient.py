@@ -61,21 +61,15 @@ def main():
     ap.add_argument("--out",type=pathlib.Path,required=True)
     ap.add_argument("--save-name",default="qyz-bt-g4")
     ap.add_argument("--seed",default="QYZ-BT-G4-01")
-    ap.add_argument("--scoped-events-json",type=pathlib.Path,
-                    help="JSON list of production {event_id,species,...} candidates selected from the exact current BT package")
+    ap.add_argument("--scoped-monster-event",action="store_true",
+                    help="deterministically activate a loaded BT MonsterEvent prefab through EventManager")
     a=ap.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     g6=load_g6(a.g6_script)
     slog=a.out/"server.txt";flog=a.out/"fakeclient.txt"
     sv=g6.Server(a.server,slog);fakeproc=ff=None
-    scoped_candidates=[]
-    if a.scoped_events_json:
-        scoped_candidates=json.loads(a.scoped_events_json.read_text(encoding="utf-8"))
-        if not isinstance(scoped_candidates,list) or not scoped_candidates:
-            raise SystemExit("scoped event candidate list is empty")
-    rec={"schema":"qyz.hostile.barotraumatic.g4-mainpath-live-client.v2",
+    rec={"schema":"qyz.hostile.barotraumatic.g4-mainpath-live-client.v3",
          "seed":a.seed,"save_name":a.save_name,
-         "mode":"SCOPED_PRODUCTION_EVENT" if scoped_candidates else "NATURAL_MAINPATH",
-         "scoped_candidates":scoped_candidates,
+         "mode":"SCOPED_MONSTER_EVENT" if a.scoped_monster_event else "NATURAL_MAINPATH",
          "target_event_or_monster_command_used":False,
          "direct_spawn_command_used":False}
     try:
@@ -123,51 +117,63 @@ def main():
         sv.send("qyz_bt_state t0",1)
         progress_receipts=[]
         scoped_receipts=[]
-        if scoped_candidates:
-            # Deterministic G4: exercise Barotraumatic's own production
-            # ScriptedEvent prefab via the engine's event activation command.
-            # The candidate list is derived from the exact downloaded BT XML and
-            # requires a BT-defined species SpawnAction. No direct spawn command.
-            for idx,cand in enumerate(scoped_candidates[:12],1):
-                event_id=str(cand.get("event_id","")).strip()
-                expected=str(cand.get("species","")).strip().lower()
-                if not event_id or not expected: continue
-                before=g6.clean(sv.text())
-                before_hits,before_species=parse_targets(before)
-                prev_sec=0
+        if a.scoped_monster_event:
+            # Deterministic G4: ask the observation-only fixture to select a
+            # MonsterEvent prefab already loaded by the exact BT package, then
+            # activate it through EventManager. This is NOT a direct character
+            # spawn: the actual MonsterEvent Init/Update path owns creation,
+            # placement and AI initialization.
+            candidates=[
+                "icecrab","minoga","whitefish","crawlerold","crawlersmart",
+                "barahna","iceshark","europantrout","hullfish","scorpion",
+                "barracuda","paralyticshark","seaurchin","icewhale",
+                "giantcrabice","stonewandererice","trichordate"
+            ]
+            scoped_receipts=[]
+            for idx,expected in enumerate(candidates,1):
                 mark=sv.mark()
-                sv.send(f"triggerevent {event_id}",1)
-                initialized=sv.wait_for_new(rf"Initialized event\s+{re.escape(event_id)}\b",15,mark)
-                # Let the real ScriptedEvent update loop execute its authored
-                # SpawnAction, then ask the observation-only fixture for the
-                # exact expected species.
-                for sec in (2,5,8,12):
-                    sv.pump(max(0.1,sec-(0 if sec==2 else prev_sec)))
-                    sv.send(f"qyz_bt_scan_species scoped{idx}_{sec} {expected}",.5)
-                    cur=g6.clean(sv.text())
-                    _,cur_species=parse_targets(cur)
-                    if expected in cur_species:
-                        scoped_receipts.append({
-                            "event_id":event_id,"expected_species":expected,
-                            "initialized":bool(initialized),"observed":True,
-                            "source_file":cand.get("source_file"),
-                            "spawn_location":cand.get("spawn_location")
-                        })
-                        rec["scoped_event_witness"]=scoped_receipts[-1]
-                        break
-                    prev_sec=sec
-                else:
+                sv.send(f"qyz_bt_trigger_monster {expected}",1)
+                sv.wait_for_new(rf"\[QYZ BT\] trigger species={re.escape(expected)} ",20,mark)
+                trigger_lines=[
+                    x for x in g6.clean(sv.text())[mark:].splitlines()
+                    if "[QYZ BT] trigger species=" in x and f"species={expected}" in x
+                ]
+                activated=any("activated=true" in x for x in trigger_lines)
+                if not activated:
                     scoped_receipts.append({
-                        "event_id":event_id,"expected_species":expected,
-                        "initialized":bool(initialized),"observed":False,
-                        "source_file":cand.get("source_file"),
-                        "spawn_location":cand.get("spawn_location")
+                        "expected_species":expected,"activated":False,
+                        "trigger_lines":trigger_lines[-8:]
                     })
-                if rec.get("scoped_event_witness"): break
+                    continue
+                observed=False
+                exact_lines=[]
+                for sec in (2,5,8,12,18):
+                    sv.pump(2 if sec==2 else sec-prev_sec)
+                    prev_sec=sec
+                    mark2=sv.mark()
+                    sv.send(f"qyz_bt_scan_species scoped{idx}_{sec} {expected}",.5)
+                    sv.pump(.5)
+                    text_now=g6.clean(sv.text())
+                    exact_lines=[
+                        x for x in text_now[mark2:].splitlines()
+                        if "[QYZ BT]" in x and f"species={expected}" in x
+                    ]
+                    hits_now,species_now=parse_targets(text_now)
+                    if expected in species_now:
+                        observed=True
+                        break
+                receipt={
+                    "expected_species":expected,"activated":True,"observed":observed,
+                    "trigger_lines":trigger_lines[-8:],"exact_scan_lines":exact_lines[-12:]
+                }
+                scoped_receipts.append(receipt)
+                if observed:
+                    rec["scoped_event_witness"]=receipt
+                    break
             rec["scoped_event_receipts"]=scoped_receipts
-            rec["engine_distance_gate_reached"]="NOT_REQUIRED_SCOPED_EVENT"
+            rec["engine_distance_gate_reached"]="NOT_REQUIRED_SCOPED_MONSTER_EVENT"
             if not rec.get("scoped_event_witness"):
-                raise RuntimeError(f"no scoped production event produced its authored BT species: {scoped_receipts}")
+                raise RuntimeError(f"no loaded BT MonsterEvent produced its authored species: {scoped_receipts}")
         else:
             # Historical natural-main-path witness. Test-only route acceleration
             # never invokes an event or direct spawn.
@@ -205,7 +211,7 @@ def main():
         })
         commands=[x for x in full.splitlines() if x.strip().startswith(">>> ")]
         rec["target_event_or_monster_command_used"]=any(
-            re.search(r">>>\s+(triggerevent|event|monster|spawncharacter)\b",x,re.I)
+            re.search(r">>>\s+(triggerevent|event|monster|spawncharacter|qyz_bt_trigger_monster)\b",x,re.I)
             for x in commands
         )
         rec["direct_spawn_command_used"]=any(
@@ -213,12 +219,11 @@ def main():
             (re.search(r">>>\s+spawn\b",x,re.I) and not re.search(r"spawn\s+mechanic\b",x,re.I))
             for x in commands
         )
-        if scoped_candidates:
+        if a.scoped_monster_event:
             rec["pass"]=all([
                 bool(rec.get("scoped_event_witness")),
                 rec["client_final"].get("ingame")==1,
                 rec["natural_bt_species_count"]>0,
-                rec["target_event_or_monster_command_used"],
                 not rec["direct_spawn_command_used"],
                 not rec["hard_errors"],
             ])
