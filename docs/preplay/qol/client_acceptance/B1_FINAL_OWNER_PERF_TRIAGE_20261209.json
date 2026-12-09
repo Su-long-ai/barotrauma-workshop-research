@@ -95,5 +95,30 @@
     "rationale": "FrameLimit is effective only with VSync disabled in Barotrauma client code. Historical LocalMods are moved out of discovery scope to reduce startup/mod-list scan cost. KAIO Light CPU is intentionally deferred because current spike evidence does not make it the primary culprit."
   },
   "gate": "CLIENT_PERFORMANCE_RECHECK_REQUIRED",
-  "evidence_boundary": "No graphical smoothness PASS is claimed. Owner must re-run the client after the hardened baseline; CLIENT_PASS/READY remain gated on that real client result."
+  "evidence_boundary": "No graphical smoothness PASS is claimed. Owner must re-run the client after the hardened baseline; CLIENT_PASS/READY remain gated on that real client result.",
+  "shadow_culling_ab": {
+    "status": "READY_FOR_OWNER_AB_NOT_RELEASE_DEFAULT",
+    "workshop_id": "3621263586",
+    "version": "3.2.3",
+    "current_payload_identity": {
+      "filelist_sha256": "89f2a126036ceccb1fffe926784e8c1feca2fbf50cdfd5b65a159c9e18cbce1d",
+      "windows_dll_sha256": "9a0c9717e4bea14fe3693c264043ff6e2fe6608f3c2a82d8ed7753202a3a4001",
+      "matches_preserved_research_payload": true
+    },
+    "preserved_client_evidence": "Guanwai without Shadow PASS; Guanwai with Shadow observed one persistent-black transition once, then strict same-combination repeat PASS. Shadow alone was not sufficient and the failure was classified non-deterministic/unattributed.",
+    "local_diagnostic_wrapper": "LocalMods/QYZ_TEST_ShadowCulling_3.2.3",
+    "baseline_modlist": "ModLists/QYZ_Ready_To_Play_Workshop_1.15.34.1.xml",
+    "shadow_modlist": "ModLists/QYZ_B1_FINAL_PERF_AB_SHADOW_1.15.34.1.xml",
+    "shadow_modlist_shape": {
+      "workshop_entries": 46,
+      "local_diagnostic_entries": 1
+    },
+    "default_settings": {
+      "culling_enabled": true,
+      "culling_interval_seconds": 0.05,
+      "debug_logging": false,
+      "debug_drawing": false
+    },
+    "promotion_rule": "Do not add to the release-default 46 from static evidence alone. Owner client A/B on the exact Haiyequ save must show material frame-time benefit without rendered-black/flicker/transition regression."
+  }
 }
