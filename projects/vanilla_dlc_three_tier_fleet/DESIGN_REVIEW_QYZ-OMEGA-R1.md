@@ -1,6 +1,6 @@
 # 乾元·极 / QYZ-OMEGA · 终局超旗舰设计 R1
 
-状态：**SYSTEM_DESIGN_COMPLETE / PHYSICAL_DESIGN_PENDING / NO_RUNTIME_TESTS**
+状态：**PHYSICAL_LAYOUT_R2_LOCKED / DLC_FOOTPRINT_PENDING / NO_RUNTIME_TESTS**
 
 游戏登记：
 - Tier: 3（Barotrauma 无原生 Tier 4）
@@ -682,3 +682,107 @@ QYZ-OMEGA 是：
 
 因此当前不得宣称“乾元·极已经完成最终设计”。正确状态是：
 **SYSTEM_DESIGN_COMPLETE / PHYSICAL_DESIGN_PENDING**。
+
+
+# 19. Physical R2
+
+当前物理设计候选已经锁定：
+
+- Overall dimensions: **112.64 m × 25.60 m**
+- Coordinate grid: **44 × 10**, cell = 256 units = 2.56 m
+- Physical layout: `blueprints/review/QYZ-OMEGA-PHYSICAL-R2.json`
+- Rooms/corridors/service zones: **81**
+- Independent vertical routes: **3**
+- Longitudinal main routes: **2**
+- Longitudinal secondary routes: **2**
+- Weapon hardpoints: **16**
+- Dock/EVA/aux interfaces: **4**
+- Cargo: **5 × 96 = 480 crates**
+- Fixed storage using real Vanilla container capacities: **2556 slots**
+
+## 19.1 Hull silhouette
+
+采用长低型超旗舰，而不是 110×30 m 的“高楼船”。
+
+Bounding box:
+- width: 11264 units = 112.64 m
+- height: 2560 units = 25.60 m
+
+外形采用前后渐缩：
+- 中部 Deck 2/3 为最大宽度；
+- Deck 1/4 前后缩入；
+- Deck 5 再缩入，形成低重心 keel / ballast 区；
+- 舰艏和舰艉都有牺牲缓冲区。
+
+这种设计故意让长度突破 80 m warning，但高度保持低于 32 m warning threshold。
+
+## 19.2 Deck structure
+
+- D1: Command / Medical / Citadel
+- D2: Logistics / Fabrication
+- D3: Engineering / Crew
+- D4: Weapons / Cargo / Propulsion
+- D5: Service / 8-zone Ballast
+
+D1 和 D3 提供两条完整纵向主路线；D2/D4 提供分段次级路线。三个独立竖向 shaft 位于前、中、后，不允许单一梯井成为上下交通单点。
+
+## 19.3 Cargo geometry
+
+五区：
+- Cargo A
+- Secure Cargo B
+- Cargo C
+- Cargo D
+- Cargo E
+
+每区 96 crates / 8 ULD。
+
+当前物理蓝图已经为每区留出独立水密 Hull 和维修/排水空间。ULD 精确 sprite/interaction footprint 尚需持有 DLC 的真实安装来锁定；这是**设备 footprint 输入**，不是重新决定船体大小。
+
+## 19.4 Storage geometry
+
+不再使用未锁定的“Large Steel Cabinet”假设。
+
+当前固定储物按官方/当前 Vanilla 容器容量设计：
+- 18 × steelcabinet = 720
+- 11 × steelcabinet = 440 engineering
+- 10 × medcabinet = 400
+- 10 × steelcabinet = 400 weapons support
+- 6 × steelcabinet = 240 crew/general
+- 12 × mediumsteelcabinet = 276 damage-control caches
+- 2 × steelcabinet = 80 secure/rare
+
+合计 **2556 fixed slots**，不含 ULD、ammo shelf、suit locker、oxygen shelf。
+
+## 19.5 Weapon geometry
+
+16 个 hardpoint 已有绝对坐标：
+- dorsal: 8
+- fore: 2
+- ventral: 5
+- aft: 1
+
+其中 6 个标记为 heavy/special，预留给 Home & Harbor 顶级武器；其余 10 个保持常规持续火力。
+
+具体 DLC 武器 prefab 的 muzzle/rotation footprint 仍需正版 DLC 资产锁定后做最终局部微调，但 hardpoint 位置和舰体拓扑已经确定。
+
+## 19.6 Dock geometry
+
+四个接口：
+- Upper Forward: primary outpost dock
+- Upper Aft: redundant outpost dock
+- Lower Rescue: rescue/repair shuttle
+- Lower Drone: optional utility drone
+
+附属艇接口不承担主舰唯一 docking，因此任何一个附属艇系统删除都不会破坏主舰完整性。
+
+# 20. Remaining physical input before owner final review
+
+当前还差的不是系统设计，而是精确 DLC device footprint：
+- `unitloaddevice`
+- Singularity Reactor
+- Plasma Thruster
+- Thales / Cutting Laser / Swarm / Large Torpedo hardpoint interaction dimensions
+- DLC docking/auxiliary devices if used
+
+这些值可以从持有 Home & Harbor 的真实安装提取。提取后只允许在已预留 equipment envelope 内局部移动，不再随意改变 112.64×25.60 m 舰体与主要舱室拓扑。
