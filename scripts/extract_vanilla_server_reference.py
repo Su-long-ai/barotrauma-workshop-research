@@ -26,14 +26,14 @@ SYSTEM_KEYWORDS = (
 BUILD_COMPONENTS = {
     "Steering", "Sonar", "Reactor", "Engine", "Propulsion", "Pump",
     "OxygenGenerator", "PowerContainer", "PowerTransfer", "PowerDistributor",
-    "DockingPort", "Door", "Ladder", "Turret", "Controller",
+    "DockingPort", "Door", "Ladder", "Turret", "Controller", "ItemContainer",
     "Fabricator", "Deconstructor", "MedicalFabricator", "ConnectionPanel",
     "Wire", "Vent", "WaterDetector", "OxygenDetector", "RelayComponent",
 }
 SAMPLE_COMPONENTS = {
     "Steering", "Sonar", "Reactor", "Engine", "Pump", "OxygenGenerator",
     "PowerContainer", "PowerTransfer", "DockingPort", "Door", "Ladder", "Turret",
-    "Fabricator", "Deconstructor", "ConnectionPanel", "Wire",
+    "ItemContainer", "Fabricator", "Deconstructor", "ConnectionPanel", "Wire",
 }
 DROP_ITEM_ATTRS = {
     "rect", "position", "pos", "rotation", "spritedepth", "spritecolor",
@@ -310,6 +310,7 @@ def main() -> None:
         "door_prefabs": component_map.get("Door", [])[:20],
         "ladder_prefabs": component_map.get("Ladder", [])[:20],
         "docking_prefabs": component_map.get("DockingPort", [])[:20],
+        "container_prefabs": component_map.get("ItemContainer", [])[:40],
         "top_structures": payload["common_structure_identifiers"][:20],
     }, ensure_ascii=False))
 
