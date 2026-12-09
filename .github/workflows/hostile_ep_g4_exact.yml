@@ -251,12 +251,11 @@ jobs:
                 commands.append("start");c.sendline("start");pump(60,wait_round=True)
                 if not round_started:raise RuntimeError("round did not start for "+seed)
                 pump(12)
-                mark=log.stat().st_size if log.exists() else 0
+                lf.flush()
+                before_text=log.read_text(errors="ignore") if log.exists() else ""
+                mark=len(before_text)
                 send("ep_active",2);lf.flush()
-                delta=log.read_text(errors="ignore")
-                # The log is UTF-8 and the receipt is ASCII, so slicing by the
-                # prior file size is sufficient for this marker window.
-                delta=delta[mark:]
+                delta=log.read_text(errors="ignore")[mark:]
                 if re.search(r"\[EP_G4_ACTIVE\].*id=pirate1\b",delta):
                   selected_seed=seed
                   pump(12);send("ep_active",2)
