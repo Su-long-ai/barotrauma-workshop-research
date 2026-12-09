@@ -112,6 +112,7 @@ def main():
       "cpu_time_delta":(cpu[-1]-cpu[0]) if len(cpu)>1 else None
     }
     report={"schema":"qyz.performance.windows-resource-soak.v1","scope":args.scope,
+      "composition_sha256":__import__("os").environ.get("B1_FINAL_HASH"),
       "requested_seconds":args.seconds,"sample_interval_seconds":args.interval,"spawned_crawlers":args.spawn_crawlers,
       "submarine":args.sub,"seed":args.seed,"server_started":server_started,"round_started":round_started,
       "round_ended":round_ended,"responsive_checks":barriers,"probe_error":error,"hard_errors":hard[-200:],
