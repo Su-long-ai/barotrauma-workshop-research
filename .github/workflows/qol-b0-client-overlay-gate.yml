@@ -6,7 +6,6 @@ on:
       - 'docs/preplay/qol/client_acceptance/**'
       - 'projects/product_candidate/B1_QOL_CLIENT_V1.xml'
       - 'scripts/qol_b0_client_overlay_windows.ps1'
-      - 'docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/**'
       - 'docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/**'
       - '.github/workflows/qol-b0-client-overlay-gate.yml'
   push:
@@ -16,7 +15,6 @@ on:
       - 'docs/preplay/qol/client_acceptance/**'
       - 'projects/product_candidate/B1_QOL_CLIENT_V1.xml'
       - 'scripts/qol_b0_client_overlay_windows.ps1'
-      - 'docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/**'
       - 'docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/**'
       - '.github/workflows/qol-b0-client-overlay-gate.yml'
   workflow_dispatch:
@@ -64,7 +62,7 @@ jobs:
           assert plan["base_profile_sha256"] == b0["profile_sha256"]
           assert plan["base_regular_package_count"] == b0["gameplay_mod_packages"] == 21
           assert plan["expected_public_active_ids"] == b0["public_workshop_active"]
-          assert plan["expected_overlay_regular_package_count"] == 26
+          assert plan["expected_overlay_regular_package_count"] == 24
 
           forbidden=set(plan["forbidden_active_ids"])
           assert {"3848036735","3621263586","3471496395"} <= forbidden
@@ -72,12 +70,12 @@ jobs:
           by_id={r["WorkshopId"]:r for r in registry if r.get("WorkshopId")}
           additions=plan["additions"]
           workshop_ids=[a["workshop_id"] for a in additions if a["kind"]=="workshop"]
-          assert workshop_ids == ["3847124130","3715230190"]
+          assert workshop_ids == ["3847124130"]
           for wid in workshop_ids:
               assert wid in by_id, f"overlay workshop absent from registry: {wid}"
 
           local=[a for a in additions if a["kind"]=="local_support"]
-          assert len(local) == 3
+          assert len(local) == 2
           for a in local:
               root=Path(a["source"])
               fl=root/"filelist.xml"
@@ -89,15 +87,12 @@ jobs:
               assert dep.attrib.get("order") == "Below"
               if a["package_name"].startswith("QYZ ConditionBars"):
                   assert dep.attrib.get("ids") == "3847124130"
-              elif a["package_name"].startswith("QYZ Crew Health"):
-                  assert dep.attrib.get("ids") == "3715230190"
               elif a["package_name"].startswith("QYZ LuaCs Policy"):
                   assert dep.attrib.get("ids") == "2559634234"
 
           # In plan order, support must be inserted before the root whenever both share an anchor.
           for support_name,root_id in [
               ("QYZ ConditionBars Fixed CN Delta 1.1","3847124130"),
-              ("QYZ Crew Health Display CN Compat 3.1.0","3715230190"),
           ]:
               si=next(i for i,a in enumerate(additions) if a.get("package_name")==support_name)
               ri=next(i for i,a in enumerate(additions) if a.get("workshop_id")==root_id)
@@ -158,7 +153,7 @@ jobs:
               anchor="W:"+a["insert_before_workshop_id"]
               expected.insert(expected.index(anchor),token)
 
-          assert len(product) == plan["product_composition_enabled_package_count"] == 26
+          assert len(product) == plan["product_composition_enabled_package_count"] == 24
           assert product == expected, f"V2 overlay order diverged from product composition: {product} != {expected}"
 
           print("PASS: current B0 overlay, supports, same-owner BHU replacement and exact B1 QOL product token order are consistent")
@@ -225,10 +220,9 @@ jobs:
               ET.SubElement(regs,"package",{"path":p})
           ET.ElementTree(root).write(game/"config_player.xml",encoding="utf-8",xml_declaration=True)
 
-          # Only the two new Workshop roots need a resolvable payload for Activate.
+          # Only the retained new Workshop root needs a resolvable payload for Activate.
           for wid,name in [
               ("3847124130","ConditionBarsForInteractionLabels (Fixed)"),
-              ("3715230190","Crew Health Display  船员血量显示"),
           ]:
               d=workshop/wid
               d.mkdir(parents=True,exist_ok=True)
@@ -267,8 +261,8 @@ jobs:
 
           $activate = Invoke-Overlay "Activate"
           if (-not $activate.Activated) { throw "Activate did not report Activated=true" }
-          if ($activate.OverlayPackageCount -ne 26) { throw "Activate did not produce 26 regular packages" }
-          if ($activate.ProductCompositionTokenCount -ne 26) { throw "Product token count is not 26" }
+          if ($activate.OverlayPackageCount -ne 24) { throw "Activate did not produce 24 regular packages" }
+          if ($activate.ProductCompositionTokenCount -ne 24) { throw "Product token count is not 24" }
           $expectedProductHash = (Get-FileHash -Algorithm SHA256 "projects/product_candidate/B1_QOL_CLIENT_V1.xml").Hash.ToLowerInvariant()
           if ($activate.ProductCompositionSha256 -ne $expectedProductHash) {
               throw "Activate product SHA does not match B1_QOL_CLIENT_V1.xml"
@@ -293,8 +287,7 @@ jobs:
           }
           foreach($name in @(
               "QYZ LuaCs Policy Options CN 1.0.122",
-              "QYZ ConditionBars Fixed CN Delta 1.1",
-              "QYZ Crew Health Display CN Compat 3.1.0"
+              "QYZ ConditionBars Fixed CN Delta 1.1"
           )) {
               if (Test-Path (Join-Path $game ("LocalMods\"+$name))) {
                   throw "Rollback left transient overlay support behind: $name"
@@ -304,4 +297,4 @@ jobs:
               throw "Rollback left overlay state behind"
           }
 
-          Write-Host "PASS: synthetic 21 -> 26 Prepare/Activate/Rollback transaction is exact and byte-restoring"
+          Write-Host "PASS: synthetic 21 -> 24 Prepare/Activate/Rollback transaction is exact and byte-restoring"
