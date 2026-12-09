@@ -4,7 +4,8 @@
   "project": {
     "name": "QYZ Barotrauma Chinese-first Collection",
     "game_version": "1.15.34.1",
-    "language_priority": "Simplified Chinese"
+    "language_priority": "Simplified Chinese",
+    "product_direction": "Chinese-first; latest supported game version; comprehensive but curated; unrestricted discovery with replacement-first low-churn shipping."
   },
   "authority": {
     "default_branch": "main",
@@ -114,7 +115,15 @@
       "separate_optional_collection": false,
       "visibility": "Private",
       "default_activation_rule": "Only exact-profile runtime-verified stable content is enabled by the default profile; collection membership does not imply activation.",
-      "membership_quality_rule": "Every retained or added member must have an explicit category, Chinese-language status, dependency status, and compatibility evidence."
+      "membership_quality_rule": "Every retained or added member must have an explicit category, Chinese-language status, dependency status, and compatibility evidence.",
+      "candidate_pool": "UNRESTRICTED",
+      "selection_mode": "REPLACEMENT_FIRST_LOW_CHURN",
+      "b1_current_caps": {
+        "target_batches": 5,
+        "workshop_packages": 30,
+        "local_support_packages": 17,
+        "non_vanilla_packages": 47
+      }
     },
     "owner_verified_at": "2026-12-08T13:34:11Z",
     "prior_owner_snapshot": {
