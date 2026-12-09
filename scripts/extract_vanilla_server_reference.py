@@ -32,7 +32,7 @@ BUILD_COMPONENTS = {
 }
 SAMPLE_COMPONENTS = {
     "Steering", "Sonar", "Reactor", "Engine", "Pump", "OxygenGenerator",
-    "PowerContainer", "PowerTransfer", "DockingPort", "Turret",
+    "PowerContainer", "PowerTransfer", "DockingPort", "Door", "Ladder", "Turret",
     "Fabricator", "Deconstructor", "ConnectionPanel", "Wire",
 }
 DROP_ITEM_ATTRS = {
@@ -233,6 +233,9 @@ def main() -> None:
         "sonar_prefabs": component_map.get("Sonar", [])[:10],
         "reactor_prefabs": component_map.get("Reactor", [])[:10],
         "engine_prefabs": component_map.get("Engine", [])[:10],
+        "door_prefabs": component_map.get("Door", [])[:20],
+        "ladder_prefabs": component_map.get("Ladder", [])[:20],
+        "docking_prefabs": component_map.get("DockingPort", [])[:20],
         "top_structures": payload["common_structure_identifiers"][:20],
     }, ensure_ascii=False))
 
