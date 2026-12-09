@@ -626,13 +626,28 @@ jobs:
 
       - name: Persist exact-hash performance evidence on performance branch
         if: always() && github.ref == 'refs/heads/performance/b1-final-stability-2026-12-09'
+        continue-on-error: true
         shell: pwsh
         run: |
+          $ErrorActionPreference="Stop"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add projects/performance_stability_b1_final
           git diff --cached --quiet
           if($LASTEXITCODE -ne 0){
             git commit -m "[PERFORMANCE][B1_FINAL] persist exact-hash stability evidence"
-            git push origin HEAD:performance/b1-final-stability-2026-12-09
+            $ok=$false
+            foreach($attempt in 1..4){
+              git fetch origin performance/b1-final-stability-2026-12-09
+              if($LASTEXITCODE -ne 0){Start-Sleep -Seconds (2*$attempt);continue}
+              git rebase origin/performance/b1-final-stability-2026-12-09
+              if($LASTEXITCODE -ne 0){
+                git rebase --abort
+                throw "evidence rebase conflict; Actions artifact remains authoritative"
+              }
+              git push origin HEAD:performance/b1-final-stability-2026-12-09
+              if($LASTEXITCODE -eq 0){$ok=$true;break}
+              Start-Sleep -Seconds (2*$attempt)
+            }
+            if(-not $ok){throw "evidence push race exhausted retries; Actions artifact remains authoritative"}
           }
