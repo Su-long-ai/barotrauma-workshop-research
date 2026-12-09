@@ -56,7 +56,7 @@ Merge-Intent: <MERGE | HOLD>
 
 The machine compares Product-Impact with the actual target/registry transition. It rejects mismatches, missing fields, unknown workstreams, workstreams that do not own the changed batches, vague consumers and empty outcomes. `Merge-Intent: MERGE` requires a non-draft PR and consumes the maintenance budget when no product delta exists. `Merge-Intent: HOLD` requires a GitHub draft PR; it can continue research without consuming the merge budget, but it cannot be merged as submitted.
 
-PR templates are provided. Editing a PR body triggers the gate.
+PR templates are provided. Editing a PR body triggers the gate. A non-draft PR must have both its event base SHA and synthetic merge parent equal to the current `origin/main`; stale mergeable branches fail until updated. Draft HOLD research branches may remain stale because they cannot merge and do not consume the maintenance budget.
 
 ## Same-PR evidence rule
 
