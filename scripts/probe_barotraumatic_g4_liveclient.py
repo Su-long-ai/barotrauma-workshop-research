@@ -187,7 +187,12 @@ def main():
         else:
             # Historical natural-main-path witness. Test-only route acceleration
             # never invokes an event or direct spawn.
-            for pct in (20,30,40,50,60,70,80):
+            # Cold20 has MinDistanceTraveled=0.20, but EventManager may place
+            # its live threshold slightly above 0.20 (observed ~0.21). The old
+            # harness stopped exactly at 0.20, leaving the authored family
+            # ineligible forever. Move beyond the threshold and give the normal
+            # scheduler its cooldown window; never call event/monster/spawn.
+            for pct in (30,45,60,75):
                 mark=sv.mark()
                 sv.send(f"qyz_bt_progress {pct}",1)
                 sv.send(f"qyz_bt_state p{pct}",.5)
@@ -196,19 +201,21 @@ def main():
                     continue
                 dist=last_distance(g6.clean(sv.text()))
                 progress_receipts.append({"requested_percent":pct,"engine_distance":dist})
-                if dist is not None and dist>=0.20: break
+                # Let the engine's own EventManager cooldown/selection run.
+                start=time.monotonic()
+                for sec in (5,15,30,40):
+                    while time.monotonic()-start<sec and sv.p.isalive(): sv.pump(.5)
+                    sv.send(f"qyz_bt_state p{pct}_hold{sec}",.25)
+                    sv.send(f"qyz_bt_scan p{pct}_hold{sec}",.25)
+                sv.pump(1)
+                _,stage_species=parse_targets(g6.clean(sv.text()))
+                if stage_species:
+                    break
             rec["progress_receipts"]=progress_receipts
             reached=next((x for x in reversed(progress_receipts) if x["engine_distance"] is not None),None)
             rec["engine_distance_gate_reached"]=bool(reached and reached["engine_distance"]>=0.20)
             if not rec["engine_distance_gate_reached"]:
-                raise RuntimeError(f"could not reach engine distance 0.20: {progress_receipts}")
-
-            start=time.monotonic()
-            for sec in (0,5,10,15,20,30,40):
-                while time.monotonic()-start<sec and sv.p.isalive(): sv.pump(.5)
-                sv.send(f"qyz_bt_state hold{sec}",.5)
-                sv.send(f"qyz_bt_scan hold{sec}",.5)
-            sv.pump(3)
+                raise RuntimeError(f"could not reach engine distance beyond Cold20 threshold: {progress_receipts}")
 
         full=g6.clean(sv.text());hits,species=parse_targets(full)
         rec.update({
