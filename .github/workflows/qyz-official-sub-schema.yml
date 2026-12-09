@@ -1,0 +1,49 @@
+name: qyz-official-sub-schema
+
+on:
+  push:
+    branches:
+      - feature/vanilla-dlc-three-tier-fleet
+    paths:
+      - "scripts/inspect_official_sub_schema.py"
+      - ".github/workflows/qyz-official-sub-schema.yml"
+      - "projects/vanilla_dlc_three_tier_fleet/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Inspect pinned official Home & Harbor submarines
+        run: |
+          python scripts/inspect_official_sub_schema.py \
+            --source "knuckleduster=https://raw.githubusercontent.com/FakeFishGames/Barotrauma/7a1781da463d2cb955f56aa212e5ae047459745f/DLC/Home%20%26%20Harbor/SharedSource/Content/Submarines/DAVKnuckleduster.sub" \
+            --source "escalation=https://raw.githubusercontent.com/FakeFishGames/Barotrauma/7a1781da463d2cb955f56aa212e5ae047459745f/DLC/Home%20%26%20Harbor/SharedSource/Content/Submarines/DAVDisproportionateEscalation.sub" \
+            --source "logistical_supremacy=https://raw.githubusercontent.com/FakeFishGames/Barotrauma/7a1781da463d2cb955f56aa212e5ae047459745f/DLC/Home%20%26%20Harbor/SharedSource/Content/Submarines/DTVLogisticalSupremacy.sub" \
+            --source "moral_compass=https://raw.githubusercontent.com/FakeFishGames/Barotrauma/7a1781da463d2cb955f56aa212e5ae047459745f/DLC/Home%20%26%20Harbor/SharedSource/Content/Submarines/DSVMoralCompass.sub" \
+            --output artifacts/qyz-official-sub-schema/report.json
+
+      - name: Sanity check report
+        run: |
+          python - <<'PY'
+          import json
+          p=json.load(open("artifacts/qyz-official-sub-schema/report.json",encoding="utf-8"))
+          assert len(p["reports"]) == 4
+          for r in p["reports"]:
+              assert r["root_tag"] == "Submarine"
+              assert "previewimage" not in {k.lower() for k in r["root_attributes_without_preview"]}
+              print(r["source"], r["compressed_bytes"], r["element_counts"].get("Item",0))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qyz-official-sub-schema
+          path: artifacts/qyz-official-sub-schema/report.json
+          if-no-files-found: error
+          retention-days: 7
