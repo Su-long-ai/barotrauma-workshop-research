@@ -1,0 +1,23 @@
+{
+  "schema": "qyz.b1-final-r13-g6-summary.v1",
+  "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "profile_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "profile_g6_pass": true,
+  "logical_package_count": 46,
+  "checks": {
+    "cross_platform_identity": true,
+    "haiyequ_A_to_B": true,
+    "save_at_B": true,
+    "clean_process_reload_at_B": true,
+    "B_to_C_round_started": true,
+    "direct_unmodified_workshop": true
+  },
+  "evidence": {
+    "cross_platform_identity": "projects/product_candidate_runtime/b1_final_no_ep_g6_v1/CROSS_PLATFORM_IDENTITY.json",
+    "acceptance": "projects/product_candidate_runtime/b1_final_no_ep_g6_v1/haiyequ/ACCEPTANCE.json",
+    "runtime_identity": "projects/product_candidate_runtime/b1_final_no_ep_g6_v1/haiyequ/RUNTIME_IDENTITY.json",
+    "raw_result": "projects/product_candidate_runtime/b1_final_no_ep_g6_v1/haiyequ/RESULT.json"
+  },
+  "evidence_boundary": "Same logical revision-13 B1_FINAL composition and source closure. Windows exact bytes remain release authority; Linux G6 proves A→B→save/reload→B→C transition semantics.",
+  "pass": true
+}
