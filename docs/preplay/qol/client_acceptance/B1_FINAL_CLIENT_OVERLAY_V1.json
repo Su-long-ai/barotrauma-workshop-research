@@ -102,12 +102,7 @@
       "package_name": "海夜曲护航型无人机母舰"
     }
   ],
-  "canonical_replacements": [
-    {
-      "package_name": "QYZ BetterHealthUI CN Delta 2.3.0.2",
-      "source": "docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2"
-    }
-  ],
+  "canonical_replacements": [],
   "mutation_policy": {
     "live_game_or_server_running": "BLOCK",
     "rebuild_exact_final_order": true,
@@ -120,5 +115,6 @@
   "allowed_transient_base_tokens": [
     "L:QYZ Fleet Haiyequ Client Probe"
   ],
-  "revision13_note": "Owner machine is currently on the exact 26-package B1_QOL_CLIENT_V1 base. This kit now converges that known base directly to the 46-package revision-13 direct-delivery final payload, reusing already-bound owner support payloads and cached public Workshop payloads; graphical CLIENT_PASS remains human-only."
+  "revision13_note": "Owner machine is currently on the exact 26-package B1_QOL_CLIENT_V1 base. Activation converges that base directly to the exact 46-package revision-13 payload. All 16 final Local support packages are staged from already-bound owner/private payloads into a transaction-local directory, so stale base-support bytes cannot leak into graphical acceptance; the original config and old local directories remain rollback-safe.",
+  "stage_all_final_local_supports": true
 }
