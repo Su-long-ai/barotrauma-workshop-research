@@ -36,6 +36,7 @@ class Builder:
         self.rooms: dict[str, dict] = {}
         self.room_hull_ids: dict[str, int] = {}
         self.room_waypoints: dict[str, int] = {}
+        self.external_interfaces: dict[str, dict[str, int]] = {}
         self.wire_ids: list[int] = []
 
     def alloc(self) -> int:
@@ -214,9 +215,21 @@ class Builder:
         st = self.contract["structures"]
         p = self.contract["prefabs"]
 
-        # Full external pressure shell.
-        self.add_structure(st["outer_horizontal"], (left, top, total_w, SHELL))
-        self.add_structure(st["outer_horizontal"], (left, top - total_h + SHELL, total_w, SHELL))
+        # External pressure shell with two deliberate service openings:
+        # one top docking hatch and one independent bottom EVA/repair hatch.
+        bottom = top - total_h
+        top_dock_x = self.room_center("upper_aft_airlock")[0] if self.rooms else left + total_w * 3 // 4
+        bottom_exit_x = self.room_center("lower_airlock")[0] if self.rooms else left + total_w // 2
+        opening_half = HATCH_GAP_W // 2 + SHELL // 2
+
+        for cx, shell_y in ((top_dock_x, top), (bottom_exit_x, bottom + SHELL)):
+            seg_left_end = cx - opening_half
+            seg_right_start = cx + opening_half
+            if seg_left_end > left:
+                self.add_structure(st["outer_horizontal"], (left, shell_y, seg_left_end - left, SHELL))
+            if seg_right_start < left + total_w:
+                self.add_structure(st["outer_horizontal"], (seg_right_start, shell_y, left + total_w - seg_right_start, SHELL))
+
         self.add_structure(st["outer_vertical"], (left, top, SHELL, total_h))
         self.add_structure(st["outer_vertical"], (left + total_w - SHELL, top, SHELL, total_h))
 
@@ -371,6 +384,75 @@ class Builder:
                         edge = vertical_access.get(frozenset((a["id"], b["id"])))
                         add_horizontal_wall(a, b, boundary_y, x_lo, x_hi, edge)
 
+        # Top primary docking interface. This follows the current official
+        # nav -> dockinghatch -> seal-hatch topology, while leaving the room
+        # itself a normal floodable airlock.
+        top_dock_x = self.room_center("upper_aft_airlock")[0]
+        top_gap = self.add_gap(
+            (top_dock_x - HATCH_GAP_W // 2, top + HATCH_GAP_H // 2, HATCH_GAP_W, HATCH_GAP_H),
+            False,
+        )
+        top_seal = self.add_item(
+            p["docking_seal_hatch"]["identifier"],
+            top_dock_x,
+            top,
+            attrs={"linked": str(top_gap)},
+        )
+        top_dock = self.add_item(p["docking_hatch"]["identifier"], top_dock_x, top + 32)
+        top_ladder = self.add_item(
+            p["ladder"]["identifier"],
+            top_dock_x,
+            top,
+            components=[("Ladder", {})],
+            attrs={"rect": f"{top_dock_x},{top + 96},{LADDER_W},{CELL_H + 96}"},
+        )
+        top_inside_wp = new_wp(top_dock_x, top - 64, ladder=top_ladder)
+        top_hatch_wp = new_wp(top_dock_x, top, gap=top_gap, ladder=top_ladder)
+        top_outside_wp = new_wp(top_dock_x, top + 72, ladder=top_ladder)
+        link_wp(self.room_waypoints["upper_aft_airlock"], top_inside_wp)
+        link_wp(top_inside_wp, top_hatch_wp)
+        link_wp(top_hatch_wp, top_outside_wp)
+        self.external_interfaces["top_dock"] = {
+            "docking": top_dock,
+            "seal": top_seal,
+            "gap": top_gap,
+            "ladder": top_ladder,
+        }
+
+        # Independent bottom repair/EVA exit. It deliberately does not depend
+        # on the docking control circuit, so a docking-system failure cannot
+        # trap the crew inside the ship.
+        bottom = top - total_h
+        bottom_exit_x = self.room_center("lower_airlock")[0]
+        bottom_gap = self.add_gap(
+            (bottom_exit_x - HATCH_GAP_W // 2, bottom + HATCH_GAP_H // 2, HATCH_GAP_W, HATCH_GAP_H),
+            False,
+        )
+        bottom_hatch = self.add_item(
+            p["hatch"]["identifier"],
+            bottom_exit_x,
+            bottom,
+            attrs={"linked": str(bottom_gap)},
+        )
+        bottom_ladder = self.add_item(
+            p["ladder"]["identifier"],
+            bottom_exit_x,
+            bottom,
+            components=[("Ladder", {})],
+            attrs={"rect": f"{bottom_exit_x},{bottom + CELL_H - 64},{LADDER_W},{CELL_H + 128}"},
+        )
+        bottom_inside_wp = new_wp(bottom_exit_x, bottom + 64, ladder=bottom_ladder)
+        bottom_hatch_wp = new_wp(bottom_exit_x, bottom, gap=bottom_gap, ladder=bottom_ladder)
+        bottom_outside_wp = new_wp(bottom_exit_x, bottom - 72, ladder=bottom_ladder)
+        link_wp(self.room_waypoints["lower_airlock"], bottom_inside_wp)
+        link_wp(bottom_inside_wp, bottom_hatch_wp)
+        link_wp(bottom_hatch_wp, bottom_outside_wp)
+        self.external_interfaces["bottom_exit"] = {
+            "hatch": bottom_hatch,
+            "gap": bottom_gap,
+            "ladder": bottom_ladder,
+        }
+
         # Serialize reciprocal waypoint links only after all physical access
         # nodes exist, so there are no "teleport" path edges through walls.
         for wid, dests in wp_links.items():
@@ -462,6 +544,11 @@ class Builder:
         self.connect((life_j, "power", "output"), (medfab, "power_in", "input"))
         for eva in powered_eva:
             self.connect((life_j, "power", "output"), (eva, "power_in", "input"))
+
+        top_dock = self.external_interfaces["top_dock"]
+        self.connect((nav, "toggle_docking", "output"), (top_dock["docking"], "toggle", "input"), signal=True)
+        self.connect((life_j, "power", "output"), (top_dock["docking"], "power", "output"))
+        self.connect((top_dock["docking"], "state_out", "output"), (top_dock["seal"], "set_state", "input"), signal=True)
 
         # Battery emergency tie: charge from LIFE, discharge into LIFE.
         for bat in (battery_a, battery_b):
