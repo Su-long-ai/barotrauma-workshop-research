@@ -387,6 +387,7 @@ jobs:
           hard=list((sp1.get("reference") or {}).get("hard_errors") or [])+list((sp1.get("candidate") or {}).get("hard_errors") or [])
           binding={
               "schema":"qyz.product-runtime-binding.v1",
+              "game_version":sp1.get("game_version"),
               "composition_path":"projects/product_candidate/B1_FINAL_V1.xml",
               "composition_repo_sha256":h,
               "runtime_profile_sha256":h,
