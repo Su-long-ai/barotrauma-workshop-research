@@ -30,13 +30,13 @@ def fail(msg):
     return 1
 
 def git_show(ref, path):
-    p = subprocess.run(["git", "show", f"{ref}:{path}"], text=True, capture_output=True)
+    p = subprocess.run(["git", "show", f"{ref}:{path}"], text=True, encoding="utf-8", errors="replace", capture_output=True)
     if p.returncode:
         return None
     return p.stdout
 
 def git_output(*args):
-    p = subprocess.run(["git", *args], text=True, capture_output=True)
+    p = subprocess.run(["git", *args], text=True, encoding="utf-8", errors="replace", capture_output=True)
     if p.returncode:
         raise ValueError(p.stderr.strip() or ("git failed: " + " ".join(args)))
     return p.stdout.strip()
