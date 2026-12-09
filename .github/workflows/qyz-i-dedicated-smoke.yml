@@ -1,0 +1,72 @@
+name: qyz-i-dedicated-smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/vanilla-dlc-three-tier-fleet
+    paths:
+      - "scripts/generate_qyz_i.py"
+      - "scripts/run_dedicated_sub_smoke.py"
+      - "scripts/validate_qyz_sub.py"
+      - "projects/vanilla_dlc_three_tier_fleet/blueprints/QYZ-I.json"
+      - "projects/vanilla_dlc_three_tier_fleet/PREFAB_CONTRACT_VANILLA.json"
+      - ".github/workflows/qyz-i-dedicated-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install DepotDownloader
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "depotdownloader.zip"
+          $dir = Join-Path $env:RUNNER_TEMP "depotdownloader"
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $dir -Force
+          "DEPOT_DOWNLOADER=$dir\DepotDownloader.exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Download current public Windows Dedicated Server
+        shell: pwsh
+        run: |
+          $server = Join-Path $env:RUNNER_TEMP "barotrauma-server"
+          & $env:DEPOT_DOWNLOADER -app 1026340 -depot 1026341 -os windows -dir $server
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "BARO_SERVER=$server" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Generate and statically validate QYZ-I
+        shell: pwsh
+        run: |
+          python scripts/generate_qyz_i.py --blueprint projects/vanilla_dlc_three_tier_fleet/blueprints/QYZ-I.json --contract projects/vanilla_dlc_three_tier_fleet/PREFAB_CONTRACT_VANILLA.json --game-version 1.15.35.0 --output artifacts/qyz-i-dedicated/QYZ-I.sub
+          python scripts/validate_qyz_sub.py --sub artifacts/qyz-i-dedicated/QYZ-I.sub --output artifacts/qyz-i-dedicated/static-validation.json
+
+      - name: Inject into a Vanilla-registered submarine path
+        shell: pwsh
+        run: |
+          $target = Join-Path $env:BARO_SERVER "Content\Submarines\Barsuk.sub"
+          if (!(Test-Path $target)) { throw "Vanilla Barsuk.sub missing from current server depot" }
+          Copy-Item $target "$target.original" -Force
+          Copy-Item "artifacts\qyz-i-dedicated\QYZ-I.sub" $target -Force
+
+      - name: Real Dedicated Server load and round-start
+        shell: pwsh
+        run: |
+          python scripts/run_dedicated_sub_smoke.py --server "$env:BARO_SERVER\DedicatedServer.exe" --sub-name "乾元 I" --log artifacts/qyz-i-dedicated/dedicated.log --receipt artifacts/qyz-i-dedicated/dedicated-receipt.json
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: QYZ-I-dedicated-smoke
+          path: |
+            artifacts/qyz-i-dedicated/QYZ-I.sub
+            artifacts/qyz-i-dedicated/static-validation.json
+            artifacts/qyz-i-dedicated/dedicated.log
+            artifacts/qyz-i-dedicated/dedicated-receipt.json
+          if-no-files-found: warn
+          retention-days: 14
