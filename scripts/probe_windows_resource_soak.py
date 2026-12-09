@@ -38,6 +38,7 @@ def main():
     ap.add_argument("--scope",default="B1_FINAL_EXACT_WINDOWS_RESOURCE_SOAK")
     ap.add_argument("--fake-client",default="",help="Optional pinned fake-client DLL for lobby-first keepalive")
     ap.add_argument("--keepalive-clients",type=int,default=0)
+    ap.add_argument("--strict-sub-identity",action="store_true")
     args=ap.parse_args()
     root=pathlib.Path(args.server);out=pathlib.Path(args.out);out.mkdir(parents=True,exist_ok=True)
     log=out/"server.txt";buf=[];lock=threading.Lock();stop=False
@@ -65,6 +66,7 @@ def main():
         p.write(cmd+"\r\n");time.sleep(delay)
 
     samples=[];barriers=[];error=None;server_started=False;round_started=False;round_ended=False
+    selected_sub_verified=False;active_sub_verified=False
     fake_proc=None;fake_logf=None;fake_log=out/"fake_keepalive.txt"
     fake_state={"requested":bool(args.fake_client and args.keepalive_clients>0),"clients":max(0,args.keepalive_clients),
                 "lobby_ready":False,"ingame_ready":False,"last":None}
@@ -90,7 +92,12 @@ def main():
     try:
         server_started=wait(r"Server started",180)
         if not server_started:raise RuntimeError("server did not start")
-        send("enablecheats",.5);send("gamemode sandbox",.5);send(f'sub "{args.sub}"',.7);send(f'seed "{args.seed}"',.5)
+        send("enablecheats",.5);send("gamemode sandbox",.5)
+        sub_mark=len(snap());send(f'sub "{args.sub}"',.8)
+        selected_sub_verified=wait(r"Selected sub:\s*"+re.escape(args.sub)+r"(?:\s|$)",12,sub_mark) if args.strict_sub_identity else None
+        if args.strict_sub_identity and not selected_sub_verified:
+            raise RuntimeError(f"requested submarine was not selected: {args.sub!r}")
+        send(f'seed "{args.seed}"',.5)
         if fake_state["requested"]:
             fake=pathlib.Path(args.fake_client)
             if not fake.is_file():raise RuntimeError(f"fake client missing: {fake}")
@@ -104,11 +111,14 @@ def main():
         mark=len(snap());send("start",1)
         round_started=wait(r"Round started\.",240,mark)
         if not round_started:raise RuntimeError("round did not start")
+        active_sub_verified=wait(r"Submarine:\s*"+re.escape(args.sub)+r"(?:\s|$)",15,mark) if args.strict_sub_identity else None
+        if args.strict_sub_identity and not active_sub_verified:
+            raise RuntimeError(f"round started on a different submarine than requested: {args.sub!r}")
         if fake_state["requested"]:
             fake_state["ingame_ready"]=wait_fake("ingame",args.keepalive_clients,150)
             if not fake_state["ingame_ready"]:raise RuntimeError(f"keepalive client did not reach ingame: {latest_fake()}")
         send("godmode_mainsub",.5)
-        for _ in range(max(0,args.spawn_crawlers)):send("spawn crawler outside",.04)
+        for _ in range(max(0,args.spawn_crawlers)):send("spawncharacter crawler near",.04)
         started=time.monotonic();next_sample=started;next_barrier=started+20
         while time.monotonic()-started<args.seconds:
             now=time.monotonic()
@@ -160,10 +170,13 @@ def main():
     report={"schema":"qyz.performance.windows-resource-soak.v1","scope":args.scope,
       "composition_sha256":__import__("os").environ.get("B1_FINAL_HASH"),
       "requested_seconds":args.seconds,"sample_interval_seconds":args.interval,"spawned_crawlers":args.spawn_crawlers,
-      "submarine":args.sub,"seed":args.seed,"server_started":server_started,"round_started":round_started,
+      "submarine":args.sub,"strict_sub_identity":args.strict_sub_identity,
+      "selected_sub_verified":selected_sub_verified,"active_sub_verified":active_sub_verified,
+      "seed":args.seed,"server_started":server_started,"round_started":round_started,
       "round_ended":round_ended,"responsive_checks":barriers,"probe_error":error,"hard_errors":hard[-200:],
       "fake_keepalive":fake_state,"summary":summary,"samples":samples}
     report["pass"]=bool(error is None and server_started and round_started and round_ended and not hard
+      and (not args.strict_sub_identity or (selected_sub_verified and active_sub_verified))
       and len(samples)>=max(10,int(args.seconds/max(args.interval,.1)*.8))
       and barriers and all(x["ok"] for x in barriers)
       and (not fake_state["requested"] or (
