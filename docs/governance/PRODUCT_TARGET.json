@@ -167,7 +167,7 @@
   "baseline_composition": "projects/product_candidate/B0_BASELINE_V1.xml",
   "final_candidate": {
     "id": "B1_FINAL",
-    "stage": "COMPOSED",
+    "stage": "RUNTIME_PASS",
     "included_batches": [
       "military-core",
       "hostile-counterbalance",
@@ -177,7 +177,11 @@
     ],
     "artifacts": {
       "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-      "runtime_evidence": [],
+      "runtime_evidence": [
+        "projects/product_candidate/runtime/b1_final_v1/RESULT.json",
+        "projects/product_candidate/runtime/b1_final_v1/BINDING.json",
+        "projects/product_candidate/runtime/b1_final_v1/ACTIONS_RECEIPT.json"
+      ],
       "client_evidence": [],
       "g8_evidence": []
     }
