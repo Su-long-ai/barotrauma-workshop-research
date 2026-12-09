@@ -1,0 +1,592 @@
+{
+  "schema": "qyz.wiring-graph.v1",
+  "status": "design_locked_exact_dlc_ports_pending",
+  "verified_ports": {
+    "reactor": [
+      "power_out"
+    ],
+    "junction": [
+      "power"
+    ],
+    "battery": [
+      "power_in",
+      "power_out"
+    ],
+    "supercapacitor": [
+      "power_in",
+      "power_out"
+    ],
+    "engine": [
+      "power_in",
+      "set_force"
+    ],
+    "pump": [
+      "power_in",
+      "set_targetlevel",
+      "set_active"
+    ],
+    "oxygen_generator": [
+      "power_in"
+    ],
+    "navigation": [
+      "power_in",
+      "velocity_x_out",
+      "velocity_y_out",
+      "toggle_docking"
+    ],
+    "docking": [
+      "power",
+      "toggle",
+      "state_out"
+    ],
+    "docking_seal": [
+      "set_state"
+    ],
+    "water_detector": [
+      "signal_out",
+      "water_%"
+    ],
+    "turret": [
+      "power_in",
+      "position_in",
+      "trigger_in"
+    ],
+    "periscope": [
+      "position_out",
+      "trigger_out"
+    ],
+    "relay_component": [
+      "power_in",
+      "power_out",
+      "set_state"
+    ]
+  },
+  "common_signal_patterns": {
+    "local_sump": [
+      [
+        "water_detector.signal_out",
+        "smallpump.set_active"
+      ],
+      [
+        "local_bus.power",
+        "smallpump.power_in"
+      ]
+    ],
+    "ballast": [
+      [
+        "nav.velocity_y_out",
+        "ballast_pump.set_targetlevel"
+      ],
+      [
+        "assigned_bus.power",
+        "ballast_pump.power_in"
+      ]
+    ],
+    "propulsion": [
+      [
+        "selected_nav.velocity_x_out",
+        "engine.set_force"
+      ],
+      [
+        "prop_bus.power",
+        "engine.power_in"
+      ]
+    ],
+    "docking": [
+      [
+        "nav.toggle_docking",
+        "dock.toggle"
+      ],
+      [
+        "life_bus.power",
+        "dock.power"
+      ],
+      [
+        "dock.state_out",
+        "seal_hatch.set_state"
+      ]
+    ],
+    "weapon": [
+      [
+        "weapon_bus.power",
+        "supercapacitor.power_in"
+      ],
+      [
+        "supercapacitor.power_out",
+        "turret.power_in"
+      ],
+      [
+        "periscope.position_out",
+        "turret.position_in"
+      ],
+      [
+        "periscope.trigger_out",
+        "turret.trigger_in"
+      ]
+    ]
+  },
+  "vessels": {
+    "QYZ-I": {
+      "buses": [
+        "LIFE-A",
+        "LIFE-B",
+        "PROP",
+        "WEAPON"
+      ],
+      "source_edges": [
+        [
+          "reactor.power_out",
+          "LIFE-A.power"
+        ],
+        [
+          "reactor.power_out",
+          "LIFE-B.power"
+        ],
+        [
+          "reactor.power_out",
+          "PROP.power"
+        ],
+        [
+          "reactor.power_out",
+          "WEAPON.power"
+        ]
+      ],
+      "loads": {
+        "LIFE-A": [
+          "main_nav",
+          "main_oxygen",
+          "odd_local_sumps",
+          "ballast_1",
+          "ballast_3"
+        ],
+        "LIFE-B": [
+          "backup_nav",
+          "emergency_oxygen",
+          "even_local_sumps",
+          "ballast_2",
+          "main_dock"
+        ],
+        "PROP": [
+          "engine_a",
+          "engine_b"
+        ],
+        "WEAPON": [
+          "supercap_fore",
+          "supercap_mid",
+          "supercap_aft"
+        ]
+      },
+      "battery_groups": {
+        "B1-B2": "LIFE-A",
+        "B3": "LIFE-B",
+        "B4": "PROP"
+      },
+      "emergency_ties": [
+        {
+          "from": "LIFE-B",
+          "to": "LIFE-A",
+          "default": "off"
+        },
+        {
+          "from": "LIFE-B",
+          "to": "PROP",
+          "default": "off"
+        }
+      ]
+    },
+    "QYZ-II": {
+      "buses": [
+        "LIFE-A",
+        "LIFE-B",
+        "EMERGENCY",
+        "PROP-A",
+        "PROP-B",
+        "WEAPON"
+      ],
+      "source_edges": [
+        [
+          "reactor.power_out",
+          "LIFE-A.power"
+        ],
+        [
+          "reactor.power_out",
+          "LIFE-B.power"
+        ],
+        [
+          "reactor.power_out",
+          "PROP-A.power"
+        ],
+        [
+          "reactor.power_out",
+          "PROP-B.power"
+        ],
+        [
+          "reactor.power_out",
+          "WEAPON.power"
+        ]
+      ],
+      "loads": {
+        "LIFE-A": [
+          "main_nav",
+          "oxygen_a",
+          "ballast_1",
+          "ballast_3",
+          "ballast_4",
+          "forward_sumps"
+        ],
+        "LIFE-B": [
+          "backup_nav",
+          "oxygen_b",
+          "ballast_2",
+          "ballast_5",
+          "aft_sumps"
+        ],
+        "PROP-A": [
+          "engine_a"
+        ],
+        "PROP-B": [
+          "engine_b"
+        ],
+        "WEAPON": [
+          "weapon_cap_fore",
+          "weapon_cap_mid",
+          "weapon_cap_aft",
+          "weapon_cap_heavy"
+        ],
+        "EMERGENCY": [
+          "emergency_lights",
+          "backup_control_logic",
+          "selected_core_sumps"
+        ]
+      },
+      "battery_groups": {
+        "forward_pair": "LIFE-A",
+        "core_pair": "LIFE-B",
+        "aft_pair": "EMERGENCY"
+      },
+      "emergency_ties": [
+        {
+          "from": "EMERGENCY",
+          "to": "LIFE-A",
+          "default": "off"
+        },
+        {
+          "from": "EMERGENCY",
+          "to": "LIFE-B",
+          "default": "off"
+        },
+        {
+          "from": "EMERGENCY",
+          "to": "PROP-B",
+          "default": "off"
+        }
+      ]
+    },
+    "QYZ-III": {
+      "buses": [
+        "COMMAND-LIFE-A",
+        "MEDICAL-LIFE-B",
+        "UTILITY",
+        "PROP-A",
+        "PROP-B-EMERGENCY",
+        "WEAPON"
+      ],
+      "source_edges": [
+        [
+          "reactor.power_out",
+          "COMMAND-LIFE-A.power"
+        ],
+        [
+          "reactor.power_out",
+          "MEDICAL-LIFE-B.power"
+        ],
+        [
+          "reactor.power_out",
+          "UTILITY.power"
+        ],
+        [
+          "reactor.power_out",
+          "PROP-A.power"
+        ],
+        [
+          "reactor.power_out",
+          "PROP-B-EMERGENCY.power"
+        ],
+        [
+          "reactor.power_out",
+          "WEAPON.power"
+        ]
+      ],
+      "loads": {
+        "COMMAND-LIFE-A": [
+          "main_nav",
+          "oxygen_forward",
+          "odd_ballast",
+          "forward_core_sumps"
+        ],
+        "MEDICAL-LIFE-B": [
+          "medical",
+          "oxygen_aft",
+          "even_ballast",
+          "aft_core_sumps"
+        ],
+        "UTILITY": [
+          "fabrication_a",
+          "fabrication_b",
+          "deconstructor"
+        ],
+        "PROP-A": [
+          "engine_a"
+        ],
+        "PROP-B-EMERGENCY": [
+          "engine_b",
+          "backup_nav",
+          "emergency_oxygen"
+        ],
+        "WEAPON": [
+          "cap_fore",
+          "cap_mid",
+          "cap_aft",
+          "cap_heavy"
+        ]
+      },
+      "battery_groups": {
+        "pair_a": "COMMAND-LIFE-A",
+        "pair_b": "MEDICAL-LIFE-B",
+        "emergency_pair_1": "PROP-B-EMERGENCY",
+        "emergency_pair_2": "PROP-B-EMERGENCY"
+      },
+      "emergency_ties": [
+        {
+          "from": "PROP-B-EMERGENCY",
+          "to": "COMMAND-LIFE-A",
+          "default": "off"
+        },
+        {
+          "from": "PROP-B-EMERGENCY",
+          "to": "MEDICAL-LIFE-B",
+          "default": "off"
+        },
+        {
+          "from": "UTILITY",
+          "to": "MEDICAL-LIFE-B",
+          "default": "off"
+        }
+      ]
+    },
+    "QYZ-OMEGA": {
+      "buses": [
+        "COMMAND-LIFE-A",
+        "MEDICAL-LIFE-B",
+        "FORWARD-UTILITY",
+        "CORE-ENGINEERING",
+        "AFT-PROP",
+        "WEAPON-SPECIAL",
+        "EMERGENCY-LIFE"
+      ],
+      "generators": {
+        "conventional_reactor": {
+          "output": "CORE-SOURCE"
+        },
+        "singularity_reactor": {
+          "output": "SINGULARITY-SOURCE",
+          "exact_ports_pending": true
+        }
+      },
+      "source_edges": [
+        [
+          "CORE-SOURCE.power",
+          "COMMAND-LIFE-A.power"
+        ],
+        [
+          "CORE-SOURCE.power",
+          "MEDICAL-LIFE-B.power"
+        ],
+        [
+          "CORE-SOURCE.power",
+          "FORWARD-UTILITY.power"
+        ],
+        [
+          "CORE-SOURCE.power",
+          "CORE-ENGINEERING.power"
+        ],
+        [
+          "CORE-SOURCE.power",
+          "AFT-PROP.power"
+        ],
+        [
+          "CORE-SOURCE.power",
+          "WEAPON-SPECIAL.power"
+        ]
+      ],
+      "singularity_ties": [
+        {
+          "from": "SINGULARITY-SOURCE",
+          "to": "CORE-ENGINEERING",
+          "default": "off"
+        },
+        {
+          "from": "SINGULARITY-SOURCE",
+          "to": "AFT-PROP",
+          "default": "off"
+        },
+        {
+          "from": "SINGULARITY-SOURCE",
+          "to": "WEAPON-SPECIAL",
+          "default": "off"
+        }
+      ],
+      "loads": {
+        "COMMAND-LIFE-A": [
+          "main_nav",
+          "main_cic",
+          "oxygen_a",
+          "forward_command_sumps",
+          "ballast_1",
+          "ballast_3"
+        ],
+        "MEDICAL-LIFE-B": [
+          "medbay",
+          "oxygen_b",
+          "citadel_sumps",
+          "ballast_2",
+          "ballast_4"
+        ],
+        "FORWARD-UTILITY": [
+          "fabricator_a",
+          "forward_logistics",
+          "cargo_a_sump",
+          "cargo_d_sump"
+        ],
+        "CORE-ENGINEERING": [
+          "fabricator_b",
+          "deconstructor",
+          "oxygen_d",
+          "reactor_room_sumps",
+          "ballast_5",
+          "ballast_7"
+        ],
+        "AFT-PROP": [
+          "engine_a",
+          "engine_b",
+          "aft_oxygen",
+          "cargo_b_sump",
+          "cargo_c_sump",
+          "cargo_e_sump",
+          "ballast_6",
+          "ballast_8"
+        ],
+        "WEAPON-SPECIAL": [
+          "cap_fore",
+          "cap_dorsal",
+          "cap_ventral",
+          "cap_heavy",
+          "plasma_thruster_enable"
+        ],
+        "EMERGENCY-LIFE": [
+          "secondary_cic",
+          "oxygen_c",
+          "selected_core_sumps",
+          "one_dock",
+          "emergency_lighting",
+          "alarm_logic"
+        ]
+      },
+      "battery_groups": {
+        "forward_life_pair": "COMMAND-LIFE-A",
+        "citadel_pair": "MEDICAL-LIFE-B",
+        "core_pair": "CORE-ENGINEERING",
+        "aft_pair": "AFT-PROP",
+        "propulsion_pair": "AFT-PROP",
+        "lower_emergency_pair": "EMERGENCY-LIFE"
+      },
+      "emergency_ties": [
+        {
+          "id": "E1",
+          "from": "EMERGENCY-LIFE",
+          "to": "COMMAND-LIFE-A",
+          "default": "off"
+        },
+        {
+          "id": "E2",
+          "from": "EMERGENCY-LIFE",
+          "to": "MEDICAL-LIFE-B",
+          "default": "off"
+        },
+        {
+          "id": "E3",
+          "from": "CORE-ENGINEERING",
+          "to": "COMMAND-LIFE-A",
+          "default": "off"
+        },
+        {
+          "id": "E4",
+          "from": "CORE-ENGINEERING",
+          "to": "MEDICAL-LIFE-B",
+          "default": "off"
+        },
+        {
+          "id": "E5",
+          "from": "CORE-ENGINEERING",
+          "to": "AFT-PROP",
+          "default": "off"
+        },
+        {
+          "id": "E9",
+          "from": "AFT-PROP",
+          "to": "EMERGENCY-LIFE",
+          "default": "off"
+        }
+      ],
+      "signal_selectors": {
+        "propulsion": {
+          "main": "main_nav.velocity_x_out",
+          "backup": "secondary_cic_nav.velocity_x_out",
+          "output": "propulsion_signal_trunk",
+          "default_source": "main"
+        },
+        "ballast": {
+          "main": "main_nav.velocity_y_out",
+          "backup": "secondary_cic_nav.velocity_y_out",
+          "output": "ballast_signal_trunk",
+          "default_source": "main"
+        }
+      },
+      "weapon_capacitor_groups": {
+        "CAP_FORE": [
+          "W01",
+          "W02",
+          "W09",
+          "W10"
+        ],
+        "CAP_DORSAL": [
+          "W03",
+          "W04",
+          "W05",
+          "W06",
+          "W07",
+          "W08"
+        ],
+        "CAP_VENTRAL": [
+          "W11",
+          "W12",
+          "W13",
+          "W14",
+          "W15",
+          "W16"
+        ],
+        "CAP_HEAVY": [
+          "heavy_special_overrides"
+        ]
+      },
+      "constraints": [
+        "no_weapon_backfeed_to_life",
+        "no_fabrication_on_emergency_life",
+        "no_plasma_thruster_on_emergency_life",
+        "emergency_ties_default_off",
+        "local_sump_control_independent_of_cic",
+        "ordinary_doors_manual_local_control_remains"
+      ]
+    }
+  }
+}
