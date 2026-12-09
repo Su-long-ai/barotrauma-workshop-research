@@ -416,7 +416,7 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_windows_resource_soak.py --server C:\b1-final --out "$env:B1_PERF_OUT\LONG_300S" --seconds 300 --interval 1 --spawn-crawlers 0 --sub "海夜曲护航型无人机母舰" --seed qyz-b1-final-long --scope B1_FINAL_EXACT_LONG_RESIDENCY --fake-client C:\fakeclients\fakeclients.dll --keepalive-clients 1
+          python scripts/probe_windows_resource_soak.py --server C:\b1-final --out "$env:B1_PERF_OUT\LONG_300S" --seconds 300 --interval 1 --spawn-crawlers 0 --sub "Dugong" --seed qyz-b1-final-long --scope B1_FINAL_EXACT_LONG_RESIDENCY --fake-client C:\fakeclients\fakeclients.dll --keepalive-clients 1 --strict-sub-identity
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 
       - name: Aggregate B1 FINAL performance stability receipt
@@ -615,7 +615,7 @@ jobs:
              "checks":{"windows_stability":bound(base),"protocol_8":bound(p8),
                        "protocol_32":bound(p32),"protocol_32_high":bound(p32h),
                        "g6_a_b_c_save_reload":bound(g6)},
-             "evidence_boundary":"Exact B1_FINAL hash: cached 8-cycle lifecycle, 90s Bastion+30-crawler high load, genuine 300s residency held by one lobby-first pinned protocol client, Dugong 8/32-client protocol baselines, strict-identity Bastion+32-client+30-crawler composite, Enhanced Loading Task/thread audit, and exact-production A->B->C save/reload evidence."}
+             "evidence_boundary":"Exact B1_FINAL hash: cached 8-cycle lifecycle, 90s Bastion+30-crawler high load, genuine strict-identity Dugong 300s residency held by one lobby-first pinned protocol client, Dugong 8/32-client protocol baselines, strict-identity Bastion+32-client+30-crawler composite, Enhanced Loading Task/thread audit, and exact-production A->B->C save/reload evidence."}
           r["pass"]=all(r["checks"].values())
           (d/"FINAL_RESULT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(r,indent=2))
