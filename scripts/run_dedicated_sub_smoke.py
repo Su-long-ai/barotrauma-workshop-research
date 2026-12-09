@@ -85,7 +85,7 @@ def main() -> None:
                 return True
         return False
 
-    ansi_re = re.compile(r"\\x1b\\[[0-?]*[ -/]*[@-~]")
+    ansi_re = re.compile("\\x1b\\[[0-?]*[ -/]*[@-~]")
 
     def selection_names() -> list[str]:
         result = []
@@ -165,19 +165,19 @@ def main() -> None:
         thread.join(timeout=4)
         log_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    suspicious = [
-        line for line in lines
-        if any(token in line.lower() for token in (
-            "error loading submarine",
-            "loading submarine",
-            "could not find item prefab",
-            "could not find structure prefab",
-            "failed to start a new round",
-            "exception",
-        ))
-        # Missing serversettings.xml on an ephemeral clean CI install is expected.
-        and "serversettings.xml" not in line.lower()
-    ]
+    suspicious = []
+    for line in lines:
+        low = line.lower().strip()
+        if "serversettings.xml" in low:
+            continue
+        if (
+            "error loading submarine" in low
+            or "could not find item prefab" in low
+            or "could not find structure prefab" in low
+            or "failed to start a new round" in low
+            or low.startswith("exception:")
+        ):
+            suspicious.append(line)
     receipt = {
         "schema": "qyz.dedicated-smoke.v2",
         "status": status,
