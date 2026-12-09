@@ -26,10 +26,39 @@ jobs:
         run: |
           python scripts/aggregate_b1_final_r13_g8.py
 
-      - name: Promote exact G8 registry evidence only
+      - name: Promote exact G8 registry and release evidence
         run: |
           python scripts/promote_registry_b1_final_r13_g8.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          H="701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155"
+          ev="projects/product_candidate/runtime/b1_final_r13_g8_v1/RESULT.json"
+          g8=json.loads(Path(ev).read_text(encoding="utf-8"))
+          if not (g8.get("pass") and g8.get("composition_sha256")==H):
+              raise SystemExit("exact G8 receipt is not passing")
+
+          target_path=Path("docs/governance/PRODUCT_TARGET.json")
+          target=json.loads(target_path.read_text(encoding="utf-8"))
+          final=target["final_candidate"]
+          if final["id"]!="B1_FINAL" or final["artifacts"]["composition"]!="projects/product_candidate/B1_FINAL_V1.xml":
+              raise SystemExit("B1 target drift")
+          final["artifacts"]["g8_evidence"]=[ev]
+          target_path.write_text(json.dumps(target,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+
+          plan_path=Path("release/b1-final/PUBLIC_RELEASE_PLAN.json")
+          plan=json.loads(plan_path.read_text(encoding="utf-8"))
+          cand=plan["candidate"]
+          if cand["composition_sha256"]!=H:
+              raise SystemExit("release composition drift")
+          plan["release_gates"]["exact_final_g8"]={"status":"PASS_EXACT","evidence":[ev]}
+          plan["decision"]["ready"]=False
+          plan["decision"]["steam_update_allowed"]=False
+          plan["decision"]["reason"]="Revision-13 exact runtime, machine G8, collection synchronization and double owner readback are closed; owner Windows graphical client acceptance is the remaining READY blocker."
+          plan_path.write_text(json.dumps(plan,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          PY
           python scripts/validate_global_mod_registry.py
+          python scripts/validate_b1_release_plan.py
 
       - name: Persist exact machine G8 closure
         shell: bash
