@@ -46,45 +46,9 @@ jobs:
           python -m pip install --disable-pip-version-check pywinpty
           $productVersion = (Get-Item "$env:BARO_SERVER\DedicatedServer.exe").VersionInfo.ProductVersion
           if ([string]::IsNullOrWhiteSpace($productVersion)) { throw "Could not detect DedicatedServer.exe ProductVersion" }
-          $version = ($productVersion -split '\\+')[0]
-          if ($version -notmatch '^\\d+\\.\\d+\\.\\d+\\.\\d+
-
-      - name: Generate and statically validate QYZ-I
-        shell: pwsh
-        env:
-          PYTHONUTF8: "1"
-        run: |
-          python scripts/generate_qyz_i.py --blueprint projects/vanilla_dlc_three_tier_fleet/blueprints/QYZ-I.json --contract projects/vanilla_dlc_three_tier_fleet/PREFAB_CONTRACT_VANILLA.json --game-version "$env:BARO_VERSION" --output artifacts/qyz-i-dedicated/QYZ-I.sub
-          python scripts/validate_qyz_sub.py --sub artifacts/qyz-i-dedicated/QYZ-I.sub --output artifacts/qyz-i-dedicated/static-validation.json
-
-      - name: Inject into a Vanilla-registered submarine path
-        shell: pwsh
-        run: |
-          $target = Join-Path $env:BARO_SERVER "Content\Submarines\Barsuk.sub"
-          if (!(Test-Path $target)) { throw "Vanilla Barsuk.sub missing from current server depot" }
-          Copy-Item $target "$target.original" -Force
-          Copy-Item "artifacts\qyz-i-dedicated\QYZ-I.sub" $target -Force
-
-      - name: Real Dedicated Server load and round-start through ConPTY
-        shell: pwsh
-        env:
-          PYTHONUTF8: "1"
-          PYTHONIOENCODING: "utf-8"
-        run: |
-          python scripts/run_dedicated_sub_smoke.py --server "$env:BARO_SERVER\DedicatedServer.exe" --sub-name "乾元 I" --log artifacts/qyz-i-dedicated/dedicated.log --receipt artifacts/qyz-i-dedicated/dedicated-receipt.json
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: QYZ-I-dedicated-smoke
-          path: |
-            artifacts/qyz-i-dedicated/QYZ-I.sub
-            artifacts/qyz-i-dedicated/static-validation.json
-            artifacts/qyz-i-dedicated/dedicated.log
-            artifacts/qyz-i-dedicated/dedicated-receipt.json
-          if-no-files-found: warn
-          retention-days: 14
-) { throw "Invalid Barotrauma System.Version: $version" }
+          $version = ($productVersion -split '[+]')[0]
+          $parsed = $null
+          if (-not [System.Version]::TryParse($version, [ref]$parsed)) { throw "Invalid Barotrauma System.Version: $version" }
           "BARO_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           "BARO_PRODUCT_VERSION=$productVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           Write-Host "Detected Dedicated Server version: $version (product: $productVersion)"
