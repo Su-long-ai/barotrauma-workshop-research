@@ -194,7 +194,7 @@ Required sequence:
 3. Owner explicitly accepts the design.
 4. Only after that acceptance may new Dedicated Server / G5 / G6 / G7 / Windows ClientGate runs begin.
 
-Current state: **SYSTEM_DESIGN_COMPLETE_PHYSICAL_DESIGN_PENDING**
+Current state: **PHYSICAL_LAYOUT_LOCKED_DLC_FOOTPRINT_PENDING**
 Owner acceptance: **NOT YET GIVEN**
 
 Do not treat historical runtime evidence for the previous QYZ-I revision as approval to test the new storage/survivability revision.
@@ -254,3 +254,40 @@ Status: **SYSTEM_DESIGN_COMPLETE_PHYSICAL_DESIGN_PENDING / NO_RUNTIME_TESTS**
 - Non-cheat hard constraints: no infinite power/ammo, indestructible hull, hidden invulnerability, fake cargo, zero-cost systems, or automatic god-kill network.
 
 QYZ-OMEGA is staged only under `pending_owner_review_vessels`; it is not active for implementation or runtime testing until explicit owner acceptance.
+
+
+## Four-Vessel Physical Layout Closure
+
+Current state: **PHYSICAL_LAYOUT_LOCKED / DLC_EXACT_FOOTPRINT_PENDING / OWNER_NOT_ACCEPTED**
+
+Physical dimensions:
+- QYZ-I: 46.08 × 15.36 m
+- QYZ-II: 58.88 × 20.48 m
+- QYZ-III: 69.12 × 25.60 m
+- QYZ-OMEGA: 112.64 × 25.60 m
+
+Physical blueprints:
+- `blueprints/review/QYZ-I-PHYSICAL-R1.json`
+- `blueprints/review/QYZ-II-PHYSICAL-R1.json`
+- `blueprints/review/QYZ-III-PHYSICAL-R1.json`
+- `blueprints/review/QYZ-OMEGA-PHYSICAL-R2.json`
+
+Unified physical review:
+- `PHYSICAL_REVIEW_FAMILY_R1.md`
+
+Geometry review:
+- QYZ-I room/shaft geometry: PASS
+- QYZ-II room/shaft geometry: PASS
+- QYZ-III room/shaft geometry: PASS
+- QYZ-OMEGA room bounds/overlap check: PASS
+
+QYZ-OMEGA:
+- 112.64 × 25.60 m
+- 81 physical rooms/corridors/service zones
+- 3 vertical routes
+- 16 hardpoints
+- 4 dock/EVA/aux interfaces
+- 480 real-crate target
+- 2556 fixed-slot plan using real Vanilla container capacities
+
+No new runtime validation is authorized before explicit owner design acceptance.
