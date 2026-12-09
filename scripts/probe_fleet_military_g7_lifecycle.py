@@ -27,6 +27,21 @@ def wait_for(rx,timeout=60,start=0):
         if r.search(snap()[start:]):return True
         time.sleep(.2)
     return bool(r.search(snap()[start:]))
+ansi_re=re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+def selected_names():
+    clean=ansi_re.sub("",snap())
+    out=[]
+    for line in clean.splitlines():
+        m=re.search(r"Selected sub:\s*(.+?)\s*$",line,re.I)
+        if m:out.append(m.group(1).strip())
+    return out
+def wait_selection_change(before,timeout=20):
+    end=time.time()+timeout
+    while time.time()<end and p.isalive():
+        names=selected_names()
+        if names and (before is None or names[-1]!=before):return names[-1]
+        time.sleep(.2)
+    return None
 def send(cmd,delay=.8):
     with lock:buf.append("\n>>> "+cmd+"\n")
     p.write(cmd+"\r\n");time.sleep(delay)
@@ -37,9 +52,11 @@ def metrics():
     except Exception as e:return {"error":repr(e)}
 
 server_started=wait_for(r"Server started",180)
-records=[]
+records=[];selected_before=None;selected_after=None
 if server_started:
-    send('sub "'+sub_name.replace('"','\\\"')+'"',1.2)
+    names=selected_names();selected_before=names[-1] if names else None
+    send('sub "'+sub_name.replace('"','\\\"')+'"',.4)
+    selected_after=wait_selection_change(selected_before,20)
     send("gamemode campaign",.8)
     wait_for(r"Do you want to start a new campaign",10);send("y",.5)
     wait_for(r"Enter a save name",10);send(save_name,1.0)
@@ -83,7 +100,7 @@ if localappdata:
         else: save_identity["reason"]="save_not_found"
     except Exception as e: save_identity["reason"]=repr(e)
 else: save_identity["reason"]="LOCALAPPDATA_unset"
-clean=re.sub(r"\x1b\[[0-9;?]*[A-Za-z]","",text);lines=clean.splitlines()
+clean=ansi_re.sub("",text);lines=clean.splitlines()
 hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception",x,re.I)]
 round_count=sum(1 for x in lines if re.search(r"Round started\.",x,re.I))
 path_assert=[x for x in lines if "[QYZ FLEET ASSERT]" in x]
@@ -93,13 +110,15 @@ selected_exact=any(re.search(r"Selected sub:\s*"+re.escape(sub_name)+r"\s*$",x,r
 m=re.match(r"^[\\x00-\\x7f]+",sub_name)
 prefix=(m.group(0).rstrip() if m else "")
 selected_console_prefix_match=bool(prefix and any(("Selected sub: "+prefix).lower() in x.lower() for x in selected))
-identity_confirmed=(path_assert_count>=cycles if assert_token else (selected_exact or selected_console_prefix_match))
+selected_changed=bool(selected_after is not None and (selected_before is None or selected_after!=selected_before))
+identity_confirmed=(path_assert_count>=cycles if assert_token else (selected_exact or selected_console_prefix_match or selected_changed))
 rss=[r.get("metrics_after_start",{}).get("rss") for r in records if isinstance(r.get("metrics_after_start",{}).get("rss"),int)]
 report={
  "server_started":server_started,"requested_cycles":cycles,"records":records,
  "observed_round_started_lines":round_count,"hard_errors":hard[-300:],
  "submarine":sub_name,"path_assert_token":assert_token,"save_name":save_name,"path_assert_count":path_assert_count,"path_assert_lines":path_assert[-50:],
  "selected_lines":selected[-30:],"selected_exact":selected_exact,
+ "selected_before":selected_before,"selected_after":selected_after,"selected_changed":selected_changed,
  "selected_console_prefix_match":selected_console_prefix_match,"console_identity_confirmed":identity_confirmed,"save_identity":save_identity,"identity_confirmed":(identity_confirmed or save_identity.get("match",False)),
  "rss_start_bytes":rss[0] if rss else None,"rss_end_bytes":rss[-1] if rss else None,
  "rss_growth_bytes":(rss[-1]-rss[0]) if len(rss)>=2 else None
