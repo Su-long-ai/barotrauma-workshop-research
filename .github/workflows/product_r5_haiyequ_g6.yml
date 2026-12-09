@@ -289,6 +289,19 @@ jobs:
           rm -rf "$HAIYEQU" "$D15"
           cp -a "$SERVER" "$HAIYEQU"
           cp -a "$SERVER" "$D15"
+          # DedicatedServer's Linux PTY input path corrupts non-ASCII submarine names.
+          # Select the exact vessel through the production SelectedSubmarine server setting;
+          # the probe's "sub" command remains a diagnostic and cannot silently switch away.
+          python - "$HAIYEQU/serversettings.xml" "海夜曲护航型无人机母舰" "$D15/serversettings.xml" "[LRSS] D-15歼星舰" <<'PY'
+          import sys,xml.etree.ElementTree as ET
+          for path,name in ((sys.argv[1],sys.argv[2]),(sys.argv[3],sys.argv[4])):
+              tree=ET.parse(path)
+              tree.getroot().set("SelectedSubmarine",name)
+              tree.write(path,encoding="utf-8",xml_declaration=True)
+              check=ET.parse(path).getroot().attrib.get("SelectedSubmarine")
+              if check!=name: raise SystemExit(f"SelectedSubmarine write mismatch: {path} {check!r} != {name!r}")
+              print(path,"SelectedSubmarine=",name)
+          PY
           echo "R5SERVER_HAIYEQU=$HAIYEQU" >> "$GITHUB_ENV"
           echo "R5SERVER_D15=$D15" >> "$GITHUB_ENV"
 
