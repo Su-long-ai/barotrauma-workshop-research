@@ -1,0 +1,111 @@
+{
+  "schema": "qyz.final-evidence.import.v1",
+  "source": {
+    "workflow_run": 48266494260,
+    "job": 148173147609,
+    "head_sha": "4e864ea07c4a569733206f4702590e08cb58ecaf",
+    "workflow": "final-b0-release-gate.yml"
+  },
+  "result": {
+    "schema": "qyz.performance.b1-final-stability.v1",
+    "composition_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+    "checks": {
+      "enhanced_loading_task_identity_or_fresh_audit": true,
+      "lifecycle_8": true,
+      "high_load_90s": true,
+      "long_residency_300s": true,
+      "resource_residue_guard": true
+    },
+    "resource_review_flags": [],
+    "resource_guard_policy": {
+      "lifecycle_signal_required": "NO_MONOTONIC_RESIDUE_SIGNAL",
+      "long_residency_rss_block": "last-quartile mean exceeds first-quartile mean by >512 MiB and >40%",
+      "long_residency_thread_block": "last-quartile mean exceeds first-quartile mean by >8 threads",
+      "cpu_policy": "observational only; no arbitrary absolute CPU budget"
+    },
+    "resource_observations": {
+      "lifecycle": {
+        "rss_start_bytes": [
+          2312404992,
+          2510991360,
+          2582093824,
+          2228879360,
+          2362691584,
+          2439393280,
+          2532622336,
+          2639626240
+        ],
+        "rss_growth_first_to_last": 327221248,
+        "rss_slope_bytes_per_cycle": 25052550.095238097,
+        "rss_first3_mean": 2468496725.3333335,
+        "rss_last3_mean": 2537213952,
+        "cooldown_rss_bytes": [
+          2319335424,
+          2481606656,
+          2580725760,
+          2254671872,
+          2374508544,
+          2498850816,
+          2574635008,
+          2658881536
+        ],
+        "cooldown_rss_slope_bytes_per_cycle": 32335433.14285714,
+        "threads_at_start": [
+          30,
+          28,
+          29,
+          27,
+          28,
+          27,
+          25,
+          26
+        ],
+        "handles_at_start": [
+          802,
+          836,
+          815,
+          801,
+          806,
+          805,
+          790,
+          779
+        ],
+        "strictly_increasing_rss": false,
+        "strictly_increasing_threads": false,
+        "signal": "NO_MONOTONIC_RESIDUE_SIGNAL"
+      },
+      "high_load": {
+        "samples": 90,
+        "rss_mean_bytes": 2349966131.2,
+        "rss_peak_bytes": 2439532544,
+        "rss_first_quartile_mean": 2312383953.4545455,
+        "rss_last_quartile_mean": 2369675450.181818,
+        "rss_quartile_delta": 57291496.72727251,
+        "rss_slope_bytes_per_sample": 1094228.1343046469,
+        "threads_min": 26,
+        "threads_max": 31,
+        "threads_first_quartile_mean": 30.90909090909091,
+        "threads_last_quartile_mean": 27.727272727272727,
+        "threads_quartile_delta": -3.1818181818181834,
+        "cpu_time_delta": 42.8125
+      },
+      "long_residency": {
+        "samples": 300,
+        "rss_mean_bytes": 1641815012.6933334,
+        "rss_peak_bytes": 2167173120,
+        "rss_first_quartile_mean": 2111626772.48,
+        "rss_last_quartile_mean": 1203686167.8933334,
+        "rss_quartile_delta": -907940604.5866666,
+        "rss_slope_bytes_per_sample": -4265799.206451631,
+        "threads_min": 23,
+        "threads_max": 29,
+        "threads_first_quartile_mean": 26.626666666666665,
+        "threads_last_quartile_mean": 26.733333333333334,
+        "threads_quartile_delta": 0.10666666666666913,
+        "cpu_time_delta": 69.59375
+      }
+    },
+    "evidence_boundary": "Exact B1_FINAL Windows Dedicated Server combination regression: eight StartRound/EndRound cycles, 90s 30-crawler high load, 300s long residency, CPU/RAM/thread/process sampling, and current Enhanced Loading task/thread payload audit. A->B->C/save reload and 8/32 protocol clients are independent follow-up gates.",
+    "pass": true
+  }
+}
