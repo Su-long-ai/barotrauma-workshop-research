@@ -14,7 +14,9 @@ $ConfigPath = Join-Path $Game "config_player.xml"
 $StatePath = Join-Path $Game "QYZ_B1_FINAL_CLIENT_OVERLAY_STATE.json"
 $LocalModsRoot = Join-Path $Game "LocalMods"
 $WorkshopInstalledRoot = Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\WorkshopMods\Installed"
-$SteamApps = Split-Path (Split-Path $Game -Parent) -Parent
+$GameParent = Split-Path $Game -Parent
+$SteamApps = Split-Path $GameParent -Parent
+if (-not $SteamApps) { $SteamApps = $Game }
 $WorkshopSteamRoot = Join-Path $SteamApps "workshop\content\602960"
 
 function Get-RunningGameProcesses {
