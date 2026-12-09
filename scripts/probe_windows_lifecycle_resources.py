@@ -110,6 +110,7 @@ elif len(rss)>=6 and first3 is not None and last3 is not None and last3-first3>1
 report={
  "schema":"qyz.performance.windows-lifecycle-resources.v1",
  "scope":scope,
+ "composition_sha256":__import__("os").environ.get("B1_FINAL_HASH"),
  "server_started":server_started,
  "requested_cycles":cycles,
  "requested_submarine":sub,
