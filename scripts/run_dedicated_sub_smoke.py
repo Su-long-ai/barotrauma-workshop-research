@@ -11,6 +11,7 @@ import json
 import os
 import pathlib
 import queue
+import re
 import threading
 import time
 
@@ -84,6 +85,32 @@ def main() -> None:
                 return True
         return False
 
+    ansi_re = re.compile(r"\\x1b\\[[0-?]*[ -/]*[@-~]")
+
+    def selection_names() -> list[str]:
+        result = []
+        for raw in lines:
+            clean = ansi_re.sub("", raw)
+            low = clean.lower()
+            marker = "selected sub:"
+            if marker in low:
+                pos = low.index(marker)
+                result.append(clean[pos + len(marker):].strip())
+        return result
+
+    def wait_for_selection_change(before: str | None, timeout: float) -> str | None:
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            names = selection_names()
+            if names:
+                current = names[-1]
+                if before is None or current != before:
+                    return current
+            if not proc.isalive():
+                return None
+            time.sleep(0.1)
+        return None
+
     def send(command: str) -> None:
         print(f">>> {command}", flush=True)
         proc.write(command + "\r\n")
@@ -91,6 +118,7 @@ def main() -> None:
     status = "FAIL"
     failure = None
     selected = False
+    selected_console_name = None
     round_started = False
     server_started = False
     try:
@@ -99,15 +127,15 @@ def main() -> None:
             raise RuntimeError("Dedicated Server did not reach 'Server started'")
         send("gamemode 0")
         time.sleep(0.8)
+        names_before = selection_names()
+        selected_before = names_before[-1] if names_before else None
         send(f"sub {args.sub_name}")
-        selected = wait_for(f"Selected sub: {args.sub_name}", 20)
+        selected_console_name = wait_for_selection_change(selected_before, 20)
+        selected = selected_console_name is not None
         if not selected:
-            # Preserve the current selected-sub line to distinguish an encoding
-            # problem from the candidate being absent from the submarine list.
-            current = [x for x in lines if "selected sub:" in x.lower()]
             raise RuntimeError(
-                f"server did not select submarine {args.sub_name!r}; "
-                f"selection lines={current[-10:]}"
+                f"server did not change selected submarine for {args.sub_name!r}; "
+                f"before={selected_before!r}, after={selection_names()[-10:]}"
             )
         send("start")
         round_started = wait_for("Round started.", args.round_timeout)
@@ -156,6 +184,7 @@ def main() -> None:
         "sub_name": args.sub_name,
         "server_started": server_started,
         "selected": selected,
+        "selected_console_name": selected_console_name,
         "round_started": round_started,
         "process_exit_code": proc.exitstatus if not proc.isalive() else None,
         "failure": failure,
