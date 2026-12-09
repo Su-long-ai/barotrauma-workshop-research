@@ -89,7 +89,7 @@ Steam 所有者执行后两次回读，并由独立 Steamworks 进程再次双�
 现在只围绕 revision-19 的唯一 B1_FINAL 收尾，不再把“扩候选、补更多 Mod、重跑所有历史路线”当主线：
 
 1. exact runtime、DTV-N G6、8-cycle G7、39-member Required Items 闭包、SP1、semantic G4 与 machine G8 均已闭合；不再做无漂移机器重测。
-2. 12 个旧 owner/local support 绑定已证明可精确复用；只补新增 `QYZ DTV-N CN Runtime 1.0` 的 owner/private Workshop 绑定。
+2. 12 个旧 owner/local support 绑定已证明可精确复用；新增 `QYZ DTV-N CN Runtime 1.0` 的精确发布前置也已冻结（tree SHA `185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64`）。现在只差 owner 会话把这份已验证字节发布/绑定为 1 个 Private Workshop 项并 DownloadAsync 回读比对；support 准备阶段不改合集。
 3. 由用户在 Windows 图形客户端完成最终 UI、热键、中文、DTV-N 实战与帧节奏验收；这两项 owner gate 闭合后才更新现有私人合集到 39 项并执行双回读。机器不得替代视觉结论。
 4. 发现新候选时先做“是否值得替换当前项”的比较；若候选确实是高覆盖、深度高、成熟、中文条件好、依赖简单、不可替代且低维护的大型 Mod，可带例外净增加，不因 30/47 这两个数字直接淘汰。
 5. Workshop 漂移只重验受影响证据；不因无关更新触发全组合重测。
