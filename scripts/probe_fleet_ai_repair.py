@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json,pathlib,re,sys,threading,time
+import json,os,pathlib,re,subprocess,sys,threading,time,xml.etree.ElementTree as ET
 from winpty import PtyProcess
 
 root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2])
@@ -7,6 +7,18 @@ sub_name=sys.argv[3] if len(sys.argv)>3 else "[LRSS] D-15歼星舰"
 path_token=sys.argv[4] if len(sys.argv)>4 else "3116931023"
 observe_seconds=int(sys.argv[5]) if len(sys.argv)>5 else 75
 out.parent.mkdir(parents=True,exist_ok=True)
+save_name="qyz-ai-repair-"+re.sub(r"[^A-Za-z0-9_.-]+","-",path_token).strip("-")
+settings_path=root/"serversettings.xml"
+selected_setting={"path":str(settings_path),"expected_submarine":sub_name,"match":False}
+try:
+    tree=ET.parse(settings_path)
+    tree.getroot().set("SelectedSubmarine",sub_name)
+    tree.write(settings_path,encoding="utf-8",xml_declaration=True)
+    actual=ET.parse(settings_path).getroot().attrib.get("SelectedSubmarine","")
+    selected_setting["actual_submarine"]=actual
+    selected_setting["match"]=(actual==sub_name)
+except Exception as e:
+    selected_setting["error"]=repr(e)
 
 p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(240,100))
 buf=[];lock=threading.Lock();stop=False
@@ -97,7 +109,7 @@ if server_started:
     if wait_for(r"Do you want to start a new campaign",12):
         send("y",.4)
         if wait_for(r"Enter a save name",12):
-            send("qyz-ai-repair",1.0)
+            send(save_name,1.0)
             campaign_started=wait_for(r"Campaign started!",90)
             round_started=wait_for(r"Round started\.",120)
             if round_started:
@@ -117,6 +129,27 @@ try:
 except Exception:pass
 
 raw=snap();out.with_suffix(".txt").write_text(raw,encoding="utf-8",errors="replace")
+save_identity={"checked":False,"match":False,"expected_submarine":sub_name,"save_name":save_name}
+localappdata=os.environ.get("LOCALAPPDATA")
+if localappdata:
+    try:
+        save_dir=pathlib.Path(localappdata)/"Daedalic Entertainment GmbH"/"Barotrauma"/"Multiplayer"
+        saves=sorted(save_dir.glob(save_name+"*.save"),key=lambda p:p.stat().st_mtime,reverse=True)
+        if saves:
+            inspect_out=out.with_name(out.stem+"_SAVE_INSPECT.json")
+            inspector=pathlib.Path(__file__).with_name("inspect_barotrauma_save.py")
+            cp=subprocess.run([sys.executable,str(inspector),str(saves[0]),"--out",str(inspect_out)],
+                              stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace")
+            inspected=json.loads(inspect_out.read_text(encoding="utf-8")) if cp.returncode==0 and inspect_out.exists() else {}
+            actual=inspected.get("submarine","")
+            save_identity.update({"checked":True,"match":actual==sub_name,"actual_submarine":actual,
+                                  "save":str(saves[0]),"inspect_rc":cp.returncode})
+        else:
+            save_identity["reason"]="save_not_found"
+    except Exception as e:
+        save_identity["reason"]=repr(e)
+else:
+    save_identity["reason"]="LOCALAPPDATA_unset"
 lines=clean(raw).splitlines()
 hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception",x,re.I)]
 diag=[x for x in lines if "QYZ_REPAIR_DIAG|" in x and "|END" in x]
@@ -133,14 +166,17 @@ final=samples[-1]["condition"] if samples else None
 growth=(final-start) if start is not None and final is not None else None
 report={
  "server_started":server_started,"campaign_started":campaign_started,"round_started":round_started,
- "submarine":sub_name,"path_token":path_token,"transport":"external LuaCs console; no injected C# diagnostic package",
+ "submarine":sub_name,"path_token":path_token,"save_name":save_name,
+ "selected_setting":selected_setting,"save_identity":save_identity,
+ "transport":"external LuaCs console; no injected C# diagnostic package",
  "diag_line":diag[-1] if diag else None,"setup_line":setup[-1] if setup else None,
  "bot":sm.group(1).strip() if sm else None,"target_id":int(sm.group(2)) if sm else None,
  "target_prefab":sm.group(3).strip() if sm else None,"original_condition":float(sm.group(4)) if sm else None,
  "damaged_condition":start,"order_ok":(sm.group(6).lower()=="true") if sm else False,
  "samples":samples,"final_condition":final,"condition_growth":growth,"hard_errors":hard[-200:]
 }
-report["pass"]=bool(server_started and campaign_started and round_started and sm and report["order_ok"] and
+report["pass"]=bool(server_started and campaign_started and round_started and selected_setting.get("match") and
+                    save_identity.get("match") and sm and report["order_ok"] and
                     len(samples)>=2 and growth is not None and growth>=5.0 and not hard)
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
