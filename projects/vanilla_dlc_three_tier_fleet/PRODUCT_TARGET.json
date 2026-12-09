@@ -7,7 +7,16 @@
     "workshop_dependencies": 0,
     "custom_code": false,
     "home_and_harbor_item_contract": "DLC_ITEM_CONTRACT_HOME_HARBOR_R1.json",
-    "home_and_harbor_package_identity_pending": true
+    "home_and_harbor_package_identity_pending": false,
+    "home_and_harbor_package": {
+      "name": "Home & Harbor Expansion",
+      "steam_app_id": 3714450,
+      "observed_filelist_gameversion": "1.15.38.1",
+      "checksteamappownership": true,
+      "requiresfreshsave": true,
+      "source": "FakeFishGames/Barotrauma DLC/Home & Harbor/SharedSource/filelist.xml"
+    },
+    "requiredcontentpackages_sub_serialization_pending": true
   },
   "product_goal": "strong_low_friction_campaign_completion",
   "shared_design_language": {
@@ -201,7 +210,7 @@
     }
   ],
   "physical_design_policy": {
-    "status": "dlc_item_geometry_resolved_except_unitloaddevice_base_and_package_identity",
+    "status": "dlc_item_geometry_resolved_except_unitloaddevice_base",
     "runtime_tests_allowed": false,
     "owner_acceptance_required": true,
     "exact_dlc_footprints_pending": [
