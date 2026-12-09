@@ -50,7 +50,9 @@ def inspect(root, rec, *, soft=False):
         m=filehash(d/"filelist.xml")
         return {"id":wid,"result":"MATCH" if (len(files),m,sha)==(rec["files"],rec["filelist_sha256"],rec["tree_sha256"]) else "DRIFT",
                 "expected_files":rec["files"],"actual_files":len(files),"expected_tree":rec["tree_sha256"],"actual_tree":sha,
-                "manifest_matches":m==rec["filelist_sha256"],"declared_version":attrs.get("modversion"),"manifest_id_verified":bool(identifier)}
+                "expected_filelist_sha256":rec["filelist_sha256"],"actual_filelist_sha256":m,
+                "manifest_matches":m==rec["filelist_sha256"],"declared_version":attrs.get("modversion"),
+                "declared_gameversion":attrs.get("gameversion"),"manifest_id_verified":bool(identifier)}
     except (OSError,ValueError,ET.ParseError) as ex: return {"id":wid,"result":"UNAVAILABLE","reason":type(ex).__name__}
 
 def run(lock,release,roots):
