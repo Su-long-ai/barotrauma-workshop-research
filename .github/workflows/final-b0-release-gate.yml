@@ -296,11 +296,21 @@ jobs:
           d=json.loads(p.read_text(encoding="utf-8"))
           cand=d.get("candidate") or {}
           markers=cand.get("dtvn_cn_markers") or []
+          import re
           loaded=any("runtime support loaded" in x for x in markers)
-          audit=any("audit unresolved_labels=0 unresolved_descriptions=0" in x for x in markers)
-          print(json.dumps({"loaded":loaded,"audit_zero":audit,"markers":markers[-20:]},ensure_ascii=True,indent=2))
+          audit_lines=[x for x in markers if "audit unresolved_labels=0 unresolved_descriptions=0" in x]
+          audit=bool(audit_lines)
+          patched_labels=0; patched_descriptions=0
+          for x in audit_lines:
+              m=re.search(r"patched_labels=(\d+)\s+patched_descriptions=(\d+)",x)
+              if m:
+                  patched_labels=max(patched_labels,int(m.group(1)))
+                  patched_descriptions=max(patched_descriptions,int(m.group(2)))
+          active=patched_labels>0 and patched_descriptions>0
+          print(json.dumps({"loaded":loaded,"audit_zero":audit,"active_translation":active,"patched_labels":patched_labels,"patched_descriptions":patched_descriptions,"markers":markers[-20:]},ensure_ascii=True,indent=2))
           if not loaded: raise SystemExit("DTV-N runtime CN support did not load")
           if not audit: raise SystemExit("DTV-N runtime CN audit did not reach zero residual")
+          if not active: raise SystemExit("DTV-N runtime CN support loaded but did not patch both labels and descriptions")
           '@ | python -
 
       - uses: actions/upload-artifact@v4
