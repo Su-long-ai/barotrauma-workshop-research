@@ -115,6 +115,6 @@
   "allowed_transient_base_tokens": [
     "L:QYZ Fleet Haiyequ Client Probe"
   ],
-  "revision13_note": "Owner machine is currently on the exact 26-package B1_QOL_CLIENT_V1 base. Activation converges that base directly to the exact 46-package revision-13 payload. All 16 final Local support packages are staged from already-bound owner/private payloads into a transaction-local directory, so stale base-support bytes cannot leak into graphical acceptance; the original config and old local directories remain rollback-safe.",
+  "revision13_note": "Owner machine reached the exact 46-token prelaunch config, but the first real 1.15.34.1 client launch rebuilt it to 15 because nested transaction LocalMods and external steamcmd cache paths were not all retained by the discovery layer. Corrected activation stages all 16 final Local supports as direct LocalMods children and prefers Barotrauma-managed WorkshopMods/Installed paths before any cache fallback; graphical acceptance must use the corrected reactivation.",
   "stage_all_final_local_supports": true
 }
