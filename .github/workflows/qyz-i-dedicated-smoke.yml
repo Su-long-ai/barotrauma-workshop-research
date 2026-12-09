@@ -40,10 +40,21 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           "BARO_SERVER=$server" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-      - name: Generate and statically validate QYZ-I
+      - name: Install PTY driver and detect server version
         shell: pwsh
         run: |
-          python scripts/generate_qyz_i.py --blueprint projects/vanilla_dlc_three_tier_fleet/blueprints/QYZ-I.json --contract projects/vanilla_dlc_three_tier_fleet/PREFAB_CONTRACT_VANILLA.json --game-version 1.15.35.0 --output artifacts/qyz-i-dedicated/QYZ-I.sub
+          python -m pip install --disable-pip-version-check pywinpty
+          $version = (Get-Item "$env:BARO_SERVER\DedicatedServer.exe").VersionInfo.ProductVersion
+          if ([string]::IsNullOrWhiteSpace($version)) { throw "Could not detect DedicatedServer.exe ProductVersion" }
+          "BARO_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          Write-Host "Detected Dedicated Server version: $version"
+
+      - name: Generate and statically validate QYZ-I
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          python scripts/generate_qyz_i.py --blueprint projects/vanilla_dlc_three_tier_fleet/blueprints/QYZ-I.json --contract projects/vanilla_dlc_three_tier_fleet/PREFAB_CONTRACT_VANILLA.json --game-version "$env:BARO_VERSION" --output artifacts/qyz-i-dedicated/QYZ-I.sub
           python scripts/validate_qyz_sub.py --sub artifacts/qyz-i-dedicated/QYZ-I.sub --output artifacts/qyz-i-dedicated/static-validation.json
 
       - name: Inject into a Vanilla-registered submarine path
@@ -54,8 +65,11 @@ jobs:
           Copy-Item $target "$target.original" -Force
           Copy-Item "artifacts\qyz-i-dedicated\QYZ-I.sub" $target -Force
 
-      - name: Real Dedicated Server load and round-start
+      - name: Real Dedicated Server load and round-start through ConPTY
         shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: "utf-8"
         run: |
           python scripts/run_dedicated_sub_smoke.py --server "$env:BARO_SERVER\DedicatedServer.exe" --sub-name "乾元 I" --log artifacts/qyz-i-dedicated/dedicated.log --receipt artifacts/qyz-i-dedicated/dedicated-receipt.json
 
