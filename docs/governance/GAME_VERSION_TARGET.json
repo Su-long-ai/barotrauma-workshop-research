@@ -1,0 +1,27 @@
+{
+  "schema": "qyz.game-version-target.v1",
+  "policy": "FOLLOW_STEAM_PUBLIC_LATEST",
+  "authority": {
+    "primary": "Steam public runtime actually installed by the release workflows",
+    "documentation_pages": "informational_only",
+    "rule": "A newer observed Steam public runtime invalidates older runtime/client/G8 release credit until the exact candidate is revalidated."
+  },
+  "resolved": {
+    "version": "1.15.38.1",
+    "channel": "public",
+    "platform_observed": "ReleaseLinux",
+    "branch_observed": "release/dlc-hotfix-1",
+    "revision_observed": "3e91b3ac4d",
+    "observed_at_utc": "2026-12-09T15:35:50Z",
+    "source_actions_run": 48337660907,
+    "source_artifact": 16301562289
+  },
+  "previous_product_version": "1.15.34.1",
+  "invalidation": {
+    "old_runtime_credit": "STALE_GAME_VERSION",
+    "old_client_credit": "STALE_GAME_VERSION",
+    "old_g8_credit": "STALE_GAME_VERSION",
+    "preserve_historical_evidence": true,
+    "require_exact_revalidation": true
+  }
+}
