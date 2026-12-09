@@ -132,3 +132,30 @@ Prototype counts:
 Interpretation:
 - QYZ-I has passed the first real G1/G2/G3 engineering milestone: current public Dedicated Server can discover, select, instantiate, start and end a round with the generated submarine.
 - This is **not** ClientGate/G5/G6/G7 and is not yet a finished playable ship. Internal physical partitions, doors/hatches, weapon systems, outfitting, AI traversal, campaign save/reload and Windows graphical-client validation remain.
+
+
+## QYZ-I 基础系统冻结点（current public build）
+
+Frozen-base runtime:
+- Actions run: `48372137196`
+- Commit: `8c661c6bf2338bd4714254dd45ebadfaa19df0b3`
+- Runtime: Barotrauma Dedicated Server `1.15.38.1`, branch `release/dlc-hotfix-1`, revision `3e91b3ac4d`
+- Runtime result: discover/select/start/end **PASS**
+- Suspicious submarine-load lines: none
+- Previous hidden-container auto-conversion warning: eliminated by explicit `tags="hidden"` on the deliberate loose vent
+- Artifact: `QYZ-I-dedicated-smoke`, ID `16317973803`, zip SHA256 `be707999a1b53705344f131db2517336ce356f09e785479f091eb40093e2a69c`
+
+Frozen systems at this point:
+- physical 19-room pressure layout with generated internal partitions
+- 15 same-deck doors, 7 internal/service hatches plus one plain docking seal hatch
+- 8 ladder shafts / connected AI waypoint graph
+- Human + Cargo spawn points
+- reactor, LIFE/PROP/UTILITY/WEAPON distribution, two batteries, three weapon supercapacitors
+- two engines, three ballast pumps, six local detector+sump loops including both external airlocks
+- distributed oxygen: 12 vents + one deliberate hidden loose vent
+- fabricator, deconstructor, medical fabricator
+- EVA/storage layer: 4 suit lockers, 2 oxygen shelves, medical/supply/material/ammo storage
+- six independently controlled coilguns, six loaders, six real ammo boxes
+- official-style top docking chain and independent bottom repair/EVA exit
+
+This is the reusable QYZ family systems baseline. It does **not** mean ClientGate, G5, G6, G7 or final visual acceptance are complete.
