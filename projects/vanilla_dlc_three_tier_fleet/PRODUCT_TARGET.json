@@ -43,6 +43,12 @@
         "life_support": "dual_oxygen",
         "damage_control_stations": 2,
         "backup_navigation": true
+      },
+      "physical_design": {
+        "width_m": 46.08,
+        "height_m": 15.36,
+        "blueprint": "blueprints/review/QYZ-I-PHYSICAL-R1.json",
+        "status": "layout_locked_owner_review_pending"
       }
     },
     {
@@ -69,6 +75,12 @@
         "life_support": "dual_independent_oxygen",
         "damage_control_stations": 3,
         "backup_navigation": true
+      },
+      "physical_design": {
+        "width_m": 58.88,
+        "height_m": 20.48,
+        "blueprint": "blueprints/review/QYZ-II-PHYSICAL-R1.json",
+        "status": "layout_locked_owner_review_pending"
       }
     },
     {
@@ -95,6 +107,12 @@
         "life_support": "dual_main_plus_emergency_oxygen",
         "damage_control_stations": 4,
         "backup_navigation": true
+      },
+      "physical_design": {
+        "width_m": 69.12,
+        "height_m": 25.6,
+        "blueprint": "blueprints/review/QYZ-III-PHYSICAL-R1.json",
+        "status": "layout_locked_owner_review_pending"
       }
     }
   ],
@@ -160,7 +178,29 @@
       "item_soft_max": 2400,
       "logic_soft_max": 450,
       "status": "owner_review_pending",
-      "runtime_tests_allowed": false
+      "runtime_tests_allowed": false,
+      "physical_design": {
+        "width_m": 112.64,
+        "height_m": 25.6,
+        "blueprint": "blueprints/review/QYZ-OMEGA-PHYSICAL-R2.json",
+        "endgame_size_warning_expected": true,
+        "status": "layout_locked_owner_review_pending"
+      }
     }
-  ]
+  ],
+  "physical_design_policy": {
+    "status": "four_vessel_layout_locked",
+    "runtime_tests_allowed": false,
+    "owner_acceptance_required": true,
+    "exact_dlc_footprints_pending": [
+      "unitloaddevice",
+      "singularity_reactor",
+      "rotatable_plasma_thruster",
+      "thales_cannon",
+      "cutting_laser_turret",
+      "swarm_torpedo_turret",
+      "large_torpedo_launcher"
+    ],
+    "rule": "DLC footprint pinning may adjust local anchors inside reserved envelopes but must not silently change vessel dimensions or major room topology."
+  }
 }
