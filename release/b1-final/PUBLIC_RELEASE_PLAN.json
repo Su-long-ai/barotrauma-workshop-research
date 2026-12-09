@@ -78,29 +78,26 @@
   },
   "release_gates": {
     "subscription_dependency_closure": {
-      "status": "PENDING",
-      "evidence": [],
+      "status": "PASS_EXACT",
+      "evidence": [
+        "release/b1-final/SUBSCRIPTION_CLOSURE_R17.json"
+      ],
       "exact_collection_member_count": 39,
       "subscription_only_ids": [],
-      "precheck": {
-        "status": "PASS_PROFILE",
-        "source_run_id": "48361955419",
-        "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
-        "active_public_workshop_roots": 26,
-        "closure_workshop_count": 26,
-        "missing_required_dependencies": 0,
-        "excluded_b0_subscription_only_ids": [
-          "2772926011",
-          "3846835191"
-        ],
-        "rationale": "Current exact SteamCMD closure resolves all 26 active public Workshop roots without either B0-only subscription member; B1 delivery does not carry optional salvage or the historical soft-edge emergency fix."
-      }
+      "source_run_id": "48361955419",
+      "owner_collection_readback_claimed": false
     },
     "owner_private_support_bindings": {
       "status": "PENDING",
-      "evidence": [],
+      "evidence": [
+        "release/b1-final/OWNER_SUPPORT_REUSE_R17.json"
+      ],
       "expected_active_supports": 13,
-      "private_ids_in_public_plan": false
+      "private_ids_in_public_plan": false,
+      "exact_reused_supports": 12,
+      "pending_new_supports": [
+        "QYZ DTV-N CN Runtime 1.0"
+      ]
     },
     "exact_final_runtime": {
       "status": "PASS_EXACT",
