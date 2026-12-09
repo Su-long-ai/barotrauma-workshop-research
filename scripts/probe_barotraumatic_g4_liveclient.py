@@ -144,7 +144,8 @@ def main():
             if before_count is None: raise RuntimeError("pre-event exact species count missing")
 
             mark=sv.mark()
-            sv.send(f"event {event_id}",1)
+            sv.send("enablecheats",.5)
+            sv.send(f"triggerevent {event_id}",1)
             sv.pump(1)
             command_text=g6.clean(sv.since(mark))
             observed=False
