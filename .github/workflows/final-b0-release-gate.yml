@@ -467,7 +467,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
-          $g6Commit="0c8e0de1"
+          $g6Commit="0c8e0de173ef0167cc0d68f5810634db22b275a8"
           git fetch --depth=1 origin $g6Commit
           if($LASTEXITCODE -ne 0){throw "failed to fetch pinned exact-final G6 evidence commit"}
           $env:G6_EVIDENCE_COMMIT=$g6Commit
