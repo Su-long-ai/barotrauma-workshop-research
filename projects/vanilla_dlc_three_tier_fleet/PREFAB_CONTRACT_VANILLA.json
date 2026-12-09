@@ -1,0 +1,192 @@
+{
+  "schema": "qyz.vanilla-prefab-contract.v1",
+  "source": {
+    "github_actions_run": 48364863293,
+    "artifact_id": 16314517108,
+    "artifact_sha256": "1f70713a8c8567975db4661e72291ea1445c4a4f1784509432b20061e182d4cf",
+    "source": "current public Barotrauma Dedicated Server depot 1026341",
+    "observed_latest_sub_serialization_marker": "1.15.35.0",
+    "note": "Role mappings are extracted from official .sub files. Saved gameversion markers are not treated as executable-version proof."
+  },
+  "prefabs": {
+    "navigation": {
+      "identifier": "navterminal",
+      "connections": {
+        "power": "power_in",
+        "velocity_x": "velocity_x_out",
+        "velocity_y": "velocity_y_out",
+        "docking": "toggle_docking"
+      }
+    },
+    "reactor": {
+      "identifier": "reactor1",
+      "connections": {
+        "power": "power_out"
+      }
+    },
+    "engine_standard": {
+      "identifier": "engine",
+      "connections": {
+        "power": "power_in",
+        "force": "set_force"
+      }
+    },
+    "engine_large": {
+      "identifier": "largeengine",
+      "connections": {
+        "power": "power_in",
+        "force": "set_force"
+      }
+    },
+    "pump": {
+      "identifier": "pump",
+      "connections": {
+        "power": "power_in",
+        "target_level": "set_targetlevel",
+        "speed": "set_speed",
+        "active": "set_active"
+      }
+    },
+    "pump_small": {
+      "identifier": "smallpump",
+      "connections": {
+        "power": "power_in",
+        "target_level": "set_targetlevel",
+        "speed": "set_speed",
+        "active": "set_active"
+      }
+    },
+    "oxygen_generator": {
+      "identifier": "oxygenerator",
+      "connections": {
+        "power": "power_in"
+      }
+    },
+    "junction": {
+      "identifier": "junctionbox",
+      "connections": {
+        "power": "power"
+      }
+    },
+    "battery": {
+      "identifier": "battery",
+      "connections": {
+        "charge": "power_in",
+        "discharge": "power_out",
+        "rate": "set_rate",
+        "disable_output": "disable_output"
+      }
+    },
+    "supercapacitor": {
+      "identifier": "supercapacitor",
+      "connections": {
+        "charge": "power_in",
+        "discharge": "power_out",
+        "rate": "set_rate",
+        "disable_output": "disable_output"
+      }
+    },
+    "docking_hatch": {
+      "identifier": "dockinghatch",
+      "connections": {
+        "toggle": "toggle",
+        "power": "power"
+      }
+    },
+    "fabricator": {
+      "identifier": "fabricator",
+      "connections": {
+        "power": "power_in"
+      }
+    },
+    "deconstructor": {
+      "identifier": "deconstructor",
+      "connections": {
+        "power": "power_in"
+      }
+    },
+    "medical_fabricator": {
+      "identifier": "medicalfabricator",
+      "connections": {
+        "power": "power_in"
+      }
+    },
+    "periscope": {
+      "identifier": "periscope",
+      "connections": {
+        "position": "position_out",
+        "trigger": "trigger_out"
+      }
+    },
+    "water_detector": {
+      "identifier": "waterdetector",
+      "connections": {
+        "wet": "signal_out",
+        "water_percent": "water_%",
+        "pressure": "high_pressure"
+      }
+    },
+    "coilgun": {
+      "identifier": "coilgun",
+      "connections": {
+        "power": "power_in",
+        "position": "position_in",
+        "trigger": "trigger_in"
+      }
+    },
+    "chaingun": {
+      "identifier": "chaingun",
+      "connections": {
+        "power": "power_in",
+        "position": "position_in",
+        "trigger": "trigger_in"
+      }
+    },
+    "pulse_laser": {
+      "identifier": "pulselaser",
+      "connections": {
+        "power": "power_in",
+        "position": "position_in",
+        "trigger": "trigger_in"
+      }
+    },
+    "railgun": {
+      "identifier": "railgun",
+      "connections": {
+        "power": "power_in",
+        "position": "position_in",
+        "trigger": "trigger_in"
+      }
+    },
+    "small_hardpoint": {
+      "identifier": "turrethardpoint"
+    },
+    "large_hardpoint": {
+      "identifier": "largeturrethardpoint"
+    },
+    "door": {
+      "identifier": "doorwbuttons"
+    },
+    "hatch": {
+      "identifier": "hatchwbuttons"
+    },
+    "wire_power": {
+      "identifier": "redwire"
+    },
+    "wire_signal": {
+      "identifier": "bluewire"
+    }
+  },
+  "structures": {
+    "outer_horizontal": "shella0deg",
+    "outer_vertical": "shella90deg",
+    "inner_horizontal": "ff_x_wall",
+    "inner_vertical": "ff_y_wall",
+    "floor": "platform"
+  },
+  "rules": {
+    "no_workshop_dependency": true,
+    "generator_must_not_inline_official_ship_layout": true,
+    "exact_dlc_prefabs_pending_licensed_install": true
+  }
+}
