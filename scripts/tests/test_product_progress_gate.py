@@ -2,6 +2,7 @@ import unittest
 from scripts.validate_product_progress import (
     classify, classify_b0_release_progress, validate_transition,
     validate_execution_plan, validate_pr_contract, validate_advanced_artifacts,
+    validate_curation_transition,
 )
 
 class ProductProgressGateTests(unittest.TestCase):
@@ -59,6 +60,15 @@ class ProductProgressGateTests(unittest.TestCase):
                 "max_active_workstreams":6,
                 "max_consecutive_maintenance_prs":2,
                 "workflow_growth":"NO_NET_ADDITIONS",
+                "candidate_pool":"UNRESTRICTED",
+                "curation_mode":"REPLACEMENT_FIRST",
+                "maintenance_mode":"LOW_CHURN",
+                "max_target_batches":5,
+                "max_final_workshop_packages":30,
+                "max_final_local_support_packages":17,
+                "max_final_non_vanilla_packages":47,
+                "net_workshop_growth_allowed":False,
+                "broad_retest_on_unrelated_drift":False,
             },
             "steam_delivery":{
                 "collection_id":"3852311895","visibility":"Private",
@@ -77,6 +87,7 @@ class ProductProgressGateTests(unittest.TestCase):
         target = self.target("SELECTED")
         target["target_release"] = "B1-candidate"
         target["baseline_release"] = "B0"
+        target["game_version"] = "1.15.34.1"
         target["final_candidate"] = {
             "id":"B1_FINAL","stage":"NOT_COMPOSED",
             "included_batches":["military-core"],
@@ -91,6 +102,49 @@ class ProductProgressGateTests(unittest.TestCase):
             "exit_condition":"Exact composition, runtime and applicable client proof are complete.",
         })
         self.assertTrue(any("exactly one owning workstream" in e for e in validate_execution_plan(target, plan)))
+
+    def test_execution_plan_rejects_curation_cap_relaxation(self):
+        target = self.target("SELECTED")
+        target["target_release"] = "B1-candidate"
+        target["baseline_release"] = "B0"
+        target["game_version"] = "1.15.34.1"
+        target["final_candidate"] = {
+            "id":"B1_FINAL","stage":"NOT_COMPOSED",
+            "included_batches":["military-core"],
+            "artifacts":{"composition":None,"runtime_evidence":[],"client_evidence":[],"g8_evidence":[]},
+        }
+        plan = self.execution_plan()
+        plan["policy"]["max_final_workshop_packages"] = 31
+        errs = validate_execution_plan(target, plan)
+        self.assertTrue(any("curation policy max_final_workshop_packages" in e for e in errs))
+
+    def test_replacement_first_blocks_net_workshop_growth(self):
+        base = {
+            "batches":[{
+                "id":"military-core","stage":"SELECTED",
+                "registry_ids":["workshop:1"],"artifacts":{}
+            }]
+        }
+        head = {
+            "batches":[{
+                "id":"military-core","stage":"SELECTED",
+                "registry_ids":["workshop:1","workshop:2"],"artifacts":{}
+            }]
+        }
+        base_registry = {"workshop:1":{"Kind":"WORKSHOP","WorkshopId":"1"}}
+        head_registry = {
+            "workshop:1":{"Kind":"WORKSHOP","WorkshopId":"1"},
+            "workshop:2":{"Kind":"WORKSHOP","WorkshopId":"2"},
+        }
+        errs = validate_curation_transition(base, head, base_registry, head_registry, self.execution_plan())
+        self.assertTrue(any("forbids net Workshop growth" in e for e in errs))
+
+    def test_replacement_first_allows_one_for_one_replacement(self):
+        base = {"batches":[{"id":"military-core","stage":"SELECTED","registry_ids":["workshop:1"],"artifacts":{}}]}
+        head = {"batches":[{"id":"military-core","stage":"SELECTED","registry_ids":["workshop:2"],"artifacts":{}}]}
+        base_registry = {"workshop:1":{"Kind":"WORKSHOP","WorkshopId":"1"}}
+        head_registry = {"workshop:2":{"Kind":"WORKSHOP","WorkshopId":"2"}}
+        self.assertEqual(validate_curation_transition(base, head, base_registry, head_registry, self.execution_plan()), [])
 
     def test_pr_contract_must_match_detected_batch_delta(self):
         plan = self.execution_plan()
