@@ -9,9 +9,9 @@ on:
         default: false
         type: boolean
       sp1_target:
-        description: SP1 target (HAIYEQU, DTVN, DTVN_DIRECT final, or DTVN_FLEET_DIRECT fleet profile)
+        description: SP1 target (CURRENT_FINAL, HAIYEQU legacy, DTVN legacy, DTVN_DIRECT legacy, or DTVN_FLEET_DIRECT)
         required: false
-        default: HAIYEQU
+        default: CURRENT_FINAL
         type: string
   pull_request:
     paths:
@@ -129,7 +129,14 @@ jobs:
           profile=base
           candidate="海夜曲护航型无人机母舰"
           source_extra=[]
-          if target=="DTVN_FLEET_DIRECT":
+          if target=="CURRENT_FINAL":
+              ws={e.attrib.get("id") for e in root if e.tag.split("}")[-1]=="Workshop"}
+              loc={e.attrib.get("name") for e in root if e.tag.split("}")[-1]=="Local"}
+              if "3851090051" not in ws or "QYZ DTV-N CN Runtime 1.0" not in loc:
+                  raise SystemExit("CURRENT_FINAL requires DTV-N plus its runtime CN support in B1_FINAL")
+              profile=base
+              candidate="DTV-N"
+          elif target=="DTVN_FLEET_DIRECT":
               profile=pathlib.Path("projects/product_candidate/B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml")
               source_extra=[]
               candidate="DTV-N"
@@ -153,7 +160,7 @@ jobs:
               profile.write_bytes(ET.tostring(root,encoding="utf-8",xml_declaration=True))
               candidate="DTV-N"
           elif target!="HAIYEQU":
-              raise SystemExit("SP1_TARGET must be HAIYEQU, DTVN, DTVN_DIRECT or DTVN_FLEET_DIRECT")
+              raise SystemExit("SP1_TARGET must be CURRENT_FINAL, HAIYEQU, DTVN, DTVN_DIRECT or DTVN_FLEET_DIRECT")
           profile_raw=profile.read_bytes().replace(b"\r\n",b"\n")
           h=hashlib.sha256(profile_raw).hexdigest()
           parsed=ET.fromstring(profile_raw)
@@ -255,12 +262,53 @@ jobs:
           print("exact materialization",j["profile_sha256"],len(j["packages"]))
           '@ | python -
 
+      - name: Compare current exact package trees with prior accepted identity
+        if: inputs.sp1_target == 'CURRENT_FINAL'
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib
+          now=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1-identity.json").read_text(encoding="utf-8"))
+          ref_path=pathlib.Path("projects/product_candidate/runtime/b1_final_no_ep_v1/IDENTITY.json")
+          ref=json.loads(ref_path.read_text(encoding="utf-8"))
+          def key(x):
+              return ("W:"+str(x.get("id"))) if x.get("type")=="Workshop" else ("L:"+str(x.get("name")))
+          nm={key(x):x for x in now.get("packages",[])}
+          rm={key(x):x for x in ref.get("packages",[])}
+          expected_new={"W:3851090051","L:QYZ DTV-N CN Runtime 1.0"}
+          added=sorted(set(nm)-set(rm))
+          removed=sorted(set(rm)-set(nm))
+          drift=[]
+          for k in sorted(set(nm)&set(rm)):
+              if nm[k].get("tree_sha256")!=rm[k].get("tree_sha256"):
+                  drift.append({"token":k,"current":nm[k].get("tree_sha256"),"reference":rm[k].get("tree_sha256")})
+          out={
+              "schema":"qyz.b1-r16-delta-identity.v1",
+              "composition_sha256":now.get("profile_sha256"),
+              "reference_identity":str(ref_path).replace("\\","/"),
+              "reference_composition_sha256":ref.get("profile_sha256"),
+              "current_package_count":len(nm),
+              "common_package_count":len(set(nm)&set(rm)),
+              "added_tokens":added,
+              "removed_tokens":removed,
+              "expected_new_tokens":sorted(expected_new),
+              "unexpected_new_tokens":sorted(set(added)-expected_new),
+              "common_tree_drift":drift,
+              "common_tree_drift_count":len(drift),
+              "identity_shape_pass":set(added)<=expected_new
+          }
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"sp1-delta-identity.json"
+          p.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          if not out["identity_shape_pass"]: raise SystemExit("unexpected new package token in revision-16 exact materialization")
+          '@ | python -
+
       - name: Static-classify selected SP1 target
         shell: pwsh
         run: |
           if($env:SP1_TARGET -eq "DTVN"){
             $sub=Get-ChildItem C:\generated\QYZ-DTVN-CN -Recurse -File -Filter *.sub | Where-Object{$_.BaseName -eq "DTV-N"} | Select-Object -First 1
-          } elseif($env:SP1_TARGET -in @("DTVN_DIRECT","DTVN_FLEET_DIRECT")){
+          } elseif($env:SP1_TARGET -in @("CURRENT_FINAL","DTVN_DIRECT","DTVN_FLEET_DIRECT")){
             $sub=Get-ChildItem C:\workshop\3851090051 -Recurse -File -Filter *.sub | Where-Object{$_.BaseName -eq "DTV-N"} | Select-Object -First 1
           } else {
             $sub=Get-ChildItem C:\workshop\3330701878 -Recurse -File -Filter *.sub | Sort-Object Length -Descending | Select-Object -First 1
@@ -290,7 +338,7 @@ jobs:
           python scripts/validate_heavy_vessel_perf_receipt.py "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SP1_COMPOSITION_HASH" --candidate "$env:SP1_CANDIDATE"
 
       - name: Verify DTV-N direct runtime-CN audit
-        if: always() && (inputs.sp1_target == 'DTVN_DIRECT' || inputs.sp1_target == 'DTVN_FLEET_DIRECT')
+        if: always() && (inputs.sp1_target == 'CURRENT_FINAL' || inputs.sp1_target == 'DTVN_DIRECT' || inputs.sp1_target == 'DTVN_FLEET_DIRECT')
         shell: pwsh
         run: |
           if(-not(Test-Path "$env:RUNNER_TEMP\sp1\RESULT.json")){throw "SP1 receipt missing before CN audit"}
@@ -317,6 +365,72 @@ jobs:
           if not active: raise SystemExit("DTV-N runtime CN support loaded but did not patch both labels and descriptions")
           '@ | python -
 
+      - name: Emit exact revision-16 runtime receipts from validated CURRENT_FINAL SP1
+        if: inputs.sp1_target == 'CURRENT_FINAL' && success()
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib,shutil
+          root=pathlib.Path("projects/product_candidate/runtime/b1_final_r16_exact_v1")
+          root.mkdir(parents=True,exist_ok=True)
+          ident=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1-identity.json").read_text(encoding="utf-8"))
+          sp1=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1/RESULT.json").read_text(encoding="utf-8"))
+          h=os.environ["SP1_COMPOSITION_HASH"]
+          if ident.get("profile_sha256")!=h or sp1.get("composition_sha256")!=h or not sp1.get("pass"):
+              raise SystemExit("validated exact identity/SP1 binding missing")
+          packages=ident.get("packages",[])
+          wc=sum(1 for x in packages if x.get("type")=="Workshop")
+          lc=sum(1 for x in packages if x.get("type")=="Local")
+          hard=list((sp1.get("reference") or {}).get("hard_errors") or [])+list((sp1.get("candidate") or {}).get("hard_errors") or [])
+          binding={
+              "schema":"qyz.product-runtime-binding.v1",
+              "composition_path":"projects/product_candidate/B1_FINAL_V1.xml",
+              "composition_repo_sha256":h,
+              "runtime_profile_sha256":h,
+              "runtime_worktree_sha256":ident.get("profile_worktree_sha256"),
+              "runtime_source_commit":os.environ.get("GITHUB_SHA"),
+              "package_count":len(packages),"workshop_count":wc,"local_count":lc
+          }
+          result={
+              "schema":"qyz.product-b1-final-runtime.v1",
+              "profile":"projects/product_candidate/B1_FINAL_V1.xml",
+              "composition_repo_sha256":h,
+              "identity":ident,
+              "binding":binding,
+              "runtime":{
+                  "source":"SP1_RESULT.json",
+                  "reference_server_started":bool((sp1.get("reference") or {}).get("server_started")),
+                  "reference_round_started":bool((sp1.get("reference") or {}).get("round_started")),
+                  "candidate_server_started":bool((sp1.get("candidate") or {}).get("server_started")),
+                  "candidate_round_started":bool((sp1.get("candidate") or {}).get("round_started")),
+                  "hard_errors":hard
+              },
+              "pass":not hard and bool((sp1.get("reference") or {}).get("round_started")) and bool((sp1.get("candidate") or {}).get("round_started"))
+          }
+          actions={
+              "schema":"qyz.actions-receipt.v1",
+              "gate":"B1_FINAL_RUNTIME_PASS",
+              "composition_sha256":h,
+              "workflow":"Final B0 one-click release gate / CURRENT_FINAL",
+              "workflow_run_id":os.environ.get("GITHUB_RUN_ID"),
+              "workflow_run_attempt":os.environ.get("GITHUB_RUN_ATTEMPT"),
+              "workflow_sha":os.environ.get("GITHUB_SHA"),
+              "workflow_conclusion":"success",
+              "enabled_packages_excluding_vanilla":len(packages),
+              "workshop_packages":wc,
+              "local_support_packages":lc,
+              "assertions":{"hard_errors":len(hard),"reference_round_started":result["runtime"]["reference_round_started"],"candidate_round_started":result["runtime"]["candidate_round_started"]}
+          }
+          (root/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          (root/"BINDING.json").write_text(json.dumps(binding,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          (root/"ACTIONS_RECEIPT.json").write_text(json.dumps(actions,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          shutil.copy2(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1/RESULT.json"),root/"SP1_RESULT.json")
+          delta=pathlib.Path(os.environ["RUNNER_TEMP"])/"sp1-delta-identity.json"
+          if delta.exists(): shutil.copy2(delta,root/"DELTA_IDENTITY.json")
+          print(json.dumps({"runtime_pass":result["pass"],"composition":h,"packages":len(packages),"workshop":wc,"local":lc},indent=2))
+          if not result["pass"]: raise SystemExit("CURRENT_FINAL runtime receipt failed")
+          '@ | python -
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -325,7 +439,9 @@ jobs:
             ${{ runner.temp }}\sp1\RESULT.json
             ${{ runner.temp }}\sp1-static.json
             ${{ runner.temp }}\sp1-identity.json
+            ${{ runner.temp }}\sp1-delta-identity.json
             ${{ runner.temp }}\dtvn-build.json
+            projects/product_candidate/runtime/b1_final_r16_exact_v1
             sp1_target_profile.xml
           retention-days: 30
           if-no-files-found: warn
