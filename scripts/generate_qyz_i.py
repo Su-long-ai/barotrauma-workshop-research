@@ -424,6 +424,29 @@ class Builder:
             pump = item("pump_small", rid, 52, -36, components=[("Pump", {"IsOn": "True", "FlowPercentage": "-100"})])
             sump_pairs.append((detector, pump))
 
+        # Practical storage/EVA layer. Standard AutoFill-capable official
+        # containers let campaign starts populate useful gear without custom
+        # infinite-resource logic. Two separated EVA points reduce repair runs.
+        powered_eva = [
+            item("diving_suit_locker", "fore_access", -72, 8),
+            item("diving_suit_locker", "fore_access", 72, 8),
+            item("oxygen_tank_shelf", "fore_access", 0, -56),
+            item("diving_suit_locker", "lower_airlock", -72, 8),
+            item("diving_suit_locker", "lower_airlock", 72, 8),
+            item("oxygen_tank_shelf", "lower_airlock", 0, -56),
+        ]
+        for dx in (-72, 72):
+            item("medical_cabinet", "medical", dx, -16)
+        for dx in (-72, 72):
+            item("supplies_cabinet", "crew_supplies", dx, -24)
+            item("medium_steel_cabinet", "fabrication", dx, -24)
+        item("supplies_cabinet", "fabrication", 0, -72)
+        item("medium_steel_cabinet", "cargo", -72, -24)
+        item("medium_steel_cabinet", "cargo", 72, -24)
+        for dx in (-72, 0, 72):
+            item("coilgun_ammo_shelf", "fore_armory", dx, -72)
+            item("coilgun_ammo_shelf", "aft_weapon", dx, -72)
+
         # LIFE / PROP / utility power. Separate buses share only the reactor
         # source in v0; battery ties are explicit rather than hidden logic.
         self.connect((reactor, "power_out", "output"), (life_j, "power", "output"))
@@ -437,6 +460,8 @@ class Builder:
         self.connect((utility_j, "power", "output"), (fab, "power_in", "input"))
         self.connect((utility_j, "power", "output"), (decon, "power_in", "input"))
         self.connect((life_j, "power", "output"), (medfab, "power_in", "input"))
+        for eva in powered_eva:
+            self.connect((life_j, "power", "output"), (eva, "power_in", "input"))
 
         # Battery emergency tie: charge from LIFE, discharge into LIFE.
         for bat in (battery_a, battery_b):
