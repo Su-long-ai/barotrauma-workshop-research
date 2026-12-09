@@ -4,17 +4,17 @@ on:
   workflow_dispatch:
     inputs:
       run_b1_runtime:
-        description: Run revision-14 exact final Windows runtime
+        description: Run latest-public exact final Windows runtime
         required: false
         default: false
         type: boolean
       run_b1_g6:
-        description: Run revision-14 exact final DTV-N canonical G6
+        description: Run latest-public exact final DTV-N canonical G6
         required: false
         default: false
         type: boolean
       run_b1_semantic:
-        description: Run revision-14 exact final semantic G8 delta
+        description: Run latest-public exact final semantic G8 delta
         required: false
         default: false
         type: boolean
@@ -36,6 +36,8 @@ on:
       - 'scripts/validate_heavy_vessel_perf_receipt.py'
       - 'scripts/classify_heavy_vessel_perf.py'
       - 'scripts/validate_b1_release_plan.py'
+      - 'scripts/validate_game_version_target.py'
+      - 'docs/governance/GAME_VERSION_TARGET.json'
       - 'scripts/tests/test_validate_heavy_vessel_perf_receipt.py'
       - 'scripts/tests/test_validate_b1_release_plan.py'
       - 'docs/governance/SERVER_PERFORMANCE_GATE.md'
@@ -56,9 +58,10 @@ jobs:
           python-version: '3.12'
       - name: Test final-release and SP1 gate code
         run: |
-          python -m py_compile scripts/classify_heavy_vessel_perf.py scripts/probe_heavy_vessel_server_perf.py scripts/validate_heavy_vessel_perf_receipt.py scripts/validate_b1_release_plan.py scripts/validate_global_mod_registry.py
+          python -m py_compile scripts/classify_heavy_vessel_perf.py scripts/probe_heavy_vessel_server_perf.py scripts/validate_heavy_vessel_perf_receipt.py scripts/validate_b1_release_plan.py scripts/validate_game_version_target.py scripts/validate_global_mod_registry.py
           python -m unittest scripts/tests/test_final_release_gate.py scripts/tests/test_validate_heavy_vessel_perf_receipt.py scripts/tests/test_validate_b1_release_plan.py -v
           python scripts/validate_global_mod_registry.py
+          python scripts/validate_game_version_target.py
           python scripts/validate_b1_release_plan.py
 
   canonical-readiness:
