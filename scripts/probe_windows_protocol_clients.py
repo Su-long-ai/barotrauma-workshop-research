@@ -121,13 +121,17 @@ def main():
     rss=[x["rss"] for x in samples if isinstance(x.get("rss"),int)]
     th=[x["threads"] for x in samples if isinstance(x.get("threads"),int)]
     last=fake_states[-1] if fake_states else {}
+    selected_sub_verified=bool(re.search(r"Selected sub:\s*"+re.escape(args.sub)+r"\s*$",server_text,re.I|re.M))
+    active_sub_verified=bool(re.search(r"Submarine:\s*"+re.escape(args.sub)+r"\s*$",server_text,re.I|re.M))
     report={"schema":"qyz.performance.b1-final-windows-protocol.v1","composition_sha256":__import__("os").environ.get("B1_FINAL_HASH"),"clients":args.clients,"requested_seconds":args.seconds,
-      "submarine":args.sub,"spawned_crawlers":args.spawn_crawlers,"state":state,"probe_error":error,
+      "submarine":args.sub,"selected_sub_verified":selected_sub_verified,"active_sub_verified":active_sub_verified,
+      "spawned_crawlers":args.spawn_crawlers,"state":state,"probe_error":error,
       "last_fake_state":last,"fake_states":fake_states,"hard_errors":hard[-100:],
       "resource_summary":{"samples":len(samples),"rss_mean":sum(rss)/len(rss) if rss else None,
                           "rss_peak":max(rss) if rss else None,"threads_min":min(th) if th else None,
                           "threads_max":max(th) if th else None,"threads_last":th[-1] if th else None}}
     report["pass"]=bool(error is None and all(state.values()) and not hard and fake_states
+      and selected_sub_verified and active_sub_verified
       and max((x["connected"] for x in fake_states),default=0)>=args.clients
       and max((x["ingame"] for x in fake_states),default=0)>=args.clients
       and last.get("disconnects",999)==0 and last.get("last_error","none")=="none")
