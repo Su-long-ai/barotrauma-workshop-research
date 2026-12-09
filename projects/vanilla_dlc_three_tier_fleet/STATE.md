@@ -295,7 +295,7 @@ No new runtime validation is authorized before explicit owner design acceptance.
 
 ## Electrical / Signal Wiring Closure
 
-Current state: **WIRING_ARCHITECTURE_LOCKED / DLC_ITEM_PORTS_RESOLVED / NO_RUNTIME_TESTS**
+Current state: **WIRING_ARCHITECTURE_LOCKED / DLC_GEOMETRY_AND_SERIALIZATION_RESOLVED / NO_RUNTIME_TESTS**
 
 Design files:
 - `ELECTRICAL_WIRING_ARCHITECTURE_R1.md`
@@ -385,3 +385,47 @@ Remaining primary-data gaps:
 2. A real official DLC `.sub` root to pin the exact `requiredcontentpackages` serialization string.
 
 These are now narrow metadata inputs, not design blockers.
+
+
+## Full Home & Harbor archive closure
+
+Owner supplied:
+- `Home & Harbor.zip`
+- SHA256 `8c671ee55290af0766a0bd6f9c2f5ad086523cc11298ecbbf40bab3e44cb5c6b`
+
+Archive identity:
+- Home & Harbor Expansion
+- gameversion 1.15.34.1
+- modversion 1.28.1.0
+- Steam AppID 3714450
+
+Current public reference remains:
+- gameversion 1.15.38.1
+- modversion 1.29.3.1
+
+Closed from official saved DLC submarines:
+- ULD exact Scale/Rect/12-slot serialization
+- 12 crates per ULD (DTV: 4 ULD / cargocapacity 48)
+- Singularity reactor/stabilizer link topology
+- stabilizer relay-powered topology
+- plasma thruster dual-supercapacitor topology
+- plasma `position_in` vector control
+- official heavy-weapon supercapacitor grouping
+- external QYZ submarine dependency serialization:
+  `Vanilla, Home & Harbor Expansion`
+
+New evidence:
+- `DLC_PACKAGE_EVIDENCE_HOME_HARBOR_R1.json`
+
+There is no remaining DLC **geometry/port/package-format** blocker for design.
+
+Only known release-version scalar drift remains:
+- current 1.29.3.1 changelog says Sarissa Cutting Laser uses less power than the owner archive release-era definition.
+- current public hotfix also changes Singularity automatic-control behavior.
+
+Policy:
+- keep geometry/topology locked;
+- read current installed prefab scalar values at implementation/release gate;
+- do not silently copy stale 1.15.34.1 scalar values into the final .sub.
+
+Runtime testing remains locked until explicit owner design acceptance.
