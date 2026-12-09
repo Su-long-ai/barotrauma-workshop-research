@@ -41,7 +41,9 @@ class TestB1ReleasePlan(unittest.TestCase):
         p=self.base(); p["release_gates"]["exact_final_server_performance"]["required"]=False
         self.assertIn("SERVER_PERF_GATE_NOT_REQUIRED",self.run_plan(p)["errors"])
     def test_server_perf_pass_requires_exact_receipt(self):
-        p=self.base(); p["release_gates"]["exact_final_server_performance"]["status"]="PASS_EXACT"
+        p=self.base()
+        p["release_gates"]["exact_final_server_performance"]["status"]="PASS_EXACT"
+        p["release_gates"]["exact_final_server_performance"]["evidence"]=[]
         self.assertIn("SERVER_PERF_RECEIPT_LIST",self.run_plan(p)["errors"])
 
 if __name__=="__main__": unittest.main()
