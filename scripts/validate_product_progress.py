@@ -367,19 +367,19 @@ def validate_execution_plan(target, plan):
 def parse_pr_contract(body):
     values = {}
     for line in (body or "").splitlines():
-        match = re.match(r"^\s*(Product-Impact|Workstream|Next-Consumer|Outcome)\s*:\s*(.*?)\s*$", line, re.I)
+        match = re.match(r"^\s*(Product-Impact|Workstream|Next-Consumer|Outcome|Merge-Intent)\s*:\s*(.*?)\s*$", line, re.I)
         if match:
             key = match.group(1).lower()
             if key in values:
                 raise ValueError(f"PR contract repeats {match.group(1)}")
             values[key] = match.group(2)
-    missing = [k for k in ("product-impact", "workstream", "next-consumer", "outcome") if not values.get(k)]
+    missing = [k for k in ("product-impact", "workstream", "next-consumer", "outcome", "merge-intent") if not values.get(k)]
     if missing:
         raise ValueError("PR body must declare Product-Impact, Workstream, Next-Consumer and Outcome")
     return values
 
 
-def validate_pr_contract(body, advanced, b0_advanced, plan):
+def validate_pr_contract(body, advanced, b0_advanced, plan, is_draft=False):
     try:
         contract = parse_pr_contract(body)
     except ValueError as e:
@@ -402,6 +402,13 @@ def validate_pr_contract(body, advanced, b0_advanced, plan):
         return errors + [f"PR Workstream is not in PRODUCT_EXECUTION_PLAN: {sid}"]
     consumer = contract["next-consumer"]
     outcome = contract["outcome"]
+    merge_intent = contract["merge-intent"].upper()
+    if merge_intent not in {"MERGE", "HOLD"}:
+        errors.append("PR Merge-Intent must be MERGE or HOLD")
+    elif merge_intent == "HOLD" and not is_draft:
+        errors.append("PR Merge-Intent HOLD requires the GitHub PR to be a draft")
+    elif merge_intent == "MERGE" and is_draft:
+        errors.append("draft PRs must declare Merge-Intent HOLD")
     placeholders = {"none", "n/a", "na", "tbd", "todo", "later", "main", "product"}
     if len(consumer) < 16 or consumer.lower() in placeholders:
         errors.append("PR Next-Consumer must identify a concrete downstream consumer or explicitly advisory audit")
@@ -627,6 +634,7 @@ def main():
     ap.add_argument("--base-ref")
     ap.add_argument("--head-ref", default="HEAD")
     ap.add_argument("--pr-body", default="")
+    ap.add_argument("--pr-draft", choices=["true", "false"], default="false")
     ap.add_argument("--canonical-only", action="store_true")
     args = ap.parse_args()
 
@@ -674,9 +682,12 @@ def main():
         b0_release_advanced = classify_b0_release_progress(base_registry, registry)
         changed_paths = git_output("diff", "--name-only", f"{args.base_ref}...{args.head_ref}").splitlines()
         artifact_errors = validate_advanced_artifacts(base_target, head_target, advanced, changed_paths)
-        contract_errors = validate_pr_contract(args.pr_body, advanced, b0_release_advanced, plan)
+        is_draft = args.pr_draft == "true"
+        contract_errors = validate_pr_contract(args.pr_body, advanced, b0_release_advanced, plan, is_draft)
         streak = maintenance_streak(args.base_ref, head_state.get("maintenance_epoch_main_sha"))
-        errors = validate_transition(base_state, head_state, advanced, streak, b0_release_advanced)
+        merge_intent = parse_pr_contract(args.pr_body).get("merge-intent", "").upper()
+        budget_streak = 0 if merge_intent == "HOLD" and is_draft else streak
+        errors = validate_transition(base_state, head_state, advanced, budget_streak, b0_release_advanced)
         errors.extend(artifact_errors)
         errors.extend(contract_errors)
     except ValueError as e:

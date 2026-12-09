@@ -51,9 +51,10 @@ Product-Impact: <comma-separated batch IDs | B1_FINAL | B0_GATE | NONE>
 Workstream: <ID from PRODUCT_EXECUTION_PLAN.json>
 Next-Consumer: <specific downstream batch, final composition, gate or advisory consumer>
 Outcome: <concrete deliverable>
+Merge-Intent: <MERGE | HOLD>
 ```
 
-The machine compares Product-Impact with the actual target/registry transition. It rejects mismatches, missing fields, unknown workstreams, workstreams that do not own the changed batches, vague consumers and empty outcomes.
+The machine compares Product-Impact with the actual target/registry transition. It rejects mismatches, missing fields, unknown workstreams, workstreams that do not own the changed batches, vague consumers and empty outcomes. `Merge-Intent: MERGE` requires a non-draft PR and consumes the maintenance budget when no product delta exists. `Merge-Intent: HOLD` requires a GitHub draft PR; it can continue research without consuming the merge budget, but it cannot be merged as submitted.
 
 PR templates are provided. Editing a PR body triggers the gate.
 
@@ -83,7 +84,7 @@ The existing Product Progress workflow runs unit tests, canonical target/executi
 ```bash
 python -m unittest scripts/tests/test_product_progress_gate.py scripts/tests/test_workflow_growth_gate.py -v
 python scripts/validate_product_progress.py --canonical-only
-python scripts/validate_product_progress.py --base-ref <base> --head-ref <head> --pr-body "$PR_BODY"
+python scripts/validate_product_progress.py --base-ref <base> --head-ref <head> --pr-body "$PR_BODY" --pr-draft <true|false>
 python scripts/validate_workflow_growth.py --base-ref <base> --head-ref <head>
 ```
 

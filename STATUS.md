@@ -1,10 +1,32 @@
 # 项目当前状态
 
-> 本文件是全仓库唯一的人类可读当前状态入口。更新日期：2026-12-08。机器读取请使用同目录的 STATUS.json。
+> 本文件是全仓库唯一的人类可读当前状态入口。更新日期：2026-12-09。B0 交付事实仍以本页与 Steam owner receipt 为准；B1 开发事实唯一认 docs/governance/PRODUCT_TARGET.json 和 PRODUCT_EXECUTION_PLAN.json。
 
 ## 一句话结论
 
 **唯一私人合集 B0 已收敛并独立回读，实际 23 项（21 启用 + 2 只订）。现在可点「订阅全部」，按同版原生预设应用。两艘强舰与原版 Azimuth 均有新档/同档重入证据；专服不是玩家客户端画面。** [168 项逐项盘点、扩展组合真实开局与下一步](docs/preplay/collection/README.md)。下文单列已验证的探索底座。
+
+## 当前产品主线：B0 稳定基线 + 唯一 B1 候选
+
+- **B0**：唯一私人 Steam 合集 `3852311895`，Private，23 项订阅 / 21 项启用 / 2 项仅订阅依赖。B0 是回滚基线；本次 B1 候选变更没有修改 Steam 合集。
+- **B1**：唯一开发产品候选，产品修订号 7。当前批次状态如下：
+
+| B1 批次 | 阶段 | 当前含义 |
+|---|---|---|
+| military-core | RUNTIME_PASS | 军工核心精确服务器运行证据已登记 |
+| hostile-counterbalance | COMPOSED | 已组成，真实生态行为和后续运行验收未闭合 |
+| fleet-expansion | COMPOSED | 已组成，舰队扩展尚未完成完整运行/客户端验收 |
+| qol-client-cn | RUNTIME_PASS | QOL 中文批次服务器运行通过，Windows 图形客户端证据仍需补齐 |
+| qol-utility-expansion | COMPOSED | Medical Icons + More Orders 已组成；Medical Icons 客户端菜单/图标/持久化仍待验收 |
+
+**B1_FINAL 当前为 NOT_COMPOSED。** 尚无一个同时包含全部五个批次的最终精确组合，因此不能宣称 B1 已完成 G8、CLIENT_PASS、READY 或已同步到 Steam。任何路线 MAIN、单独 Profile 或分支证据都不能代替 B1_FINAL。
+
+机器事实源：
+- [唯一 B1 批次与最终组合状态](docs/governance/PRODUCT_TARGET.json)
+- [六条工作线、下游消费者与唯一 Steam 交付目标](docs/governance/PRODUCT_EXECUTION_PLAN.json)
+- [产品方向与 PR 机器门禁](docs/governance/PRODUCT_PROGRESS_GATE.md)
+
+后续只推进这一个 B1：先闭合选定批次，再构建一个 B1_FINAL，做精确组合 G0-G8 和 Windows 客户端验收，最后才更新原有私人合集。研究候选仍留在仓库，不自动进入合集。
 
 **探索底座历史：** [World NO_BT](docs/preplay/world-first/README.md) 是本版使用的较小世界组合，不是另一个合集。原始 5 公开/4 自制的专服与本机只读预检可追溯；11 项是当时的订阅范围（仅 9 启用）。35 与 36 项的旧大型安装包保留在历史分支，不能替代 B0。
 
@@ -14,6 +36,7 @@
 
 | 想核对什么 | 权威入口 |
 |---|---|
+| 产品目标、B1 批次与晋级 | 默认分支 main；[PRODUCT_TARGET](docs/governance/PRODUCT_TARGET.json) · [执行计划](docs/governance/PRODUCT_EXECUTION_PLAN.json) · [机器门禁](docs/governance/PRODUCT_PROGRESS_GATE.md) |
 | 项目说明、规则与历史 | 默认分支 main；[历史差异盘点](docs/BRANCH_RECONCILIATION.md) |
 | 跨路线集成与组合晋级 | [集成状态](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/projects/cloud_integration_2026-12-08/STATUS.md) · [全局静态审计](https://github.com/Su-long-ai/barotrauma-workshop-research/blob/integration/cloud-continuation-2026-12-08/global_compat/results/GLOBAL_STATIC_AUDIT_V1.md) |
 | 当前私人合集 B0 的成员、预设与证据 | [所有者最终回读、专服、预设与未验证范围](docs/preplay/collection/README.md) |

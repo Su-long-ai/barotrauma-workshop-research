@@ -12,6 +12,7 @@ Product-Impact: NONE
 Workstream: integration-acceptance
 Next-Consumer: B1 final composition and exact-hash G0-G8/client acceptance
 Outcome: Describe the concrete deliverable and what downstream work it unlocks.
+Merge-Intent: MERGE
 
 ## Scope
 
