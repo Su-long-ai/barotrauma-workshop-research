@@ -1,0 +1,54 @@
+{
+  "schema": "qyz.final-evidence.import.v1",
+  "source": {
+    "workflow_run": 48266494260,
+    "job": 148173147609,
+    "head_sha": "4e864ea07c4a569733206f4702590e08cb58ecaf",
+    "workflow": "final-b0-release-gate.yml"
+  },
+  "result": {
+    "schema": "qyz.performance.b1-final-windows-protocol.v1",
+    "composition_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+    "clients": 32,
+    "requested_seconds": 120,
+    "submarine": "Bastion F 1.06",
+    "selected_sub_verified": true,
+    "active_sub_verified": true,
+    "server_capacity": {
+      "original_max_players": 8,
+      "effective_max_players": 32
+    },
+    "spawned_crawlers": 30,
+    "state": {
+      "server_started": true,
+      "selected_sub_verified": true,
+      "lobby_ready": true,
+      "round_started": true,
+      "active_sub_verified": true,
+      "ingame_ready": true
+    },
+    "probe_error": null,
+    "last_fake_state": {
+      "t": 210,
+      "connected": 32,
+      "lobby": 0,
+      "ingame": 32,
+      "recv_kb": 56527,
+      "sent_kb": 5632,
+      "msgs_in": 132894,
+      "events": 314848,
+      "disconnects": 0,
+      "last_error": "none"
+    },
+    "hard_errors": [],
+    "resource_summary": {
+      "samples": 120,
+      "rss_mean": 2148054596.266667,
+      "rss_peak": 2305040384,
+      "threads_min": 24,
+      "threads_max": 29,
+      "threads_last": 27
+    },
+    "pass": true
+  }
+}
