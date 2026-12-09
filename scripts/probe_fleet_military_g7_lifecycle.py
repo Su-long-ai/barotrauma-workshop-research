@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import json,os,pathlib,re,subprocess,sys,threading,time
+import json,pathlib,re,sys,threading,time
 import psutil
 from winpty import PtyProcess
 
@@ -36,8 +36,7 @@ def metrics():
         return {"rss":m.rss,"vms":m.vms,"cpu_time":sum(proc.cpu_times()[:2]),"threads":proc.num_threads(),"handles":proc.num_handles()}
     except Exception as e:return {"error":repr(e)}
 
-startup_timeout=float(os.environ.get("QYZ_SERVER_START_TIMEOUT","50"))
-server_started=wait_for(r"Server started",startup_timeout)
+server_started=wait_for(r"Server started",180)
 records=[]
 if server_started:
     send('sub "'+sub_name.replace('"','\\\"')+'"',1.2)
@@ -72,40 +71,18 @@ round_count=sum(1 for x in lines if re.search(r"Round started\.",x,re.I))
 path_assert=[x for x in lines if "[QYZ FLEET ASSERT]" in x]
 path_assert_count=sum(1 for x in path_assert if "matched=True" in x or "matched=true" in x)
 selected=[x for x in lines if "Selected sub:" in x]
-selected_exact=any(re.search(r"Selected sub:\\s*"+re.escape(sub_name)+r"\\s*$",x,re.I) for x in selected)
+selected_exact=any(re.search(r"Selected sub:\s*"+re.escape(sub_name)+r"\s*$",x,re.I) for x in selected)
 m=re.match(r"^[\\x00-\\x7f]+",sub_name)
 prefix=(m.group(0).rstrip() if m else "")
 selected_console_prefix_match=bool(prefix and any(("Selected sub: "+prefix).lower() in x.lower() for x in selected))
-save_identity={"checked":False,"match":False,"expected_submarine":sub_name}
-localappdata=os.environ.get("LOCALAPPDATA")
-if localappdata:
-    try:
-        save_dir=pathlib.Path(localappdata)/"Daedalic Entertainment GmbH"/"Barotrauma"/"Multiplayer"
-        saves=sorted(save_dir.glob(save_name+"*.save"),key=lambda p:p.stat().st_mtime,reverse=True)
-        if saves:
-            inspect_out=out.with_name(out.stem+"_SAVE_INSPECT.json")
-            inspector=pathlib.Path(__file__).with_name("inspect_barotrauma_save.py")
-            cp=subprocess.run([sys.executable,str(inspector),str(saves[0]),"--out",str(inspect_out)],
-                              stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace")
-            inspected=json.loads(inspect_out.read_text(encoding="utf-8")) if cp.returncode==0 and inspect_out.exists() else {}
-            actual=inspected.get("submarine","")
-            save_identity={"checked":True,"match":actual==sub_name,"expected_submarine":sub_name,
-                           "actual_submarine":actual,"save":str(saves[0]),"inspect_rc":cp.returncode}
-        else:
-            save_identity["reason"]="save_not_found"
-    except Exception as e:
-        save_identity["reason"]=repr(e)
-else:
-    save_identity["reason"]="LOCALAPPDATA_unset"
-save_identity_match=bool(save_identity.get("match"))
-identity_confirmed=(path_assert_count>=cycles if assert_token else (selected_exact or selected_console_prefix_match or save_identity_match))
+identity_confirmed=(path_assert_count>=cycles if assert_token else (selected_exact or selected_console_prefix_match))
 rss=[r.get("metrics_after_start",{}).get("rss") for r in records if isinstance(r.get("metrics_after_start",{}).get("rss"),int)]
 report={
  "server_started":server_started,"requested_cycles":cycles,"records":records,
  "observed_round_started_lines":round_count,"hard_errors":hard[-300:],
  "submarine":sub_name,"path_assert_token":assert_token,"save_name":save_name,"path_assert_count":path_assert_count,"path_assert_lines":path_assert[-50:],
  "selected_lines":selected[-30:],"selected_exact":selected_exact,
- "selected_console_prefix_match":selected_console_prefix_match,"save_identity":save_identity,"identity_confirmed":identity_confirmed,
+ "selected_console_prefix_match":selected_console_prefix_match,"identity_confirmed":identity_confirmed,
  "rss_start_bytes":rss[0] if rss else None,"rss_end_bytes":rss[-1] if rss else None,
  "rss_growth_bytes":(rss[-1]-rss[0]) if len(rss)>=2 else None
 }
