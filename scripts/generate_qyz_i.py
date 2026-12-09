@@ -471,6 +471,28 @@ class Builder:
 
         for idx, (zone, control_room, turret_x, turret_y, flipped, control_dx) in enumerate(weapon_specs):
             loader = item("coilgun_loader", control_room, control_dx, -40)
+            loader_x, loader_y = self.room_center(control_room, control_dx, -40)
+            ammo = self.add_item(
+                p["coilgun_ammo_box"]["identifier"],
+                loader_x,
+                loader_y,
+                attrs={
+                    "Scale": "0.5",
+                    "OnInsertedEffectsApplied": "True",
+                },
+            )
+            ET.SubElement(self.items[loader], "ItemContainer", {
+                "ContainableRestrictions": "",
+                "AutoFill": "True",
+                "PickingTime": "0",
+                "CanBePicked": "False",
+                "LockGuiFramePosition": "False",
+                "GuiFrameOffset": "0,0",
+                "AllowInGameEditing": "True",
+                "Msg": "ItemMsgInteractSelect",
+                "contained": str(ammo),
+                "ExtraStackSize": "0",
+            })
             periscope = item("periscope", control_room, control_dx, 48)
             turret_attrs = {
                 "linked": str(loader),
