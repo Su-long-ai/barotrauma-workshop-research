@@ -123,6 +123,8 @@ jobs:
           raw=base.read_bytes().replace(b"\r\n",b"\n")
           base_hash=hashlib.sha256(raw).hexdigest()
           binding=json.loads(pathlib.Path("projects/product_candidate/B1_FINAL_V1_BINDING.json").read_text(encoding="utf-8"))
+          target_doc=json.loads(pathlib.Path("docs/governance/PRODUCT_TARGET.json").read_text(encoding="utf-8"))
+          game_version=target_doc["game_version"]
           if base_hash!=binding["composition_sha256"]: raise SystemExit("B1 hash drift")
           target=os.environ.get("SP1_TARGET","HAIYEQU").upper()
           root=ET.fromstring(raw)
@@ -174,7 +176,8 @@ jobs:
               f.write("SP1_CANDIDATE="+candidate+"\n")
               f.write("SP1_TARGET="+target+"\n")
               f.write("SP1_EXPECTED_PACKAGES="+str(regular_count)+"\n")
-          print(json.dumps({"target":target,"profile":str(profile),"composition_sha256":h,"regular_packages":regular_count,"workshop_download_roots":len(download_ids),"candidate":candidate},ensure_ascii=True))
+              f.write("SP1_GAME_VERSION="+game_version+"\n")
+          print(json.dumps({"target":target,"profile":str(profile),"composition_sha256":h,"game_version":game_version,"regular_packages":regular_count,"workshop_download_roots":len(download_ids),"candidate":candidate},ensure_ascii=True))
           '@ | python -
 
       - name: Install Dedicated Server and exact Workshop dependency closure
@@ -327,7 +330,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\sp1" | Out-Null
-          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-final --out "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SP1_COMPOSITION_HASH" --reference "Bastion F 1.06" --candidate "$env:SP1_CANDIDATE" --warmup 15 --seconds 120 --interval 2.0
+          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-final --out "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SP1_COMPOSITION_HASH" --reference "Bastion F 1.06" --candidate "$env:SP1_CANDIDATE" --game-version "$env:SP1_GAME_VERSION" --warmup 15 --seconds 120 --interval 2.0
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 
       - name: Validate SP1 receipt independently
@@ -335,7 +338,7 @@ jobs:
         shell: pwsh
         run: |
           if(-not(Test-Path "$env:RUNNER_TEMP\sp1\RESULT.json")){throw "SP1 receipt missing"}
-          python scripts/validate_heavy_vessel_perf_receipt.py "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SP1_COMPOSITION_HASH" --candidate "$env:SP1_CANDIDATE"
+          python scripts/validate_heavy_vessel_perf_receipt.py "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SP1_COMPOSITION_HASH" --candidate "$env:SP1_CANDIDATE" --game-version "$env:SP1_GAME_VERSION"
 
       - name: Verify DTV-N direct runtime-CN audit
         if: always() && (inputs.sp1_target == 'CURRENT_FINAL' || inputs.sp1_target == 'DTVN_DIRECT' || inputs.sp1_target == 'DTVN_FLEET_DIRECT')
@@ -384,6 +387,7 @@ jobs:
           hard=list((sp1.get("reference") or {}).get("hard_errors") or [])+list((sp1.get("candidate") or {}).get("hard_errors") or [])
           binding={
               "schema":"qyz.product-runtime-binding.v1",
+              "game_version":sp1.get("game_version"),
               "composition_path":"projects/product_candidate/B1_FINAL_V1.xml",
               "composition_repo_sha256":h,
               "runtime_profile_sha256":h,
@@ -393,12 +397,15 @@ jobs:
           }
           result={
               "schema":"qyz.product-b1-final-runtime.v1",
+              "game_version":sp1.get("game_version"),
               "profile":"projects/product_candidate/B1_FINAL_V1.xml",
               "composition_repo_sha256":h,
               "identity":ident,
               "binding":binding,
               "runtime":{
                   "source":"SP1_RESULT.json",
+                  "reference_observed_game_version":(sp1.get("reference") or {}).get("observed_game_version"),
+                  "candidate_observed_game_version":(sp1.get("candidate") or {}).get("observed_game_version"),
                   "reference_server_started":bool((sp1.get("reference") or {}).get("server_started")),
                   "reference_round_started":bool((sp1.get("reference") or {}).get("round_started")),
                   "candidate_server_started":bool((sp1.get("candidate") or {}).get("server_started")),
@@ -407,6 +414,9 @@ jobs:
               },
               "pass":(
                   not hard
+                  and sp1.get("game_version")==os.environ.get("SP1_GAME_VERSION")
+                  and (sp1.get("reference") or {}).get("observed_game_version")==os.environ.get("SP1_GAME_VERSION")
+                  and (sp1.get("candidate") or {}).get("observed_game_version")==os.environ.get("SP1_GAME_VERSION")
                   and bool((sp1.get("reference") or {}).get("server_started"))
                   and bool((sp1.get("reference") or {}).get("round_started"))
                   and bool((sp1.get("reference") or {}).get("identity_confirmed"))
@@ -425,6 +435,7 @@ jobs:
               "workflow_sha":os.environ.get("GITHUB_SHA"),
               "workflow_conclusion":"success",
               "runtime_gate_conclusion":"success" if result["pass"] else "failure",
+              "game_version":sp1.get("game_version"),
               "sp1_pass":bool(sp1.get("pass")),
               "enabled_packages_excluding_vanilla":len(packages),
               "workshop_packages":wc,

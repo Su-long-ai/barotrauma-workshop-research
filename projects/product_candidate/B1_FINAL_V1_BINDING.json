@@ -1,7 +1,7 @@
 {
   "schema": "qyz.product-final-binding.v1",
   "candidate": "B1_FINAL",
-  "stage": "RUNTIME_PASS",
+  "stage": "COMPOSED",
   "composition": "projects/product_candidate/B1_FINAL_V1.xml",
   "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
   "enabled_nodes_including_vanilla": 40,
@@ -26,15 +26,18 @@
     "preserves_b0_membership": true,
     "preserves_b0_relative_order": true,
     "union_of_selected_batch_members": true,
-    "runtime_credit": "PASS_EXACT__RUN_48361955419__R17",
-    "client_credit": "NONE_YET_FOR_EXACT_FINAL_HASH",
-    "g8_credit": "NONE_YET_FOR_EXACT_FINAL_HASH"
+    "runtime_credit": "NONE_YET_FOR_REVISION_18_GAME_VERSION",
+    "client_credit": "NONE_YET_FOR_REVISION_18_GAME_VERSION",
+    "g8_credit": "NONE_YET_FOR_REVISION_18_GAME_VERSION"
   },
   "previous_revision": {
-    "product_revision": 15,
-    "composition_sha256": "4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe",
-    "workshop_nodes": 30,
-    "local_support_nodes": 17
+    "product_revision": 17,
+    "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+    "workshop_nodes": 26,
+    "local_support_nodes": 13,
+    "game_version": "1.15.34.1",
+    "stage": "RUNTIME_PASS"
   },
-  "revalidation_reason": "Revision 16 removed four default Workshop roots and four support layers; all exact-final hash-bound runtime/client/G8 credits must be rebound."
+  "revalidation_reason": "Revision 18 keeps the exact package composition unchanged but retargets from 1.15.34.1 to current Steam runtime 1.15.38.1; version-bound evidence must be rebound.",
+  "game_version": "1.15.38.1"
 }

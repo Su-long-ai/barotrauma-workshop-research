@@ -16,13 +16,15 @@ MAX_RTT_MS=500.0
 MAX_OVER_250=1
 PASS_STATES={True}
 
-def validate_document(doc, expected_composition=None, expected_candidate=None):
+def validate_document(doc, expected_composition=None, expected_candidate=None, expected_game_version=None):
     errors=[]
     def chk(v,code):
         if not v: errors.append(code)
     chk(doc.get("schema")==SCHEMA,"SCHEMA")
     if expected_composition is not None:
         chk(doc.get("composition_sha256")==expected_composition,"COMPOSITION_HASH")
+    if expected_game_version is not None:
+        chk(doc.get("game_version")==expected_game_version,"GAME_VERSION")
     ref=doc.get("reference")
     cand=doc.get("candidate")
     if not isinstance(ref,dict):
@@ -37,6 +39,8 @@ def validate_document(doc, expected_composition=None, expected_candidate=None):
         chk(case.get("server_started") is True,f"{label}_SERVER_START")
         chk(case.get("round_started") is True,f"{label}_ROUND_START")
         chk(case.get("identity_confirmed") is True,f"{label}_IDENTITY")
+        if expected_game_version is not None:
+            chk(case.get("observed_game_version")==expected_game_version,f"{label}_OBSERVED_GAME_VERSION")
         chk(float(case.get("warmup_seconds") or 0)>=15.0,f"{label}_WARMUP")
         chk(float(case.get("measured_seconds") or 0)>=MIN_DURATION_S,f"{label}_DURATION")
         chk(float(case.get("probe_interval_seconds") or 99)<=MAX_INTERVAL_S,f"{label}_INTERVAL")
@@ -85,12 +89,13 @@ def main(argv=None):
     ap.add_argument("receipt",type=Path)
     ap.add_argument("--composition")
     ap.add_argument("--candidate")
+    ap.add_argument("--game-version")
     a=ap.parse_args(argv)
     try: doc=json.loads(a.receipt.read_text(encoding="utf-8-sig"))
     except Exception as e:
         print(json.dumps({"status":"FAIL","errors":[f"MALFORMED:{e}"]}))
         return 2
-    out=validate_document(doc,a.composition,a.candidate)
+    out=validate_document(doc,a.composition,a.candidate,a.game_version)
     print(json.dumps(out,ensure_ascii=True,indent=2))
     return 0 if not out["errors"] else 2
 if __name__=="__main__": sys.exit(main())

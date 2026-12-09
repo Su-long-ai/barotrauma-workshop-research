@@ -3,7 +3,7 @@
   "updated_at": "2026-12-10",
   "project": {
     "name": "QYZ Barotrauma Chinese-first Collection",
-    "game_version": "1.15.34.1",
+    "game_version": "1.15.38.1",
     "language_priority": "Simplified Chinese",
     "product_direction": "Chinese-first; latest supported game version; comprehensive but curated; unrestricted discovery with replacement-first low-churn shipping."
   },
@@ -93,7 +93,8 @@
         },
         "workshop_required_items": "BLOCKED_HTTP_429_RATE_LIMIT"
       }
-    }
+    },
+    "game_version": "1.15.34.1"
   },
   "steam_collection": {
     "id": "3852311895",
@@ -320,10 +321,10 @@
   },
   "route_summary_scope": "Published B0 Steam collection only. Historical route research remains under route_entries, not a statement of release membership.",
   "b1_current_candidate": {
-    "product_revision": 17,
+    "product_revision": 18,
     "selection_policy_revision": 2,
-    "stage": "RUNTIME_PASS",
-    "game_version": "1.15.34.1",
+    "stage": "COMPOSED",
+    "game_version": "1.15.38.1",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
     "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
     "nodes_including_vanilla": 40,
@@ -341,10 +342,10 @@
       "support:QYZ Crew Health Display CN Compat 3.1.0",
       "support:QYZ Medical Icons CN Delta 2.1.1"
     ],
-    "exact_evidence_state": "PASS_EXACT_RUNTIME_FROM_RUN_48361955419",
+    "exact_evidence_state": "RESET_FOR_CURRENT_STEAM_1_15_38_1",
     "remaining_release_gates": [
-      "revision-17 exact SP1",
-      "DTV-N exact G6 A->B->reload->B->C",
+      "exact revision-18 runtime/SP1 with observed 1.15.38.1 save-version proof",
+      "promote DTV-N exact G6 run 48370465270 under 1.15.38.1",
       "targeted G8 for current LuaCs, current BetterHealthUI and DTV-N",
       "owner binding for QYZ DTV-N CN Runtime 1.0 (12 prior supports reusable)",
       "39-member collection owner readback",
@@ -354,10 +355,13 @@
     "b0_rollback_unchanged": true,
     "subscription_only_members": [],
     "delivery_note": "Revision-16 exact SteamCMD closure is 26/26 public roots with no extra required Workshop dependencies; the two B0-only subscription members remain rollback history and are not part of B1 delivery.",
-    "runtime_evidence": [
-      "projects/product_candidate/runtime/b1_final_r17_exact_v1/RESULT.json",
-      "projects/product_candidate/runtime/b1_final_r17_exact_v1/BINDING.json",
-      "projects/product_candidate/runtime/b1_final_r17_exact_v1/ACTIONS_RECEIPT.json"
-    ]
+    "runtime_evidence": [],
+    "latest_version_migration": {
+      "target": "1.15.38.1",
+      "observed_g6_run_id": "48370465270",
+      "g6_functional_transition_pass": true,
+      "previous_validator_expected": "1.15.34.1",
+      "steam_mutated": false
+    }
   }
 }

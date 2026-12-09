@@ -137,15 +137,16 @@ def read_zip_profiles(repo, branch, release):
 
 
 def verify_exact_profiles(repo, branch, project, release):
+    release_version = release["game_version"]
     summary = json.loads(repo.blob(branch, release["summary_path"]))
-    require(summary["game_version"] == project["game_version"], "release summary/game version disagree")
+    require(summary["game_version"] == release_version, "release summary/game version disagree")
     reports = release["exact_profiles"]
     require({"MAIN", "FLEET_8"} <= reports.keys(), "missing exact MAIN/FLEET_8 report")
     fingerprints = set()
     zipped = read_zip_profiles(repo, branch, release)
     for role, profile in reports.items():
         report = json.loads(repo.blob(branch, profile["report_path"]))
-        require(report["game_version"] == project["game_version"] and
+        require(report["game_version"] == release_version and
                 report["source_profile"] == profile["profile_path"], f"{role} report targets another version/profile")
         name = "profiles/" + posixpath.basename(profile["profile_path"])
         raw = zipped[name]
@@ -200,6 +201,11 @@ def validate(root=ROOT):
     require(re.fullmatch(r"\d{4}-\d{2}-\d{2}", status["updated_at"]), "updated_at must be YYYY-MM-DD")
     date.fromisoformat(status["updated_at"])
     a, release, steam, gates = (status[key] for key in ("authority", "release", "steam_collection", "gates"))
+    product_target = json.loads((root / "docs/governance/PRODUCT_TARGET.json").read_text(encoding="utf-8"))
+    require(status["project"]["game_version"] == product_target["game_version"],
+            "current project/game version disagrees with PRODUCT_TARGET")
+    require(re.fullmatch(r"\d+\.\d+\.\d+\.\d+", str(release.get("game_version") or "")),
+            "historical release must bind its own game_version")
     branches = [a[f"{r}_branch"] for r in ("default", "integration", "release")]
     require(len(set(branches)) == 3 and branches[-1] == release["branch"], "authority branch roles disagree")
     for branch in branches:
