@@ -76,6 +76,77 @@ jobs:
           echo "SERVER=$SV" >> "$GITHUB_ENV"
           echo "LIB=$LIB" >> "$GITHUB_ENV"
 
+      - name: Select deterministic production BT scripted-event witnesses
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960/2518816103"
+          def lname(tag): return str(tag).split("}")[-1].lower()
+          def attrs_ci(e): return {str(k).lower():str(v) for k,v in e.attrib.items()}
+
+          defined=set()
+          parsed=[]
+          for path in root.rglob("*.xml"):
+              try:
+                  tree=ET.parse(path);r=tree.getroot()
+              except Exception:
+                  continue
+              parsed.append((path,r))
+              for e in r.iter():
+                  if lname(e.tag)=="character":
+                      a=attrs_ci(e)
+                      sp=a.get("speciesname","").strip().lower()
+                      if sp: defined.add(sp)
+
+          rows=[]
+          for path,r in parsed:
+              rel=path.relative_to(root).as_posix()
+              if "test" in rel.lower(): continue
+              for ev in r.iter():
+                  if lname(ev.tag)!="scriptedevent": continue
+                  ea=attrs_ci(ev);eid=ea.get("identifier","").strip()
+                  if not eid: continue
+                  for act in ev.iter():
+                      if lname(act.tag)!="spawnaction": continue
+                      aa=attrs_ci(act)
+                      species=aa.get("speciesname","").strip().lower()
+                      if not species: continue
+                      loc=aa.get("spawnlocation","Any").strip()
+                      spawn_tag=aa.get("spawnpointtag","").strip()
+                      min_players=aa.get("minplayercount","0").strip()
+                      try: min_players_i=int(min_players or 0)
+                      except ValueError: min_players_i=99
+                      if min_players_i>1: continue
+                      if spawn_tag: continue
+                      custom=species in defined
+                      rank=(
+                          0 if custom else 1,
+                          {"nearmainsub":0,"mainpath":1,"any":2,"":2}.get(loc.lower(),4),
+                          len(list(ev.iter())),
+                          rel.lower(),eid.lower(),species
+                      )
+                      rows.append({
+                          "event_id":eid,"species":species,"source_file":rel,
+                          "spawn_location":loc or "Any","bt_defined_species":custom,
+                          "_rank":rank
+                      })
+
+          rows.sort(key=lambda x:tuple(x["_rank"]))
+          out=[];seen=set()
+          for row in rows:
+              key=(row["event_id"].lower(),row["species"])
+              if key in seen: continue
+              seen.add(key);row.pop("_rank",None);out.append(row)
+              if len(out)>=20: break
+          if not out:
+              raise SystemExit("no production ScriptedEvent + SpawnAction candidates found in exact BT package")
+          dst=pathlib.Path(os.environ["RUNNER_TEMP"])/"bt-g4-candidates.json"
+          dst.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"defined_species":len(defined),"candidate_count":len(out),"candidates":out},ensure_ascii=False,indent=2))
+          PY
+
       - name: Build canonical production protocol client
         shell: bash
         run: |
@@ -189,6 +260,22 @@ jobs:
           end,nil,false)
           Game.AddCommand("qyz_bt_state","observation-only BT/EventManager state",function(args) state(tostring(args and args[1] or "manual")) end,nil,false)
           Game.AddCommand("qyz_bt_scan","observation-only BT target scan",function(args) scan(tostring(args and args[1] or "manual")) end,nil,false)
+          Game.AddCommand("qyz_bt_scan_species","observation-only exact species scan",function(args)
+            local label=tostring(args and args[1] or "manual")
+            local wanted=string.lower(tostring(args and args[2] or ""))
+            local n=0
+            for c in Character.CharacterList do
+              if c~=nil then
+                local sp=string.lower(tostring(c.SpeciesName or ""))
+                if sp==wanted then
+                  n=n+1
+                  print("[QYZ BT] target="..sp..":"..tostring(c.ID or c).." species="..sp..
+                    " dead="..tostring(c.IsDead).." label="..label)
+                end
+              end
+            end
+            print("[QYZ BT] exactscan label="..label.." species="..wanted.." count="..tostring(n))
+          end,nil,false)
           Hook.Add("roundStart","qyz.bt.g4.reset",function()
             seen={};Timer.Wait(function() state("round_t2");scan("round_t2") end,2000)
           end)
@@ -215,10 +302,17 @@ jobs:
             encoding="utf-8")
           PY
 
-      - name: Run natural Cold20 main-path witness
+      - name: Run deterministic production ScriptedEvent G4 witness
         shell: bash
         run: |
-          python scripts/probe_barotraumatic_g4_liveclient.py             --server "$SERVER"             --fake-client "$FAKE"             --g6-script canonical-g6/scripts/probe_station_transition_g6.py             --out projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient             --save-name qyz-bt-g4             --seed QYZ-BT-G4-01
+          python scripts/probe_barotraumatic_g4_liveclient.py \
+            --server "$SERVER" \
+            --fake-client "$FAKE" \
+            --g6-script canonical-g6/scripts/probe_station_transition_g6.py \
+            --out projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient \
+            --save-name qyz-bt-g4 \
+            --seed QYZ-BT-G4-01 \
+            --scoped-events-json "$RUNNER_TEMP/bt-g4-candidates.json"
 
       - name: Commit G4 receipt
         if: always()
