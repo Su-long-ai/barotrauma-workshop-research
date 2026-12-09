@@ -154,8 +154,8 @@ jobs:
           git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > /c/patch_ep_api.py
           git show origin/compat/ep-shipcommand-commander-2026-12-09:scripts/patch_hostile_ai_stack_11534.py > /c/patch_ep_stack.py
           rm -rf /c/ep-patched
-          python /c/patch_ep_api.py C:/workshop/3790825866 C:/ep-patched --report "$ev/EP_API_PATCH.json"
-          python /c/patch_ep_stack.py C:/ep-patched --report "$ev/EP_STACK_PATCH.json"
+          python -X utf8 /c/patch_ep_api.py C:/workshop/3790825866 C:/ep-patched --report "$ev/EP_API_PATCH.json"
+          python -X utf8 /c/patch_ep_stack.py C:/ep-patched --report "$ev/EP_STACK_PATCH.json"
           rm -rf /c/workshop/3790825866
           cp -a /c/ep-patched /c/workshop/3790825866
 
