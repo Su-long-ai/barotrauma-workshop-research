@@ -20,30 +20,72 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Inspect pinned official Home & Harbor submarines
+      - name: Verify official Home & Harbor public contract
         run: |
-          python scripts/inspect_official_sub_schema.py \
-            --source "knuckleduster=https://raw.githubusercontent.com/FakeFishGames/Barotrauma/7a1781da463d2cb955f56aa212e5ae047459745f/DLC/Home%20%26%20Harbor/SharedSource/Content/Submarines/DAVKnuckleduster.sub" \
-            --source "escalation=https://raw.githubusercontent.com/FakeFishGames/Barotrauma/7a1781da463d2cb955f56aa212e5ae047459745f/DLC/Home%20%26%20Harbor/SharedSource/Content/Submarines/DAVDisproportionateEscalation.sub" \
-            --source "logistical_supremacy=https://raw.githubusercontent.com/FakeFishGames/Barotrauma/7a1781da463d2cb955f56aa212e5ae047459745f/DLC/Home%20%26%20Harbor/SharedSource/Content/Submarines/DTVLogisticalSupremacy.sub" \
-            --source "moral_compass=https://raw.githubusercontent.com/FakeFishGames/Barotrauma/7a1781da463d2cb955f56aa212e5ae047459745f/DLC/Home%20%26%20Harbor/SharedSource/Content/Submarines/DSVMoralCompass.sub" \
-            --output artifacts/qyz-official-sub-schema/report.json
+          mkdir -p artifacts/qyz-official-sub-schema
+          python - <<'PY'
+          import json, urllib.request
+          base="https://raw.githubusercontent.com/FakeFishGames/Barotrauma/master/DLC/Home%20%26%20Harbor/SharedSource/"
+          filelist=urllib.request.urlopen(base+"filelist.xml").read().decode("utf-8")
+          changelog=urllib.request.urlopen(base+"changelog.txt").read().decode("utf-8")
+          subs=[
+            "DAVKnuckleduster.sub",
+            "DAVDisproportionateEscalation.sub",
+            "DTVLogisticalSupremacy.sub",
+            "DSVMoralCompass.sub",
+          ]
+          for name in subs:
+              assert name in filelist, name
+          required_item_files=[
+            "SingularityReactor.xml",
+            "SwarmTorpedoTurret.xml",
+            "ThalesCannon.xml",
+            "CuttingLaserTurret.xml",
+            "LargeTorpedoLauncher.xml",
+          ]
+          for name in required_item_files:
+              assert name in filelist, name
+          assert "Rotatable plasma thrusters" in changelog
+          payload={
+            "schema":"qyz.home-and-harbor-public-contract.v1",
+            "official_submarine_references":subs,
+            "official_item_file_references":required_item_files,
+            "asset_boundary":"The public source tree references the official .sub files but does not publish their binary assets; exact ship serialization must come from a licensed local installation.",
+          }
+          open("artifacts/qyz-official-sub-schema/public-contract.json","w",encoding="utf-8").write(
+            json.dumps(payload,ensure_ascii=False,indent=2)
+          )
+          PY
 
-      - name: Sanity check report
+      - name: Unit-test .sub schema inspector with synthetic gzip XML
+        run: |
+          python - <<'PY'
+          import gzip, pathlib
+          p=pathlib.Path("artifacts/qyz-official-sub-schema/synthetic.sub")
+          xml=b'''<Submarine name="QYZ synthetic" gameversion="1.15.34.1" recommendedcrewsizemin="2" recommendedcrewsizemax="5" requiredcontentpackages="Vanilla"><Hull ID="1" rect="0,0,100,100"/><Item ID="2" identifier="junctionbox" rect="10,10,10,10"/><WayPoint ID="3" spawn="Human" pos="20,20"/></Submarine>'''
+          p.write_bytes(gzip.compress(xml))
+          PY
+          python scripts/inspect_official_sub_schema.py             --source "synthetic=artifacts/qyz-official-sub-schema/synthetic.sub"             --output artifacts/qyz-official-sub-schema/inspector-selftest.json
+
+      - name: Sanity check inspector report
         run: |
           python - <<'PY'
           import json
-          p=json.load(open("artifacts/qyz-official-sub-schema/report.json",encoding="utf-8"))
-          assert len(p["reports"]) == 4
-          for r in p["reports"]:
-              assert r["root_tag"] == "Submarine"
-              assert "previewimage" not in {k.lower() for k in r["root_attributes_without_preview"]}
-              print(r["source"], r["compressed_bytes"], r["element_counts"].get("Item",0))
+          p=json.load(open("artifacts/qyz-official-sub-schema/inspector-selftest.json",encoding="utf-8"))
+          assert len(p["reports"]) == 1
+          r=p["reports"][0]
+          assert r["root_tag"] == "Submarine"
+          assert r["element_counts"]["Item"] == 1
+          assert r["element_counts"]["Hull"] == 1
+          assert r["element_counts"]["WayPoint"] == 1
+          print("inspector selftest PASS")
           PY
 
       - uses: actions/upload-artifact@v4
         with:
           name: qyz-official-sub-schema
-          path: artifacts/qyz-official-sub-schema/report.json
+          path: |
+            artifacts/qyz-official-sub-schema/public-contract.json
+            artifacts/qyz-official-sub-schema/inspector-selftest.json
           if-no-files-found: error
           retention-days: 7
