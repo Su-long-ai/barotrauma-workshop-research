@@ -107,7 +107,7 @@ def main():
             mark=sv.mark()
             sv.send(f"qyz_bt_progress {pct}",1)
             sv.send(f"qyz_bt_state p{pct}",.5)
-            if not sv.wait_for_new(rf"\\[QYZ BT\\] state label=p{pct}.*distance=",30,mark):
+            if not sv.wait_for_new(rf"\[QYZ BT\] state label=p{pct}.*distance=",30,mark):
                 progress_receipts.append({"requested_percent":pct,"engine_distance":None,"receipt_timeout":True})
                 continue
             dist=last_distance(g6.clean(sv.text()))
