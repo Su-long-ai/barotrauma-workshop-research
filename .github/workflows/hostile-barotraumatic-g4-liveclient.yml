@@ -76,77 +76,6 @@ jobs:
           echo "SERVER=$SV" >> "$GITHUB_ENV"
           echo "LIB=$LIB" >> "$GITHUB_ENV"
 
-      - name: Select deterministic production BT scripted-event witnesses
-        shell: bash
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import json,os,pathlib,xml.etree.ElementTree as ET
-          root=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960/2518816103"
-          def lname(tag): return str(tag).split("}")[-1].lower()
-          def attrs_ci(e): return {str(k).lower():str(v) for k,v in e.attrib.items()}
-
-          defined=set()
-          parsed=[]
-          for path in root.rglob("*.xml"):
-              try:
-                  tree=ET.parse(path);r=tree.getroot()
-              except Exception:
-                  continue
-              parsed.append((path,r))
-              for e in r.iter():
-                  if lname(e.tag)=="character":
-                      a=attrs_ci(e)
-                      sp=a.get("speciesname","").strip().lower()
-                      if sp: defined.add(sp)
-
-          rows=[]
-          for path,r in parsed:
-              rel=path.relative_to(root).as_posix()
-              if "test" in rel.lower(): continue
-              for ev in r.iter():
-                  if lname(ev.tag)!="scriptedevent": continue
-                  ea=attrs_ci(ev);eid=ea.get("identifier","").strip()
-                  if not eid: continue
-                  for act in ev.iter():
-                      if lname(act.tag)!="spawnaction": continue
-                      aa=attrs_ci(act)
-                      species=aa.get("speciesname","").strip().lower()
-                      if not species: continue
-                      loc=aa.get("spawnlocation","Any").strip()
-                      spawn_tag=aa.get("spawnpointtag","").strip()
-                      min_players=aa.get("minplayercount","0").strip()
-                      try: min_players_i=int(min_players or 0)
-                      except ValueError: min_players_i=99
-                      if min_players_i>1: continue
-                      if spawn_tag: continue
-                      custom=species in defined
-                      rank=(
-                          0 if custom else 1,
-                          {"nearmainsub":0,"mainpath":1,"any":2,"":2}.get(loc.lower(),4),
-                          len(list(ev.iter())),
-                          rel.lower(),eid.lower(),species
-                      )
-                      rows.append({
-                          "event_id":eid,"species":species,"source_file":rel,
-                          "spawn_location":loc or "Any","bt_defined_species":custom,
-                          "_rank":rank
-                      })
-
-          rows.sort(key=lambda x:tuple(x["_rank"]))
-          out=[];seen=set()
-          for row in rows:
-              key=(row["event_id"].lower(),row["species"])
-              if key in seen: continue
-              seen.add(key);row.pop("_rank",None);out.append(row)
-              if len(out)>=20: break
-          if not out:
-              raise SystemExit("no production ScriptedEvent + SpawnAction candidates found in exact BT package")
-          dst=pathlib.Path(os.environ["RUNNER_TEMP"])/"bt-g4-candidates.json"
-          dst.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          print(json.dumps({"defined_species":len(defined),"candidate_count":len(out),"candidates":out},ensure_ascii=False,indent=2))
-          PY
-
       - name: Build canonical production protocol client
         shell: bash
         run: |
@@ -185,6 +114,9 @@ jobs:
             return nil
           end
           local emd=ensure("Barotrauma.EventManager")
+          local eventSetDesc=ensure("Barotrauma.EventSet")
+          local eventPrefabDesc=ensure("Barotrauma.EventPrefab")
+          local monsterEventDesc=ensure("Barotrauma.MonsterEvent")
           if emd~=nil then
             for _,f in ipairs({"roundDuration","distanceTraveled","eventCoolDown","eventThreshold"}) do
               pcall(function() LuaUserData.MakeFieldAccessible(emd,f) end)
@@ -259,6 +191,47 @@ jobs:
               " dx="..tostring(bestdx).." distance_before="..tostring(before).." distance_after="..tostring(after))
           end,nil,false)
           Game.AddCommand("qyz_bt_state","observation-only BT/EventManager state",function(args) state(tostring(args and args[1] or "manual")) end,nil,false)
+          Game.AddCommand("qyz_bt_trigger_monster","activate a loaded BT MonsterEvent prefab by species; never direct-spawns a character",function(args)
+            local wanted=string.lower(tostring(args and args[1] or ""))
+            if wanted=="" then print("[QYZ BT] trigger failed=missing-species");return end
+            local em=Game.GameSession and Game.GameSession.EventManager or nil
+            if em==nil then print("[QYZ BT] trigger species="..wanted.." failed=no-event-manager");return end
+            local matched=nil
+            local matchedPrefab=nil
+            local packageName=""
+            local ok,prefabs=pcall(function() return EventSet.GetAllEventPrefabs() end)
+            if not ok or prefabs==nil then
+              print("[QYZ BT] trigger species="..wanted.." failed=no-prefabs")
+              return
+            end
+            for prefab in prefabs do
+              local ev=nil
+              local createOk=false
+              createOk,ev=pcall(function() return prefab.CreateInstance(em.RandomSeed) end)
+              if createOk and ev~=nil then
+                local sp=""
+                local typeName=""
+                pcall(function() sp=string.lower(tostring(ev.SpeciesName or "")) end)
+                pcall(function() typeName=tostring(ev.GetType().Name or "") end)
+                if sp==wanted and typeName=="MonsterEvent" then
+                  matched=ev;matchedPrefab=prefab
+                  pcall(function() packageName=tostring(prefab.ContentPackage and prefab.ContentPackage.Name or "") end)
+                  break
+                end
+              end
+            end
+            if matched==nil then
+              print("[QYZ BT] trigger species="..wanted.." failed=no-loaded-monster-event")
+              return
+            end
+            local activated,err=pcall(function() em.ActivateEvent(matched) end)
+            if not activated then
+              print("[QYZ BT] trigger species="..wanted.." failed=activate-error err="..tostring(err))
+              return
+            end
+            print("[QYZ BT] trigger species="..wanted.." activated=true package="..packageName..
+              " prefab="..tostring(matchedPrefab and matchedPrefab.Identifier or ""))
+          end,nil,false)
           Game.AddCommand("qyz_bt_scan","observation-only BT target scan",function(args) scan(tostring(args and args[1] or "manual")) end,nil,false)
           Game.AddCommand("qyz_bt_scan_species","observation-only exact species scan",function(args)
             local label=tostring(args and args[1] or "manual")
@@ -312,7 +285,7 @@ jobs:
             --out projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient \
             --save-name qyz-bt-g4 \
             --seed QYZ-BT-G4-01 \
-            --scoped-events-json "$RUNNER_TEMP/bt-g4-candidates.json"
+            --scoped-monster-event
 
       - name: Commit G4 receipt
         if: always()
