@@ -297,11 +297,11 @@ jobs:
           rec["active_exact_pirate1"]=active_exact
           rec["production_selection"]=bool(active_exact and rec.get("selected_seed"))
           # Current production EnemyScaling receipts are stronger than the older
-# EP_G4_SUB inventory marker: they identify the exact routed submarine,
-# role/tier and the count of fields actually modified. Do not fail a real
-# production witness merely because the legacy inventory marker is absent.
-rec["production_scaling_applied"]=bool(scale_applied)
-rec["pass"]=started and round_started and not err and not hard and not cmd_err and rec["production_selection"] and bool(scale_route) and bool(scale_applied)
+          # EP_G4_SUB inventory marker: they identify the exact routed submarine,
+          # role/tier and the count of fields actually modified. Do not fail a real
+          # production witness merely because the legacy inventory marker is absent.
+          rec["production_scaling_applied"]=bool(scale_applied)
+          rec["pass"]=started and round_started and not err and not hard and not cmd_err and rec["production_selection"] and bool(scale_route) and bool(scale_applied)
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/ep_g4_exact");d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
