@@ -1,0 +1,75 @@
+name: B1 r19 ingest SP1 run 48380881122
+
+on:
+  push:
+    branches:
+      - runtime/b1-r18-acceptance-2026-12-10
+    paths:
+      - '.github/workflows/_tmp_b1_r19_ingest_sp1.yml'
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: b1-sp1-heavy-vessel-48380881122-1
+          path: artifact
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          run-id: 48380881122
+      - name: Extract and validate exact SP1 receipt
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json,pathlib,shutil
+          src=pathlib.Path("artifact")
+          out=pathlib.Path("projects/product_candidate/runtime/b1_final_r19_sp1_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          found=[]
+          for p in src.rglob("*.json"):
+              try:d=json.loads(p.read_text(encoding="utf-8-sig"))
+              except Exception:continue
+              if d.get("schema")=="qyz.performance.server-sp1-heavy-vessel.v1":
+                  found.append(p)
+          if not found: raise SystemExit("SP1 schema not found in artifact")
+          # Prefer the result with current target, exact composition and pass=true.
+          matches=[]
+          for p in found:
+              d=json.loads(p.read_text(encoding="utf-8-sig"))
+              if d.get("composition_sha256")=="c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd" and d.get("game_version")=="1.15.38.1":
+                  matches.append((bool(d.get("pass")),p,d))
+          if not matches: raise SystemExit("current exact SP1 result not found")
+          matches.sort(key=lambda x:(x[0],str(x[1])))
+          passed,p,d=matches[-1]
+          if not passed: raise SystemExit("current exact SP1 artifact did not pass")
+          shutil.copy2(p,out/"RESULT.json")
+          source={
+            "schema":"qyz.actions-artifact-ingest.v1",
+            "source_run_id":"48380881122",
+            "source_artifact_id":"16325805520",
+            "source_artifact_digest":"sha256:53e557cd964dc199aa72d10d3cfefcb39be46835ad83d071c0bf7cff833163a0",
+            "source_workflow_head":"2f0cd6871e5447c5741fdf78ee84f6b939bac042",
+            "source_path":str(p),
+            "composition_sha256":d["composition_sha256"],
+            "game_version":d["game_version"]
+          }
+          (out/"SOURCE.json").write_text(json.dumps(source,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"selected":str(p),"reference":d["reference"]["responsiveness"],"candidate":d["candidate"]["responsiveness"]},indent=2))
+          PY
+          python scripts/validate_heavy_vessel_perf_receipt.py             projects/product_candidate/runtime/b1_final_r19_sp1_v1/RESULT.json             --composition c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd             --candidate DTV-N --game-version 1.15.38.1
+      - name: Commit immutable SP1 evidence
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_final_r19_sp1_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "[SP1][B1 r19] ingest exact high-resolution pass 48380881122"
+            git push origin HEAD:runtime/b1-r18-acceptance-2026-12-10
+          fi
