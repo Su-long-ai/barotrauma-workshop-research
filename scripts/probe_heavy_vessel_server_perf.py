@@ -40,10 +40,11 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
         wait(r"Enter a save name",10); write(save_name); time.sleep(.8)
         st=len(snap()); round_started=wait(r"Round started\.",120,st)
     if round_started: time.sleep(warmup)
+    measure_mark=len(snap())
     lat=[]; timeouts=0; samples=[]; measure_start=time.perf_counter()
     while round_started and time.perf_counter()-measure_start<duration:
         loop=time.perf_counter(); st=len(snap()); t0=time.perf_counter(); write("showseed")
-        ok=wait(r"Level seed:",2.0,st)
+        ok=wait(r"Level seed:",1.5,st)
         dt=(time.perf_counter()-t0)*1000.0
         if ok: lat.append(dt)
         else: timeouts+=1
@@ -66,7 +67,8 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
     clean=re.sub(r"\x1b\[[0-9;?]*[A-Za-z]","",text)
     lines=clean.splitlines()
     hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|Compilation failed|error CS\d{4}",x,re.I)]
-    slow=[x for x in lines if re.search(r"Running slowly \(\d+ updates/s\)!",x,re.I)]
+    measured_text=clean(snap()[measure_mark:]) if round_started else ""
+    slow=[x for x in measured_text.splitlines() if re.search(r"Running slowly \(\d+ updates/s\)!",x,re.I)]
     selected=[x for x in lines if "Selected sub:" in x]
     prefix=(re.match(r"^[\x00-\x7f]+",submarine).group(0).rstrip() if re.match(r"^[\x00-\x7f]+",submarine) else "")
     selected_match=any(submarine.lower() in x.lower() for x in selected) or bool(prefix and any(("Selected sub: "+prefix).lower() in x.lower() for x in selected))
@@ -107,7 +109,7 @@ def main():
     ap.add_argument("--candidate",required=True)
     ap.add_argument("--warmup",type=float,default=15.0)
     ap.add_argument("--seconds",type=float,default=120.0)
-    ap.add_argument("--interval",type=float,default=.5)
+    ap.add_argument("--interval",type=float,default=2.0)
     a=ap.parse_args()
     ref=run_case(a.server,a.reference,"qyz-sp1-reference",a.warmup,a.seconds,a.interval)
     cand=run_case(a.server,a.candidate,"qyz-sp1-candidate",a.warmup,a.seconds,a.interval)
