@@ -104,8 +104,12 @@ def main():
         # Test-only travel acceleration. Never calls event/spawn/monster.
         progress_receipts=[]
         for pct in (20,30,40,50,60,70,80):
-            sv.send(f"qyz_bt_progress {pct}",6)
-            sv.send(f"qyz_bt_state p{pct}",1)
+            mark=sv.mark()
+            sv.send(f"qyz_bt_progress {pct}",1)
+            sv.send(f"qyz_bt_state p{pct}",.5)
+            if not sv.wait_for_new(rf"\\[QYZ BT\\] state label=p{pct}.*distance=",30,mark):
+                progress_receipts.append({"requested_percent":pct,"engine_distance":None,"receipt_timeout":True})
+                continue
             dist=last_distance(g6.clean(sv.text()))
             progress_receipts.append({"requested_percent":pct,"engine_distance":dist})
             if dist is not None and dist>=0.20: break
