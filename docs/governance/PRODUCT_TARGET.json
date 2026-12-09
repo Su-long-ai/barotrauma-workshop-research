@@ -13,22 +13,16 @@
   "batches": [
     {
       "id": "military-core",
-      "stage": "RUNTIME_PASS",
-      "intent": "Add a coherent military/equipment progression rather than leaving B0 with no dedicated arsenal stack.",
+      "stage": "COMPOSED",
+      "intent": "Keep a compact military core centered on Enhanced Armaments, AdvancedArmor and Ammo Storage; remove redundant Tidebreaker stacking and the H&H-risk S.A.F.S route before final exact acceptance.",
       "registry_ids": [
         "workshop:2764968387",
-        "workshop:3341377109",
         "workshop:2964069479",
-        "workshop:3732248096",
-        "workshop:3516482057"
+        "workshop:3732248096"
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_MILITARY_CORE_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_military_core_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_military_core_v1/BINDING.json",
-          "projects/product_candidate/runtime/b1_fleet_military_ai_repair_v1/RESULT.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [],
@@ -38,27 +32,25 @@
           "name": "QYZ EA CN Delta 1.45"
         },
         {
-          "kind": "Local",
-          "name": "QYZ Tidebreaker CN Delta 1.0.59"
-        },
-        {
           "kind": "Workshop",
           "id": "3736991687",
           "name": "Enhanced Armaments完全汉化"
         },
         {
           "kind": "Local",
-          "name": "QYZ SAFS Hide Effect Fix 1.15.34.1"
-        },
-        {
-          "kind": "Local",
           "name": "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1"
         }
-      ]
+      ],
+      "revalidation_reset": {
+        "from_stage": "RUNTIME_PASS",
+        "to_stage": "COMPOSED",
+        "reason": "Military curation removed Tidebreaker redundancy and S.A.F.S after current Home & Harbor compatibility risk surfaced.",
+        "trigger": "Exact composition membership changed during revision-16 curation, so prior hash-bound runtime evidence is historical only and must not transfer."
+      }
     },
     {
       "id": "hostile-counterbalance",
-      "stage": "RUNTIME_PASS",
+      "stage": "COMPOSED",
       "intent": "Raise hostile ecology with Barotraumatic + AVP alongside player military growth, while excluding Enhanced Pirates until its current-version fixes are deliverable without mutating third-party Workshop bytes.",
       "registry_ids": [
         "workshop:2518816103",
@@ -66,9 +58,7 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate_runtime/b1_hostile_counterbalance_no_ep_v1/RESULT.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [
@@ -89,20 +79,24 @@
           "id": "3659141035",
           "name": "AVP-Aliens CN patch"
         }
-      ]
+      ],
+      "revalidation_reset": {
+        "from_stage": "RUNTIME_PASS",
+        "to_stage": "COMPOSED",
+        "reason": "Hostile exact composition inherits the curated military core, so its previous runtime hash no longer matches.",
+        "trigger": "Exact composition membership changed during revision-16 curation, so prior hash-bound runtime evidence is historical only and must not transfer."
+      }
     },
     {
       "id": "fleet-expansion",
-      "stage": "RUNTIME_PASS",
+      "stage": "COMPOSED",
       "intent": "Expand beyond the two-vessel B0 baseline with DTV-N, retaining carrier/craft value while replacing the SP1-blocked Haiyequ default.",
       "registry_ids": [
         "workshop:3851090051"
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_fleet_dtvn_direct_v1/RESULT.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [
@@ -114,61 +108,66 @@
           "kind": "Local",
           "name": "QYZ DTV-N CN Runtime 1.0"
         }
-      ]
+      ],
+      "revalidation_reset": {
+        "from_stage": "RUNTIME_PASS",
+        "to_stage": "COMPOSED",
+        "reason": "Fleet exact composition inherits the curated military and hostile stack, so prior runtime evidence must be rebound.",
+        "trigger": "Exact composition membership changed during revision-16 curation, so prior hash-bound runtime evidence is historical only and must not transfer."
+      }
     },
     {
       "id": "qol-client-cn",
-      "stage": "RUNTIME_PASS",
-      "intent": "Add a coherent client QOL + Chinese visibility batch: ConditionBars, Crew Health, their bounded CN supports, and LuaCs policy-option labels, while preserving the exact B0 rollback baseline and load order.",
+      "stage": "COMPOSED",
+      "intent": "Keep the high-value client QOL core while removing Crew Health Display because it overlaps BetterHealthUI and still carries unresolved HUD/performance/client acceptance work.",
       "registry_ids": [
         "workshop:3847124130",
         "support:QYZ ConditionBars Fixed CN Delta 1.1",
-        "workshop:3715230190",
-        "support:QYZ Crew Health Display CN Compat 3.1.0",
         "support:QYZ LuaCs Policy Options CN 1.0.122"
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_QOL_CLIENT_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_qol_client_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_qol_client_v1/BINDING.json",
-          "projects/product_candidate/runtime/b1_qol_client_v1/ACTIONS_RECEIPT.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [],
-      "support_additions": []
+      "support_additions": [],
+      "revalidation_reset": {
+        "from_stage": "RUNTIME_PASS",
+        "to_stage": "COMPOSED",
+        "reason": "QOL curation removed Crew Health Display and its support layer to reduce overlapping medical HUD ownership.",
+        "trigger": "Exact composition membership changed during revision-16 curation, so prior hash-bound runtime evidence is historical only and must not transfer."
+      }
     },
     {
       "id": "qol-utility-expansion",
-      "stage": "RUNTIME_PASS",
-      "intent": "Extend the runtime-proven QOL/client Chinese batch with Medical Icons and More Orders, keeping known hotkey-conflict candidates out of the default product.",
+      "stage": "COMPOSED",
+      "intent": "Keep More Orders as the single high-value utility expansion for the single-player AI use case; remove Medical Icons from default because its incremental value does not justify another client bridge and persistence gate.",
       "registry_ids": [
-        "workshop:3748775860",
-        "support:QYZ Medical Icons CN Delta 2.1.1",
         "workshop:3574799606",
         "support:QYZ More Orders CN Delta 1.2.2"
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_QOL_UTILITY_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_qol_utility_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_qol_utility_v1/BINDING.json",
-          "projects/product_candidate/runtime/b1_qol_utility_v1/LIFECYCLE_RESULT.json",
-          "projects/product_candidate/runtime/b1_qol_utility_v1/B0_PUBLIC_PAYLOAD.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [
         "qol-client-cn"
       ],
-      "support_additions": []
+      "support_additions": [],
+      "revalidation_reset": {
+        "from_stage": "RUNTIME_PASS",
+        "to_stage": "COMPOSED",
+        "reason": "QOL utility curation removed Medical Icons and its support layer; the inherited QOL composition hash also changed.",
+        "trigger": "Exact composition membership changed during revision-16 curation, so prior hash-bound runtime evidence is historical only and must not transfer."
+      }
     }
   ],
   "baseline_composition": "projects/product_candidate/B0_BASELINE_V1.xml",
   "final_candidate": {
     "id": "B1_FINAL",
-    "stage": "RUNTIME_PASS",
+    "stage": "COMPOSED",
     "included_batches": [
       "military-core",
       "hostile-counterbalance",
@@ -178,14 +177,18 @@
     ],
     "artifacts": {
       "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-      "runtime_evidence": [
-        "projects/product_candidate/runtime/b1_final_sp1_dtvn_direct_v1/RESULT.json"
-      ],
+      "runtime_evidence": [],
       "client_evidence": [],
       "g8_evidence": []
     },
     "curation_exception": {
       "status": "NONE"
+    },
+    "revalidation_reset": {
+      "from_stage": "RUNTIME_PASS",
+      "to_stage": "COMPOSED",
+      "reason": "Revision 16 removes four default Workshop roots and four support layers, changing the exact final composition hash.",
+      "trigger": "Exact composition membership changed during revision-16 curation, so prior hash-bound runtime evidence is historical only and must not transfer."
     }
   },
   "game_version": "1.15.34.1",
