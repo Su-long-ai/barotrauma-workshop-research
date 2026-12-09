@@ -13,6 +13,11 @@ on:
         required: false
         default: false
         type: boolean
+      run_b1_semantic:
+        description: Run revision-14 exact final semantic G8 delta
+        required: false
+        default: false
+        type: boolean
       run_b1_sp1:
         description: Run B1 heavy-vessel SP1 server performance
         required: false
@@ -57,7 +62,7 @@ jobs:
           python scripts/validate_b1_release_plan.py
 
   canonical-readiness:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_b1_sp1 != true && inputs.run_b1_runtime != true && inputs.run_b1_g6 != true
+    if: github.event_name == 'workflow_dispatch' && inputs.run_b1_sp1 != true && inputs.run_b1_runtime != true && inputs.run_b1_g6 != true && inputs.run_b1_semantic != true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +86,7 @@ jobs:
   # Repository inventory is intentionally separate: an Actions-history/API outage
   # must not redefine a playable release as failed.
   public-workshop-drift:
-    if: github.event_name == 'workflow_dispatch' && inputs.run_b1_sp1 != true && inputs.run_b1_runtime != true && inputs.run_b1_g6 != true
+    if: github.event_name == 'workflow_dispatch' && inputs.run_b1_sp1 != true && inputs.run_b1_runtime != true && inputs.run_b1_g6 != true && inputs.run_b1_semantic != true
     uses: ./.github/workflows/b0-public-payload-drift.yml
     permissions:
       contents: read
@@ -791,4 +796,183 @@ jobs:
           r=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
           sys.exit(0 if r.get("pass") else 2)
           PY
+
+  exact-semantic:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_b1_semantic == true
+    runs-on: windows-2025
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Validate revision-14 semantic drivers
+        shell: pwsh
+        run: |
+          python -m py_compile scripts/materialize_fleet_military_profile.py scripts/probe_b1_final_avp_g4.py scripts/probe_b1_final_bt_g4.py
+          python -m pip install --disable-pip-version-check pywinpty psutil
+
+      - name: Bind revision-14 composition and install Workshop roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $ev="projects\product_candidate\runtime\b1_final_r14_semantic_g8_v1"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,$ev | Out-Null
+          @'
+          import hashlib,pathlib,xml.etree.ElementTree as ET,json
+          p=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml")
+          raw=p.read_bytes().replace(b"\r\n",b"\n")
+          h=hashlib.sha256(raw).hexdigest()
+          expected="4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe"
+          if h!=expected: raise SystemExit(f"composition drift {h} != {expected}")
+          nodes=[e for e in ET.fromstring(raw) if e.tag.split("}")[-1]!="Vanilla"]
+          ws=[e.attrib["id"] for e in nodes if e.tag.split("}")[-1]=="Workshop"]
+          loc=[e.attrib["name"] for e in nodes if e.tag.split("}")[-1]=="Local"]
+          if len(nodes)!=47 or len(ws)!=30 or len(loc)!=17: raise SystemExit((len(nodes),len(ws),len(loc)))
+          pathlib.Path("semantic-roots.txt").write_text("\n".join(ws)+"\n",encoding="utf-8")
+          print(json.dumps({"hash":h,"nodes":len(nodes),"workshop":len(ws),"local":len(loc)}))
+          '@ | python -
+
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 | Tee-Object -Append "$ev\SERVER_STEAMCMD.log"
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+          Get-Content semantic-roots.txt | Where-Object{$_.Trim()} | ForEach-Object {
+            $id=$_.Trim();$ok=$false
+            foreach($attempt in 1..4){
+              $old=$PSNativeCommandUseErrorActionPreference
+              $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+              & C:\steamcmd\steamcmd.exe +force_install_dir C:\workshoplib +login anonymous +workshop_download_item 602960 $id validate +quit 2>&1 | Tee-Object -Append "$ev\WORKSHOP_STEAMCMD.log"
+              $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+              $src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+              if(Test-Path "$src\filelist.xml"){$ok=$true;break}
+              Start-Sleep -Seconds (2*$attempt)
+            }
+            if(-not $ok){throw "Workshop $id download failed"}
+            Copy-Item -Recurse -Force "C:\workshoplib\steamapps\workshop\content\602960\$id" "C:\workshop\$id"
+          }
+
+      - name: Materialize exact final and bind byte identity to runtime
+        shell: pwsh
+        run: |
+          $ev="projects\product_candidate\runtime\b1_final_r14_semantic_g8_v1"
+          python scripts/materialize_fleet_military_profile.py --profile projects/product_candidate/B1_FINAL_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --local-root docs/preplay/localization/support --local-root docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 --out-root C:\b1-semantic --identity-out "$ev\IDENTITY.json" --server-name "QYZ B1 FINAL r14 Semantic"
+          @'
+          import json,pathlib
+          ev=pathlib.Path("projects/product_candidate/runtime/b1_final_r14_semantic_g8_v1")
+          now=json.loads((ev/"IDENTITY.json").read_text(encoding="utf-8"))
+          rr=json.loads(pathlib.Path("projects/product_candidate/runtime/b1_final_r14_runtime_v1/RESULT.json").read_text(encoding="utf-8"))
+          ref=rr["identity"]
+          key=lambda x: ("W:"+str(x.get("id"))) if x.get("type")=="Workshop" else ("L:"+str(x.get("name")))
+          errors=[]
+          if now.get("profile_sha256")!="4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe": errors.append("profile_sha256")
+          if now.get("server_exe_sha256")!=ref.get("server_exe_sha256"): errors.append("server_exe_sha256")
+          np,rp=now.get("packages",[]),ref.get("packages",[])
+          if [key(x) for x in np] != [key(x) for x in rp]: errors.append("package_order")
+          rm={key(x):x for x in rp}; drift=[]
+          for x in np:
+            y=rm.get(key(x))
+            if y is None or x.get("tree_sha256")!=y.get("tree_sha256"):
+              drift.append({"token":key(x),"now":x.get("tree_sha256"),"runtime":None if y is None else y.get("tree_sha256")})
+          if drift: errors.append("package_tree_sha256")
+          out={"schema":"qyz.b1-final-r14-windows-byte-identity.v1","composition_sha256":now.get("profile_sha256"),"runtime_reference":"projects/product_candidate/runtime/b1_final_r14_runtime_v1/RESULT.json","package_count":len(np),"server_exe_match":now.get("server_exe_sha256")==ref.get("server_exe_sha256"),"package_order_match":[key(x) for x in np]==[key(x) for x in rp],"package_tree_drift":drift,"errors":errors,"pass":not errors}
+          (ev/"BYTE_IDENTITY.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          if errors: raise SystemExit(2)
+          '@ | python -
+
+      - name: Exact-final AVP mission G4
+        shell: pwsh
+        run: |
+          python scripts/probe_b1_final_avp_g4.py C:\b1-semantic projects\product_candidate\runtime\b1_final_r14_semantic_g8_v1\AVP_G4.json 4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe
+
+      - name: Exact-final Barotraumatic natural G4
+        shell: pwsh
+        run: |
+          python scripts/probe_b1_final_bt_g4.py C:\b1-semantic projects\product_candidate\runtime\b1_final_r14_semantic_g8_v1\BT_G4.json 4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe
+
+      - name: Exact-final SAFS and AdvancedArmor support semantics
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,re,xml.etree.ElementTree as ET
+          ev=pathlib.Path("projects/product_candidate/runtime/b1_final_r14_semantic_g8_v1")
+          logs=[]
+          for stem in ("AVP_G4","BT_G4"):
+            p=ev/(stem+".txt")
+            if p.exists(): logs.append(p.read_text(encoding="utf-8",errors="replace"))
+          text="\n".join(logs)
+          safspath=pathlib.Path("C:/b1-semantic/LocalMods/QYZ_SAFS_Hide_Effect_Fix_1.15.34.1/Afflictions/HideFix.xml")
+          hide_ok=False;detail={}
+          if safspath.exists():
+            root=ET.parse(safspath).getroot()
+            aff=[e for e in root.iter() if e.tag.split("}")[-1]=="Affliction" and e.attrib.get("identifier")=="hide"]
+            eff=[e for e in aff[0].iter() if e.tag.split("}")[-1]=="Effect"] if len(aff)==1 else []
+            st=[e for e in eff[0].iter() if e.tag.split("}")[-1]=="StatusEffect"] if len(eff)==1 else []
+            hide_ok=bool(len(aff)==1 and len(eff)==1 and eff[0].attrib.get("minstrength")=="0" and eff[0].attrib.get("maxstrength")=="1" and len(st)==1 and st[0].attrib.get("indetectable","").lower()=="true")
+            detail={"afflictions":len(aff),"effects":len(eff),"status_effects":len(st)}
+          overlap=bool(re.search(r'Affliction\s+"hide".*overlapping strength ranges',text,re.I))
+          sums=[x for x in text.splitlines() if "[QYZ AdvancedArmor Repair Tag Bridge] SUMMARY" in x]
+          aa=sums[-1] if sums else None
+          aa_ready=bool(aa and re.search(r"ready=True/True/True",aa,re.I) and re.search(r"failed=0",aa,re.I))
+          aa_errors=[x for x in text.splitlines() if re.search(r"AdvancedArmor Repair Tag Bridge.*ERROR|Error in the fabrication recipe|repair.*tag.*error",x,re.I)]
+          out={"schema":"qyz.b1-final-r14-support-semantics.v1","composition_sha256":"4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe","safs":{"hide_structure_ok":hide_ok,"detail":detail,"overlap_warning_present":overlap,"pass":hide_ok and not overlap},"advancedarmor":{"summary":aa,"ready_summary":aa_ready,"errors":aa_errors[-50:],"pass":aa_ready and not aa_errors}}
+          out["pass"]=out["safs"]["pass"] and out["advancedarmor"]["pass"]
+          (ev/"SUPPORT_G4.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          if not out["pass"]: raise SystemExit(2)
+          '@ | python -
+
+      - name: Aggregate revision-14 exact semantic receipt
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys
+          ev=pathlib.Path("projects/product_candidate/runtime/b1_final_r14_semantic_g8_v1")
+          def load(p):
+            p=pathlib.Path(p)
+            return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else None
+          ident=load(ev/"BYTE_IDENTITY.json"); avp=load(ev/"AVP_G4.json"); bt=load(ev/"BT_G4.json"); sup=load(ev/"SUPPORT_G4.json")
+          sp1=load("projects/product_candidate/runtime/b1_final_sp1_dtvn_direct_v1/RESULT.json")
+          cand=(sp1 or {}).get("candidate") or {}
+          markers=cand.get("dtvn_cn_markers") or []
+          dtvn_cn=any("audit unresolved_labels=0 unresolved_descriptions=0" in x and "patched_labels=9" in x and "patched_descriptions=4" in x for x in markers)
+          checks={"windows_byte_identity":bool(ident and ident.get("pass")),"avp_killxenoqueen":bool(avp and avp.get("pass") and avp.get("composition_expected")=="4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe"),"barotraumatic_natural":bool(bt and bt.get("pass") and bt.get("composition_expected")=="4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe"),"safs_hide_fix":bool(sup and (sup.get("safs") or {}).get("pass")),"advancedarmor_repair_bridge":bool(sup and (sup.get("advancedarmor") or {}).get("pass")),"dtvn_exact_sp1":bool(sp1 and sp1.get("pass") and sp1.get("composition_sha256")=="4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe"),"dtvn_runtime_cn_zero_residual":dtvn_cn}
+          out={"schema":"qyz.b1-final-r14-semantic-g8.v1","composition_sha256":"4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe","package_count":47,"checks":checks,"evidence_boundary":"Applicable behavior-bearing content rerun on the exact revision-14 Windows final bytes. DTV-N is a vessel without a claimed custom G4 mechanic; its exact real-round/SP1 and runtime-CN semantics are bound from the same final hash.","pass":all(checks.values())}
+          (ev/"RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          if not out["pass"]: sys.exit(2)
+          '@ | python -
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b1-final-r14-semantic-${{ github.run_id }}-${{ github.run_attempt }}
+          path: projects/product_candidate/runtime/b1_final_r14_semantic_g8_v1
+          retention-days: 30
+          if-no-files-found: error
 
