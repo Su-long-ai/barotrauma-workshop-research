@@ -42,6 +42,45 @@ def main():
 
     p=root/"Lua/PirateAI/EnemyScaling.lua"
     s=p.read_text(encoding="utf-8")
+
+    # 1.15.34.1 production submarine-encounter missions expose the actually
+    # spawned encounter vessel through SubmarineEncounterMission.MissionSub.
+    # The Workshop-era Util.IsEnemySub predicate misses these current mission
+    # vessels in exact pirate1 runs. Preserve the original predicate first, and
+    # add only a narrow fallback for the MissionSub of an active pirate* mission.
+    enemy_pred_old='''local function isEnemySub(sub)
+    return Util.IsEnemySub(sub)
+end'''
+    enemy_pred_new='''local function isEnemySub(sub)
+    if Util.IsEnemySub(sub) then return true end
+    local missionEnemy = false
+    pcall(function()
+        if Game == nil or Game.GameSession == nil or Game.GameSession.Missions == nil then return end
+        for mission in Game.GameSession.Missions do
+            local id = ""
+            local missionSub = nil
+            pcall(function()
+                id = string.lower(tostring(mission.Prefab and mission.Prefab.Identifier or ""))
+                missionSub = mission.MissionSub
+            end)
+            if missionSub == sub and string.sub(id, 1, 6) == "pirate" then
+                missionEnemy = true
+                return
+            end
+        end
+    end)
+    return missionEnemy
+end'''
+    s=replace_once(s,enemy_pred_old,enemy_pred_new,"current pirate MissionSub enemy identity")
+    changes.append({
+        "file":"Lua/PirateAI/EnemyScaling.lua",
+        "owner":"EnhancedPirates current SubmarineEncounterMission compatibility",
+        "domain":"enemy-submarine identity",
+        "fallback":"active pirate* mission MissionSub object identity",
+        "retained":"Util.IsEnemySub remains first authority; no generic AIControlled fallback",
+        "evidence":"Barotrauma 1.15.34.1 SubmarineEncounterMission exposes public MissionSub"
+    })
+
     before_old='''    if sub == nil or steering == nil or not isEnemySub(sub) then return end
     local role, _, ti = classified(sub)'''
     before_new='''    if sub == nil or steering == nil or not isEnemySub(sub) then return end
