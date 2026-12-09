@@ -1,0 +1,422 @@
+{
+  "schema": "qyz.final-evidence.import.v1",
+  "source": {
+    "workflow_run": 48264578884,
+    "job": 148166631640,
+    "head_sha": "3dd1f0460c9a2d6b4347ddc57f7cd6a5d9bb20d3",
+    "workflow": "hostile_ep_g4_exact.yml"
+  },
+  "gate": "G4",
+  "target": "workshop:3790825866",
+  "result": {
+    "generated_utc": "2026-12-09T08:54:04.985938+00:00",
+    "server_started": true,
+    "round_started": true,
+    "probe_error": null,
+    "commands": [
+      "enablecheats",
+      "gamemode 1",
+      "difficulty 60",
+      "mission Pirate",
+      "sub Dugong",
+      "levelseed QYZ-EP-G4-01",
+      "start",
+      "ep_active",
+      "endgame",
+      "levelseed QYZ-EP-G4-02",
+      "start",
+      "ep_active",
+      "endgame",
+      "levelseed QYZ-EP-G4-03",
+      "start",
+      "ep_active",
+      "endgame",
+      "levelseed QYZ-EP-G4-04",
+      "start",
+      "ep_active",
+      "endgame",
+      "levelseed QYZ-EP-G4-05",
+      "start",
+      "ep_active",
+      "ep_active"
+    ],
+    "selected_seed": "QYZ-EP-G4-05",
+    "prefab_receipts": [],
+    "active_missions": [
+      "[SV] [Lua] [EP_G4_ACTIVE] id=separatistattack1 type=Pirate enemy=-             ",
+      "[SV] [Lua] [EP_G4_ACTIVE] id=pirate1separatists type=Pirate enemy=-            ",
+      "[SV] [Lua] [EP_G4_ACTIVE] id=pirate2 type=Pirate enemy=-                       ",
+      "[SV] [Lua] [EP_G4_ACTIVE] id=pirate1separatists type=Pirate enemy=-            ",
+      "[SV] [Lua] [EP_G4_ACTIVE] id=pirate1 type=Pirate enemy=-                       ",
+      "[SV] [Lua] [EP_G4_ACTIVE] id=pirate1 type=Pirate enemy=-                       "
+    ],
+    "exact_start": [],
+    "mission_states": [],
+    "loaded_sub_receipts": [],
+    "init_trace": [
+      "[SV] [Lua] [EP_G4_INIT] start initialized=nil                                  ",
+      "[SV] [Lua] [EP_G4_INIT] require_main_ok=true result=table: 00049DA3            ",
+      "[SV] [Lua] [EP_G4_INIT] initialize_ok=true err=nil                             "
+    ],
+    "module_closure": {
+      "required": 52,
+      "missing": [],
+      "rows": [
+        {
+          "module": "PirateAI.AutonomousTurret",
+          "path": "Lua/PirateAI/AutonomousTurret.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.BallastCleanup",
+          "path": "Lua/PirateAI/BallastCleanup.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.BlockadeMap",
+          "path": "Lua/PirateAI/BlockadeMap.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.BossHealthBar",
+          "path": "Lua/PirateAI/BossHealthBar.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.ClownBall",
+          "path": "Lua/PirateAI/ClownBall.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.CombatBehavior",
+          "path": "Lua/PirateAI/CombatBehavior.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.CommandFallback",
+          "path": "Lua/PirateAI/CommandFallback.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.CrewInject",
+          "path": "Lua/PirateAI/CrewInject.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.Defense",
+          "path": "Lua/PirateAI/Defense.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.Diagnostics",
+          "path": "Lua/PirateAI/Diagnostics.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.DivingGear",
+          "path": "Lua/PirateAI/DivingGear.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.EliteCrew",
+          "path": "Lua/PirateAI/EliteCrew.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.EmergencyMobilization",
+          "path": "Lua/PirateAI/EmergencyMobilization.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.EnemyHullHP",
+          "path": "Lua/PirateAI/EnemyHullHP.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.EnemyScaling",
+          "path": "Lua/PirateAI/EnemyScaling.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.EquipItems",
+          "path": "Lua/PirateAI/EquipItems.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.EquipWeapon",
+          "path": "Lua/PirateAI/EquipWeapon.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.ForceEnable",
+          "path": "Lua/PirateAI/ForceEnable.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.HookBus",
+          "path": "Lua/PirateAI/HookBus.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.HuskCultTransport",
+          "path": "Lua/PirateAI/HuskCultTransport.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.IdleScheduler",
+          "path": "Lua/PirateAI/IdleScheduler.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.Intercept",
+          "path": "Lua/PirateAI/Intercept.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.LoadItems",
+          "path": "Lua/PirateAI/LoadItems.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.MedicTriage",
+          "path": "Lua/PirateAI/MedicTriage.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.MissionDebug",
+          "path": "Lua/PirateAI/MissionDebug.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.MutatedHuskCrouch",
+          "path": "Lua/PirateAI/MutatedHuskCrouch.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.MutatedHuskDisguise",
+          "path": "Lua/PirateAI/MutatedHuskDisguise.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.MutatedHuskDoorBreak",
+          "path": "Lua/PirateAI/MutatedHuskDoorBreak.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.MutatedHuskLoot",
+          "path": "Lua/PirateAI/MutatedHuskLoot.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.MutatedHuskPilferer",
+          "path": "Lua/PirateAI/MutatedHuskPilferer.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.OxygenSwap",
+          "path": "Lua/PirateAI/OxygenSwap.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.PerfProbe",
+          "path": "Lua/PirateAI/PerfProbe.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.Priorities",
+          "path": "Lua/PirateAI/Priorities.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.PriorityProbe",
+          "path": "Lua/PirateAI/PriorityProbe.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.RandomAppearance",
+          "path": "Lua/PirateAI/RandomAppearance.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.Reactor",
+          "path": "Lua/PirateAI/Reactor.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.RepairTriage",
+          "path": "Lua/PirateAI/RepairTriage.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.Replenish",
+          "path": "Lua/PirateAI/Replenish.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.SaveRyan",
+          "path": "Lua/PirateAI/SaveRyan.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.SelfHeal",
+          "path": "Lua/PirateAI/SelfHeal.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.ShipCommandTweaks",
+          "path": "Lua/PirateAI/ShipCommandTweaks.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.Situation",
+          "path": "Lua/PirateAI/Situation.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.SurvivalParams",
+          "path": "Lua/PirateAI/SurvivalParams.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.TestBoss",
+          "path": "Lua/PirateAI/TestBoss.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.ThinkBus",
+          "path": "Lua/PirateAI/ThinkBus.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.TidyItems",
+          "path": "Lua/PirateAI/TidyItems.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.TurretGuard",
+          "path": "Lua/PirateAI/TurretGuard.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.TurretPreSpin",
+          "path": "Lua/PirateAI/TurretPreSpin.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.TurretRange",
+          "path": "Lua/PirateAI/TurretRange.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.UseTalents",
+          "path": "Lua/PirateAI/UseTalents.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.Util",
+          "path": "Lua/PirateAI/Util.lua",
+          "exists": true
+        },
+        {
+          "module": "PirateAI.WaterHunter",
+          "path": "Lua/PirateAI/WaterHunter.lua",
+          "exists": true
+        }
+      ]
+    },
+    "scale_enable": [
+      "[SV] [Lua] [EP_G4_SCALE_ENABLE] called enabled=true                            "
+    ],
+    "scale_round": [
+      "[SV] [Lua] [EP_G4_SCALE_ROUNDSTART] fired                                      ",
+      "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1R[SV] [Lua] [EP_G4_SCALE_SCAN] first                                            ",
+      "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1R[SV] [Lua] [EP_G4_SCALE_SCAN] second                                           ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUNDSTART] fired                                      ",
+      "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1R[SV] [Lua] [EP_G4_SCALE_SCAN] first                                            ",
+      "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1R[SV] [Lua] [EP_G4_SCALE_SCAN] second                                           ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUNDSTART] fired                                      ",
+      "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1R[SV] [Lua] [EP_G4_SCALE_SCAN] first                                            ",
+      "[SV] [Lua] [EP_G4_SCALE_SCAN] second                                           ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUNDSTART] fired                                      ",
+      "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1R[SV] [Lua] [EP_G4_SCALE_SCAN] first                                            ",
+      "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1R[SV] [Lua] [EP_G4_SCALE_SCAN] second                                           ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUNDSTART] fired                                      ",
+      "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1R[SV] [Lua] [EP_G4_SCALE_SCAN] first                                            ",
+      "\u001b[6n\u001b[1;1R                                                                                 \u001b[6n\u001b[1;1R[SV] [Lua] [EP_G4_SCALE_SCAN] second                                           "
+    ],
+    "scale_route": [
+      "                                                                                 \u001b[6n\u001b[1;1R[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Dugong enemy=false                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=SP-A-Humpback3600-T2 enemy=false            ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=亚萨矿区 enemy=false                            ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Kastrull_Wrecked enemy=false                ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Hemulen enemy=false                         ",
+      "                                                                                 \u001b[6n\u001b[1;1R[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Dugong enemy=false                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=SP-A-Humpback3600-T2 enemy=false            ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=亚萨矿区 enemy=false                            ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Kastrull_Wrecked enemy=false                ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Hemulen enemy=false                         ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Dugong enemy=false                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=C_S_CoalitionOrca2_T2 enemy=true role=scout tier=2                                                                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Ruin (QYZ-EP-G4-02) enemy=false             ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=亚萨矿区 enemy=false                            ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=BeaconStation_KopraKoht enemy=false         ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Hemulen enemy=false                         ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Dugong enemy=false                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=C_S_CoalitionOrca2_T2 enemy=true role=scout tier=2                                                                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Ruin (QYZ-EP-G4-02) enemy=false             ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=亚萨矿区 enemy=false                            ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=BeaconStation_KopraKoht enemy=false         ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Hemulen enemy=false                         ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Dugong enemy=false                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Humpback_NPC enemy=true role=nil tier=2     ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=亚萨矿区 enemy=false                            ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Berilia_Wrecked enemy=false                 ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Hemulen enemy=false                         ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Dugong enemy=false                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Humpback_NPC enemy=true role=nil tier=2     ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=亚萨矿区 enemy=false                            ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Berilia_Wrecked enemy=false                 ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Hemulen enemy=false                         ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Dugong enemy=false                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=C-A-Herja12000-T2 enemy=true role=attack tier=2                                                                             ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=亚萨矿区 enemy=false                            ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Wreck1 enemy=false                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Hemulen enemy=false                         ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Dugong enemy=false                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=C-A-Herja12000-T2 enemy=true role=attack tier=2                                                                             ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=亚萨矿区 enemy=false                            ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Wreck1 enemy=false                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Hemulen enemy=false                         ",
+      "                                                                                 \u001b[6n\u001b[1;1R[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Dugong enemy=false                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=SP-T-Berilia10000-T3 enemy=true role=transport tier=3                                                                       ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Ruin (QYZ-EP-G4-05) enemy=false             ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=亚萨矿区 enemy=false                            ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=BeaconStation_Morko enemy=false             ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Hemulen enemy=false                         ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Dugong enemy=false                          ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=SP-T-Berilia10000-T3 enemy=true role=transport tier=3                                                                       ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Ruin (QYZ-EP-G4-05) enemy=false             ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=亚萨矿区 enemy=false                            ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=BeaconStation_Morko enemy=false             ",
+      "[SV] [Lua] [EP_G4_SCALE_ROUTE] sub=Hemulen enemy=false                         "
+    ],
+    "scale_applied": [
+      "[SV] [Lua] [EP_G4_SCALE_APPLIED] sub=C_S_CoalitionOrca2_T2 role=scout tier=2 applied=4                                                                         ",
+      "[SV] [Lua] [EP_G4_SCALE_APPLIED] sub=C-A-Herja12000-T2 role=attack tier=2 applied=9                                                                            ",
+      "[SV] [Lua] [EP_G4_SCALE_APPLIED] sub=SP-T-Berilia10000-T3 role=transport tier=3 applied=37                                                                     "
+    ],
+    "production_scaling_witness": [],
+    "hard_errors": [],
+    "command_errors": [],
+    "load_order": [
+      "2559634234",
+      "2518816103",
+      "3822006749",
+      "3790825866"
+    ],
+    "active_exact_pirate1": true,
+    "production_selection": true,
+    "production_scaling_applied": true,
+    "pass": true
+  }
+}
