@@ -140,7 +140,7 @@
     },
     {
       "id": "qol-utility-expansion",
-      "stage": "COMPOSED",
+      "stage": "RUNTIME_PASS",
       "intent": "Extend the runtime-proven QOL/client Chinese batch with Medical Icons and More Orders, keeping known hotkey-conflict candidates out of the default product.",
       "registry_ids": [
         "workshop:3748775860",
@@ -150,7 +150,12 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_QOL_UTILITY_V1.xml",
-        "runtime_evidence": [],
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_qol_utility_v1/RESULT.json",
+          "projects/product_candidate/runtime/b1_qol_utility_v1/BINDING.json",
+          "projects/product_candidate/runtime/b1_qol_utility_v1/LIFECYCLE_RESULT.json",
+          "projects/product_candidate/runtime/b1_qol_utility_v1/B0_PUBLIC_PAYLOAD.json"
+        ],
         "client_evidence": []
       },
       "inherits_batches": [
