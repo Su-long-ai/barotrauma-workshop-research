@@ -2,7 +2,7 @@
 
 目标：三艘船都能在 **Vanilla + Home & Harbor DLC** 环境独立运行，明显偏强、低挫败、适合单人 + AI，并保持正常 Barotrauma 潜艇的损管、资源和战斗玩法。
 
-本文件先锁定“系统架构与预算”，不伪造尚未从 1.15.34.1 安装中读取的 prefab identifier。具体物件 ID、接线端口和 DLC content-package 标识必须由真实安装或官方序列化样本回填。
+本文件先锁定“系统架构与预算”，不伪造尚未从 1.15.34.1 安装中读取的 prefab identifier。具体物件 ID、接线端口和 DLC content-package 标识必须由当前 public 内容、真实安装或官方序列化样本回填。
 
 ## 1. 家族共同布局
 
