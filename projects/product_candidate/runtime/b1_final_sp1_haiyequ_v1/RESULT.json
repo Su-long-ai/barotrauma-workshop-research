@@ -1,0 +1,66 @@
+{
+  "schema": "qyz.performance.sp1-decision.v1",
+  "generated_utc": "2026-12-09T13:23:07Z",
+  "source_actions_run": 48309874858,
+  "source_head_sha": "be9ecd1b64407aa552890786380ab00c8b1f8fd7",
+  "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "game_version": "1.15.34.1",
+  "candidate": "海夜曲护航型无人机母舰",
+  "candidate_submarine": "海夜曲护航型无人机母舰",
+  "static_classification": {
+    "item_count": 3749,
+    "wire_count": 2183,
+    "logic_component_count": 956,
+    "sp1_required": true,
+    "reasons": [
+      "ITEMS>=3000",
+      "WIRES>=1500",
+      "LOGIC>=500"
+    ]
+  },
+  "reference": {
+    "submarine": "Bastion F 1.06",
+    "successful_probes": 48,
+    "timeouts": 12,
+    "attempts": 60,
+    "timeout_ratio": 0.2,
+    "p50_ms": 33.05905,
+    "p95_ms": 49.64249,
+    "p99_ms": 52.465754,
+    "max_ms": 53.5946,
+    "over_250ms": 0
+  },
+  "observed_candidate": {
+    "successful_probes": 40,
+    "timeouts": 20,
+    "attempts": 60,
+    "timeout_ratio": 0.3333333333,
+    "p50_ms": 179.44875,
+    "p95_ms": 400.10496,
+    "p99_ms": 451.874311,
+    "max_ms": 467.2111,
+    "over_250ms": 12
+  },
+  "current_sp1_thresholds": {
+    "max_reference_timeout_ratio": 0.25,
+    "candidate_timeout_ratio": "<=max(0.25,reference*1.5)",
+    "candidate_p95_ms": "<=max(50,reference*2.0)",
+    "candidate_p99_ms": "<=max(100,reference*2.5)",
+    "candidate_max_ms": 500,
+    "candidate_over_250ms_max": 1
+  },
+  "derived_thresholds_for_this_run": {
+    "candidate_timeout_ratio_max": 0.3,
+    "candidate_p95_ms_max": 99.28498,
+    "candidate_p99_ms_max": 131.164385
+  },
+  "decision": "BLOCKED",
+  "decision_reasons": [
+    "candidate timeout ratio 0.3333 > 0.3000",
+    "candidate p95 400.10 ms > 99.28 ms",
+    "candidate p99 451.87 ms > 131.16 ms",
+    "candidate >250 ms stalls 12 > 1"
+  ],
+  "interpretation": "Same exact 46-package composition and runner. Reference responsiveness remains bounded while Haiyequ is materially slower; G7/G8 lifecycle/runtime evidence does not substitute for SP1.",
+  "evidence_boundary": "This records the product decision from Actions 48309874858. The workflow's then-current receipt validator rejected the run for absolute successful-probe/timeout counts; the subsequent gate revision validates runner health by attempt count and timeout ratio while preserving the candidate latency/stall failures."
+}
