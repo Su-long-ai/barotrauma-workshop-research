@@ -4,10 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       run_b1_sp1:
-        description: Run exact B1_FINAL heavy-vessel SP1 server performance
+        description: Run B1 heavy-vessel SP1 server performance
         required: false
         default: false
         type: boolean
+      sp1_target:
+        description: SP1 target (HAIYEQU or DTVN replacement)
+        required: false
+        default: HAIYEQU
+        type: string
   pull_request:
     paths:
       - 'scripts/validate_final_release_gate.py'
@@ -93,6 +98,11 @@ jobs:
           ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
           path: military-source
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 88f6c34c3bf7cfc4195dff2a88a731faf7d78487
+          path: fleet-source
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
@@ -102,22 +112,50 @@ jobs:
         shell: pwsh
         run: python -m pip install --disable-pip-version-check pywinpty psutil
 
-      - name: Bind exact B1 identity and Workshop roots
+      - name: Bind exact B1 identity and build SP1 target profile
         shell: pwsh
+        env:
+          SP1_TARGET: ${{ inputs.sp1_target }}
         run: |
           @'
           import hashlib,json,pathlib,xml.etree.ElementTree as ET,os
-          p=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml")
-          raw=p.read_bytes().replace(b"\r\n",b"\n")
-          h=hashlib.sha256(raw).hexdigest()
+          base=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml")
+          raw=base.read_bytes().replace(b"\r\n",b"\n")
+          base_hash=hashlib.sha256(raw).hexdigest()
           binding=json.loads(pathlib.Path("projects/product_candidate/B1_FINAL_V1_BINDING.json").read_text(encoding="utf-8"))
-          if h!=binding["composition_sha256"]: raise SystemExit("B1 hash drift")
+          if base_hash!=binding["composition_sha256"]: raise SystemExit("B1 hash drift")
+          target=os.environ.get("SP1_TARGET","HAIYEQU").upper()
           root=ET.fromstring(raw)
-          ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
-          if len(ids)!=30: raise SystemExit(f"expected 30 Workshop roots, got {len(ids)}")
-          pathlib.Path("sp1_roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
-          with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f: f.write("B1_FINAL_HASH="+h+"\n")
-          print(h, len(ids))
+          profile=base
+          candidate="海夜曲护航型无人机母舰"
+          source_extra=[]
+          if target=="DTVN":
+              replaced=False
+              children=list(root)
+              for i,e in enumerate(children):
+                  if e.tag.split("}")[-1]=="Workshop" and e.attrib.get("id")=="3330701878":
+                      local=ET.Element("Local",{"name":"QYZ DTV-N CN Local"})
+                      root.remove(e); root.insert(i,local); replaced=True; break
+              if not replaced: raise SystemExit("Haiyequ token missing from B1_FINAL")
+              ET.indent(root,space="  ")
+              profile=pathlib.Path("sp1_target_profile.xml")
+              profile.write_bytes(ET.tostring(root,encoding="utf-8",xml_declaration=True))
+              source_extra=["3851090051"]
+              candidate="DTV-N"
+          elif target!="HAIYEQU":
+              raise SystemExit("SP1_TARGET must be HAIYEQU or DTVN")
+          profile_raw=profile.read_bytes().replace(b"\r\n",b"\n")
+          h=hashlib.sha256(profile_raw).hexdigest()
+          parsed=ET.fromstring(profile_raw)
+          ids=[e.attrib["id"] for e in parsed if e.tag.split("}")[-1]=="Workshop"]
+          download_ids=ids+source_extra
+          pathlib.Path("sp1_roots.txt").write_text("\n".join(dict.fromkeys(download_ids))+"\n",encoding="utf-8")
+          with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
+              f.write("SP1_PROFILE="+str(profile)+"\n")
+              f.write("SP1_COMPOSITION_HASH="+h+"\n")
+              f.write("SP1_CANDIDATE="+candidate+"\n")
+              f.write("SP1_TARGET="+target+"\n")
+          print(json.dumps({"target":target,"profile":str(profile),"composition_sha256":h,"enabled_packages":len(list(parsed)),"workshop_download_roots":len(download_ids),"candidate":candidate},ensure_ascii=True))
           '@ | python -
 
       - name: Install Dedicated Server and exact Workshop dependency closure
@@ -184,36 +222,48 @@ jobs:
             Copy-Item -Recurse -Force $src "C:\workshop\$id"
           }
 
-      - name: Materialize exact 46-package B1 final server
+      - name: Build existing DTV-N Chinese local package when selected
+        if: inputs.sp1_target == 'DTVN'
         shell: pwsh
         run: |
-          python scripts/materialize_fleet_military_profile.py --profile projects/product_candidate/B1_FINAL_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --local-root docs/preplay/localization/support --local-root docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 --out-root C:\b1-final --identity-out "$env:RUNNER_TEMP\sp1-identity.json" --server-name "QYZ B1 SP1"
+          New-Item -ItemType Directory -Force C:\generated | Out-Null
+          python fleet-source/scripts/fleet_build_dtvn_cn_package.py --source C:\workshop\3851090051 --out C:\generated\QYZ-DTVN-CN --manifest "$env:RUNNER_TEMP\dtvn-build.json"
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+
+      - name: Materialize exact SP1 target profile
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile "$env:SP1_PROFILE" --server-source C:\baroserver --workshop-root C:\workshop --local-root C:\generated --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --local-root docs/preplay/localization/support --local-root docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 --out-root C:\b1-final --identity-out "$env:RUNNER_TEMP\sp1-identity.json" --server-name "QYZ B1 SP1"
           @'
           import json,os,pathlib
           j=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1-identity.json").read_text(encoding="utf-8"))
-          if j.get("profile_sha256")!=os.environ["B1_FINAL_HASH"]: raise SystemExit("materialized profile hash mismatch")
+          if j.get("profile_sha256")!=os.environ["SP1_COMPOSITION_HASH"]: raise SystemExit("materialized profile hash mismatch")
           if len(j.get("packages",[]))!=46: raise SystemExit("materialized package count mismatch")
           print("exact materialization",j["profile_sha256"],len(j["packages"]))
           '@ | python -
 
-      - name: Static-classify Haiyequ as SP1-required
+      - name: Static-classify selected SP1 target
         shell: pwsh
         run: |
-          $sub=Get-ChildItem C:\workshop\3330701878 -Recurse -File -Filter *.sub | Sort-Object Length -Descending | Select-Object -First 1
-          if(-not $sub){throw "Haiyequ .sub missing"}
+          if($env:SP1_TARGET -eq "DTVN"){
+            $sub=Get-ChildItem C:\generated\QYZ-DTVN-CN -Recurse -File -Filter *.sub | Where-Object{$_.BaseName -eq "DTV-N"} | Select-Object -First 1
+          } else {
+            $sub=Get-ChildItem C:\workshop\3330701878 -Recurse -File -Filter *.sub | Sort-Object Length -Descending | Select-Object -First 1
+          }
+          if(-not $sub){throw "SP1 target .sub missing"}
           python scripts/classify_heavy_vessel_perf.py "$($sub.FullName)" --out "$env:RUNNER_TEMP\sp1-static.json"
           @'
           import json,os,pathlib
           j=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1-static.json").read_text(encoding="utf-8"))
-          if not j.get("sp1_required"): raise SystemExit("Haiyequ no longer triggers SP1; review thresholds/variant identity")
+          if not j.get("sp1_required"): raise SystemExit("selected target does not trigger SP1; review applicability")
           print(json.dumps(j,ensure_ascii=True))
           '@ | python -
 
-      - name: Run exact-final SP1 reference-vs-Haiyequ sustained simulation
+      - name: Run SP1 reference-vs-selected-candidate sustained simulation
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\sp1" | Out-Null
-          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-final --out "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:B1_FINAL_HASH" --reference "Bastion F 1.06" --candidate "海夜曲护航型无人机母舰" --warmup 15 --seconds 120 --interval 2.0
+          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-final --out "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SP1_COMPOSITION_HASH" --reference "Bastion F 1.06" --candidate "$env:SP1_CANDIDATE" --warmup 15 --seconds 120 --interval 2.0
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 
       - name: Validate SP1 receipt independently
@@ -221,7 +271,7 @@ jobs:
         shell: pwsh
         run: |
           if(-not(Test-Path "$env:RUNNER_TEMP\sp1\RESULT.json")){throw "SP1 receipt missing"}
-          python scripts/validate_heavy_vessel_perf_receipt.py "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:B1_FINAL_HASH" --candidate "海夜曲护航型无人机母舰"
+          python scripts/validate_heavy_vessel_perf_receipt.py "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SP1_COMPOSITION_HASH" --candidate "$env:SP1_CANDIDATE"
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -231,5 +281,7 @@ jobs:
             ${{ runner.temp }}\sp1\RESULT.json
             ${{ runner.temp }}\sp1-static.json
             ${{ runner.temp }}\sp1-identity.json
+            ${{ runner.temp }}\dtvn-build.json
+            sp1_target_profile.xml
           retention-days: 30
           if-no-files-found: warn
