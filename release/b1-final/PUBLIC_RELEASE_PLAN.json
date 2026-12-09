@@ -108,21 +108,34 @@
       "game_version": "1.15.38.1"
     },
     "exact_final_server_performance": {
-      "status": "PENDING",
+      "status": "PASS_EXACT",
       "required": true,
       "gate": "SP1",
       "candidate": "DTV-N",
       "reference": "Bastion F 1.06",
-      "evidence": [],
-      "classifier_semantics": "liveness continuity + primary showseed RTT latency"
+      "evidence": [
+        "projects/product_candidate/runtime/b1_final_r19_sp1_v1/RESULT.json"
+      ],
+      "classifier_semantics": "liveness continuity + primary showseed RTT latency",
+      "source_run_id": "48380881122",
+      "sampling": {
+        "interval_seconds": 0.5,
+        "reference_primary_samples": 194,
+        "candidate_primary_samples": 155,
+        "numeric_thresholds_relaxed": false
+      }
     },
     "exact_final_windows_client": {
       "status": "PENDING",
       "evidence": []
     },
     "exact_final_g8": {
-      "status": "PENDING",
-      "evidence": []
+      "status": "PASS_EXACT",
+      "evidence": [
+        "projects/product_candidate/runtime/b1_final_r19_g8_v1/RESULT.json"
+      ],
+      "product_revision": 19,
+      "game_version": "1.15.38.1"
     },
     "owner_double_readback": {
       "status": "PENDING",
@@ -132,6 +145,6 @@
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 18 exact runtime is PASS_EXACT on observed 1.15.38.1 with 26 Workshop + 13 supports, and required Workshop closure is exactly the 26 active roots (39 future collection members total). SP1 remains independently pending after one marginal P99 run; 12/13 owner support payload bindings are reusable exactly and only DTV-N CN Runtime needs a new owner binding."
+    "reason": "Revision 19 exact runtime, dependency closure, SP1, semantic G4, DTV-N G6, exact-byte 8-cycle G7 and machine G8 are closed on 1.15.38.1. Remaining release blockers are the one new DTV-N owner/private support binding, owner Windows graphical-client acceptance, then authorized update/readback of the existing private collection."
   }
 }
