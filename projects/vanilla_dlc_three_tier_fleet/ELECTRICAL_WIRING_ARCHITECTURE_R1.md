@@ -1,6 +1,6 @@
 # QYZ 四舰电力 / 信号接线架构 R1
 
-状态：**DESIGN_LOCKED / DLC_PORTS_RESOLVED_EXCEPT_ULD_BASE / NO_RUNTIME_TESTS**
+状态：**DESIGN_LOCKED / OFFICIAL_DLC_SUB_WIRING_INTEGRATED / NO_RUNTIME_TESTS**
 
 本文件把四舰从“有几个电网”推进到“每类设备具体怎么接”。
 
@@ -475,3 +475,71 @@ Resolved exact primary item definitions:
 Still pending from primary Vanilla/DLC package files:
 - base `unitloaddevice` inherited scale/capacity definition
 - exact Home & Harbor content-package identity / RequiredContentPackages serialization
+
+
+# 9. Official DLC submarine wiring reference
+
+Owner full archive:
+- `Home & Harbor.zip`
+- SHA256: `8c671ee55290af0766a0bd6f9c2f5ad086523cc11298ecbbf40bab3e44cb5c6b`
+- archive filelist: gameversion 1.15.34.1 / modversion 1.28.1.0
+
+Official `DAVKnuckleduster.sub` wiring confirms:
+
+### Singularity
+- reactor `power_out -> descendantjunctionbox.power`
+- two official stabilizers are linked to the reactor
+- both stabilizers receive power through one relay `power_out`
+- QYZ-OMEGA keeps **3 stabilizers** intentionally for one-unit redundancy
+
+### Plasma thruster
+Official:
+- **two Descendant Supercapacitors -> one plasma thruster power_in**
+- `set_force` comes from logic
+- `position_in` comes from turret-control rotation output
+
+QYZ adopts the same power principle:
+- PLASMA-CAP-A + PLASMA-CAP-B -> plasma `power_in`
+- vector direction -> `position_in`
+- force command -> `set_force`
+
+### Heavy weapons
+Official Knuckleduster:
+- Thales + Swarm + Large Torpedo share one Descendant Supercapacitor
+- Cutting Laser uses another Descendant Supercapacitor
+
+Therefore a dedicated Thales bank is a QYZ availability/redundancy choice, **not a technical necessity**.
+
+Descendant Supercapacitor release-era prefab:
+- capacity 30
+- recharge speed 1500
+- max recharge speed 3000
+- max output 20,000,000
+- efficiency 0.1
+
+# 10. ULD exact serialization
+
+Official `DTVLogisticalSupremacy.sub`:
+- 4 × `descendantunitloaddevice`
+- Scale = 0.5
+- rect = **288 × 224**
+- Tags = `cargocontainer`
+- each serialized ItemContainer exposes **12 slots**
+- root `cargocapacity=48`
+
+Therefore QYZ cargo planning is now exact at **12 crates per ULD**:
+- QYZ-I 10 ULD = 120
+- QYZ-II 16 ULD = 192
+- QYZ-III 24 ULD = 288
+- QYZ-OMEGA 40 ULD = 480
+
+# 11. RequiredContentPackages
+
+Current game code:
+- saves with `string.Join(", ", Info.RequiredContentPackages)`
+- reads by splitting commas and trimming
+
+QYZ external package target:
+`requiredcontentpackages="Vanilla, Home & Harbor Expansion"`
+
+Official DLC-internal submarines have an empty field because the DLC package itself owns those files; QYZ must explicitly declare the DLC dependency.
