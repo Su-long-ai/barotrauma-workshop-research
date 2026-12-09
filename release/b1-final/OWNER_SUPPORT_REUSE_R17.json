@@ -1,0 +1,39 @@
+{
+  "schema": "qyz.b1-r17-owner-support-reuse.v1",
+  "product_revision": 17,
+  "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "prior_owner_binding": "release/b1-final/OWNER_SUPPORT_BINDING_PUBLIC.json",
+  "prior_owner_binding_composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "prior_owner_binding_status": "PASS_EXACT",
+  "package_tree_delta_source_run_id": "48361955419",
+  "package_tree_delta_statement": "Among packages common to the previous exact identity and revision-17 exact materialization, only Workshop LuaCsForBarotrauma and BetterHealthUI changed tree hash. No common Local support tree drift was observed.",
+  "current_support_count": 13,
+  "exact_reused_count": 12,
+  "pending_new_count": 1,
+  "exact_reused": [
+    "QYZ Barotraumatic CN Delta 1.0.282",
+    "QYZ LuaCs Policy Options CN 1.0.122",
+    "QYZ LuaCs Settings CN 1.0",
+    "QYZ New Wrecks CN Runtime 1.0",
+    "QYZ ADV Beacon CN Runtime 1.0",
+    "QYZ T.S.M CN Delta 1.0",
+    "QYZ ConditionBars Fixed CN Delta 1.1",
+    "QYZ BetterHealthUI CN Delta 2.3.0.2",
+    "QYZ Kubek CN Full 3.5.6",
+    "QYZ More Orders CN Delta 1.2.2",
+    "QYZ EA CN Delta 1.45",
+    "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1"
+  ],
+  "pending_new": [
+    "QYZ DTV-N CN Runtime 1.0"
+  ],
+  "removed_since_prior_binding": [
+    "QYZ Crew Health Display CN Compat 3.1.0",
+    "QYZ Medical Icons CN Delta 2.1.1",
+    "QYZ Tidebreaker CN Delta 1.0.59",
+    "QYZ SAFS Hide Effect Fix 1.15.34.1"
+  ],
+  "status": "PARTIAL_EXACT_REUSE",
+  "steam_write_performed": false,
+  "evidence_boundary": "This receipt reuses prior owner payload binding only for the 12 unchanged Local support trees. It does not claim owner binding for the new DTV-N support and does not close the owner_private_support_bindings release gate."
+}
