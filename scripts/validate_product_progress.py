@@ -574,6 +574,8 @@ def validate_target(target, registry):
         errors.append("PRODUCT_TARGET must contain at least one batch")
     if not str(target.get("game_version") or "").strip():
         errors.append("PRODUCT_TARGET must bind an explicit game_version")
+    if not isinstance(target.get("selection_policy_revision"), int) or target.get("selection_policy_revision") < 1:
+        errors.append("PRODUCT_TARGET must bind selection_policy_revision >= 1")
     if not path_exists_in_head(target.get("baseline_composition", "")):
         errors.append("PRODUCT_TARGET baseline_composition is missing")
     seen = set()
@@ -655,7 +657,9 @@ def classify(base_target, head_target):
             raise ValueError("B1_FINAL has an invalid stage")
         if FINAL_RANK[new_stage] < FINAL_RANK[old_stage]:
             raise ValueError(f"B1_FINAL stage regression {old_stage} -> {new_stage}")
-        if FINAL_RANK[new_stage] > FINAL_RANK[old_stage]:
+        final_stage_advanced = FINAL_RANK[new_stage] > FINAL_RANK[old_stage]
+        selection_policy_changed = base_target.get("selection_policy_revision") != head_target.get("selection_policy_revision")
+        if final_stage_advanced or selection_policy_changed:
             advanced.append(("B1_FINAL", old_stage, new_stage))
     return advanced
 
