@@ -93,7 +93,9 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
     prefix=(re.match(r"^[\x00-\x7f]+",submarine).group(0).rstrip() if re.match(r"^[\x00-\x7f]+",submarine) else "")
     selected_match=any(submarine.lower() in x.lower() for x in selected) or bool(prefix and any(("Selected sub: "+prefix).lower() in x.lower() for x in selected))
     identity=selected_match
-    # Save inspection is stronger for non-ASCII names.
+    observed_game_version=None
+    # Save inspection is stronger for non-ASCII names and is also the runtime
+    # version authority: it records the version written by the actual server.
     localappdata=os.environ.get("LOCALAPPDATA")
     if localappdata:
         try:
@@ -104,8 +106,10 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
                 out=saves[0].with_suffix(".sp1.inspect.json")
                 cp=subprocess.run([sys.executable,str(insp),str(saves[0]),"--out",str(out)],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True,encoding="utf-8",errors="replace")
                 if cp.returncode==0 and out.exists():
-                    got=json.loads(out.read_text(encoding="utf-8")).get("submarine","")
+                    inspected=json.loads(out.read_text(encoding="utf-8"))
+                    got=inspected.get("submarine","")
                     identity = identity or got==submarine
+                    observed_game_version=(inspected.get("root_attrib") or {}).get("version")
         except Exception: pass
     resp={
         "successful_probes":len(lat),"timeouts":timeouts,
@@ -124,7 +128,8 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
         "over_250ms":sum(x>250 for x in liveness_lat),
     }
     return {"submarine":submarine,"server_started":server_started,"round_started":round_started,
-            "identity_confirmed":identity,"warmup_seconds":warmup,"measured_seconds":measured,
+            "identity_confirmed":identity,"observed_game_version":observed_game_version,
+            "warmup_seconds":warmup,"measured_seconds":measured,
             "probe_interval_seconds":interval,"responsiveness":resp,"liveness":liveness,
             "native_slow_warning_count":len(slow),"native_slow_warnings":slow[-50:],
             "hard_errors":hard[-200:],"dtvn_cn_markers":dtvn_cn_markers[-50:],"samples":samples}
@@ -136,18 +141,23 @@ def main():
     ap.add_argument("--composition",required=True)
     ap.add_argument("--reference",default="Bastion F 1.06")
     ap.add_argument("--candidate",required=True)
+    ap.add_argument("--game-version")
     ap.add_argument("--warmup",type=float,default=15.0)
     ap.add_argument("--seconds",type=float,default=120.0)
     ap.add_argument("--interval",type=float,default=2.0)
     a=ap.parse_args()
+    game_version=a.game_version
+    if not game_version:
+        target=pathlib.Path(__file__).resolve().parents[1]/"docs/governance/PRODUCT_TARGET.json"
+        game_version=json.loads(target.read_text(encoding="utf-8"))["game_version"]
     ref=run_case(a.server,a.reference,"qyz-sp1-reference",a.warmup,a.seconds,a.interval)
     cand=run_case(a.server,a.candidate,"qyz-sp1-candidate",a.warmup,a.seconds,a.interval)
     doc={"schema":"qyz.performance.server-sp1-heavy-vessel.v1","composition_sha256":a.composition,
-         "game_version":"1.15.34.1","reference":ref,"candidate":cand}
+         "game_version":game_version,"reference":ref,"candidate":cand}
     # Use the same constants as the independent validator; the validator remains authoritative.
     import validate_heavy_vessel_perf_receipt as v
     provisional=dict(doc); provisional["pass"]=True
-    verdict=v.validate_document(provisional,a.composition,a.candidate)
+    verdict=v.validate_document(provisional,a.composition,a.candidate,game_version)
     doc["pass"]=not verdict["errors"]; doc["validation"]=verdict
     a.out.parent.mkdir(parents=True,exist_ok=True)
     a.out.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
