@@ -1,6 +1,6 @@
 # 乾元·极 / QYZ-OMEGA · 终局超旗舰设计 R1
 
-状态：**DESIGN_COMPLETE / OWNER_REVIEW_READY / NO_RUNTIME_TESTS**
+状态：**SYSTEM_DESIGN_COMPLETE / PHYSICAL_DESIGN_PENDING / NO_RUNTIME_TESTS**
 
 游戏登记：
 - Tier: 3（Barotrauma 无原生 Tier 4）
@@ -657,3 +657,28 @@ QYZ-OMEGA 是：
 8. SP1；
 9. Windows ClientGate；
 10. owner visual acceptance。
+
+
+# 18. 物理设计状态
+
+当前 R1 只完成：
+- 系统架构；
+- 功能分区；
+- 容量/冗余指标；
+- 故障生存目标；
+- DLC 能力边界。
+
+尚未完成：
+- 最终 hull silhouette；
+- 最终米制/游戏坐标尺寸；
+- 各 deck 实际高度；
+- 62 个功能区的实际 world-space rect；
+- 40 个 ULD 的实际占位验证；
+- 16 个炮位的几何射界；
+- 双 reactor / 双 engine / plasma thruster 的实际尺寸与维修空间；
+- 两个附属艇接口的实际 docking 几何；
+- AI waypoint 真实路径长度与转折；
+- 压载面积与重心/姿态验证。
+
+因此当前不得宣称“乾元·极已经完成最终设计”。正确状态是：
+**SYSTEM_DESIGN_COMPLETE / PHYSICAL_DESIGN_PENDING**。
