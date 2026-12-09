@@ -19,26 +19,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install SteamCMD
+      - name: Install DepotDownloader
         run: |
-          mkdir -p "$RUNNER_TEMP/steamcmd"
-          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz \
-            | tar -xz -C "$RUNNER_TEMP/steamcmd"
+          mkdir -p "$RUNNER_TEMP/depotdownloader"
+          curl -fsSL             https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-linux-x64.zip             -o "$RUNNER_TEMP/depotdownloader.zip"
+          unzip -q "$RUNNER_TEMP/depotdownloader.zip" -d "$RUNNER_TEMP/depotdownloader"
+          chmod +x "$RUNNER_TEMP/depotdownloader/DepotDownloader"
 
-      - name: Install current public Barotrauma Dedicated Server Windows depot
+      - name: Download pinned public Barotrauma server content
         run: |
-          "$RUNNER_TEMP/steamcmd/steamcmd.sh" \
-            +@sSteamCmdForcePlatformType windows \
-            +force_install_dir "$RUNNER_TEMP/barotrauma-server" \
-            +login anonymous \
-            +app_update 1026340 validate \
-            +quit
+          cat > "$RUNNER_TEMP/qyz-filelist.txt" <<'EOF'
+          regex:^Content/Submarines/.*\.sub$
+          regex:^Content/ContentPackages/.*\.xml$
+          regex:^Content/Items/.*\.xml$
+          EOF
+          "$RUNNER_TEMP/depotdownloader/DepotDownloader"             -app 1026340             -depot 1026341             -manifest 2514964513734991455             -os windows             -dir "$RUNNER_TEMP/barotrauma-server"             -filelist "$RUNNER_TEMP/qyz-filelist.txt"
 
       - name: Extract vanilla vessel reference
         run: |
-          python scripts/extract_vanilla_server_reference.py \
-            --install-dir "$RUNNER_TEMP/barotrauma-server" \
-            --output artifacts/qyz-vanilla-server-reference/reference.json
+          python scripts/extract_vanilla_server_reference.py             --install-dir "$RUNNER_TEMP/barotrauma-server"             --output artifacts/qyz-vanilla-server-reference/reference.json
           python - <<'PY'
           import json
           p=json.load(open("artifacts/qyz-vanilla-server-reference/reference.json",encoding="utf-8"))
