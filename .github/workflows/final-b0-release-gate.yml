@@ -348,19 +348,56 @@ jobs:
           "B1_FINAL_HASH=$h" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "B1_PERF_OUT=projects\performance_stability_b1_final\$h" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Detect exact-hash reusable component evidence
+        id: exact_cache
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib
+          h=os.environ["B1_FINAL_HASH"]
+          d=pathlib.Path(os.environ["B1_PERF_OUT"])
+          def load(rel):
+              p=d/rel
+              if not p.exists(): return None
+              try: return json.loads(p.read_text(encoding="utf-8-sig"))
+              except Exception: return None
+          def bound(rel):
+              j=load(rel)
+              return bool(j and j.get("pass") and j.get("composition_sha256")==h)
+          life=load("LIFECYCLE_8.json")
+          checks={
+            "lifecycle8":bool(life and life.get("pass") and life.get("composition_sha256")==h and
+                              ((life.get("resource_trend") or {}).get("signal")=="NO_MONOTONIC_RESIDUE_SIGNAL")),
+            "high":bound("HIGH_LOAD_90S/RESULT.json"),
+            "long":bound("LONG_300S/RESULT.json"),
+            "p8":bound("PROTOCOL_8/RESULT.json"),
+            "p32":bound("PROTOCOL_32/RESULT.json"),
+            "p32high":bound("PROTOCOL_32_HIGH/RESULT.json"),
+          }
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as f:
+              for k,v in checks.items(): f.write(f"{k}={'true' if v else 'false'}\n")
+          print(json.dumps({"composition_sha256":h,"reuse":checks},indent=2))
+          '@ | python -
+
       - name: Eight-cycle StartRound EndRound exact-final lifecycle
+        if: steps.exact_cache.outputs.lifecycle8 != 'true'
+        continue-on-error: true
         shell: pwsh
         run: |
           python scripts/probe_windows_lifecycle_resources.py C:\b1-final "$env:B1_PERF_OUT\LIFECYCLE_8.json" 8 "海夜曲护航型无人机母舰" qyz-b1-final-8cycle B1_FINAL_EXACT_8_CYCLE
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 
       - name: Exact-final high-load CPU RAM thread soak
+        if: steps.exact_cache.outputs.high != 'true'
+        continue-on-error: true
         shell: pwsh
         run: |
           python scripts/probe_windows_resource_soak.py --server C:\b1-final --out "$env:B1_PERF_OUT\HIGH_LOAD_90S" --seconds 90 --interval 1 --spawn-crawlers 30 --sub "Bastion F 1.06" --seed qyz-b1-final-highload --scope B1_FINAL_EXACT_HIGH_LOAD
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 
       - name: Exact-final 300s long-residency CPU RAM thread soak
+        if: steps.exact_cache.outputs.long != 'true'
+        continue-on-error: true
         shell: pwsh
         run: |
           python scripts/probe_windows_resource_soak.py --server C:\b1-final --out "$env:B1_PERF_OUT\LONG_300S" --seconds 300 --interval 1 --spawn-crawlers 0 --sub "海夜曲护航型无人机母舰" --seed qyz-b1-final-long --scope B1_FINAL_EXACT_LONG_RESIDENCY
@@ -368,6 +405,7 @@ jobs:
 
       - name: Aggregate B1 FINAL performance stability receipt
         if: always()
+        continue-on-error: true
         shell: pwsh
         run: |
           @'
@@ -385,10 +423,12 @@ jobs:
           high=load("HIGH_LOAD_90S/RESULT.json")
           long=load("LONG_300S/RESULT.json")
           fresh=(task or {}).get("fresh_findings",{})
-          task_boundary_ok=bool(task and (
+          bound=lambda x: bool(x and x.get("pass") and x.get("composition_sha256")==h)
+          task_boundary_ok=bool(task and task.get("composition_sha256")==h and (
               task.get("historical_exact_reuse") or
               (not fresh.get("explicit_thread_creation_hits") and not fresh.get("task_run_or_async_worker_hits"))
           ))
+          life_ok=bound(life); high_ok=bound(high); long_ok=bound(long)
           life_signal=((life or {}).get("resource_trend") or {}).get("signal")
           long_summary=(long or {}).get("summary") or {}
           long_first=long_summary.get("rss_first_quartile_mean")
@@ -402,15 +442,15 @@ jobs:
               review_flags.append("long_residency_rss_growth")
           if isinstance(long_thread_delta,(int,float)) and long_thread_delta>8:
               review_flags.append("long_residency_thread_growth")
-          resource_guard_ok=bool(life and long and not review_flags)
+          resource_guard_ok=bool(life_ok and long_ok and not review_flags)
           r={
             "schema":"qyz.performance.b1-final-stability.v1",
             "composition_sha256":h,
             "checks":{
               "enhanced_loading_task_identity_or_fresh_audit":task_boundary_ok,
-              "lifecycle_8":bool(life and life.get("pass")),
-              "high_load_90s":bool(high and high.get("pass")),
-              "long_residency_300s":bool(long and long.get("pass")),
+              "lifecycle_8":life_ok,
+              "high_load_90s":high_ok,
+              "long_residency_300s":long_ok,
               "resource_residue_guard":resource_guard_ok
             },
             "resource_review_flags":review_flags,
@@ -435,6 +475,8 @@ jobs:
 
 
       - name: Build pinned protocol fake clients
+        if: steps.exact_cache.outputs.p8 != 'true' || steps.exact_cache.outputs.p32 != 'true' || steps.exact_cache.outputs.p32high != 'true'
+        continue-on-error: true
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
@@ -449,21 +491,28 @@ jobs:
           if($LASTEXITCODE -ne 0 -or -not(Test-Path C:\fakeclients\fakeclients.dll)){throw "fake client build failed"}
 
       - name: Exact-final 8-client protocol load
+        if: steps.exact_cache.outputs.p8 != 'true'
+        continue-on-error: true
         shell: pwsh
         run: |
           python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_8" --clients 8 --seconds 75 --sub "Bastion F 1.06" --spawn-crawlers 0 --seed qyz-b1-final-p8
 
       - name: Exact-final 32-client protocol load
+        if: steps.exact_cache.outputs.p32 != 'true'
+        continue-on-error: true
         shell: pwsh
         run: |
           python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32" --clients 32 --seconds 75 --sub "Bastion F 1.06" --spawn-crawlers 0 --seed qyz-b1-final-p32
 
       - name: Exact-final 32-client high-load protocol regression
+        if: steps.exact_cache.outputs.p32high != 'true'
+        continue-on-error: true
         shell: pwsh
         run: |
           python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32_HIGH" --clients 32 --seconds 120 --sub "[LRSS] D-15歼星舰" --spawn-crawlers 30 --seed qyz-b1-final-p32-high
 
       - name: Reuse exact-hash production G6 A-B-C save-reload evidence
+        continue-on-error: true
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
@@ -558,12 +607,14 @@ jobs:
           def load(p):
               p=d/p
               return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else None
+          h=os.environ["B1_FINAL_HASH"]
           base=load("RESULT.json");p8=load("PROTOCOL_8/RESULT.json");p32=load("PROTOCOL_32/RESULT.json")
           p32h=load("PROTOCOL_32_HIGH/RESULT.json");g6=load("G6/RESULT.json")
-          r={"schema":"qyz.performance.b1-final-full-gate.v1","composition_sha256":os.environ["B1_FINAL_HASH"],
-             "checks":{"windows_stability":bool(base and base.get("pass")),"protocol_8":bool(p8 and p8.get("pass")),
-                       "protocol_32":bool(p32 and p32.get("pass")),"protocol_32_high":bool(p32h and p32h.get("pass")),
-                       "g6_a_b_c_save_reload":bool(g6 and g6.get("pass"))},
+          bound=lambda x: bool(x and x.get("pass") and x.get("composition_sha256")==h)
+          r={"schema":"qyz.performance.b1-final-full-gate.v1","gate_version":"2026-12-09-v2","composition_sha256":h,
+             "checks":{"windows_stability":bound(base),"protocol_8":bound(p8),
+                       "protocol_32":bound(p32),"protocol_32_high":bound(p32h),
+                       "g6_a_b_c_save_reload":bound(g6)},
              "evidence_boundary":"Exact B1_FINAL hash: 8-cycle lifecycle, 90s high load, 300s residency, Enhanced Loading Task/thread audit, 8/32 clients, 32-client+30-hostile load, and A->B->C save/reload network transition."}
           r["pass"]=all(r["checks"].values())
           (d/"FINAL_RESULT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
