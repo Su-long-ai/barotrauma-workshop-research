@@ -17,8 +17,7 @@ class TestB1ReleasePlan(unittest.TestCase):
         r=self.run_plan(self.base())
         self.assertEqual(r["status"],"PASS_STRUCTURAL_NOT_READY")
         self.assertFalse(r["ready"]); self.assertFalse(r["errors"])
-        self.assertNotIn("EXACT_FINAL_SERVER_PERFORMANCE",r["blockers"])
-        for blocker in ("SUBSCRIPTION_DEPENDENCY_CLOSURE","OWNER_PRIVATE_SUPPORT_BINDINGS","EXACT_FINAL_WINDOWS_CLIENT","EXACT_FINAL_G8","OWNER_DOUBLE_READBACK"):
+        for blocker in ("SUBSCRIPTION_DEPENDENCY_CLOSURE","OWNER_PRIVATE_SUPPORT_BINDINGS","EXACT_FINAL_RUNTIME","EXACT_FINAL_SERVER_PERFORMANCE","EXACT_FINAL_WINDOWS_CLIENT","EXACT_FINAL_G8","OWNER_DOUBLE_READBACK"):
             self.assertIn(blocker,r["blockers"])
     def test_hash_drift_fails(self):
         p=self.base(); p["candidate"]["composition_sha256"]="0"*64; self.assertIn("B1_HASH_DRIFT",self.run_plan(p)["errors"])
