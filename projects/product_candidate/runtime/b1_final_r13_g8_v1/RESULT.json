@@ -1,0 +1,20 @@
+{
+  "schema": "qyz.b1-final-r13-g8.v1",
+  "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "package_count": 46,
+  "checks": {
+    "exact_windows_runtime": true,
+    "exact_windows_semantic_g4": true,
+    "exact_windows_performance_g7": true,
+    "exact_final_g6": true
+  },
+  "evidence": {
+    "runtime": "projects/product_candidate/runtime/b1_final_no_ep_v1/RESULT.json",
+    "semantic_g4": "projects/product_candidate/runtime/b1_final_r13_semantic_g8_v1/RESULT.json",
+    "performance_g7": "projects/performance_stability_b1_final/701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155/FINAL_RESULT.json",
+    "g6": "projects/product_candidate_runtime/b1_final_no_ep_g6_v1/RESULT.json"
+  },
+  "client_gate": "OWNER_GRAPHICAL_ACCEPTANCE_SEPARATE",
+  "evidence_boundary": "Machine-side G8 only. Windows graphical CLIENT_PASS is not implied and remains owner-controlled.",
+  "pass": true
+}
