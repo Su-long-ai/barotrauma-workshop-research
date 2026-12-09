@@ -6,7 +6,7 @@ from winpty import PtyProcess
 
 HARD_RE=re.compile(
     r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|"
-    r"duplicate identifier|Duplicate affliction|Compilation failed|error CS\\d{4}|MoonSharp.*Exception", re.I)
+    r"duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception", re.I)
 
 def slope(vals):
     if len(vals)<2:return None
@@ -68,7 +68,7 @@ def main():
         if not server_started:raise RuntimeError("server did not start")
         send("enablecheats",.5);send("gamemode sandbox",.5);send(f'sub "{args.sub}"',.7);send(f'seed "{args.seed}"',.5)
         mark=len(snap());send("start",1)
-        round_started=wait(r"Round started\\.",180,mark)
+        round_started=wait(r"Round started\.",180,mark)
         if not round_started:raise RuntimeError("round did not start")
         send("godmode_mainsub",.5)
         for _ in range(max(0,args.spawn_crawlers)):send("spawn crawler outside",.04)
@@ -85,7 +85,7 @@ def main():
                 next_barrier+=20
             time.sleep(.1)
         base=len(snap());send("endgame",3)
-        round_ended=wait(r"Ending the round|Round ended\\.|Campaign saved|Saving the game to",35,base)
+        round_ended=wait(r"Ending the round|Round ended\.|Campaign saved|Saving the game to",35,base)
     except Exception as e:error=repr(e)
     finally:
         if p.isalive():
