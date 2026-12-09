@@ -5,7 +5,10 @@
     "name": "乾元 I",
     "tier": 1,
     "class": "Attack",
-    "crew": {"min": 2, "max": 5},
+    "crew": {
+      "min": 2,
+      "max": 5
+    },
     "intent": "strong_low_friction_early_campaign"
   },
   "coordinate_model": {
@@ -15,41 +18,213 @@
     "note": "Logical layout only. Game-space rect conversion is performed by the generator after exact 1.15.34.1 serialization is established."
   },
   "rooms": [
-    {"id": "upper_fore_weapon", "x": 0, "y": 0, "w": 3, "h": 1, "role": "weapon_control_and_ammo"},
-    {"id": "bridge", "x": 3, "y": 0, "w": 4, "h": 1, "role": "navigation_command"},
-    {"id": "medical", "x": 7, "y": 0, "w": 3, "h": 1, "role": "medical"},
-    {"id": "upper_aft_airlock", "x": 10, "y": 0, "w": 2, "h": 1, "role": "airlock"},
-    {"id": "aft_weapon", "x": 12, "y": 0, "w": 2, "h": 1, "role": "weapon_control_and_ammo"},
-
-    {"id": "fore_armory", "x": 0, "y": 1, "w": 3, "h": 1, "role": "armory"},
-    {"id": "fabrication", "x": 3, "y": 1, "w": 4, "h": 1, "role": "fabrication_storage"},
-    {"id": "engineering_control", "x": 7, "y": 1, "w": 3, "h": 1, "role": "power_distribution"},
-    {"id": "reactor_battery", "x": 10, "y": 1, "w": 4, "h": 1, "role": "power_generation"},
-
-    {"id": "fore_access", "x": 0, "y": 2, "w": 2, "h": 1, "role": "airlock_damage_control"},
-    {"id": "crew_supplies", "x": 2, "y": 2, "w": 3, "h": 1, "role": "crew_supply"},
-    {"id": "cargo", "x": 5, "y": 2, "w": 4, "h": 1, "role": "cargo"},
-    {"id": "pump_control", "x": 9, "y": 2, "w": 2, "h": 1, "role": "flood_control"},
-    {"id": "engine_room", "x": 11, "y": 2, "w": 3, "h": 1, "role": "propulsion"},
-
-    {"id": "ballast_fore", "x": 1, "y": 3, "w": 3, "h": 2, "role": "ballast"},
-    {"id": "lower_weapon", "x": 4, "y": 3, "w": 2, "h": 1, "role": "weapon_control_and_ammo"},
-    {"id": "ballast_mid", "x": 6, "y": 3, "w": 3, "h": 2, "role": "ballast"},
-    {"id": "lower_airlock", "x": 9, "y": 3, "w": 2, "h": 1, "role": "airlock"},
-    {"id": "ballast_aft", "x": 11, "y": 3, "w": 2, "h": 2, "role": "ballast"}
+    {
+      "id": "upper_fore_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "weapon_control_and_ammo"
+    },
+    {
+      "id": "bridge",
+      "x": 3,
+      "y": 0,
+      "w": 4,
+      "h": 1,
+      "role": "navigation_command"
+    },
+    {
+      "id": "medical",
+      "x": 7,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "medical"
+    },
+    {
+      "id": "upper_aft_airlock",
+      "x": 10,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "role": "airlock"
+    },
+    {
+      "id": "aft_weapon",
+      "x": 12,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "role": "weapon_control_and_ammo"
+    },
+    {
+      "id": "fore_armory",
+      "x": 0,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "armory"
+    },
+    {
+      "id": "fabrication",
+      "x": 3,
+      "y": 1,
+      "w": 4,
+      "h": 1,
+      "role": "fabrication_storage"
+    },
+    {
+      "id": "engineering_control",
+      "x": 7,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "power_distribution"
+    },
+    {
+      "id": "reactor_battery",
+      "x": 10,
+      "y": 1,
+      "w": 4,
+      "h": 1,
+      "role": "power_generation"
+    },
+    {
+      "id": "fore_access",
+      "x": 0,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "airlock_damage_control"
+    },
+    {
+      "id": "crew_supplies",
+      "x": 2,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "crew_supply"
+    },
+    {
+      "id": "cargo",
+      "x": 5,
+      "y": 2,
+      "w": 4,
+      "h": 1,
+      "role": "cargo"
+    },
+    {
+      "id": "pump_control",
+      "x": 9,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "flood_control"
+    },
+    {
+      "id": "engine_room",
+      "x": 11,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "propulsion"
+    },
+    {
+      "id": "ballast_fore",
+      "x": 0,
+      "y": 3,
+      "w": 4,
+      "h": 2,
+      "role": "ballast"
+    },
+    {
+      "id": "lower_weapon",
+      "x": 4,
+      "y": 3,
+      "w": 2,
+      "h": 2,
+      "role": "weapon_control_and_ammo"
+    },
+    {
+      "id": "ballast_mid",
+      "x": 6,
+      "y": 3,
+      "w": 3,
+      "h": 2,
+      "role": "ballast"
+    },
+    {
+      "id": "lower_airlock",
+      "x": 9,
+      "y": 3,
+      "w": 2,
+      "h": 2,
+      "role": "airlock"
+    },
+    {
+      "id": "ballast_aft",
+      "x": 11,
+      "y": 3,
+      "w": 3,
+      "h": 2,
+      "role": "ballast"
+    }
   ],
   "buses": {
-    "LIFE": ["bridge", "medical", "fore_access", "crew_supplies", "pump_control", "upper_aft_airlock", "lower_airlock"],
-    "PROP": ["engine_room", "ballast_fore", "ballast_mid", "ballast_aft"],
-    "WEAPON": ["upper_fore_weapon", "aft_weapon", "fore_armory", "lower_weapon"]
+    "LIFE": [
+      "bridge",
+      "medical",
+      "fore_access",
+      "crew_supplies",
+      "pump_control",
+      "upper_aft_airlock",
+      "lower_airlock"
+    ],
+    "PROP": [
+      "engine_room",
+      "ballast_fore",
+      "ballast_mid",
+      "ballast_aft"
+    ],
+    "WEAPON": [
+      "upper_fore_weapon",
+      "aft_weapon",
+      "fore_armory",
+      "lower_weapon"
+    ]
   },
   "weapon_zones": [
-    {"id": "top_fore", "arc_intent": "upper_fore", "size": "small_or_medium"},
-    {"id": "top_mid", "arc_intent": "upper", "size": "small_or_medium"},
-    {"id": "top_aft", "arc_intent": "upper_aft", "size": "large"},
-    {"id": "bottom_fore", "arc_intent": "lower_fore", "size": "large"},
-    {"id": "bottom_mid", "arc_intent": "lower", "size": "small_or_medium"},
-    {"id": "bottom_aft", "arc_intent": "lower_aft", "size": "small_or_medium"}
+    {
+      "id": "top_fore",
+      "arc_intent": "upper_fore",
+      "size": "small_or_medium"
+    },
+    {
+      "id": "top_mid",
+      "arc_intent": "upper",
+      "size": "small_or_medium"
+    },
+    {
+      "id": "top_aft",
+      "arc_intent": "upper_aft",
+      "size": "large"
+    },
+    {
+      "id": "bottom_fore",
+      "arc_intent": "lower_fore",
+      "size": "large"
+    },
+    {
+      "id": "bottom_mid",
+      "arc_intent": "lower",
+      "size": "small_or_medium"
+    },
+    {
+      "id": "bottom_aft",
+      "arc_intent": "lower_aft",
+      "size": "small_or_medium"
+    }
   ],
   "systems": {
     "fabricator": 1,
@@ -76,5 +251,41 @@
     "hulls_min": 18,
     "hulls_max": 28,
     "sp1_expected": false
+  },
+  "access": {
+    "horizontal_policy": "all_same_deck_touching_rooms_get_door",
+    "vertical_edges": [
+      {
+        "upper": "bridge",
+        "lower": "fabrication",
+        "x_fraction": 0.55
+      },
+      {
+        "upper": "medical",
+        "lower": "engineering_control",
+        "x_fraction": 0.5
+      },
+      {
+        "upper": "fore_armory",
+        "lower": "crew_supplies",
+        "x_fraction": 0.55
+      },
+      {
+        "upper": "reactor_battery",
+        "lower": "engine_room",
+        "x_fraction": 0.55
+      },
+      {
+        "upper": "cargo",
+        "lower": "ballast_mid",
+        "x_fraction": 0.65
+      },
+      {
+        "upper": "pump_control",
+        "lower": "lower_airlock",
+        "x_fraction": 0.5
+      }
+    ],
+    "design_note": "Two separated vertical access routes per deck transition; same-deck rooms stay continuously traversable. Ballast spaces remain reachable without making every hull boundary a hatch."
   }
 }
