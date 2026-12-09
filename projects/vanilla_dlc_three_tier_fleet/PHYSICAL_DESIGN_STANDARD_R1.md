@@ -13,7 +13,7 @@
 - game/display units
 - meters
 
-## 2. 终局尺寸硬约束
+## 2. 终局尺寸警告阈值（不是硬上限）
 
 当前客户端源码对潜艇检查：
 - width > 80 m
@@ -21,11 +21,18 @@
 
 会产生 `TooLargeForEndGame` warning。
 
-因此对于目标为完整战役通关的 QYZ 舰系：
-- **MAX WIDTH = 8000 units / 80.00 m**
-- **MAX HEIGHT = 3200 units / 32.00 m**
+这只是编辑器/设计检查警告，可被 suppress；源码并未在这里禁止保存、加载或运行更大的潜艇。
 
-这是设计硬门，不因“旗舰更大”突破。
+因此：
+- **80 m × 32 m 不是造船硬上限**
+- 普通程序化关卡会根据主潜艇尺寸尽量调整主通道
+- 真正风险主要是固定终局场景、路径生成失败概率、声呐有效前视距离、AI通勤和性能
+- 社区存在 100 m 甚至 130 m+ 的可运行潜艇；要做到完整原版终局通关则必须额外实测 Endgame geometry
+
+QYZ 不再把 80×32 当硬门，而改成：
+- <=80×32：ENDGAME_SIZE_WARNING = PASS
+- >80 或 >32：ENDGAME_SIZE_WARNING = WARN + 必须跑专门 Endgame Fit Gate
+- 若目标仍是 0 Workshop 依赖完整通关，最终尺寸由真实终局几何测试决定，而不是由警告阈值直接决定。
 
 ## 3. 官方当前版本尺寸参考
 
@@ -52,13 +59,9 @@ QYZ 可以明显大于同 Tier 官方船，但必须为 Cargo、生存、AI 路�
 | QYZ-I | **4608** | **1536** | **46.08 × 15.36 m** | T1 大型囤货强舰 |
 | QYZ-II | **5888** | **2048** | **58.88 × 20.48 m** | T2 大型巡洋舰 |
 | QYZ-III | **6912** | **2560** | **69.12 × 25.60 m** | T3 移动基地旗舰 |
-| QYZ-OMEGA | **7936** | **3072** | **79.36 × 30.72 m** | 贴近终局尺寸硬上限的超旗舰 |
+| QYZ-OMEGA | **TBD** | **TBD** | **重新进行超大舰物理设计** | 不再被 80×32 警告阈值强行截断 |
 
-QYZ-OMEGA 距硬上限保留：
-- width margin: 64 units = 0.64 m
-- height margin: 128 units = 1.28 m
-
-这不是为了钻边界，而是给序列化/外部设备轮廓留最小工程余量。
+QYZ-OMEGA 将以系统需求、AI通勤、性能、声呐和 Endgame Fit Gate 共同决定最终尺寸；100 m+ 是允许的设计候选。
 
 ## 5. 物理设计原则
 
@@ -74,7 +77,7 @@ QYZ-OMEGA 距硬上限保留：
 ## 6. 设计状态分级
 
 - SYSTEM_DESIGN_COMPLETE：系统、功能、冗余、容量完成。
-- PHYSICAL_ENVELOPE_LOCKED：总尺寸/外轮廓包络/甲板层级锁定。
+- PHYSICAL_ENVELOPE_LOCKED：在 Endgame Fit / AI / 性能约束评估后，总尺寸/外轮廓包络/甲板层级锁定。
 - PHYSICAL_LAYOUT_COMPLETE：舱室、通道、设备 envelope、炮位、Dock、Hull/Gap/Waypoint 坐标锁定。
 - OWNER_REVIEW_READY：以上全部完成，才允许交给 owner 做“测试前验收”。
 - OWNER_ACCEPTED：用户明确通过后才进入实装/测试。
