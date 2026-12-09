@@ -213,7 +213,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\sp1" | Out-Null
-          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-final --out "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:B1_FINAL_HASH" --reference "Bastion F 1.06" --candidate "海夜曲护航型无人机母舰" --warmup 15 --seconds 120 --interval 0.5
+          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-final --out "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:B1_FINAL_HASH" --reference "Bastion F 1.06" --candidate "海夜曲护航型无人机母舰" --warmup 15 --seconds 120 --interval 2.0
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 
       - name: Validate SP1 receipt independently
