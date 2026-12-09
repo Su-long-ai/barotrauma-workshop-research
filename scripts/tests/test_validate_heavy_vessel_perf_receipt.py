@@ -91,6 +91,15 @@ class TestSP1Receipt(unittest.TestCase):
             "p50_ms":35.0,"p95_ms":60.0,"p99_ms":75.0,"max_ms":90.0,"over_250ms":0
         }
         self.assertIn("CANDIDATE_PROBES",v.validate_document(d)["errors"])
+    def test_observed_game_version_must_match_when_required(self):
+        d=self.good()
+        d["game_version"]="1.15.38.1"
+        d["reference"]["observed_game_version"]="1.15.38.1"
+        d["candidate"]["observed_game_version"]="1.15.38.1"
+        self.assertEqual(v.validate_document(d,HASH,"DTV-N","1.15.38.1")["errors"],[])
+        d["candidate"]["observed_game_version"]="1.15.34.1"
+        self.assertIn("CANDIDATE_OBSERVED_GAME_VERSION",v.validate_document(d,HASH,"DTV-N","1.15.38.1")["errors"])
+
     def test_hash_binding_fails(self):
         d=self.good()
         self.assertIn("COMPOSITION_HASH",v.validate_document(d,"b"*64)["errors"])
