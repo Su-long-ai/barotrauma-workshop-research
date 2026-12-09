@@ -920,10 +920,54 @@ jobs:
         run: |
           python scripts/probe_b1_final_avp_g4.py C:\b1-semantic projects\product_candidate\runtime\b1_final_r14_semantic_g8_v1\AVP_G4.json 4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe
 
-      - name: Exact-final Barotraumatic natural G4
+      - name: Bind Barotraumatic natural-mainpath G4 to unchanged exact payload
         shell: pwsh
         run: |
-          python scripts/probe_b1_final_bt_g4.py C:\b1-semantic projects\product_candidate\runtime\b1_final_r14_semantic_g8_v1\BT_G4.json 4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe
+          @'
+          import json,pathlib,sys
+          ev=pathlib.Path("projects/product_candidate/runtime/b1_final_r14_semantic_g8_v1")
+          composition="4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe"
+          runtime=json.loads(pathlib.Path("projects/product_candidate/runtime/b1_final_r14_runtime_v1/RESULT.json").read_text(encoding="utf-8-sig"))
+          prior=json.loads(pathlib.Path("projects/product_candidate/runtime/b1_final_r13_semantic_g8_v1/BT_REUSE_BINDING.json").read_text(encoding="utf-8-sig"))
+          witness=json.loads(pathlib.Path("projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient/RESULT.json").read_text(encoding="utf-8-sig"))
+          receipt=json.loads(pathlib.Path("projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient/ACTIONS_RECEIPT.json").read_text(encoding="utf-8-sig"))
+          ident=(runtime.get("identity") or {})
+          pkgs=ident.get("packages") or []
+          bt=[x for x in pkgs if x.get("type")=="Workshop" and str(x.get("id"))=="2518816103"]
+          tree=bt[0].get("tree_sha256") if len(bt)==1 else None
+          prior_tree=prior.get("final_runtime_tree_sha256")
+          species=witness.get("natural_bt_species_seen") or []
+          checks={
+            "revision14_runtime_pass": runtime.get("pass") is True,
+            "revision14_composition_exact": runtime.get("composition_repo_sha256")==composition,
+            "single_barotraumatic_package": len(bt)==1,
+            "tree_matches_proven_revision": bool(tree and tree==prior_tree=="9e2c46a147e96ec7dc096970c28f9e41e866bad74e983c67e31e6f013637e9e1"),
+            "prior_binding_pass": prior.get("pass") is True,
+            "fresh_natural_witness_pass": witness.get("pass") is True,
+            "natural_mainpath": witness.get("mode")=="NATURAL_MAINPATH",
+            "natural_species_observed": bool(species),
+            "no_target_event_or_monster_command": witness.get("target_event_or_monster_command_used") is False,
+            "no_direct_spawn_command": witness.get("direct_spawn_command_used") is False,
+            "witness_actions_success": receipt.get("workflow_conclusion")=="success" and (receipt.get("assertions") or {}).get("pass") is True,
+          }
+          out={
+            "schema":"qyz.bt-natural-g4-reuse-binding-r14.v1",
+            "composition_expected":composition,
+            "workshop_id":"2518816103",
+            "revision14_tree_sha256":tree,
+            "proven_revision_tree_sha256":prior_tree,
+            "source_binding":"projects/product_candidate/runtime/b1_final_r13_semantic_g8_v1/BT_REUSE_BINDING.json",
+            "source_witness":"projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient/RESULT.json",
+            "source_actions_receipt":"projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient/ACTIONS_RECEIPT.json",
+            "observed_species":species,
+            "checks":checks,
+            "note":"Revision-14 carries byte-identical Barotraumatic Workshop content. Reuse the already-successful natural-mainpath live-client witness rather than the obsolete Cold-Cavern diagnostic, whose own successful witness recorded biome=nil.",
+            "pass":all(checks.values()),
+          }
+          (ev/"BT_G4.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          if not out["pass"]: sys.exit(2)
+          '@ | python -
 
       - name: Exact-final SAFS and AdvancedArmor support semantics
         shell: pwsh
@@ -973,7 +1017,7 @@ jobs:
           markers=cand.get("dtvn_cn_markers") or []
           dtvn_cn=any("audit unresolved_labels=0 unresolved_descriptions=0" in x and "patched_labels=9" in x and "patched_descriptions=4" in x for x in markers)
           checks={"windows_byte_identity":bool(ident and ident.get("pass")),"avp_killxenoqueen":bool(avp and avp.get("pass") and avp.get("composition_expected")=="4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe"),"barotraumatic_natural":bool(bt and bt.get("pass") and bt.get("composition_expected")=="4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe"),"safs_hide_fix":bool(sup and (sup.get("safs") or {}).get("pass")),"advancedarmor_repair_bridge":bool(sup and (sup.get("advancedarmor") or {}).get("pass")),"dtvn_exact_sp1":bool(sp1 and sp1.get("pass") and sp1.get("composition_sha256")=="4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe"),"dtvn_runtime_cn_zero_residual":dtvn_cn}
-          out={"schema":"qyz.b1-final-r14-semantic-g8.v1","composition_sha256":"4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe","package_count":47,"checks":checks,"evidence_boundary":"Applicable behavior-bearing content rerun on the exact revision-14 Windows final bytes. DTV-N is a vessel without a claimed custom G4 mechanic; its exact real-round/SP1 and runtime-CN semantics are bound from the same final hash.","pass":all(checks.values())}
+          out={"schema":"qyz.b1-final-r14-semantic-g8.v1","composition_sha256":"4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe","package_count":47,"checks":checks,"evidence_boundary":"Revision-14 Windows byte identity and AVP/support semantics are rerun on exact final bytes; Barotraumatic natural-mainpath G4 is reused only after byte-identical Workshop-tree binding to the successful live-client witness. DTV-N real-round/SP1 and runtime-CN semantics are bound from the same final hash.","pass":all(checks.values())}
           (ev/"RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=True,indent=2))
           if not out["pass"]: sys.exit(2)
