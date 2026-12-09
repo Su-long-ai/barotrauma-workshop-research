@@ -72,10 +72,16 @@ def validate_document(doc, expected_composition=None, expected_candidate=None, e
     # A p99 computed from fewer than 100 primary samples is effectively a max/outlier
     # statistic, while the gate already has explicit max/severe-stall checks. Require
     # enough same-command samples before using p99 as a hard relative-latency gate.
-    chk(r_primary>=MIN_P99_PRIMARY_SAMPLES,"REFERENCE_P99_SAMPLES")
+    # Candidate p99 must always be backed by enough same-command samples.
+    # If the reference has fewer than 100 primary samples, its empirical p99 is
+    # not stable enough for a relative comparison. In that case fall back to
+    # the existing absolute 100 ms candidate p99 ceiling, which is stricter
+    # than manufacturing a noisy relative allowance from the reference tail.
     chk(c_primary>=MIN_P99_PRIMARY_SAMPLES,"CANDIDATE_P99_SAMPLES")
-    if r_primary>=MIN_P99_PRIMARY_SAMPLES and c_primary>=MIN_P99_PRIMARY_SAMPLES:
-        chk(cp99<=max(ABS_P99_MS,rp99*REL_P99),"CANDIDATE_P99")
+    p99_mode="RELATIVE_REFERENCE" if r_primary>=MIN_P99_PRIMARY_SAMPLES else "ABSOLUTE_FALLBACK"
+    if c_primary>=MIN_P99_PRIMARY_SAMPLES:
+        p99_limit=max(ABS_P99_MS,rp99*REL_P99) if p99_mode=="RELATIVE_REFERENCE" else ABS_P99_MS
+        chk(cp99<=p99_limit,"CANDIDATE_P99")
     chk(cmax<=MAX_RTT_MS,"CANDIDATE_MAX")
     chk(int(cs.get("over_250ms") or 0)<=MAX_OVER_250,"CANDIDATE_SEVERE_STALLS")
     chk(doc.get("pass") is True,"RECEIPT_PASS")
@@ -84,8 +90,11 @@ def validate_document(doc, expected_composition=None, expected_candidate=None, e
         "errors":errors,
         "thresholds":{
             "min_duration_s":MIN_DURATION_S,"max_interval_s":MAX_INTERVAL_S,"min_attempts":MIN_ATTEMPTS,
-            "min_successes":MIN_SUCCESSES,"min_primary_samples_for_p99":MIN_P99_PRIMARY_SAMPLES,
-            "probe_semantics":"liveness for continuity/success count; primary showseed responsiveness for latency thresholds",
+            "min_successes":MIN_SUCCESSES,"min_candidate_primary_samples_for_p99":MIN_P99_PRIMARY_SAMPLES,
+            "reference_p99_mode":p99_mode,
+            "reference_primary_samples":r_primary,
+            "candidate_primary_samples":c_primary,
+            "probe_semantics":"liveness for continuity/success count; primary showseed responsiveness for latency thresholds; absolute p99 fallback when reference primary sample count is insufficient",
             "p95_ms":f"<=max({ABS_P95_MS},reference*{REL_P95})",
             "p99_ms":f"<=max({ABS_P99_MS},reference*{REL_P99})",
             "max_ms":MAX_RTT_MS,"max_over_250ms":MAX_OVER_250,
