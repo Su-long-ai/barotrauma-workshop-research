@@ -585,11 +585,42 @@
         },
         {
           "role": "singularity_reactor",
-          "prefab": "DLC_PENDING_SINGULARITY",
+          "prefab": "singularityreactor",
           "x": -1536,
           "y": 128,
           "room": "singularity_reactor",
-          "exact_prefab_footprint_pending": true
+          "exact_prefab_footprint_pending": false,
+          "max_power_output": 10000,
+          "rendered_sprite_units": [
+            264,
+            168
+          ],
+          "stabilizers": [
+            {
+              "role": "stabilizer_1",
+              "prefab": "singularityreactorstabilizer1",
+              "x": -1856,
+              "y": 128,
+              "room": "singularity_reactor",
+              "power_consumption": 300
+            },
+            {
+              "role": "stabilizer_2",
+              "prefab": "singularityreactorstabilizer1",
+              "x": -1216,
+              "y": 128,
+              "room": "singularity_reactor",
+              "power_consumption": 300
+            },
+            {
+              "role": "stabilizer_3",
+              "prefab": "singularityreactorstabilizer1",
+              "x": -1104,
+              "y": 128,
+              "room": "singularity_reactor",
+              "power_consumption": 300
+            }
+          ]
         }
       ],
       "engines": [
@@ -609,11 +640,18 @@
         },
         {
           "role": "plasma_emergency",
-          "prefab": "DLC_PENDING_PLASMA_THRUSTER",
+          "prefab": "plasmathruster",
           "x": 4608,
           "y": -384,
           "room": "plasma_thruster_control",
-          "exact_prefab_footprint_pending": true
+          "exact_prefab_footprint_pending": false,
+          "rendered_sprite_units": [
+            247.5,
+            187.5
+          ],
+          "power_consumption": 1000,
+          "max_force": 1000,
+          "requires_position_in": true
         }
       ],
       "ballast_pumps": [
