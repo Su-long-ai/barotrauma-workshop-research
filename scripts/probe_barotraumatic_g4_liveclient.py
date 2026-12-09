@@ -135,7 +135,7 @@ def main():
                 sv.send(f"qyz_bt_trigger_monster {expected}",1)
                 sv.wait_for_new(rf"\[QYZ BT\] trigger species={re.escape(expected)} ",20,mark)
                 trigger_lines=[
-                    x for x in g6.clean(sv.text())[mark:].splitlines()
+                    x for x in g6.clean(sv.since(mark)).splitlines()
                     if "[QYZ BT] trigger species=" in x and f"species={expected}" in x
                 ]
                 activated=any("activated=true" in x for x in trigger_lines)
