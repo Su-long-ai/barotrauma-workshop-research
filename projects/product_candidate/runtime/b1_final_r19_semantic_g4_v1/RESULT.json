@@ -1,0 +1,53 @@
+{
+  "schema": "qyz.b1-final-r19-semantic-g4.v1",
+  "product_revision": 19,
+  "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "game_version": "1.15.38.1",
+  "checks": {
+    "avp_killxenoqueen": {
+      "pass": true,
+      "source_run_id": "48377295117",
+      "evidence": "projects/product_candidate/runtime/b1_final_r19_semantic_g4_v1/PARTIAL_RESULT.json",
+      "exact_final_identity_bound": true
+    },
+    "advancedarmor_repair_bridge": {
+      "pass": true,
+      "marker": "standardAdded=1 divingAdded=26 exosuitAdded=12 ready=True/True/True failed=0",
+      "evidence": "projects/product_candidate/runtime/b1_final_r19_semantic_g4_v1/PARTIAL_RESULT.json",
+      "exact_final_identity_bound": true
+    },
+    "barotraumatic_natural_mainpath": {
+      "pass": true,
+      "source_run_id": "48382056681",
+      "observed_events": [
+        "Whitefish",
+        "Barahna"
+      ],
+      "evidence": "projects/product_candidate/runtime/b1_final_r19_semantic_g4_v1/BT_RECLASSIFICATION.json",
+      "stability_credit": false
+    },
+    "removed_haiyequ_default": {
+      "pass": true,
+      "status": "NOT_APPLICABLE_REMOVED"
+    },
+    "removed_safs_default": {
+      "pass": true,
+      "status": "NOT_APPLICABLE_REMOVED"
+    },
+    "dtvn_behavior": {
+      "pass": true,
+      "status": "COVERED_BY_EXACT_RUNTIME_AND_G6"
+    }
+  },
+  "exact_identity": {
+    "runtime_identity": "projects/product_candidate/runtime/b1_final_r18_exact_v1/IDENTITY.json",
+    "server_exe_sha256": "5931cd955a1aac310384be5f78a2c88cb57069affba9ffb91724203f3626202a",
+    "non_vanilla_packages": 39,
+    "avp_advancedarmor_package_tree_drift": [],
+    "barotraumatic_tree_sha256": "9e2c46a147e96ec7dc096970c28f9e41e866bad74e983c67e31e6f013637e9e1"
+  },
+  "pass": true,
+  "status": "PASS_EXACT",
+  "client_gate": "OWNER_GRAPHICAL_ACCEPTANCE_SEPARATE",
+  "evidence_boundary": "Machine G4 proves the selected hostile/military semantic behaviors. Barotraumatic behavior is current-version direct-payload evidence and borrows no stability credit; lifecycle stability remains G7 and graphical/UI behavior remains owner-client acceptance."
+}
