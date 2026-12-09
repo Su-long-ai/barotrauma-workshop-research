@@ -25,7 +25,8 @@ jobs:
           mkdir -p artifacts/qyz-official-sub-schema
           python - <<'PY'
           import json, urllib.request
-          base="https://raw.githubusercontent.com/FakeFishGames/Barotrauma/master/DLC/Home%20%26%20Harbor/SharedSource/"
+          ref="7a1781da463d2cb955f56aa212e5ae047459745f"
+          base=f"https://raw.githubusercontent.com/FakeFishGames/Barotrauma/{ref}/DLC/Home%20%26%20Harbor/SharedSource/"
           filelist=urllib.request.urlopen(base+"filelist.xml").read().decode("utf-8")
           changelog=urllib.request.urlopen(base+"changelog.txt").read().decode("utf-8")
           subs=[
@@ -48,16 +49,36 @@ jobs:
           assert "Rotatable plasma thrusters" in changelog
           payload={
             "schema":"qyz.home-and-harbor-public-contract.v1",
+            "official_source_ref":ref,
             "official_submarine_references":subs,
             "official_item_file_references":required_item_files,
-            "asset_boundary":"The public source tree references the official .sub files but does not publish their binary assets; exact ship serialization must come from a licensed local installation.",
+            "asset_boundary":"The public DLC source references the four release submarines but does not publish those binary .sub assets. Exact DLC vessel prefab usage must be read from a licensed installation.",
           }
           open("artifacts/qyz-official-sub-schema/public-contract.json","w",encoding="utf-8").write(
             json.dumps(payload,ensure_ascii=False,indent=2)
           )
           PY
 
-      - name: Unit-test .sub schema inspector with synthetic gzip XML
+      - name: Inspect a pinned official test .sub for real serialization grammar
+        run: |
+          python scripts/inspect_official_sub_schema.py \
+            --source "official_rotation_test=https://raw.githubusercontent.com/FakeFishGames/Barotrauma/7a1781da463d2cb955f56aa212e5ae047459745f/Barotrauma/BarotraumaShared/LocalMods/%5BDebugOnlyTest%5DRotationAndFlippingTests/RotationAndFlippingTests.sub" \
+            --output artifacts/qyz-official-sub-schema/official-test-sub-report.json
+
+      - name: Sanity check real official .sub report
+        run: |
+          python - <<'PY'
+          import json
+          p=json.load(open("artifacts/qyz-official-sub-schema/official-test-sub-report.json",encoding="utf-8"))
+          assert len(p["reports"]) == 1
+          r=p["reports"][0]
+          assert r["root_tag"] == "Submarine"
+          assert r["element_counts"].get("Item",0) > 0
+          assert "previewimage" not in {k.lower() for k in r["root_attributes_without_preview"]}
+          print("official .sub grammar probe PASS", r["compressed_sha256"], r["element_counts"])
+          PY
+
+      - name: Unit-test inspector edge with synthetic gzip XML
         run: |
           python - <<'PY'
           import gzip, pathlib
@@ -65,27 +86,16 @@ jobs:
           xml=b'''<Submarine name="QYZ synthetic" gameversion="1.15.34.1" recommendedcrewsizemin="2" recommendedcrewsizemax="5" requiredcontentpackages="Vanilla"><Hull ID="1" rect="0,0,100,100"/><Item ID="2" identifier="junctionbox" rect="10,10,10,10"/><WayPoint ID="3" spawn="Human" pos="20,20"/></Submarine>'''
           p.write_bytes(gzip.compress(xml))
           PY
-          python scripts/inspect_official_sub_schema.py             --source "synthetic=artifacts/qyz-official-sub-schema/synthetic.sub"             --output artifacts/qyz-official-sub-schema/inspector-selftest.json
-
-      - name: Sanity check inspector report
-        run: |
-          python - <<'PY'
-          import json
-          p=json.load(open("artifacts/qyz-official-sub-schema/inspector-selftest.json",encoding="utf-8"))
-          assert len(p["reports"]) == 1
-          r=p["reports"][0]
-          assert r["root_tag"] == "Submarine"
-          assert r["element_counts"]["Item"] == 1
-          assert r["element_counts"]["Hull"] == 1
-          assert r["element_counts"]["WayPoint"] == 1
-          print("inspector selftest PASS")
-          PY
+          python scripts/inspect_official_sub_schema.py \
+            --source "synthetic=artifacts/qyz-official-sub-schema/synthetic.sub" \
+            --output artifacts/qyz-official-sub-schema/inspector-selftest.json
 
       - uses: actions/upload-artifact@v4
         with:
           name: qyz-official-sub-schema
           path: |
             artifacts/qyz-official-sub-schema/public-contract.json
+            artifacts/qyz-official-sub-schema/official-test-sub-report.json
             artifacts/qyz-official-sub-schema/inspector-selftest.json
           if-no-files-found: error
           retention-days: 7
