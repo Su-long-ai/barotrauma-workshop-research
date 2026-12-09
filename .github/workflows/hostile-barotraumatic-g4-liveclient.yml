@@ -169,9 +169,23 @@ jobs:
               return
             end
             Submarine.MainSub.SetPosition(best.WorldPosition)
+            -- Teleporting to a real navigation waypoint does not update EventManager.distanceTraveled
+            -- on a dedicated server. Advance only that scheduler input to the matching route fraction;
+            -- this does not invoke any event, spawn, monster, or Barotraumatic-specific command.
+            local em=Game.GameSession and Game.GameSession.EventManager or nil
+            local before=-1
+            local after=-1
+            if em~=nil then
+              pcall(function()
+                before=tonumber(em.distanceTraveled) or 0
+                local requested=math.max(0,math.min(1,pct/100.0))
+                if before<requested then em.distanceTraveled=requested end
+                after=tonumber(em.distanceTraveled) or before
+              end)
+            end
             print("[QYZ BT] progress pct="..tostring(pct).." targetx="..tostring(targetX)..
               " waypointx="..tostring(best.WorldPosition.X).." waypointy="..tostring(best.WorldPosition.Y)..
-              " dx="..tostring(bestdx))
+              " dx="..tostring(bestdx).." distance_before="..tostring(before).." distance_after="..tostring(after))
           end,nil,false)
           Game.AddCommand("qyz_bt_state","observation-only BT/EventManager state",function(args) state(tostring(args and args[1] or "manual")) end,nil,false)
           Game.AddCommand("qyz_bt_scan","observation-only BT target scan",function(args) scan(tostring(args and args[1] or "manual")) end,nil,false)
