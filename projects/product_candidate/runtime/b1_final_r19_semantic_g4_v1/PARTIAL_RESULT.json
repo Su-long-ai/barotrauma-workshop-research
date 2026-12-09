@@ -1,0 +1,43 @@
+{
+  "schema": "qyz.b1-r19-semantic-g4-partial.v1",
+  "product_revision": 19,
+  "game_version": "1.15.38.1",
+  "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "source_run_id": "48377295117",
+  "source_branch": "runtime/b1-r18-semantic-g4-2026-12-10",
+  "exact_identity_binding": {
+    "semantic_identity_blob": "78605e0acf8a4c9c5a90a9772ce97d8d92256360",
+    "current_exact_identity_blob": "b31eeb657eb40223ae3764e4a908870e7c9db2d9",
+    "composition_equal": true,
+    "server_exe_equal": true,
+    "package_count": 39,
+    "package_tree_drift": [],
+    "server_exe_sha256": "5931cd955a1aac310384be5f78a2c88cb57069affba9ffb91724203f3626202a"
+  },
+  "checks": {
+    "avp_killxenoqueen": true,
+    "advancedarmor_repair_bridge": true,
+    "barotraumatic_natural_mainpath": "PENDING_LIVE_CLIENT_R19"
+  },
+  "advancedarmor": {
+    "marker": "[QYZ AdvancedArmor Repair Tag Bridge] SUMMARY standardAdded=1 divingAdded=26 exosuitAdded=12 ready=True/True/True failed=0",
+    "standardAdded": 1,
+    "divingAdded": 26,
+    "exosuitAdded": 12,
+    "ready": [
+      true,
+      true,
+      true
+    ],
+    "failed": 0
+  },
+  "avp": {
+    "target": "killxenoqueen",
+    "max_state": 1,
+    "hard_errors": 0,
+    "pass": true
+  },
+  "pass": false,
+  "status": "PARTIAL_PASS_BT_PENDING",
+  "evidence_boundary": "AVP and AdvancedArmor bridge semantics are exact-current 39-package Windows evidence. Barotraumatic natural-mainpath is intentionally excluded until the current-version live-client witness closes."
+}

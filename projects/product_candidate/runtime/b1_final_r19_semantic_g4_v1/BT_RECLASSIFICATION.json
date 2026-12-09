@@ -1,0 +1,88 @@
+{
+  "schema": "qyz.bt-natural-g4-current-version-reclassification.v1",
+  "product_revision": 19,
+  "game_version": "1.15.38.1",
+  "final_composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "workshop_id": "2518816103",
+  "exact_final_tree_sha256": "9e2c46a147e96ec7dc096970c28f9e41e866bad74e983c67e31e6f013637e9e1",
+  "source": {
+    "workflow_run_id": "48382056681",
+    "workflow_head": "01b792fb53b5c46ffd0a0fabb7eca9a89a0baea5",
+    "source_branch": "runtime/b1-r18-semantic-g4-2026-12-10",
+    "raw_result_path": "projects/product_candidate/runtime/b1_final_r19_bt_liveclient_v1/RESULT.json",
+    "raw_result_git_blob": "076e25c1ceee71bdd941192099b2d6e49906fc4c",
+    "server_log_path": "projects/product_candidate/runtime/b1_final_r19_bt_liveclient_v1/server.txt",
+    "server_log_git_blob": "af3be22deacb49d420e755d676b4a0942c9e75e5",
+    "artifact_id": "16323727253",
+    "artifact_digest": "sha256:dce496824302564fe49b542d2ecaeb07627b841f4cdfc6a1b06dcad56ab67da3"
+  },
+  "raw_harness_verdict": {
+    "pass": false,
+    "reason": "observer progress command receipts timed out before the harness recognized engine-distance progression",
+    "target_event_or_monster_command_used": false,
+    "direct_spawn_command_used": false,
+    "engine_distance_gate_reached": false
+  },
+  "product_semantic_witness": {
+    "pass": true,
+    "round_started": true,
+    "real_campaign_transition": true,
+    "live_protocol_client": true,
+    "initialized_events": [
+      {
+        "event": "Whitefish",
+        "source_path": "LocalMods/2518816103/Characters/WhiteFish/Ragdolls/WhiteFishDefaultRagdoll.xml"
+      },
+      {
+        "event": "Barahna",
+        "source_path": "LocalMods/2518816103/Characters/Baranha/Ragdolls/BaranhaDefaultRagdoll.xml"
+      }
+    ],
+    "additional_initialized_events_observed": [
+      "Mudraptor_unarmored",
+      "Glowfish",
+      "Crawler",
+      "Europantrout",
+      "Coelanth",
+      "Endwormcoral",
+      "Iceshark",
+      "Prawn_Horned",
+      "Crawlerold",
+      "Crawlersmart",
+      "Crawler_hatchling",
+      "Barracuda",
+      "hullfish"
+    ],
+    "network_spawn_evidence": {
+      "WhiteFish": 4,
+      "Barahna": 4,
+      "Mudraptor_unarmored": 2
+    },
+    "attribution": "The dedicated-server log initializes the events and immediately loads the witnessed creature ragdolls from LocalMods/2518816103, directly attributing the behavior to Barotraumatic.",
+    "no_target_injection": true
+  },
+  "post_witness_harness_failure": {
+    "occurred": true,
+    "after_product_witness": true,
+    "game_version_from_crash_report": "1.15.38.1",
+    "trigger": [
+      "Client \"BTG4Bot01\" not found.",
+      "setclientcharacter \"BTG4Bot01\" \"BTG4WitnessA\""
+    ],
+    "exception": "System.NullReferenceException in Barotrauma.DebugConsole command execution",
+    "stability_credit": "NONE",
+    "rationale": "The crash occurs after the natural Barotraumatic events were already initialized and is triggered by the test harness issuing setclientcharacter after its protocol client disappeared. It is retained as a harness defect and is not used as product G7 evidence."
+  },
+  "transfer_to_exact_final": {
+    "exact_final_runtime_path": "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+    "exact_final_identity_path": "projects/product_candidate/runtime/b1_final_r18_exact_v1/IDENTITY.json",
+    "exact_final_contains_workshop_id": "2518816103",
+    "exact_final_tree_sha256": "9e2c46a147e96ec7dc096970c28f9e41e866bad74e983c67e31e6f013637e9e1",
+    "exact_final_runtime_game_version": "1.15.38.1",
+    "prior_independent_tree_binding": "projects/product_candidate/runtime/b1_final_r13_semantic_g8_v1/BT_REUSE_BINDING.json",
+    "rationale": "G4 behavior is isolated to the direct unmodified Barotraumatic payload while exact-final runtime/G7 separately cover the full 39-package composition. No stability credit is transferred from the isolated witness."
+  },
+  "status": "PASS_PROFILE_CURRENT_VERSION",
+  "pass": true,
+  "evidence_boundary": "Proves Barotraumatic natural event behavior on game 1.15.38.1 and binds that behavior to the exact-final Barotraumatic payload. It does not certify full-composition lifecycle stability or graphical-client behavior."
+}

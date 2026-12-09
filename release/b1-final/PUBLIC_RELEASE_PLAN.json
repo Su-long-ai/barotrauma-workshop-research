@@ -9,7 +9,7 @@
   },
   "candidate": {
     "id": "B1_FINAL",
-    "stage": "COMPOSED",
+    "stage": "RUNTIME_PASS",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
     "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
@@ -78,50 +78,64 @@
   },
   "release_gates": {
     "subscription_dependency_closure": {
-      "status": "PENDING",
-      "evidence": [],
+      "status": "PASS_EXACT",
+      "evidence": "release/b1-final/DEPENDENCY_CLOSURE_R18.json",
       "exact_collection_member_count": 39,
       "subscription_only_ids": [],
-      "precheck": {
-        "status": "PASS_PROFILE",
-        "source_run_id": "48361955419",
-        "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
-        "active_public_workshop_roots": 26,
-        "closure_workshop_count": 26,
-        "missing_required_dependencies": 0,
-        "excluded_b0_subscription_only_ids": [
-          "2772926011",
-          "3846835191"
-        ],
-        "rationale": "Current exact SteamCMD closure resolves all 26 active public Workshop roots without either B0-only subscription member; B1 delivery does not carry optional salvage or the historical soft-edge emergency fix."
-      }
+      "source_run_id": "48375514944"
     },
     "owner_private_support_bindings": {
       "status": "PENDING",
       "evidence": [],
       "expected_active_supports": 13,
-      "private_ids_in_public_plan": false
+      "private_ids_in_public_plan": false,
+      "reuse_evidence": "release/b1-final/OWNER_SUPPORT_REUSE_R18_PUBLIC.json",
+      "reused_exact_supports": 12,
+      "pending_new_supports": [
+        "QYZ DTV-N CN Runtime 1.0"
+      ]
     },
     "exact_final_runtime": {
-      "status": "PENDING",
-      "evidence": []
+      "status": "PASS_EXACT",
+      "evidence": [
+        "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+        "projects/product_candidate/runtime/b1_final_r18_exact_v1/BINDING.json",
+        "projects/product_candidate/runtime/b1_final_r18_exact_v1/ACTIONS_RECEIPT.json",
+        "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+      ],
+      "source_run_id": "48375514944",
+      "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+      "game_version": "1.15.38.1"
     },
     "exact_final_server_performance": {
-      "status": "PENDING",
+      "status": "PASS_EXACT",
       "required": true,
       "gate": "SP1",
       "candidate": "DTV-N",
       "reference": "Bastion F 1.06",
-      "evidence": [],
-      "classifier_semantics": "liveness continuity + primary showseed RTT latency"
+      "evidence": [
+        "projects/product_candidate/runtime/b1_final_r19_sp1_v1/RESULT.json"
+      ],
+      "classifier_semantics": "liveness continuity + primary showseed RTT latency",
+      "source_run_id": "48380881122",
+      "sampling": {
+        "interval_seconds": 0.5,
+        "reference_primary_samples": 194,
+        "candidate_primary_samples": 155,
+        "numeric_thresholds_relaxed": false
+      }
     },
     "exact_final_windows_client": {
       "status": "PENDING",
       "evidence": []
     },
     "exact_final_g8": {
-      "status": "PENDING",
-      "evidence": []
+      "status": "PASS_EXACT",
+      "evidence": [
+        "projects/product_candidate/runtime/b1_final_r19_g8_v1/RESULT.json"
+      ],
+      "product_revision": 19,
+      "game_version": "1.15.38.1"
     },
     "owner_double_readback": {
       "status": "PENDING",
@@ -131,6 +145,6 @@
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 18 retargets the unchanged 26-Workshop + 13-support composition to current Steam runtime 1.15.38.1. Existing 1.15.34.1-labelled runtime/SP1 receipts are historical until revalidated against observed 1.15.38.1 saves. DTV-N G6 already functionally completed A->B->reload->B->C on 1.15.38.1 in run 48370465270, pending promotion under the new target."
+    "reason": "Revision 19 exact runtime, dependency closure, SP1, semantic G4, DTV-N G6, exact-byte 8-cycle G7 and machine G8 are closed on 1.15.38.1. Remaining release blockers are the one new DTV-N owner/private support binding, owner Windows graphical-client acceptance, then authorized update/readback of the existing private collection."
   }
 }

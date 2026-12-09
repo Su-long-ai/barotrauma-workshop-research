@@ -13,7 +13,7 @@
   "batches": [
     {
       "id": "military-core",
-      "stage": "COMPOSED",
+      "stage": "RUNTIME_PASS",
       "intent": "Keep a compact military core centered on Enhanced Armaments, AdvancedArmor and Ammo Storage; remove redundant Tidebreaker stacking and the H&H-risk S.A.F.S route before final exact acceptance.",
       "registry_ids": [
         "workshop:2764968387",
@@ -22,7 +22,10 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_MILITARY_CORE_V1.xml",
-        "runtime_evidence": [],
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+        ],
         "client_evidence": []
       },
       "inherits_batches": [],
@@ -51,7 +54,7 @@
     },
     {
       "id": "hostile-counterbalance",
-      "stage": "COMPOSED",
+      "stage": "RUNTIME_PASS",
       "intent": "Raise hostile ecology with Barotraumatic + AVP alongside player military growth, while excluding Enhanced Pirates until its current-version fixes are deliverable without mutating third-party Workshop bytes.",
       "registry_ids": [
         "workshop:2518816103",
@@ -59,7 +62,10 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml",
-        "runtime_evidence": [],
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+        ],
         "client_evidence": []
       },
       "inherits_batches": [
@@ -91,14 +97,17 @@
     },
     {
       "id": "fleet-expansion",
-      "stage": "COMPOSED",
+      "stage": "RUNTIME_PASS",
       "intent": "Expand beyond the two-vessel B0 baseline with DTV-N, retaining carrier/craft value while replacing the SP1-blocked Haiyequ default.",
       "registry_ids": [
         "workshop:3851090051"
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml",
-        "runtime_evidence": [],
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+        ],
         "client_evidence": []
       },
       "inherits_batches": [
@@ -121,7 +130,7 @@
     },
     {
       "id": "qol-client-cn",
-      "stage": "COMPOSED",
+      "stage": "RUNTIME_PASS",
       "intent": "Keep the high-value client QOL core while removing Crew Health Display because it overlaps BetterHealthUI and still carries unresolved HUD/performance/client acceptance work.",
       "registry_ids": [
         "workshop:3847124130",
@@ -130,7 +139,10 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_QOL_CLIENT_V1.xml",
-        "runtime_evidence": [],
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+        ],
         "client_evidence": []
       },
       "inherits_batches": [],
@@ -145,7 +157,7 @@
     },
     {
       "id": "qol-utility-expansion",
-      "stage": "COMPOSED",
+      "stage": "RUNTIME_PASS",
       "intent": "Keep More Orders as the single high-value utility expansion for the single-player AI use case; remove Medical Icons from default because its incremental value does not justify another client bridge and persistence gate.",
       "registry_ids": [
         "workshop:3574799606",
@@ -153,7 +165,10 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_QOL_UTILITY_V1.xml",
-        "runtime_evidence": [],
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+        ],
         "client_evidence": []
       },
       "inherits_batches": [
@@ -172,7 +187,7 @@
   "baseline_composition": "projects/product_candidate/B0_BASELINE_V1.xml",
   "final_candidate": {
     "id": "B1_FINAL",
-    "stage": "COMPOSED",
+    "stage": "RUNTIME_PASS",
     "included_batches": [
       "military-core",
       "hostile-counterbalance",
@@ -182,9 +197,16 @@
     ],
     "artifacts": {
       "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-      "runtime_evidence": [],
+      "runtime_evidence": [
+        "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+        "projects/product_candidate/runtime/b1_final_r18_exact_v1/BINDING.json",
+        "projects/product_candidate/runtime/b1_final_r18_exact_v1/ACTIONS_RECEIPT.json",
+        "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+      ],
       "client_evidence": [],
-      "g8_evidence": []
+      "g8_evidence": [
+        "projects/product_candidate/runtime/b1_final_r19_g8_v1/RESULT.json"
+      ]
     },
     "curation_exception": {
       "status": "NONE"
