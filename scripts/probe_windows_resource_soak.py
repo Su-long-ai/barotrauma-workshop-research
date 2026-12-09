@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import argparse,json,pathlib,re,threading,time
+import argparse,json,os,pathlib,re,subprocess,threading,time
 import psutil
 from winpty import PtyProcess
 
@@ -36,6 +36,8 @@ def main():
     ap.add_argument("--spawn-crawlers",type=int,default=0);ap.add_argument("--sub",default="Dugong")
     ap.add_argument("--seed",default="qyz-b1-final-soak")
     ap.add_argument("--scope",default="B1_FINAL_EXACT_WINDOWS_RESOURCE_SOAK")
+    ap.add_argument("--fake-client",default="",help="Optional pinned fake-client DLL for lobby-first keepalive")
+    ap.add_argument("--keepalive-clients",type=int,default=0)
     args=ap.parse_args()
     root=pathlib.Path(args.server);out=pathlib.Path(args.out);out.mkdir(parents=True,exist_ok=True)
     log=out/"server.txt";buf=[];lock=threading.Lock();stop=False
@@ -63,13 +65,48 @@ def main():
         p.write(cmd+"\r\n");time.sleep(delay)
 
     samples=[];barriers=[];error=None;server_started=False;round_started=False;round_ended=False
+    fake_proc=None;fake_logf=None;fake_log=out/"fake_keepalive.txt"
+    fake_state={"requested":bool(args.fake_client and args.keepalive_clients>0),"clients":max(0,args.keepalive_clients),
+                "lobby_ready":False,"ingame_ready":False,"last":None}
+    fake_rx=re.compile(r"\[fake\] t=(\d+)s connected=(\d+) lobby=(\d+) ingame=(\d+) recv_kb=(\d+) sent_kb=(\d+) msgs_in=(\d+) events=(\d+) disconnects=(\d+) last_error=(.*)")
+    def latest_fake():
+        if not fake_log.exists():return None
+        found=None
+        for line in fake_log.read_text(encoding="utf-8",errors="replace").splitlines():
+            m=fake_rx.search(line)
+            if m:
+                found={"t":int(m[1]),"connected":int(m[2]),"lobby":int(m[3]),"ingame":int(m[4]),
+                       "recv_kb":int(m[5]),"sent_kb":int(m[6]),"msgs_in":int(m[7]),"events":int(m[8]),
+                       "disconnects":int(m[9]),"last_error":m[10].strip()}
+        return found
+    def wait_fake(field,target,timeout):
+        end=time.time()+timeout
+        while time.time()<end:
+            st=latest_fake()
+            if st and int(st.get(field,0))>=target:return True
+            if fake_proc is not None and fake_proc.poll() is not None:return False
+            time.sleep(.25)
+        return False
     try:
         server_started=wait(r"Server started",180)
         if not server_started:raise RuntimeError("server did not start")
         send("enablecheats",.5);send("gamemode sandbox",.5);send(f'sub "{args.sub}"',.7);send(f'seed "{args.seed}"',.5)
+        if fake_state["requested"]:
+            fake=pathlib.Path(args.fake_client)
+            if not fake.is_file():raise RuntimeError(f"fake client missing: {fake}")
+            fake_logf=fake_log.open("w",encoding="utf-8",errors="replace")
+            fake_proc=subprocess.Popen(
+                ["dotnet",str(fake),"127.0.0.1","27015",str(args.keepalive_clients),str(args.seconds+300),"QYZSOAK","1"],
+                cwd=str(fake.parent),env={**os.environ,"BARO_DIR":str(root)},
+                stdout=fake_logf,stderr=subprocess.STDOUT,text=True)
+            fake_state["lobby_ready"]=wait_fake("lobby",args.keepalive_clients,150)
+            if not fake_state["lobby_ready"]:raise RuntimeError(f"keepalive client did not reach lobby: {latest_fake()}")
         mark=len(snap());send("start",1)
-        round_started=wait(r"Round started\.",180,mark)
+        round_started=wait(r"Round started\.",240,mark)
         if not round_started:raise RuntimeError("round did not start")
+        if fake_state["requested"]:
+            fake_state["ingame_ready"]=wait_fake("ingame",args.keepalive_clients,150)
+            if not fake_state["ingame_ready"]:raise RuntimeError(f"keepalive client did not reach ingame: {latest_fake()}")
         send("godmode_mainsub",.5)
         for _ in range(max(0,args.spawn_crawlers)):send("spawn crawler outside",.04)
         started=time.monotonic();next_sample=started;next_barrier=started+20
@@ -88,6 +125,15 @@ def main():
         round_ended=wait(r"Ending the round|Round ended\.|Campaign saved|Saving the game to",35,base)
     except Exception as e:error=repr(e)
     finally:
+        if fake_proc is not None and fake_proc.poll() is None:
+            try:fake_proc.terminate();fake_proc.wait(8)
+            except Exception:
+                try:fake_proc.kill()
+                except Exception:pass
+        if fake_logf is not None:
+            try:fake_logf.close()
+            except Exception:pass
+        fake_state["last"]=latest_fake()
         if p.isalive():
             try:send("exit",.7)
             except Exception:pass
@@ -116,10 +162,14 @@ def main():
       "requested_seconds":args.seconds,"sample_interval_seconds":args.interval,"spawned_crawlers":args.spawn_crawlers,
       "submarine":args.sub,"seed":args.seed,"server_started":server_started,"round_started":round_started,
       "round_ended":round_ended,"responsive_checks":barriers,"probe_error":error,"hard_errors":hard[-200:],
-      "summary":summary,"samples":samples}
+      "fake_keepalive":fake_state,"summary":summary,"samples":samples}
     report["pass"]=bool(error is None and server_started and round_started and round_ended and not hard
       and len(samples)>=max(10,int(args.seconds/max(args.interval,.1)*.8))
-      and barriers and all(x["ok"] for x in barriers))
+      and barriers and all(x["ok"] for x in barriers)
+      and (not fake_state["requested"] or (
+          fake_state["lobby_ready"] and fake_state["ingame_ready"] and
+          isinstance(fake_state.get("last"),dict) and fake_state["last"].get("disconnects",999)==0 and
+          fake_state["last"].get("last_error","none")=="none")))
     (out/"RESULT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({k:v for k,v in report.items() if k!="samples"},ensure_ascii=True,indent=2))
     return 0 if report["pass"] else 2
