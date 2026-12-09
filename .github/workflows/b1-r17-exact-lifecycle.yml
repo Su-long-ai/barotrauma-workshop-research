@@ -1,0 +1,146 @@
+name: B1 revision-17 exact lifecycle G7
+
+on:
+  push:
+    branches:
+      - runtime/b1-r17-exact-lifecycle-2026-12-10
+    paths:
+      - '.github/workflows/b1-r17-exact-lifecycle.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  lifecycle:
+    runs-on: windows-2025
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install exact server and current Workshop roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          ids=[]
+          for e in ET.parse("projects/product_candidate/B1_FINAL_V1.xml").getroot():
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids: ids.append(e.attrib["id"])
+          pathlib.Path("roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          pathlib.Path("pending.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          assert len(ids)==26, len(ids)
+          '@ | python -
+          foreach($round in 1..7){
+            $pending=@(Get-Content pending.txt | Where-Object{$_.Trim()})
+            if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\dl.txt
+            "login anonymous"|Add-Content C:\dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\dl.txt}
+            "quit"|Add-Content C:\dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          q=[x.strip() for x in pathlib.Path("roots.txt").read_text().splitlines() if x.strip()]; seen=set()
+          while q:
+              wid=q.pop(0)
+              if wid in seen: continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception: continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q:q.append(dep)
+          missing=sorted(x for x in seen if not (root/x/"filelist.xml").exists())
+          pathlib.Path("pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          pathlib.Path("closure.txt").write_text("\n".join(sorted(seen))+"\n",encoding="utf-8")
+          print("closure",len(seen),"missing",missing)
+          '@ | python -
+          }
+          if((Get-Content pending.txt -ErrorAction SilentlyContinue | Where-Object{$_.Trim()}).Count -gt 0){throw "dependency closure failed"}
+          Get-Content closure.txt | Where-Object{$_.Trim()} | ForEach-Object {
+            $id=$_.Trim(); Copy-Item -Recurse -Force "C:\workshoplib\steamapps\workshop\content\602960\$id" "C:\workshop\$id"
+          }
+          python -m pip install --disable-pip-version-check pywinpty psutil
+
+      - name: Materialize exact revision-17 39-package profile
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile projects/product_candidate/B1_FINAL_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --local-root docs/preplay/localization/support --local-root docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 --out-root C:\b1-r17 --identity-out projects/product_candidate/runtime/b1_final_r17_lifecycle_v1/IDENTITY.json --server-name "QYZ B1 r17 Exact Lifecycle"
+          @'
+          import hashlib,json,pathlib
+          h=hashlib.sha256(pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml").read_bytes().replace(b"\r\n",b"\n")).hexdigest()
+          ident=json.loads(pathlib.Path("projects/product_candidate/runtime/b1_final_r17_lifecycle_v1/IDENTITY.json").read_text(encoding="utf-8"))
+          assert h=="c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd"
+          assert ident["profile_sha256"]==h
+          assert len(ident["packages"])==39
+          print(h,len(ident["packages"]))
+          '@ | python -
+
+      - name: Run eight StartRound EndRound cycles on DTV-N
+        shell: pwsh
+        run: |
+          python scripts/probe_windows_lifecycle_resources.py C:\b1-r17 projects/product_candidate/runtime/b1_final_r17_lifecycle_v1/RESULT.json 8 "DTV-N" qyz-b1-r17-lifecycle B1_R17_EXACT_DTVN_8_CYCLE
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+
+      - name: Persist immutable lifecycle evidence
+        if: always()
+        shell: pwsh
+        run: |
+          $root="projects/product_candidate/runtime/b1_final_r17_lifecycle_v1"
+          $run="$root/runs/$env:GITHUB_RUN_ID"
+          New-Item -ItemType Directory -Force $run | Out-Null
+          foreach($n in @("IDENTITY.json","RESULT.json","RESULT.txt")){if(Test-Path "$root\$n"){Copy-Item "$root\$n" $run}}
+          $env:GITHUB_SHA | Set-Content "$run\WORKFLOW_HEAD.txt"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add $run
+          git diff --cached --quiet
+          if($LASTEXITCODE -ne 0){git commit -m "[G7][B1 r17] record exact DTV-N lifecycle $env:GITHUB_RUN_ID"; git push origin HEAD:runtime/b1-r17-exact-lifecycle-2026-12-10}
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b1-r17-lifecycle-${{ github.run_id }}
+          path: projects/product_candidate/runtime/b1_final_r17_lifecycle_v1
+          if-no-files-found: warn
+          retention-days: 30
