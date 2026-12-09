@@ -98,7 +98,14 @@ end
 """
 sample_lua=r"""
 if qyzRepairTarget~=nil then
- print('QYZ_REPAIR_SAMPLE|'..tostring(qyzRepairTarget.ID)..'|'..tostring(qyzRepairTarget.Condition)..'|'..tostring(qyzRepairTarget.MaxCondition)..'|'..tostring(qyzRepairBot and qyzRepairBot.Name or 'nil')..'|END')
+ local bh='nil';local th='nil';local sel='nil';local obj='nil';local inv='';local dx=0;local dy=0;
+ pcall(function() if qyzRepairBot.CurrentHull~=nil then bh=tostring(qyzRepairBot.CurrentHull.ID) end end);
+ pcall(function() if qyzRepairTarget.CurrentHull~=nil then th=tostring(qyzRepairTarget.CurrentHull.ID) end end);
+ pcall(function() if qyzRepairBot.SelectedItem~=nil then sel=tostring(qyzRepairBot.SelectedItem.Prefab.Identifier) end end);
+ pcall(function() if qyzRepairBot.AIController~=nil and qyzRepairBot.AIController.ObjectiveManager~=nil and qyzRepairBot.AIController.ObjectiveManager.CurrentObjective~=nil then obj=tostring(qyzRepairBot.AIController.ObjectiveManager.CurrentObjective.Identifier) end end);
+ pcall(function() for it in qyzRepairBot.Inventory.AllItems do local id=string.lower(tostring(it.Prefab.Identifier)); if string.find(id,'wrench',1,true) or string.find(id,'screwdriver',1,true) then inv=inv..id..',' end end end);
+ pcall(function() dx=qyzRepairTarget.WorldPosition.X-qyzRepairBot.WorldPosition.X;dy=qyzRepairTarget.WorldPosition.Y-qyzRepairBot.WorldPosition.Y end);
+ print('QYZ_REPAIR_SAMPLE|'..tostring(qyzRepairTarget.ID)..'|'..tostring(qyzRepairTarget.Condition)..'|'..tostring(qyzRepairTarget.MaxCondition)..'|'..tostring(qyzRepairBot and qyzRepairBot.Name or 'nil')..'|bh='..bh..'|th='..th..'|sel='..sel..'|obj='..obj..'|tools='..inv..'|dx='..tostring(dx)..'|dy='..tostring(dy)..'|END')
 else print('QYZ_REPAIR_SAMPLE|NO_TARGET|END') end
 """
 
@@ -156,8 +163,12 @@ diag=[x for x in lines if "QYZ_REPAIR_DIAG|" in x and "|END" in x]
 setup=[x for x in lines if "QYZ_REPAIR_SETUP|" in x and "|END" in x]
 samples=[]
 for line in lines:
-    m=re.search(r"QYZ_REPAIR_SAMPLE\|(\d+)\|([0-9.eE+-]+)\|([0-9.eE+-]+)\|(.*?)\|END",line)
-    if m:samples.append({"id":int(m.group(1)),"condition":float(m.group(2)),"max":float(m.group(3)),"bot":m.group(4).strip()})
+    m=re.search(r"QYZ_REPAIR_SAMPLE\|(\d+)\|([0-9.eE+-]+)\|([0-9.eE+-]+)\|([^|]*)(.*?)\|END",line)
+    if m:
+        extra={}
+        for k,v in re.findall(r"\|([^=|]+)=([^|]*)",m.group(5)):
+            extra[k]=v
+        samples.append({"id":int(m.group(1)),"condition":float(m.group(2)),"max":float(m.group(3)),"bot":m.group(4).strip(),**extra})
 sm=None
 if setup:
     sm=re.search(r"QYZ_REPAIR_SETUP\|(.*?)\|(\d+)\|(.*?)\|([0-9.eE+-]+)\|([0-9.eE+-]+)\|(true|false)\|(.*?)\|END",setup[-1],re.I)
