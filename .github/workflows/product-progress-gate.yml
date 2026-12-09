@@ -43,13 +43,13 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
         run: |
           python - <<'PY'
-          import os, re, sys
-          body = os.environ.get("PR_BODY", "")
-          fields = ("Product-Impact", "Workstream", "Next-Consumer", "Outcome", "Merge-Intent")
-          missing = [f for f in fields if not re.search(r"^\\s*" + re.escape(f) + r"\\s*:", body, re.I | re.M)]
+          import os
+          lines = [line.strip().lower() for line in os.environ.get("PR_BODY", "").splitlines()]
+          fields = ("product-impact", "workstream", "next-consumer", "outcome", "merge-intent")
+          missing = [field for field in fields if not any(line.startswith(field + ":") for line in lines)]
           if missing:
               raise SystemExit("Draft PR is missing declarations: " + ", ".join(missing))
-          if not re.search(r"^\\s*Merge-Intent\\s*:\\s*HOLD\\s*$", body, re.I | re.M):
+          if "merge-intent: hold" not in lines:
               raise SystemExit("Draft PR must declare Merge-Intent: HOLD")
           print("PASS: held research draft; it is not mergeable and does not consume maintenance budget")
           PY
