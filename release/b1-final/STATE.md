@@ -16,7 +16,7 @@ Revision 13 removes Enhanced Pirates and `QYZ Hostile Military Bridge V1` rather
 - Exact 46-package materialization, military G3, and Haiyequ two-cycle lifecycle all passed with zero hard errors.
 - Dependency closure is a strict removal-only projection of the prior exact owner-session readback: the Enhanced Pirates / Better Submarine Upgrades cycle disappears and no new Required Item is introduced.
 - The 16 surviving private support payloads are an unchanged strict subset of the previously owner-downloaded and per-file-SHA256-verified 17-support ledger. No fresh private ID or payload is claimed.
-- The frozen 23-member B0 collection remains the rollback anchor; no B1 Steam membership has been written.
+- The frozen 23-member B0 receipt remains the rollback anchor. The existing Private collection has now been synchronized to the exact 48-member revision-13 target: 25 additions, 0 removals, followed by two independent owner-session readbacks with 48 unique / missing=0 / extra=0 and the same member-set SHA. No game config or visibility change was made.
 
 ## Evidence
 
@@ -28,12 +28,14 @@ Revision 13 removes Enhanced Pirates and `QYZ Hostile Military Bridge V1` rather
 - Dependency closure: `release/b1-final/DEPENDENCY_CLOSURE_PUBLIC.json`
 - Owner-support public receipt: `release/b1-final/OWNER_SUPPORT_BINDING_PUBLIC.json`
 - B0 rollback receipt: `docs/preplay/collection/B0-final-owner.json`
+- Exact collection sync + double readback: `release/b1-final/PREGRAPHICAL_COLLECTION_SYNC_PUBLIC.json`
 - Preflight: `python scripts/validate_b1_release_plan.py`
 
 ## Remaining blockers
 
 1. Machine-side exact revision-13 G8 closure, including current performance/protocol/G6 evidence and remaining hostile behavior evidence.
 2. Owner Windows graphical acceptance of this same `701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155` payload.
-3. After READY only: update the existing private collection and capture two independent owner readbacks.
+
+Collection membership synchronization and its double owner readback are already closed; they are not a remaining READY blocker.
 
 No graphical CLIENT_PASS is claimed by automation.

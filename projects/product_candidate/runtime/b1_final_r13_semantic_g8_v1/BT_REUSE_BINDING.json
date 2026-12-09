@@ -1,0 +1,36 @@
+{
+  "schema": "qyz.bt-natural-g4-reuse-binding.v1",
+  "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "workshop_id": "2518816103",
+  "final_runtime_tree_sha256": "9e2c46a147e96ec7dc096970c28f9e41e866bad74e983c67e31e6f013637e9e1",
+  "independently_recomputed_current_tree_sha256": "9e2c46a147e96ec7dc096970c28f9e41e866bad74e983c67e31e6f013637e9e1",
+  "steam_last_updated_utc": "2026-12-09T06:12:50Z",
+  "final_runtime": {
+    "run_id": 48268602506,
+    "started_at": "2026-12-09T09:13:55Z",
+    "conclusion": "success"
+  },
+  "natural_feature_g4": {
+    "run_id": 48274675980,
+    "started_at": "2026-12-09T09:49:10Z",
+    "conclusion": "success",
+    "result": "projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient/RESULT.json",
+    "actions_receipt": "projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient/ACTIONS_RECEIPT.json"
+  },
+  "assertions": {
+    "same_workshop_revision_window": true,
+    "direct_unmodified_workshop": true,
+    "natural_mainpath": true,
+    "observed_species": [
+      "whitefish",
+      "barahna"
+    ],
+    "target_event_or_monster_command_used": false,
+    "direct_spawn_command_used": false,
+    "hard_errors": 0,
+    "current_cold20_definition_minmissiontime": 1000000,
+    "cold20_not_used_as_pass_criterion": true
+  },
+  "note": "The current Barotraumatic Cold20 EventSet is effectively disabled for ordinary natural travel by minmissiontime=1000000. The gate therefore reuses the already-successful natural-mainpath feature witness and binds it to the exact revision-13 Workshop payload by update window and identical tree hash.",
+  "pass": true
+}
