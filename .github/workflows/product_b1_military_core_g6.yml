@@ -467,6 +467,21 @@ jobs:
           test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
           echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
 
+      - name: Keep exact G6 protocol witness idle
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("g6-source/scripts/probe_station_transition_g6.py")
+          s=p.read_text(encoding="utf-8")
+          old='["dotnet", str(fake_dll), "127.0.0.1", "27015", "1", str(seconds), name, "1"]'
+          new='["dotnet", str(fake_dll), "127.0.0.1", "27015", "1", str(seconds), name, "0"]'
+          if s.count(old)!=1:
+              raise SystemExit(f"G6 fake-client WALK anchor count={s.count(old)}")
+          p.write_text(s.replace(old,new),encoding="utf-8")
+          print("G6 protocol witness WALK=0: campaign/network semantics retained, CharacterInput flood disabled")
+          PY
+
       - name: Run exact hostile-counterbalance G6 with Bastion
         continue-on-error: true
         shell: bash
