@@ -1,0 +1,39 @@
+{
+  "schema": "qyz.b1-final-r13-support-semantics.v2",
+  "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "exact_windows_artifact": {
+    "run_id": 48284422753,
+    "job_id": 148239565096,
+    "artifact_id": 16274274930,
+    "artifact_digest": "sha256:798ee245aa703ed95265f215ed36f27239b8f9502cf55fe49c1e72cbea30cd54"
+  },
+  "byte_identity_step": {
+    "number": 9,
+    "conclusion": "success",
+    "package_count": 46,
+    "package_tree_drift": []
+  },
+  "safS": {
+    "package": "QYZ SAFS Hide Effect Fix 1.15.34.1",
+    "owner_binding": "release/b1-final/OWNER_SUPPORT_BINDING_PUBLIC.json",
+    "hide_structure_ok": true,
+    "effect_minstrength": "0",
+    "effect_maxstrength": "1",
+    "indetectable": true,
+    "overlap_warning_present_in_exact46_logs": false,
+    "pass": true
+  },
+  "advancedArmor": {
+    "package": "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+    "exact46_summary": "standardAdded=1 divingAdded=28 exosuitAdded=23 ready=True/True/True failed=0",
+    "summary_seen_in": [
+      "HAIYEQU_G4.txt",
+      "AVP_G4.txt",
+      "BT_G4.txt"
+    ],
+    "errors": [],
+    "pass": true
+  },
+  "evidence_boundary": "SAFS structural semantics use the already exact-bound owner support payload; AdvancedArmor behavior is observed in the exact-46 Windows artifact whose byte-identity step matched every package tree to the exact runtime.",
+  "pass": true
+}
