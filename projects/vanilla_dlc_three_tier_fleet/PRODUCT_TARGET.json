@@ -5,7 +5,9 @@
     "vanilla": true,
     "home_and_harbor_dlc": true,
     "workshop_dependencies": 0,
-    "custom_code": false
+    "custom_code": false,
+    "home_and_harbor_item_contract": "DLC_ITEM_CONTRACT_HOME_HARBOR_R1.json",
+    "home_and_harbor_package_identity_pending": true
   },
   "product_goal": "strong_low_friction_campaign_completion",
   "shared_design_language": {
@@ -185,22 +187,40 @@
         "blueprint": "blueprints/review/QYZ-OMEGA-PHYSICAL-R2.json",
         "endgame_size_warning_expected": true,
         "status": "layout_locked_owner_review_pending"
+      },
+      "systems_exact": {
+        "singularity_reactor_max_output": 10000,
+        "singularity_stabilizers": 3,
+        "stabilizer_power_each": 300,
+        "thales_power": 25000,
+        "swarm_power": 5000,
+        "cutting_laser_power": 600,
+        "large_torpedo_launcher_power": 1000,
+        "plasma_thruster_power": 1000
       }
     }
   ],
   "physical_design_policy": {
-    "status": "four_vessel_layout_locked",
+    "status": "dlc_item_geometry_resolved_except_unitloaddevice_base_and_package_identity",
     "runtime_tests_allowed": false,
     "owner_acceptance_required": true,
     "exact_dlc_footprints_pending": [
-      "unitloaddevice",
-      "singularity_reactor",
-      "rotatable_plasma_thruster",
-      "thales_cannon",
-      "cutting_laser_turret",
-      "swarm_torpedo_turret",
-      "large_torpedo_launcher"
+      "unitloaddevice_base_inherited_scale_capacity"
     ],
-    "rule": "DLC footprint pinning may adjust local anchors inside reserved envelopes but must not silently change vessel dimensions or major room topology."
+    "rule": "DLC footprint pinning may adjust local anchors inside reserved envelopes but must not silently change vessel dimensions or major room topology.",
+    "resolved_from_owner_archive": [
+      "singularityreactor",
+      "singularityreactorstabilizer1",
+      "plasmathruster",
+      "thalescannon",
+      "thalescannonloader",
+      "cuttinglaserturret",
+      "cuttinglaserloader",
+      "swarmlauncher",
+      "swarmlauncherloader",
+      "torpedolauncher",
+      "largetorpedoloader"
+    ],
+    "evidence_contract": "DLC_ITEM_CONTRACT_HOME_HARBOR_R1.json"
   }
 }
