@@ -21,42 +21,70 @@
     "inspect_rc": 0
   },
   "transport": "external LuaCs console; no injected C# diagnostic package",
-  "diag_line": "[SV] [Lua] QYZ_REPAIR_DIAG|chars=17|mechbot=true|engbot=true|repairables=183|mechitems=137|elecitems=46|valid=123|END                                                                                  ",
-  "setup_line": "[SV] [Lua] QYZ_REPAIR_SETUP|QYZRepairEng|184|reactor1|100|35|true||END                             ",
+  "diag_line": "                                                                                                     [SV] [Lua] QYZ_REPAIR_DIAG|chars=17|mechbot=true|engbot=true|repairables=183|mechitems=137|elecitems=46|valid=123|END                                                                                  ",
+  "setup_line": "[SV] [Lua] QYZ_REPAIR_SETUP|QYZRepairEng|825|battery|100|35|true||END                              ",
   "bot": "QYZRepairEng",
-  "target_id": 184,
-  "target_prefab": "reactor1",
+  "target_id": 825,
+  "target_prefab": "battery",
   "original_condition": 100.0,
   "damaged_condition": 35.0,
   "order_ok": true,
   "samples": [
     {
-      "id": 184,
-      "condition": 35.0,
+      "id": 825,
+      "condition": 89.98086547851562,
       "max": 100.0,
-      "bot": "QYZRepairEng"
+      "bot": "QYZRepairEng",
+      "bh": "1876",
+      "th": "1876",
+      "sel": "battery",
+      "obj": "repairelectrical",
+      "tools": "screwdriver,wrench,",
+      "dx": "-50.1015625",
+      "dy": "-49.74609375"
     },
     {
-      "id": 184,
-      "condition": 35.0,
+      "id": 825,
+      "condition": 100.0,
       "max": 100.0,
-      "bot": "QYZRepairEng"
+      "bot": "QYZRepairEng",
+      "bh": "1876",
+      "th": "1876",
+      "sel": "nil",
+      "obj": "idle",
+      "tools": "wrench,screwdriver,",
+      "dx": "90.94921875",
+      "dy": "-57.2421875"
     },
     {
-      "id": 184,
-      "condition": 35.0,
+      "id": 825,
+      "condition": 100.0,
       "max": 100.0,
-      "bot": "QYZRepairEng"
+      "bot": "QYZRepairEng",
+      "bh": "1876",
+      "th": "1876",
+      "sel": "nil",
+      "obj": "idle",
+      "tools": "wrench,screwdriver,",
+      "dx": "-10.45703125",
+      "dy": "-57.2421875"
     },
     {
-      "id": 184,
-      "condition": 35.0,
+      "id": 825,
+      "condition": 100.0,
       "max": 100.0,
-      "bot": "QYZRepairEng"
+      "bot": "QYZRepairEng",
+      "bh": "1600",
+      "th": "1876",
+      "sel": "nil",
+      "obj": "idle",
+      "tools": "wrench,screwdriver,",
+      "dx": "-870.2890625",
+      "dy": "-185.2421875"
     }
   ],
-  "final_condition": 35.0,
-  "condition_growth": 0.0,
+  "final_condition": 100.0,
+  "condition_growth": 65.0,
   "hard_errors": [],
-  "pass": false
+  "pass": true
 }
