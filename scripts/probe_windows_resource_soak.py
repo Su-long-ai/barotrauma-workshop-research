@@ -64,7 +64,7 @@ def main():
 
     samples=[];barriers=[];error=None;server_started=False;round_started=False;round_ended=False
     try:
-        server_started=wait(r"Server started",90)
+        server_started=wait(r"Server started",180)
         if not server_started:raise RuntimeError("server did not start")
         send("enablecheats",.5);send("gamemode sandbox",.5);send(f'sub "{args.sub}"',.7);send(f'seed "{args.seed}"',.5)
         mark=len(snap());send("start",1)
