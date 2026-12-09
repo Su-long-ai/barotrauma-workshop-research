@@ -64,6 +64,12 @@ def main() -> None:
         "oxygenerator": 1,
         "vent": 12,
         "loosevent": 1,
+        "divingsuitlocker": 4,
+        "oxygentankshelf2": 2,
+        "suppliescabinet": 3,
+        "medcabinet": 2,
+        "mediumsteelcabinet": 4,
+        "coilgunammoshelf": 6,
         "fabricator": 1,
         "deconstructor": 1,
         "medicalfabricator": 1,
@@ -239,7 +245,7 @@ def main() -> None:
     # ConnectionPanel if the generator intends it to be wired.
     wired_core = {"navterminal", "reactor1", "engine", "oxygenerator", "fabricator",
                   "deconstructor", "medicalfabricator", "battery", "pump",
-                  "smallpump", "junctionbox"}
+                  "smallpump", "junctionbox", "divingsuitlocker", "oxygentankshelf2"}
     for item in items:
         if item.attrib.get("identifier") in wired_core and item.find("ConnectionPanel") is None:
             fail(errors, f"wired core item {item.attrib.get('identifier')}#{item.attrib.get('ID')} has no ConnectionPanel")
