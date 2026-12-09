@@ -46,7 +46,7 @@ def slope(vals):
     den=sum((x-xm)**2 for x in xs)
     return sum((x-xm)*(y-ym) for x,y in zip(xs,vals))/den if den else 0.0
 
-server_started=wait_for(r"Server started",60)
+server_started=wait_for(r"Server started",180)
 records=[]; setup_error=None
 try:
     if not server_started: raise RuntimeError("server did not start")
