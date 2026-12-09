@@ -194,7 +194,7 @@ Required sequence:
 3. Owner explicitly accepts the design.
 4. Only after that acceptance may new Dedicated Server / G5 / G6 / G7 / Windows ClientGate runs begin.
 
-Current state: **DESIGN_COMPLETE_OWNER_REVIEW_READY**
+Current state: **SYSTEM_DESIGN_COMPLETE_PHYSICAL_DESIGN_PENDING**
 Owner acceptance: **NOT YET GIVEN**
 
 Do not treat historical runtime evidence for the previous QYZ-I revision as approval to test the new storage/survivability revision.
@@ -232,7 +232,7 @@ No new runtime validation is authorized before owner acceptance.
 
 Owner requested a fourth vessel that maxes normal-game capability without cheats.
 
-Status: **DESIGN_COMPLETE_OWNER_REVIEW_READY / NO_RUNTIME_TESTS**
+Status: **SYSTEM_DESIGN_COMPLETE_PHYSICAL_DESIGN_PENDING / NO_RUNTIME_TESTS**
 
 - Design review: `DESIGN_REVIEW_QYZ-OMEGA-R1.md`
 - Machine-readable review blueprint: `blueprints/review/QYZ-OMEGA-R1.json`
