@@ -69,7 +69,7 @@ def main():
     sv=g6.Server(a.server,slog);fakeproc=ff=None
     rec={"schema":"qyz.hostile.barotraumatic.g4-mainpath-live-client.v3",
          "seed":a.seed,"save_name":a.save_name,
-         "mode":"SCOPED_MONSTER_EVENT" if a.scoped_monster_event else "NATURAL_MAINPATH",
+         "mode":"SCOPED_SCRIPTED_EVENT" if a.scoped_monster_event else "NATURAL_MAINPATH",
          "target_event_or_monster_command_used":False,
          "direct_spawn_command_used":False}
     try:
@@ -118,63 +118,71 @@ def main():
         progress_receipts=[]
         scoped_receipts=[]
         if a.scoped_monster_event:
-            # Deterministic G4: ask the observation-only fixture to select a
-            # MonsterEvent prefab already loaded by the exact BT package, then
-            # activate it through EventManager. This is NOT a direct character
-            # spawn: the actual MonsterEvent Init/Update path owns creation,
-            # placement and AI initialization.
-            candidates=[
-                "icecrab","minoga","whitefish","crawlerold","crawlersmart",
-                "barahna","iceshark","europantrout","hullfish","scorpion",
-                "barracuda","paralyticshark","seaurchin","icewhale",
-                "giantcrabice","stonewandererice","trichordate"
-            ]
-            scoped_receipts=[]
-            for idx,expected in enumerate(candidates,1):
-                mark=sv.mark()
-                sv.send(f"qyz_bt_trigger_monster {expected}",1)
-                sv.wait_for_new(rf"\[QYZ BT\] trigger species={re.escape(expected)} ",20,mark)
-                trigger_lines=[
-                    x for x in g6.clean(sv.since(mark)).splitlines()
-                    if "[QYZ BT] trigger species=" in x and f"species={expected}" in x
-                ]
-                activated=any("activated=true" in x for x in trigger_lines)
-                if not activated:
-                    scoped_receipts.append({
-                        "expected_species":expected,"activated":False,
-                        "trigger_lines":trigger_lines[-8:]
-                    })
+            # Deterministic G4 through the game's own event console path.
+            # The current BT event-structure audit proves temple_herald_plateau is
+            # a real authored ScriptedEvent whose SpawnAction species is
+            # Fractalherald. We deliberately choose that event, but never issue a
+            # monster/spawncharacter command: the ScriptedEvent owns the spawn.
+            event_id="temple_herald_plateau"
+            expected="fractalherald"
+
+            def exact_count(text,label,species):
+                vals=[]
+                rx=re.compile(rf"\[QYZ BT\] exactscan label={re.escape(label)} species={re.escape(species)} count=(\d+)",re.I)
+                for line in text.splitlines():
+                    m=rx.search(line)
+                    if m: vals.append(int(m.group(1)))
+                return vals[-1] if vals else None
+
+            before_label="scripted_before"
+            mark0=sv.mark()
+            sv.send(f"qyz_bt_scan_species {before_label} {expected}",.5)
+            if not sv.wait_for_new(rf"\[QYZ BT\] exactscan label={before_label} species={expected} count=",15,mark0):
+                raise RuntimeError("pre-event exact species receipt missing")
+            before_text=g6.clean(sv.since(mark0))
+            before_count=exact_count(before_text,before_label,expected)
+            if before_count is None: raise RuntimeError("pre-event exact species count missing")
+
+            mark=sv.mark()
+            sv.send(f"event {event_id}",1)
+            sv.pump(1)
+            command_text=g6.clean(sv.since(mark))
+            observed=False
+            after_count=before_count
+            scan_receipts=[]
+            elapsed=0
+            for sec in (2,5,10,18,30):
+                sv.pump(max(0,sec-elapsed));elapsed=sec
+                label=f"scripted_{sec}"
+                mark2=sv.mark()
+                sv.send(f"qyz_bt_scan_species {label} {expected}",.5)
+                if not sv.wait_for_new(rf"\[QYZ BT\] exactscan label={label} species={expected} count=",10,mark2):
+                    scan_receipts.append({"seconds":sec,"count":None,"timeout":True})
                     continue
-                observed=False
-                exact_lines=[]
-                prev_sec=0
-                for sec in (2,5,8,12,18):
-                    sv.pump(2 if sec==2 else sec-prev_sec)
-                    prev_sec=sec
-                    mark2=sv.mark()
-                    sv.send(f"qyz_bt_scan_species scoped{idx}_{sec} {expected}",.5)
-                    sv.pump(.5)
-                    text_now=g6.clean(sv.text())
-                    exact_lines=[
-                        x for x in text_now[mark2:].splitlines()
-                        if "[QYZ BT]" in x and f"species={expected}" in x
-                    ]
-                    hits_now,species_now=parse_targets(text_now)
-                    if expected in species_now:
+                txt=g6.clean(sv.since(mark2))
+                n=exact_count(txt,label,expected)
+                scan_receipts.append({"seconds":sec,"count":n})
+                if n is not None:
+                    after_count=n
+                    if n>before_count:
                         observed=True
                         break
-                receipt={
-                    "expected_species":expected,"activated":True,"observed":observed,
-                    "trigger_lines":trigger_lines[-8:],"exact_scan_lines":exact_lines[-12:]
-                }
-                scoped_receipts.append(receipt)
-                if observed:
-                    rec["scoped_event_witness"]=receipt
-                    break
-            rec["scoped_event_receipts"]=scoped_receipts
-            rec["engine_distance_gate_reached"]="NOT_REQUIRED_SCOPED_MONSTER_EVENT"
-            if not rec.get("scoped_event_witness"):
-                raise RuntimeError(f"no loaded BT MonsterEvent produced its authored species: {scoped_receipts}")
+
+            receipt={
+                "event_identifier":event_id,
+                "expected_species":expected,
+                "before_count":before_count,
+                "after_count":after_count,
+                "observed_increase":observed,
+                "command_output":command_text[-5000:],
+                "scan_receipts":scan_receipts,
+                "selection_basis":"current Barotraumatic event-structure audit: authored ScriptedEvent with SpawnAction species=Fractalherald"
+            }
+            rec["scoped_event_receipts"]=[receipt]
+            rec["engine_distance_gate_reached"]="NOT_REQUIRED_SCOPED_SCRIPTED_EVENT"
+            if not observed:
+                raise RuntimeError(f"BT authored ScriptedEvent did not produce Fractalherald: {receipt}")
+            rec["scoped_event_witness"]=receipt
         else:
             # Historical natural-main-path witness. Test-only route acceleration
             # never invokes an event or direct spawn.
