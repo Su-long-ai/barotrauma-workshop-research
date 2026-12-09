@@ -53,7 +53,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "8.0.x"
+          dotnet-version: "9.0.x"
 
       - name: Install harness dependencies
         run: pip install --disable-pip-version-check pexpect
@@ -424,6 +424,14 @@ jobs:
         run: |
           set -euxo pipefail
           PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("rebound-upstream/tools/fakeclients/fakeclients.csproj")
+          s=p.read_text(encoding="utf-8")
+          if "<TargetFramework>net8.0</TargetFramework>" not in s:
+              raise SystemExit("unexpected fakeclient target framework")
+          p.write_text(s.replace("<TargetFramework>net8.0</TargetFramework>","<TargetFramework>net9.0</TargetFramework>"),encoding="utf-8")
+          PY
           dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients" \
             -p:GameDir="$SERVER" -p:PubDir="$PUB"
           test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
