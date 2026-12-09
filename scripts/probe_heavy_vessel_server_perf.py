@@ -126,7 +126,12 @@ def main():
     doc["pass"]=not verdict["errors"]; doc["validation"]=verdict
     a.out.parent.mkdir(parents=True,exist_ok=True)
     a.out.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(json.dumps({"pass":doc["pass"],"reference":ref["responsiveness"],"candidate":cand["responsiveness"],
-                      "errors":verdict["errors"]},ensure_ascii=True,indent=2))
+    compact={
+        "schema":doc["schema"],"composition_sha256":doc["composition_sha256"],"game_version":doc["game_version"],
+        "pass":doc["pass"],"errors":verdict["errors"],
+        "reference":{k:v for k,v in ref.items() if k not in {"samples","native_slow_warnings"}},
+        "candidate":{k:v for k,v in cand.items() if k not in {"samples","native_slow_warnings"}},
+    }
+    print(json.dumps(compact,ensure_ascii=True,indent=2))
     return 0 if doc["pass"] else 2
 if __name__=="__main__": sys.exit(main())
