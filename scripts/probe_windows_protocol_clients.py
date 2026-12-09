@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-import argparse,json,pathlib,re,subprocess,threading,time
+import argparse,json,pathlib,re,subprocess,threading,time,xml.etree.ElementTree as ET
 import psutil
 from winpty import PtyProcess
 
@@ -16,6 +16,25 @@ def main():
     args=ap.parse_args()
     sv=pathlib.Path(args.server);fake=pathlib.Path(args.fake_client);out=pathlib.Path(args.out)
     out.mkdir(parents=True,exist_ok=True);slog=out/"server.txt";flog=out/"fake.txt"
+
+    # This is an isolated protocol-test server copy. The production materializer
+    # defaults MaxPlayers to 8, which would turn any 32-client probe into a
+    # ServerFull harness failure before the product is exercised. Raise only the
+    # isolated server capacity to the requested protocol load; this does not alter
+    # the B1 composition, package payloads, or released server defaults.
+    settings_path=sv/"serversettings.xml"
+    original_max_players=None;effective_max_players=None
+    if settings_path.is_file():
+        tree=ET.parse(settings_path);settings_root=tree.getroot()
+        raw=settings_root.attrib.get("MaxPlayers") or settings_root.attrib.get("maxplayers")
+        try: original_max_players=int(raw) if raw is not None else None
+        except ValueError: original_max_players=None
+        effective_max_players=max(args.clients,original_max_players or 0)
+        settings_root.set("MaxPlayers",str(effective_max_players))
+        tree.write(settings_path,encoding="utf-8",xml_declaration=True)
+    else:
+        raise RuntimeError(f"serversettings.xml missing: {settings_path}")
+
     p=PtyProcess.spawn(str(sv/"DedicatedServer.exe"),cwd=str(sv),dimensions=(220,90))
     proc=psutil.Process(p.pid);buf=[];lock=threading.Lock();stop=False
     def reader():
@@ -134,6 +153,7 @@ def main():
     active_sub_verified=bool(state.get("active_sub_verified"))
     report={"schema":"qyz.performance.b1-final-windows-protocol.v1","composition_sha256":__import__("os").environ.get("B1_FINAL_HASH"),"clients":args.clients,"requested_seconds":args.seconds,
       "submarine":args.sub,"selected_sub_verified":selected_sub_verified,"active_sub_verified":active_sub_verified,
+      "server_capacity":{"original_max_players":original_max_players,"effective_max_players":effective_max_players},
       "spawned_crawlers":args.spawn_crawlers,"state":state,"probe_error":error,
       "last_fake_state":last,"fake_states":fake_states,"hard_errors":hard[-100:],
       "resource_summary":{"samples":len(samples),"rss_mean":sum(rss)/len(rss) if rss else None,
