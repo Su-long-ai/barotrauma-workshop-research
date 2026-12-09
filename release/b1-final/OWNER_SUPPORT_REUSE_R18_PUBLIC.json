@@ -1,0 +1,69 @@
+{
+  "schema": "qyz.b1-r18-support-subset-reuse.v1",
+  "candidate": "B1_FINAL",
+  "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "source_owner_binding": "release/b1-final/OWNER_SUPPORT_BINDING_PUBLIC.json",
+  "source_owner_binding_composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "source_owner_private_ledger_sha256": "1f41d3c7ec1b434465252d739b343b74f802c039e03798b2d66be57a78e5f3eb",
+  "exact_delta_source": {
+    "workflow_run_id": "48361955419",
+    "artifact_id": "16314541781",
+    "artifact_zip_sha256": "1418a3fdfb49b1a52aa13d85c7f80682b4be9d0eecc2eea6a4d7c34d69b43bd0",
+    "current_package_count": 39,
+    "common_package_count": 37,
+    "added_tokens": [
+      "L:QYZ DTV-N CN Runtime 1.0",
+      "W:3851090051"
+    ],
+    "removed_tokens": [
+      "L:QYZ Crew Health Display CN Compat 3.1.0",
+      "L:QYZ Medical Icons CN Delta 2.1.1",
+      "L:QYZ SAFS Hide Effect Fix 1.15.34.1",
+      "L:QYZ Tidebreaker CN Delta 1.0.59",
+      "W:3330701878",
+      "W:3341377109",
+      "W:3516482057",
+      "W:3715230190",
+      "W:3748775860"
+    ],
+    "common_tree_drift": [
+      {
+        "token": "W:2559634234",
+        "current": "2797058a7b052467d177eb49993a8ff26b4baa0abc04e30905cfafacda52f0d3",
+        "reference": "0418e220afdd02fef0332b4ca81c8e9211249c073806cff6ad3ba180182ff3cd"
+      },
+      {
+        "token": "W:3231293294",
+        "current": "d28e527a11ae5384506780ecab045d4115133d14b5706c2f74f3b2f9603d5673",
+        "reference": "7f95434a2d93f03a7e771d184807825efc43040dff1b7b4f973ce5b3705e2bed"
+      }
+    ],
+    "local_support_tree_drift_count": 0
+  },
+  "current_supports": {
+    "total": 13,
+    "reused_exact_from_owner_binding": [
+      "QYZ Barotraumatic CN Delta 1.0.282",
+      "QYZ LuaCs Policy Options CN 1.0.122",
+      "QYZ LuaCs Settings CN 1.0",
+      "QYZ New Wrecks CN Runtime 1.0",
+      "QYZ ADV Beacon CN Runtime 1.0",
+      "QYZ T.S.M CN Delta 1.0",
+      "QYZ ConditionBars Fixed CN Delta 1.1",
+      "QYZ BetterHealthUI CN Delta 2.3.0.2",
+      "QYZ Kubek CN Full 3.5.6",
+      "QYZ More Orders CN Delta 1.2.2",
+      "QYZ EA CN Delta 1.45",
+      "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1"
+    ],
+    "reused_exact_count": 12,
+    "pending_new_owner_binding": [
+      "QYZ DTV-N CN Runtime 1.0"
+    ],
+    "pending_new_owner_binding_count": 1
+  },
+  "status": "PASS_PROFILE_12_REUSED_1_PENDING",
+  "steam_collection_mutated": false,
+  "private_ids_exposed": false,
+  "evidence_boundary": "Proves exact payload identity reuse for the 12 surviving Local supports. It does not claim an owner/private Workshop binding for the new DTV-N support."
+}
