@@ -78,16 +78,16 @@
 - [x] 用户确认整体偏强，以较轻松通关为目标。
 - [x] 独立工作分支建立。
 - [x] 产品边界、舰级梯度与 Gate 固化。
-- [ ] 从当前 public 内容与本机 DLC 安装读取真实 prefab/官方 DLC 舰艇作为实现参考。
-- [ ] QYZ-I 实体布局/船体/系统原型。
+- [~] 当前 public Vanilla prefab/官方艇数据已云端提取并固化；Home & Harbor DLC 专属艇/部件仍需从持有 DLC 的真实安装补齐。
+- [x] QYZ-I 实体布局/船体/系统原型已形成并冻结基础系统版本。
 - [x] QYZ-I 真实加载与 round-start（engineering v0，run 48367481146）。
-- [ ] 在 QYZ-I 成熟公共模块上派生 QYZ-II。
+- [ ] 在 QYZ-I 完成 G6/G7/ClientGate 后，从冻结公共模块派生 QYZ-II。
 - [ ] 在 T1/T2 已证模块上构建 QYZ-III。
 - [ ] 三舰战役门禁与最终客户端验收。
 
 ## 当前阻塞
 
-本轮启动时 Local MCP tunnel 离线，因此不能安全读取本机 1.15.34.1 游戏内容或写入真实 Submarines 目录。GitHub 侧工作继续进行；不凭记忆伪造官方 prefab 标识或声称 .sub 已能加载。
+当前不再受 Vanilla 数据或真实 .sub 运行验证阻塞：云端已完成 current-public Dedicated Server 提取、真实加载和 G5。仍缺的是 Home & Harbor DLC 专属资产的持有 DLC 安装证据，以及后续 G6/G7/Windows ClientGate。
 
 ## 下一步
 
@@ -133,6 +133,29 @@ Interpretation:
 - QYZ-I has passed the first real G1/G2/G3 engineering milestone: current public Dedicated Server can discover, select, instantiate, start and end a round with the generated submarine.
 - This is **not** ClientGate/G5/G6/G7 and is not yet a finished playable ship. Internal physical partitions, doors/hatches, weapon systems, outfitting, AI traversal, campaign save/reload and Windows graphical-client validation remain.
 
+
+## QYZ-I G5 战役保存/二进程重载闭合
+
+Latest G5 runtime:
+- Actions run: `48372718046`
+- Commit: `c3e3586059c2a357682ba5af930fe516a82df092`
+- Runtime: Barotrauma Dedicated Server `1.15.38.1` / product `1.15.38.1+3e91b3ac4d758e9da3ee394c1cf5c1b063b3cd8f`
+- Phase A campaign create/save: **PASS**
+- Persisted selected submarine: **乾元 I**
+- Persisted content package set: **Vanilla**
+- Saved campaign contains `gamesession.xml` + `乾元 I.sub`
+- Phase B fresh second-process campaign reload: **PASS**
+- Reloaded campaign round start: **PASS**
+- Campaign status after reload: **PASS**
+- Current location preserved: **Borvo Mensa Habitation Outpost**
+- Hard errors: **0**
+- Post-reload submarine identity: **乾元 I**
+- G5 artifact: `QYZ-I-G5`, artifact ID `16318298869`, zip SHA256 `1f9e5d199addbbe3e565cd87461297d7d0c237efc51f570ce70edd03849cecfd`
+
+Interpretation:
+- QYZ-I now has G1/G2/G3 + **G5** real runtime evidence on the current public Windows Dedicated Server.
+- The next product gates are G6 station transition, G7 repeated lifecycle/stability, then Windows graphical ClientGate.
+- This still does not mean final visuals or Home & Harbor DLC integration are complete.
 
 ## QYZ-I 基础系统冻结点（current public build）
 
