@@ -408,7 +408,7 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_windows_resource_soak.py --server C:\b1-final --out "$env:B1_PERF_OUT\HIGH_LOAD_90S" --seconds 90 --interval 1 --spawn-crawlers 30 --sub "Bastion F 1.06" --seed qyz-b1-final-highload --scope B1_FINAL_EXACT_HIGH_LOAD
+          python scripts/probe_windows_resource_soak.py --server C:\b1-final --out "$env:B1_PERF_OUT\HIGH_LOAD_90S" --seconds 90 --interval 1 --spawn-crawlers 30 --sub "Bastion F 1.06" --seed qyz-b1-final-highload --scope B1_FINAL_EXACT_HIGH_LOAD --strict-sub-identity
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 
       - name: Exact-final 300s long-residency CPU RAM thread soak
