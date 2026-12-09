@@ -51,7 +51,9 @@ def main() -> None:
     waypoints = [e for e in root if e.tag == "WayPoint"]
     structures = [e for e in root if e.tag == "Structure"]
     item_by_id = {int(e.attrib["ID"]): e for e in items}
-    waypoint_ids = {int(e.attrib["ID"]) for e in waypoints}
+    gap_by_id = {int(e.attrib["ID"]): e for e in gaps}
+    waypoint_by_id = {int(e.attrib["ID"]): e for e in waypoints}
+    waypoint_ids = set(waypoint_by_id)
     spawn_counts = collections.Counter(e.attrib.get("spawn", "Path") for e in waypoints)
 
     identifiers = collections.Counter(e.attrib.get("identifier", "") for e in items)
@@ -68,6 +70,9 @@ def main() -> None:
         "smallpump": 4,
         "waterdetector": 4,
         "junctionbox": 3,
+        "doorwbuttons": 15,
+        "hatchwbuttons": 6,
+        "ladder": 6,
     }
     for ident, count in required_counts.items():
         if identifiers[ident] < count:
@@ -108,12 +113,62 @@ def main() -> None:
         if refs != 2:
             fail(errors, f"wire {wid} referenced {refs} times, expected exactly 2 endpoints")
 
+    for item in items:
+        ident = item.attrib.get("identifier")
+        if ident not in {"doorwbuttons", "hatchwbuttons"}:
+            continue
+        linked = [x.strip() for x in item.attrib.get("linked", "").split(",") if x.strip()]
+        if len(linked) != 1:
+            fail(errors, f"{ident}#{item.attrib.get('ID')} must link exactly one Gap, got {linked}")
+            continue
+        try:
+            gap_id = int(linked[0])
+        except ValueError:
+            fail(errors, f"{ident}#{item.attrib.get('ID')} has non-integer linked target {linked[0]!r}")
+            continue
+        gap = gap_by_id.get(gap_id)
+        if gap is None:
+            fail(errors, f"{ident}#{item.attrib.get('ID')} links missing Gap {gap_id}")
+            continue
+        horizontal = gap.attrib.get("horizontal", "").lower()
+        expected = "true" if ident == "doorwbuttons" else "false"
+        if horizontal != expected:
+            fail(errors, f"{ident}#{item.attrib.get('ID')} linked Gap {gap_id} horizontal={horizontal}, expected {expected}")
+
+    ladder_ids = {int(e.attrib["ID"]) for e in items if e.attrib.get("identifier") == "ladder"}
     for wp in waypoints:
         for key, value in wp.attrib.items():
             if key.startswith("linkedto"):
                 dest = int(value)
                 if dest not in waypoint_ids:
                     fail(errors, f"waypoint {wp.attrib['ID']} -> missing waypoint {dest}")
+        if "gap" in wp.attrib and int(wp.attrib["gap"]) not in gap_by_id:
+            fail(errors, f"waypoint {wp.attrib['ID']} references missing Gap {wp.attrib['gap']}")
+        if "ladders" in wp.attrib and int(wp.attrib["ladders"]) not in ladder_ids:
+            fail(errors, f"waypoint {wp.attrib['ID']} references missing ladder {wp.attrib['ladders']}")
+
+    # Path graph must be a single connected traversable network. This catches
+    # accidental direct links through walls as well as isolated ladder shafts.
+    graph = {wid: set() for wid in waypoint_ids}
+    for wp in waypoints:
+        wid = int(wp.attrib["ID"])
+        for key, value in wp.attrib.items():
+            if key.startswith("linkedto"):
+                graph[wid].add(int(value))
+    start_wp = next((int(w.attrib["ID"]) for w in waypoints if w.attrib.get("spawn") == "Human"), None)
+    if start_wp is not None:
+        seen = {start_wp}
+        stack = [start_wp]
+        while stack:
+            cur = stack.pop()
+            for nxt in graph.get(cur, ()):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        path_ids = {int(w.attrib["ID"]) for w in waypoints if w.attrib.get("spawn", "Path") in {"Path", "Human", "Cargo"}}
+        missing = sorted(path_ids - seen)
+        if missing:
+            fail(errors, f"AI waypoint graph disconnected; unreachable waypoint IDs: {missing[:30]}")
 
     # Every power/signal-bearing core device in the prototype must have a
     # ConnectionPanel if the generator intends it to be wired.
