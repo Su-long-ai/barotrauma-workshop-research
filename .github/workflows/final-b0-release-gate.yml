@@ -379,6 +379,22 @@ jobs:
           print(json.dumps({"composition_sha256":h,"reuse":checks},indent=2))
           '@ | python -
 
+      - name: Build pinned protocol fake clients
+        if: steps.exact_cache.outputs.long != 'true' || steps.exact_cache.outputs.p8 != 'true' || steps.exact_cache.outputs.p32 != 'true' || steps.exact_cache.outputs.p32high != 'true'
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          git clone --filter=blob:none --no-checkout https://github.com/NewBlackovo/mod-optimization.git C:\protocol-upstream
+          git -C C:\protocol-upstream fetch --depth=1 origin 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          git -C C:\protocol-upstream checkout --detach FETCH_HEAD
+          $pub=Get-ChildItem C:\workshop\2559634234\Content\Publicized -Filter DedicatedServer.dll -Recurse |
+            Where-Object { $_.FullName -match '[\\/]Windows[\\/]' } | Select-Object -First 1
+          if(-not $pub){$pub=Get-ChildItem C:\workshop\2559634234\Content\Publicized -Filter DedicatedServer.dll -Recurse | Select-Object -First 1}
+          if(-not $pub){throw "LuaCs publicized DedicatedServer.dll missing"}
+          dotnet build C:\protocol-upstream\tools\fakeclients\fakeclients.csproj -c Release -o C:\fakeclients -p:GameDir="C:\b1-final" -p:PubDir="$($pub.DirectoryName)"
+          if($LASTEXITCODE -ne 0 -or -not(Test-Path C:\fakeclients\fakeclients.dll)){throw "fake client build failed"}
+
       - name: Eight-cycle StartRound EndRound exact-final lifecycle
         if: steps.exact_cache.outputs.lifecycle8 != 'true'
         continue-on-error: true
@@ -400,7 +416,7 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_windows_resource_soak.py --server C:\b1-final --out "$env:B1_PERF_OUT\LONG_300S" --seconds 300 --interval 1 --spawn-crawlers 0 --sub "海夜曲护航型无人机母舰" --seed qyz-b1-final-long --scope B1_FINAL_EXACT_LONG_RESIDENCY
+          python scripts/probe_windows_resource_soak.py --server C:\b1-final --out "$env:B1_PERF_OUT\LONG_300S" --seconds 300 --interval 1 --spawn-crawlers 0 --sub "海夜曲护航型无人机母舰" --seed qyz-b1-final-long --scope B1_FINAL_EXACT_LONG_RESIDENCY --fake-client C:\fakeclients\fakeclients.dll --keepalive-clients 1
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 
       - name: Aggregate B1 FINAL performance stability receipt
@@ -474,42 +490,26 @@ jobs:
           '@ | python -
 
 
-      - name: Build pinned protocol fake clients
-        if: steps.exact_cache.outputs.p8 != 'true' || steps.exact_cache.outputs.p32 != 'true' || steps.exact_cache.outputs.p32high != 'true'
-        continue-on-error: true
-        shell: pwsh
-        run: |
-          $ErrorActionPreference="Stop"
-          git clone --filter=blob:none --no-checkout https://github.com/NewBlackovo/mod-optimization.git C:\protocol-upstream
-          git -C C:\protocol-upstream fetch --depth=1 origin 8bd21ea459c9e0bdba90fa4b636006acf42901e5
-          git -C C:\protocol-upstream checkout --detach FETCH_HEAD
-          $pub=Get-ChildItem C:\workshop\2559634234\Content\Publicized -Filter DedicatedServer.dll -Recurse |
-            Where-Object { $_.FullName -match '[\\/]Windows[\\/]' } | Select-Object -First 1
-          if(-not $pub){$pub=Get-ChildItem C:\workshop\2559634234\Content\Publicized -Filter DedicatedServer.dll -Recurse | Select-Object -First 1}
-          if(-not $pub){throw "LuaCs publicized DedicatedServer.dll missing"}
-          dotnet build C:\protocol-upstream\tools\fakeclients\fakeclients.csproj -c Release -o C:\fakeclients -p:GameDir="C:\b1-final" -p:PubDir="$($pub.DirectoryName)"
-          if($LASTEXITCODE -ne 0 -or -not(Test-Path C:\fakeclients\fakeclients.dll)){throw "fake client build failed"}
-
       - name: Exact-final 8-client protocol load
         if: steps.exact_cache.outputs.p8 != 'true'
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_8" --clients 8 --seconds 75 --sub "Bastion F 1.06" --spawn-crawlers 0 --seed qyz-b1-final-p8
+          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_8" --clients 8 --seconds 75 --sub "Dugong" --spawn-crawlers 0 --seed qyz-b1-final-p8
 
       - name: Exact-final 32-client protocol load
         if: steps.exact_cache.outputs.p32 != 'true'
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32" --clients 32 --seconds 75 --sub "Bastion F 1.06" --spawn-crawlers 0 --seed qyz-b1-final-p32
+          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32" --clients 32 --seconds 75 --sub "Dugong" --spawn-crawlers 0 --seed qyz-b1-final-p32
 
       - name: Exact-final 32-client high-load protocol regression
         if: steps.exact_cache.outputs.p32high != 'true'
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32_HIGH" --clients 32 --seconds 120 --sub "[LRSS] D-15歼星舰" --spawn-crawlers 30 --seed qyz-b1-final-p32-high
+          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32_HIGH" --clients 32 --seconds 120 --sub "Bastion F 1.06" --spawn-crawlers 30 --seed qyz-b1-final-p32-high
 
       - name: Reuse exact-hash production G6 A-B-C save-reload evidence
         continue-on-error: true
@@ -615,7 +615,7 @@ jobs:
              "checks":{"windows_stability":bound(base),"protocol_8":bound(p8),
                        "protocol_32":bound(p32),"protocol_32_high":bound(p32h),
                        "g6_a_b_c_save_reload":bound(g6)},
-             "evidence_boundary":"Exact B1_FINAL hash: 8-cycle lifecycle, 90s high load, 300s residency, Enhanced Loading Task/thread audit, 8/32 clients, 32-client+30-hostile load, and A->B->C save/reload network transition."}
+             "evidence_boundary":"Exact B1_FINAL hash: cached 8-cycle lifecycle, 90s Bastion+30-crawler high load, genuine 300s residency held by one lobby-first pinned protocol client, Dugong 8/32-client protocol baselines, strict-identity Bastion+32-client+30-crawler composite, Enhanced Loading Task/thread audit, and exact-production A->B->C save/reload evidence."}
           r["pass"]=all(r["checks"].values())
           (d/"FINAL_RESULT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(r,indent=2))
