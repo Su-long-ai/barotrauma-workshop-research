@@ -1,7 +1,7 @@
 {
   "schema": "qyz.equipment-envelope.v1",
-  "status": "design_reserved_not_prefab_measurement",
-  "note": "These are reserved placement envelopes, intentionally conservative. Exact DLC prefab geometry will be pinned from a licensed Home & Harbor install before implementation; a prefab may be smaller, but must fit inside its reserved bay without changing room topology.",
+  "status": "dlc_measurements_resolved_except_unitloaddevice_base_inheritance",
+  "note": "Owner-provided Home & Harbor Items archive resolved primary DLC device sprite footprints and ports. Reserved bays remain intentionally larger than rendered sprite footprints. UnitLoadDevice base inheritance still needs Vanilla base definition.",
   "unit": "display_units",
   "envelopes": {
     "human_main_corridor": {
@@ -94,7 +94,7 @@
     "uld_count_per_room": 8,
     "arrangement": "4 wall bays upper/4 wall bays lower with central aisle",
     "central_aisle_min_units": 384,
-    "note": "Exact ULD sprite/interaction footprint is pending licensed DLC extraction; room width has margin for rearrangement."
+    "note": "DLC archive exposes descendantunitloaddevice as variantof=unitloaddevice with a 576x448 source sprite, but inherited base scale/capacity remain in Vanilla base definition. Keep existing conservative ULD bay until base prefab is supplied/extracted."
   },
   "fixed_storage_basis": {
     "steelcabinet_slots": 40,
@@ -102,5 +102,125 @@
     "mediumsteelcabinet_slots": 23,
     "crateshelf_crates": 4,
     "unitloaddevice_crates": 12
+  },
+  "measured_dlc_items": {
+    "singularity_reactor": {
+      "rendered_sprite_units": [
+        264,
+        168
+      ],
+      "rendered_sprite_m": [
+        2.64,
+        1.68
+      ],
+      "reserved_bay": "singularity_reactor_bay"
+    },
+    "singularity_stabilizer": {
+      "rendered_sprite_units": [
+        80,
+        88
+      ],
+      "rendered_sprite_m": [
+        0.8,
+        0.88
+      ],
+      "recommended_count": 3
+    },
+    "plasma_thruster": {
+      "rendered_sprite_units": [
+        247.5,
+        187.5
+      ],
+      "rendered_sprite_m": [
+        2.475,
+        1.875
+      ],
+      "reserved_bay": "plasma_thruster_control_bay"
+    },
+    "thales_cannon": {
+      "rendered_sprite_units": [
+        220,
+        185.5
+      ],
+      "rendered_sprite_m": [
+        2.2,
+        1.855
+      ],
+      "power_consumption": 25000
+    },
+    "thales_loader": {
+      "rendered_sprite_units": [
+        93,
+        177.5
+      ],
+      "rendered_sprite_m": [
+        0.93,
+        1.775
+      ]
+    },
+    "cutting_laser": {
+      "rendered_sprite_units": [
+        144,
+        136
+      ],
+      "rendered_sprite_m": [
+        1.44,
+        1.36
+      ],
+      "power_consumption": 600
+    },
+    "cutting_laser_loader": {
+      "rendered_sprite_units": [
+        88,
+        184
+      ],
+      "rendered_sprite_m": [
+        0.88,
+        1.84
+      ]
+    },
+    "swarm_launcher": {
+      "rendered_sprite_units": [
+        112,
+        120
+      ],
+      "rendered_sprite_m": [
+        1.12,
+        1.2
+      ],
+      "power_consumption": 5000
+    },
+    "swarm_loader": {
+      "rendered_sprite_units": [
+        82.5,
+        176
+      ],
+      "rendered_sprite_m": [
+        0.825,
+        1.76
+      ]
+    },
+    "large_torpedo_launcher": {
+      "root_sprite_units": [
+        99,
+        140
+      ],
+      "root_sprite_m": [
+        0.99,
+        1.4
+      ],
+      "power_consumption": 1000,
+      "note": "Composite launch tube extends externally; keep conservative hardpoint envelope."
+    },
+    "large_torpedo_loader": {
+      "rendered_sprite_units": [
+        99,
+        140
+      ],
+      "rendered_sprite_m": [
+        0.99,
+        1.4
+      ]
+    }
   }
 }
