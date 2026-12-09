@@ -399,14 +399,15 @@ class Builder:
         engine_a = item("engine_standard", "engine_room", 48, 24)
         engine_b = item("engine_standard", "engine_room", 48, -24)
         oxygen = item("oxygen_generator", "crew_supplies", 72)
-        vent_ids = []
+        oxygen_outlet_ids = []
         for rid, room_spec in self.rooms.items():
             role = room_spec.get("role", "")
             if role == "ballast" or "airlock" in role:
                 continue
             vx, vy = self.room_center(rid, 0, 72)
-            vent_ids.append(self.add_item(p["vent"]["identifier"], vx, vy))
-        self.items[oxygen].attrib["linked"] = ",".join(str(v) for v in vent_ids)
+            outlet_role = "loose_vent" if rid == "crew_supplies" else "vent"
+            oxygen_outlet_ids.append(self.add_item(p[outlet_role]["identifier"], vx, vy))
+        self.items[oxygen].attrib["linked"] = ",".join(str(v) for v in oxygen_outlet_ids)
 
         fab = item("fabricator", "fabrication", -64)
         decon = item("deconstructor", "fabrication", 64)
