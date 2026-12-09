@@ -48,9 +48,9 @@ def main():
         print(json.dumps({"status":"FAIL","error":repr(e)}))
         return 2
     text=json.dumps(out,ensure_ascii=False,indent=2)
-    print(text)
     if a.out:
         a.out.parent.mkdir(parents=True,exist_ok=True)
         a.out.write_text(text+"\n",encoding="utf-8")
+    print(json.dumps(out,ensure_ascii=True,indent=2))
     return 0
 if __name__=="__main__": sys.exit(main())
