@@ -1,0 +1,128 @@
+{
+  "schema": "qyz.home-harbor-package-evidence.v1",
+  "source": {
+    "filename": "Home & Harbor.zip",
+    "sha256": "8c671ee55290af0766a0bd6f9c2f5ad086523cc11298ecbbf40bab3e44cb5c6b",
+    "owner_provided": true
+  },
+  "archive_filelist": {
+    "name": "Home & Harbor Expansion",
+    "modversion": "1.28.1.0",
+    "gameversion": "1.15.34.1",
+    "steamappid": 3714450,
+    "checksteamappownership": false,
+    "requiresfreshsave": true
+  },
+  "current_public_filelist_reference": {
+    "name": "Home & Harbor Expansion",
+    "modversion": "1.29.3.1",
+    "gameversion": "1.15.38.1",
+    "steamappid": 3714450,
+    "checksteamappownership": true,
+    "source": "FakeFishGames/Barotrauma DLC/Home & Harbor/SharedSource/filelist.xml"
+  },
+  "version_drift": {
+    "archive_is_older_than_current_public": true,
+    "known_current_hotfix_changes": [
+      "singularity-reactor bot/automatic-control behavior corrected",
+      "singularity-reactor automatic-control power output bug corrected",
+      "Sarissa Cutting Laser power consumption reduced from release-era value"
+    ],
+    "policy": "Use archive for geometry, serialization and official-ship wiring evidence; do not claim release-era scalar gameplay values are current unless current source independently confirms them."
+  },
+  "unit_load_device": {
+    "official_ship": "DTVLogisticalSupremacy",
+    "prefab": "descendantunitloaddevice",
+    "variantof": "unitloaddevice",
+    "official_instance": {
+      "scale": 0.5,
+      "rect_units": [
+        288,
+        224
+      ],
+      "tags": [
+        "cargocontainer"
+      ],
+      "itemcontainer_slots": 12
+    },
+    "count_in_ship": 4,
+    "ship_root_cargocapacity": 48,
+    "inferred_and_serialized_capacity_per_uld": 12,
+    "evidence_strength": "official saved sub + serialized ItemContainer slot count + root cargo capacity"
+  },
+  "official_sub_roots": [
+    {
+      "name": "DTVLogisticalSupremacy",
+      "gameversion": "1.15.12.0",
+      "dimensions": "4384,1570",
+      "cargocapacity": 48,
+      "requiredcontentpackages": ""
+    },
+    {
+      "name": "DAVKnuckleduster",
+      "gameversion": "1.15.25.0",
+      "dimensions": "4254,1376",
+      "cargocapacity": 4,
+      "requiredcontentpackages": ""
+    },
+    {
+      "name": "DAVDisproportionateEscalation",
+      "gameversion": "1.15.12.0",
+      "dimensions": "5138,1234",
+      "cargocapacity": 8,
+      "requiredcontentpackages": ""
+    },
+    {
+      "name": "DSVMoralCompass",
+      "gameversion": "1.15.12.0",
+      "dimensions": "5125,1282",
+      "cargocapacity": 8,
+      "requiredcontentpackages": ""
+    }
+  ],
+  "required_content_packages_serialization": {
+    "save_code": "string.Join(\", \", Info.RequiredContentPackages)",
+    "parse_code": "GetAttributeStringArray(\"requiredcontentpackages\") splits on comma / Chinese comma and trims",
+    "qyz_target_value": "Vanilla, Home & Harbor Expansion",
+    "note": "Official DLC-internal ships serialize an empty requirement because the parent DLC content package already carries them. QYZ is an external custom package, so it should explicitly require both Vanilla and Home & Harbor Expansion."
+  },
+  "official_wiring_examples": {
+    "singularity_reactor": {
+      "official_stabilizer_count": 2,
+      "reactor_linked_to": [
+        "stabilizer_1",
+        "stabilizer_2"
+      ],
+      "reactor_power_out_to": "descendantjunctionbox.power",
+      "stabilizers_powered_by": "relaycomponent.power_out",
+      "relay_max_power": 1000,
+      "note": "QYZ-OMEGA intentionally uses 3 stabilizers for one-unit redundancy; official ships use 2."
+    },
+    "plasma_thruster": {
+      "power_inputs_from": "two descendant supercapacitors in parallel",
+      "control_inputs": {
+        "set_force": "logic/or signal",
+        "position_in": "turretcontrolpanel.rotation_out"
+      }
+    },
+    "descendant_supercapacitor": {
+      "capacity": 30,
+      "charge": 30,
+      "recharge_speed": 1500,
+      "max_recharge_speed": 3000,
+      "max_output": 20000000,
+      "efficiency": 0.1
+    },
+    "weapon_grouping": {
+      "official_shared_cap": [
+        "thalescannon",
+        "swarmlauncher",
+        "torpedotube"
+      ],
+      "official_separate_cap": [
+        "cuttinglaserturret"
+      ],
+      "design_implication": "Dedicated Thales bank is optional QYZ redundancy/availability choice, not a game-mechanics requirement."
+    }
+  }
+}
