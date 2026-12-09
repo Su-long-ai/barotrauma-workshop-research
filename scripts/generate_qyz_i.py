@@ -15,10 +15,13 @@ import xml.etree.ElementTree as ET
 
 
 CELL_W = 256
-CELL_H = 160
+CELL_H = 256
 SHELL = 32
-GAP_LONG = 96
-GAP_SHORT = 32
+DOOR_GAP_W = 34
+DOOR_GAP_H = 208
+HATCH_GAP_W = 128
+HATCH_GAP_H = 59
+LADDER_W = 11
 
 
 class Builder:
@@ -209,9 +212,9 @@ class Builder:
         left = -total_w // 2
         top = total_h // 2
         st = self.contract["structures"]
+        p = self.contract["prefabs"]
 
-        # A simple sealed engineering shell. Internal partitions come in the
-        # next iteration after load/round-start proves the base serialization.
+        # Full external pressure shell.
         self.add_structure(st["outer_horizontal"], (left, top, total_w, SHELL))
         self.add_structure(st["outer_horizontal"], (left, top - total_h + SHELL, total_w, SHELL))
         self.add_structure(st["outer_vertical"], (left, top, SHELL, total_h))
@@ -220,61 +223,159 @@ class Builder:
         for room in self.bp["rooms"]:
             self.add_hull(room)
 
-        # Gaps only between logical rooms that share a boundary.
+        # AI path graph is explicit: room centers never connect through a
+        # physical partition unless a real door/hatch/ladder is generated.
+        wp_elements: dict[int, ET.Element] = {}
+        wp_links: dict[int, set[int]] = {}
+
+        def new_wp(x: int, y: int, spawn: str = "Path", *, gap: int | None = None, ladder: int | None = None) -> int:
+            wid, wel = self.add_waypoint(x, y, spawn)
+            if gap is not None:
+                wel.attrib["gap"] = str(gap)
+            if ladder is not None:
+                wel.attrib["ladders"] = str(ladder)
+            wp_elements[wid] = wel
+            wp_links[wid] = set()
+            return wid
+
+        def link_wp(a: int, b: int) -> None:
+            wp_links[a].add(b)
+            wp_links[b].add(a)
+
+        for rid in self.rooms:
+            x, y = self.room_center(rid)
+            wid = new_wp(x, y)
+            self.room_waypoints[rid] = wid
+
+        # Human/cargo spawnpoints attach to stable room-center waypoints.
+        bx, by = self.room_center("bridge", 32, 0)
+        human = new_wp(bx, by, "Human")
+        link_wp(human, self.room_waypoints["bridge"])
+        cx, cy = self.room_center("cargo")
+        cargo = new_wp(cx, cy, "Cargo")
+        link_wp(cargo, self.room_waypoints["cargo"])
+
+        vertical_access = {
+            frozenset((edge["upper"], edge["lower"])): edge
+            for edge in self.bp.get("access", {}).get("vertical_edges", [])
+        }
+
+        def add_vertical_wall_with_door(a: dict, b: dict, boundary_x: int, y_hi: int, y_lo: int) -> None:
+            cy = (y_hi + y_lo) // 2
+            opening_top = cy + DOOR_GAP_H // 2
+            opening_bottom = cy - DOOR_GAP_H // 2
+            wall_x = boundary_x - SHELL // 2
+            upper_h = max(0, y_hi - opening_top)
+            lower_h = max(0, opening_bottom - y_lo)
+            if upper_h:
+                self.add_structure(st["inner_vertical"], (wall_x, y_hi, SHELL, upper_h))
+            if lower_h:
+                self.add_structure(st["inner_vertical"], (wall_x, opening_bottom, SHELL, lower_h))
+
+            gap_id = self.add_gap(
+                (boundary_x - DOOR_GAP_W // 2, opening_top, DOOR_GAP_W, DOOR_GAP_H),
+                True,
+            )
+            door_id = self.add_item(
+                p["door"]["identifier"],
+                boundary_x,
+                cy,
+                attrs={"linked": str(gap_id)},
+            )
+            door_wp = new_wp(boundary_x, cy, gap=gap_id)
+            link_wp(self.room_waypoints[a["id"]], door_wp)
+            link_wp(door_wp, self.room_waypoints[b["id"]])
+
+        def add_horizontal_wall(
+            a: dict,
+            b: dict,
+            boundary_y: int,
+            x_lo: int,
+            x_hi: int,
+            edge: dict | None,
+        ) -> None:
+            wall_y = boundary_y + SHELL // 2
+            if edge is None:
+                self.add_structure(st["inner_horizontal"], (x_lo, wall_y, x_hi - x_lo, SHELL))
+                return
+
+            fraction = float(edge.get("x_fraction", 0.5))
+            cx = int(x_lo + (x_hi - x_lo) * fraction)
+            min_cx = x_lo + HATCH_GAP_W // 2 + SHELL
+            max_cx = x_hi - HATCH_GAP_W // 2 - SHELL
+            cx = max(min_cx, min(max_cx, cx))
+            opening_left = cx - HATCH_GAP_W // 2
+            opening_right = cx + HATCH_GAP_W // 2
+            if opening_left > x_lo:
+                self.add_structure(st["inner_horizontal"], (x_lo, wall_y, opening_left - x_lo, SHELL))
+            if opening_right < x_hi:
+                self.add_structure(st["inner_horizontal"], (opening_right, wall_y, x_hi - opening_right, SHELL))
+
+            gap_id = self.add_gap(
+                (opening_left, boundary_y + HATCH_GAP_H // 2, HATCH_GAP_W, HATCH_GAP_H),
+                False,
+            )
+            hatch_id = self.add_item(
+                p["hatch"]["identifier"],
+                cx,
+                boundary_y,
+                attrs={"linked": str(gap_id)},
+            )
+
+            upper = a if self.room_center(a["id"])[1] > self.room_center(b["id"])[1] else b
+            lower = b if upper is a else a
+            upper_center_y = self.room_center(upper["id"])[1]
+            lower_center_y = self.room_center(lower["id"])[1]
+            ladder_top = upper_center_y + CELL_H // 3
+            ladder_bottom = lower_center_y - CELL_H // 3
+            ladder_h = max(CELL_H, ladder_top - ladder_bottom)
+            ladder_id = self.add_item(
+                p["ladder"]["identifier"],
+                cx,
+                boundary_y,
+                components=[("Ladder", {})],
+                attrs={"rect": f"{cx},{ladder_top},{LADDER_W},{ladder_h}"},
+            )
+
+            upper_wp = new_wp(cx, boundary_y + CELL_H // 4, ladder=ladder_id)
+            hatch_wp = new_wp(cx, boundary_y, gap=gap_id, ladder=ladder_id)
+            lower_wp = new_wp(cx, boundary_y - CELL_H // 4, ladder=ladder_id)
+            link_wp(self.room_waypoints[upper["id"]], upper_wp)
+            link_wp(upper_wp, hatch_wp)
+            link_wp(hatch_wp, lower_wp)
+            link_wp(lower_wp, self.room_waypoints[lower["id"]])
+
+        # Every shared boundary receives a physical partition. Same-deck
+        # side-by-side rooms get a door. Vertical deck transitions are sealed
+        # unless they are explicitly listed in blueprint.access.vertical_edges.
         rooms = list(self.bp["rooms"])
         for i, a in enumerate(rooms):
             ax, ay, aw, ah = self.xy_rect(a)
-            ar = ax + aw
-            ab = ay - ah
+            ar, ab = ax + aw, ay - ah
             for b in rooms[i + 1:]:
                 bx, by, bw, bh = self.xy_rect(b)
-                br = bx + bw
-                bb = by - bh
+                br, bb = bx + bw, by - bh
+
                 if ar == bx or br == ax:
                     y_hi = min(ay, by)
                     y_lo = max(ab, bb)
-                    if y_hi - y_lo >= GAP_LONG:
-                        x = ar if ar == bx else br
-                        cy = (y_hi + y_lo) // 2
-                        self.add_gap((x - GAP_SHORT // 2, cy + GAP_LONG // 2, GAP_SHORT, GAP_LONG), True)
+                    if y_hi > y_lo:
+                        boundary_x = ar if ar == bx else br
+                        add_vertical_wall_with_door(a, b, boundary_x, y_hi, y_lo)
+
                 if ab == by or bb == ay:
                     x_lo = max(ax, bx)
                     x_hi = min(ar, br)
-                    if x_hi - x_lo >= GAP_LONG:
-                        y = ab if ab == by else bb
-                        cx = (x_lo + x_hi) // 2
-                        self.add_gap((cx - GAP_LONG // 2, y + GAP_SHORT // 2, GAP_LONG, GAP_SHORT), False)
+                    if x_hi > x_lo:
+                        boundary_y = ab if ab == by else bb
+                        edge = vertical_access.get(frozenset((a["id"], b["id"])))
+                        add_horizontal_wall(a, b, boundary_y, x_lo, x_hi, edge)
 
-        # One path waypoint per room, plus a human spawn in the bridge.
-        wp_elements: dict[str, ET.Element] = {}
-        for rid in self.rooms:
-            x, y = self.room_center(rid)
-            wid, wel = self.add_waypoint(x, y, "Path")
-            self.room_waypoints[rid] = wid
-            wp_elements[rid] = wel
-        bx, by = self.room_center("bridge", 32, 0)
-        human_id, human = self.add_waypoint(bx, by, "Human")
-        human.attrib["linkedto0"] = str(self.room_waypoints["bridge"])
-        cx, cy = self.room_center("cargo", 0, 0)
-        cargo_id, cargo = self.add_waypoint(cx, cy, "Cargo")
-        cargo.attrib["linkedto0"] = str(self.room_waypoints["cargo"])
-
-        # Link room-center waypoints when logical rectangles touch.
-        for rid, room in self.rooms.items():
-            ax, ay, aw, ah = self.xy_rect(room)
-            ar, ab = ax + aw, ay - ah
-            neighbours = []
-            for oid, other in self.rooms.items():
-                if oid == rid:
-                    continue
-                bx, by, bw, bh = self.xy_rect(other)
-                br, bb = bx + bw, by - bh
-                horizontal_touch = (ar == bx or br == ax) and min(ay, by) > max(ab, bb)
-                vertical_touch = (ab == by or bb == ay) and min(ar, br) > max(ax, bx)
-                if horizontal_touch or vertical_touch:
-                    neighbours.append(self.room_waypoints[oid])
-            for idx, dest in enumerate(sorted(set(neighbours))):
-                wp_elements[rid].attrib[f"linkedto{idx}"] = str(dest)
+        # Serialize reciprocal waypoint links only after all physical access
+        # nodes exist, so there are no "teleport" path edges through walls.
+        for wid, dests in wp_links.items():
+            for idx, dest in enumerate(sorted(dests)):
+                wp_elements[wid].attrib[f"linkedto{idx}"] = str(dest)
 
     def build_systems(self) -> None:
         p = self.contract["prefabs"]
