@@ -70,9 +70,10 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
     except Exception: pass
     clean_text=strip_ansi(text)
     lines=clean_text.splitlines()
-    hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|Compilation failed|error CS\d{4}",x,re.I)]
+    hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|Compilation failed|error CS\d{4}|LuaCs.*(?:error|exception)|Lua error|attempt to (?:index|call|concatenate|perform)",x,re.I)]
     measured_text=strip_ansi(snap()[measure_mark:]) if round_started else ""
     slow=[x for x in measured_text.splitlines() if re.search(r"Running slowly \(\d+ updates/s\)!",x,re.I)]
+    dtvn_cn_markers=[x for x in lines if "[QYZ DTVN CN]" in x]
     selected=[x for x in lines if "Selected sub:" in x]
     prefix=(re.match(r"^[\x00-\x7f]+",submarine).group(0).rstrip() if re.match(r"^[\x00-\x7f]+",submarine) else "")
     selected_match=any(submarine.lower() in x.lower() for x in selected) or bool(prefix and any(("Selected sub: "+prefix).lower() in x.lower() for x in selected))
@@ -102,7 +103,7 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
             "identity_confirmed":identity,"warmup_seconds":warmup,"measured_seconds":measured,
             "probe_interval_seconds":interval,"responsiveness":resp,
             "native_slow_warning_count":len(slow),"native_slow_warnings":slow[-50:],
-            "hard_errors":hard[-200:],"samples":samples}
+            "hard_errors":hard[-200:],"dtvn_cn_markers":dtvn_cn_markers[-50:],"samples":samples}
 
 def main():
     ap=argparse.ArgumentParser()
