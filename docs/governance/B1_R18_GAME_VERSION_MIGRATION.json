@@ -1,0 +1,32 @@
+{
+  "schema": "qyz.product-game-version-migration.v1",
+  "product_revision": 18,
+  "previous_target_game_version": "1.15.34.1",
+  "target_game_version": "1.15.38.1",
+  "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "composition_changed": false,
+  "steam_collection_mutated": false,
+  "runtime_observation": {
+    "source_run_id": "48370465270",
+    "source_branch": "runtime/b1-r16-dtvn-g6-2026-12-10",
+    "source_workflow": "B1 revision-16 exact DTV-N G6",
+    "server_exe_sha256": "b98dc71a75c24c7c83111e3c7f44531cd87cb5672298dfd5a0f0bbdd7597a778",
+    "observed_server_log_versions": [
+      "1.15.38.1"
+    ],
+    "campaign_save_versions": [
+      "1.15.38.1",
+      "1.15.38.1",
+      "1.15.38.1"
+    ],
+    "submarine": "DTV-N",
+    "g6_functional_result": true,
+    "save_sha256": [
+      "755291661f6b3a9fa5c6b9447386b61d1f64f963eed29acff474f5454acd46bf",
+      "683c69e4d308e49d8a0f4ce6a51a26d54a1f07d8167b924a7648062ad7e4ae3c",
+      "b8e0514e646b96d50749fb02590939f8e3c93e62c4b0a804c515d573d4f225a2"
+    ]
+  },
+  "decision": "Retarget the unchanged B1 exact composition to the observed current Steam runtime. Version-bound 1.15.34.1 receipts become historical and affected product stages reset to COMPOSED until minimally rebound.",
+  "evidence_boundary": "This receipt proves the reason for the version migration and preserves source-run identity. It does not by itself replace revision-18 exact runtime/SP1/client/G8 receipts."
+}
