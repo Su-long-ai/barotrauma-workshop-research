@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Extract build-oriented facts from an installed vanilla Barotrauma server.
 
-No .sub binaries or full decompressed XML are emitted. The output is limited to
-metadata, entity counts, prefab identifiers and selected system references.
+No .sub binaries or complete decompressed XML are emitted. The output keeps
+metadata, counts, prefab identifiers, component->prefab mappings and a few
+small serialization samples required to build a new submarine from scratch.
 """
 from __future__ import annotations
 
@@ -22,6 +23,69 @@ SYSTEM_KEYWORDS = (
     "railgun", "flak", "pulse", "chaingun", "depthcharge", "door",
     "hatch", "waterdetector", "loader", "ammo", "periscope", "relay",
 )
+BUILD_COMPONENTS = {
+    "Steering", "Sonar", "Reactor", "Engine", "Propulsion", "Pump",
+    "OxygenGenerator", "PowerContainer", "PowerTransfer", "PowerDistributor",
+    "DockingPort", "Door", "Ladder", "Turret", "Controller",
+    "Fabricator", "Deconstructor", "MedicalFabricator", "ConnectionPanel",
+    "Wire", "Vent", "WaterDetector", "OxygenDetector", "RelayComponent",
+}
+SAMPLE_COMPONENTS = {
+    "Steering", "Sonar", "Reactor", "Engine", "Pump", "OxygenGenerator",
+    "PowerContainer", "PowerTransfer", "DockingPort", "Turret",
+    "Fabricator", "Deconstructor", "ConnectionPanel", "Wire",
+}
+DROP_ITEM_ATTRS = {
+    "rect", "position", "pos", "rotation", "spritedepth", "spritecolor",
+    "inventoryiconcolor", "condition", "conditionpercentage",
+}
+
+
+def _safe_attrs(attrs: dict[str, str], *, drop_layout: bool = True) -> dict[str, str]:
+    result = {}
+    for key, value in attrs.items():
+        if drop_layout and key.lower() in DROP_ITEM_ATTRS:
+            continue
+        if len(value) > 300:
+            result[key] = f"<omitted:{len(value)} chars>"
+        else:
+            result[key] = value
+    return result
+
+
+def _sample_item(item: ET.Element) -> dict:
+    children = []
+    for child in list(item):
+        if child.tag not in SAMPLE_COMPONENTS:
+            continue
+        entry = {
+            "tag": child.tag,
+            "attributes": _safe_attrs(child.attrib, drop_layout=False),
+        }
+        if child.tag == "ConnectionPanel":
+            entry["connections"] = [
+                {
+                    "tag": c.tag,
+                    "attributes": _safe_attrs(c.attrib, drop_layout=False),
+                    "links": [
+                        {"tag": gc.tag, "attributes": _safe_attrs(gc.attrib, drop_layout=False)}
+                        for gc in list(c)[:10]
+                    ],
+                }
+                for c in list(child)[:30]
+            ]
+        elif child.tag == "Wire":
+            entry["nodes"] = [
+                {"tag": c.tag, "attributes": _safe_attrs(c.attrib, drop_layout=False)}
+                for c in list(child)[:30]
+            ]
+        children.append(entry)
+    return {
+        "identifier": item.attrib.get("identifier", ""),
+        "attributes_without_layout": _safe_attrs(item.attrib),
+        "component_tags": [c.tag for c in list(item)],
+        "selected_components": children,
+    }
 
 
 def parse_sub(path: pathlib.Path) -> dict | None:
@@ -43,6 +107,24 @@ def parse_sub(path: pathlib.Path) -> dict | None:
         i for i in identifiers
         if any(k in i.lower() for k in SYSTEM_KEYWORDS)
     )
+
+    component_to_ids: dict[str, set[str]] = collections.defaultdict(set)
+    structure_ids = collections.Counter()
+    build_samples: dict[str, list[dict]] = collections.defaultdict(list)
+
+    for elem in root:
+        if elem.tag == "Structure" and elem.attrib.get("identifier"):
+            structure_ids[elem.attrib["identifier"]] += 1
+        if elem.tag != "Item":
+            continue
+        ident = elem.attrib.get("identifier", "")
+        child_tags = {c.tag for c in list(elem)}
+        for tag in child_tags & BUILD_COMPONENTS:
+            if ident:
+                component_to_ids[tag].add(ident)
+            if tag in SAMPLE_COMPONENTS and len(build_samples[tag]) < 2:
+                build_samples[tag].append(_sample_item(elem))
+
     return {
         "path": path.as_posix(),
         "sha256": hashlib.sha256(raw).hexdigest(),
@@ -62,6 +144,11 @@ def parse_sub(path: pathlib.Path) -> dict | None:
         "counts": dict(sorted(counts.items())),
         "system_identifiers": system_ids,
         "all_identifiers": sorted(identifiers),
+        "structure_identifiers": dict(structure_ids.most_common()),
+        "component_prefab_identifiers": {
+            k: sorted(v) for k, v in sorted(component_to_ids.items())
+        },
+        "build_serialization_samples": dict(build_samples),
     }
 
 
@@ -77,14 +164,26 @@ def main() -> None:
     player = [x for x in parsed if x["type"].lower() == "player"]
 
     id_ship_count: collections.Counter[str] = collections.Counter()
+    component_ship_count: dict[str, collections.Counter[str]] = collections.defaultdict(collections.Counter)
+    structure_ship_count: collections.Counter[str] = collections.Counter()
     for s in player:
         id_ship_count.update(set(s["all_identifiers"]))
+        structure_ship_count.update(set(s["structure_identifiers"]))
+        for component, ids in s["component_prefab_identifiers"].items():
+            component_ship_count[component].update(set(ids))
 
     common_systems = [
         {"identifier": ident, "player_ship_count": count}
         for ident, count in id_ship_count.most_common()
         if any(k in ident.lower() for k in SYSTEM_KEYWORDS)
     ]
+    component_map = {
+        component: [
+            {"identifier": ident, "player_ship_count": count}
+            for ident, count in counter.most_common()
+        ]
+        for component, counter in sorted(component_ship_count.items())
+    }
 
     package_candidates = []
     for p in sorted(install.rglob("*.xml")):
@@ -102,7 +201,7 @@ def main() -> None:
             })
 
     payload = {
-        "schema": "qyz.vanilla-server-reference.v1",
+        "schema": "qyz.vanilla-server-reference.v2",
         "install_dir": install.as_posix(),
         "sub_files_seen": len(sub_files),
         "sub_files_parsed": len(parsed),
@@ -110,6 +209,11 @@ def main() -> None:
         "observed_gameversions": sorted({x["gameversion"] for x in parsed if x["gameversion"]}),
         "content_packages": package_candidates[:20],
         "common_system_identifiers": common_systems,
+        "component_prefab_identifiers": component_map,
+        "common_structure_identifiers": [
+            {"identifier": ident, "player_ship_count": count}
+            for ident, count in structure_ship_count.most_common()
+        ],
         "player_ship_summaries": [
             {k: v for k, v in x.items() if k != "all_identifiers"}
             for x in player
@@ -125,7 +229,11 @@ def main() -> None:
         "parsed": len(parsed),
         "player": len(player),
         "versions": payload["observed_gameversions"],
-        "top_system_ids": common_systems[:25],
+        "steering_prefabs": component_map.get("Steering", [])[:10],
+        "sonar_prefabs": component_map.get("Sonar", [])[:10],
+        "reactor_prefabs": component_map.get("Reactor", [])[:10],
+        "engine_prefabs": component_map.get("Engine", [])[:10],
+        "top_structures": payload["common_structure_identifiers"][:20],
     }, ensure_ascii=False))
 
 
