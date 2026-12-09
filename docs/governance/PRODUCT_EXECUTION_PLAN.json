@@ -36,7 +36,7 @@
         "military-core",
         "fleet-expansion"
       ],
-      "next_action": "Revalidate the compact revision-16 military/fleet stack after removing Tidebreaker and S.A.F.S; preserve Enhanced Armaments + AdvancedArmor + Ammo Storage + DTV-N unless exact evidence exposes a blocker.",
+      "next_action": "Promote the already successful DTV-N A->B->reload->B->C run on actual 1.15.38.1, then rebind fleet runtime/SP1 to the latest-version exact final.",
       "consumer": "B1 final composition",
       "exit_condition": "The selected fleet batch has exact composition, runtime and applicable client evidence; preserve high-value ships through bounded compatibility fixes."
     },
@@ -45,7 +45,7 @@
       "batch_ids": [
         "hostile-counterbalance"
       ],
-      "next_action": "Close the selected Barotraumatic + AVP hostile stack against the current B1 exact composition; do not add another hostile root by default.",
+      "next_action": "Reuse unchanged hostile evidence where payload identity still matches, but bind final acceptance to the revision-18 exact 1.15.38.1 runtime.",
       "consumer": "B1 final composition",
       "exit_condition": "The exact hostile batch reaches runtime and applicable client acceptance, including campaign persistence and interaction evidence."
     },
@@ -55,14 +55,14 @@
         "qol-client-cn",
         "qol-utility-expansion"
       ],
-      "next_action": "Revalidate the compact revision-16 QOL stack after removing Crew Health Display and Medical Icons; focus client acceptance on the remaining distinct-value UI, inventory and More Orders surfaces.",
+      "next_action": "Revalidate only current LuaCs/BetterHealthUI drift and remaining client surfaces on 1.15.38.1; do not restore removed overlapping QOL roots.",
       "consumer": "B1 final composition",
       "exit_condition": "Every selected QOL package and support layer has exact-composition client evidence, with known hotkey conflicts excluded or fixed."
     },
     {
       "id": "performance-stability",
       "batch_ids": [],
-      "next_action": "Run only the minimum exact regression for the 26-Workshop/13-support revision-16 composition; reuse unaffected route evidence and do not retest removed packages.",
+      "next_action": "Run one exact CURRENT_FINAL SP1/runtime on 1.15.38.1 with observed save-version proof; reuse unaffected lifecycle evidence.",
       "consumer": "B1 final G7/G8 and client stability acceptance",
       "exit_condition": "Final B1 lifecycle, multiplayer and relevant client performance blockers have exact evidence; historical freezes remain unattributed without reproduction."
     },
@@ -70,7 +70,7 @@
       "id": "integration-acceptance",
       "batch_ids": [],
       "scope": "cross-cutting",
-      "next_action": "Treat revision-16 26-Workshop/13-support B1_FINAL as the only candidate; close exact runtime/G8/support binding/collection readback/client gates before touching Steam.",
+      "next_action": "Freeze the 26-Workshop/13-support composition and close revision-18 exact runtime/SP1/G6/targeted-G8/support-binding/readback/client gates before Steam mutation.",
       "consumer": "B1 READY and the single private Steam collection",
       "exit_condition": "One exact final composition reaches READY; update the existing collection only after owner readback proves the exact intended membership."
     },
