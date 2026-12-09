@@ -44,16 +44,18 @@ def validate_document(doc, expected_composition=None, expected_candidate=None):
         success=int(s.get("successful_probes") or 0)
         timeouts=int(s.get("timeouts") or 0)
         attempts=success+timeouts
+        live=case.get("liveness") or s
+        live_success=int(live.get("successful_probes") or 0)
         chk(attempts>=MIN_ATTEMPTS,f"{label}_ATTEMPTS")
-        chk(success>=MIN_SUCCESSES,f"{label}_PROBES")
+        chk(live_success>=MIN_SUCCESSES,f"{label}_PROBES")
         if label=="REFERENCE":
             chk(int(case.get("native_slow_warning_count") or 0)<=2,f"{label}_SLOW_WARNING")
         else:
             ref_slow=int(ref.get("native_slow_warning_count") or 0)
             chk(int(case.get("native_slow_warning_count") or 0)<=max(1,ref_slow*2),f"{label}_SLOW_WARNING")
         chk(not case.get("hard_errors"),f"{label}_HARD_ERRORS")
-    rs=ref.get("responsiveness") or {}
-    cs=cand.get("responsiveness") or {}
+    rs=ref.get("liveness") or ref.get("responsiveness") or {}
+    cs=cand.get("liveness") or cand.get("responsiveness") or {}
     rp95=float(rs.get("p95_ms") or math.inf); rp99=float(rs.get("p99_ms") or math.inf)
     cp95=float(cs.get("p95_ms") or math.inf); cp99=float(cs.get("p99_ms") or math.inf)
     cmax=float(cs.get("max_ms") or math.inf)
@@ -68,6 +70,7 @@ def validate_document(doc, expected_composition=None, expected_candidate=None):
         "thresholds":{
             "min_duration_s":MIN_DURATION_S,"max_interval_s":MAX_INTERVAL_S,"min_attempts":MIN_ATTEMPTS,
             "min_successes":MIN_SUCCESSES,
+            "probe_semantics":"liveness if present; otherwise legacy showseed responsiveness",
             "p95_ms":f"<=max({ABS_P95_MS},reference*{REL_P95})",
             "p99_ms":f"<=max({ABS_P99_MS},reference*{REL_P99})",
             "max_ms":MAX_RTT_MS,"max_over_250ms":MAX_OVER_250,

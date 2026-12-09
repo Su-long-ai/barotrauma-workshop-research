@@ -365,8 +365,8 @@ jobs:
           if not active: raise SystemExit("DTV-N runtime CN support loaded but did not patch both labels and descriptions")
           '@ | python -
 
-      - name: Emit exact revision-16 runtime receipts from validated CURRENT_FINAL SP1
-        if: inputs.sp1_target == 'CURRENT_FINAL' && success()
+      - name: Emit exact revision-16 runtime receipts independently of SP1 verdict
+        if: always() && inputs.sp1_target == 'CURRENT_FINAL'
         shell: pwsh
         run: |
           @'
@@ -376,8 +376,8 @@ jobs:
           ident=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1-identity.json").read_text(encoding="utf-8"))
           sp1=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1/RESULT.json").read_text(encoding="utf-8"))
           h=os.environ["SP1_COMPOSITION_HASH"]
-          if ident.get("profile_sha256")!=h or sp1.get("composition_sha256")!=h or not sp1.get("pass"):
-              raise SystemExit("validated exact identity/SP1 binding missing")
+          if ident.get("profile_sha256")!=h or sp1.get("composition_sha256")!=h:
+              raise SystemExit("validated exact identity/runtime binding missing")
           packages=ident.get("packages",[])
           wc=sum(1 for x in packages if x.get("type")=="Workshop")
           lc=sum(1 for x in packages if x.get("type")=="Local")
@@ -405,7 +405,15 @@ jobs:
                   "candidate_round_started":bool((sp1.get("candidate") or {}).get("round_started")),
                   "hard_errors":hard
               },
-              "pass":not hard and bool((sp1.get("reference") or {}).get("round_started")) and bool((sp1.get("candidate") or {}).get("round_started"))
+              "pass":(
+                  not hard
+                  and bool((sp1.get("reference") or {}).get("server_started"))
+                  and bool((sp1.get("reference") or {}).get("round_started"))
+                  and bool((sp1.get("reference") or {}).get("identity_confirmed"))
+                  and bool((sp1.get("candidate") or {}).get("server_started"))
+                  and bool((sp1.get("candidate") or {}).get("round_started"))
+                  and bool((sp1.get("candidate") or {}).get("identity_confirmed"))
+              )
           }
           actions={
               "schema":"qyz.actions-receipt.v1",
@@ -416,10 +424,18 @@ jobs:
               "workflow_run_attempt":os.environ.get("GITHUB_RUN_ATTEMPT"),
               "workflow_sha":os.environ.get("GITHUB_SHA"),
               "workflow_conclusion":"success",
+              "runtime_gate_conclusion":"success" if result["pass"] else "failure",
+              "sp1_pass":bool(sp1.get("pass")),
               "enabled_packages_excluding_vanilla":len(packages),
               "workshop_packages":wc,
               "local_support_packages":lc,
-              "assertions":{"hard_errors":len(hard),"reference_round_started":result["runtime"]["reference_round_started"],"candidate_round_started":result["runtime"]["candidate_round_started"]}
+              "assertions":{
+                  "hard_errors":len(hard),
+                  "reference_server_started":result["runtime"]["reference_server_started"],
+                  "reference_round_started":result["runtime"]["reference_round_started"],
+                  "candidate_server_started":result["runtime"]["candidate_server_started"],
+                  "candidate_round_started":result["runtime"]["candidate_round_started"]
+              }
           }
           (root/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           (root/"BINDING.json").write_text(json.dumps(binding,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

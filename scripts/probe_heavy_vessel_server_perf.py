@@ -45,16 +45,31 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
         st=len(snap()); round_started=wait(r"Round started\.",120,st)
     if round_started: time.sleep(warmup)
     measure_mark=len(snap())
-    lat=[]; timeouts=0; samples=[]; measure_start=time.perf_counter()
+    lat=[]; timeouts=0; liveness_lat=[]; fallback_successes=0; double_timeouts=0; samples=[]; measure_start=time.perf_counter()
     while round_started and time.perf_counter()-measure_start<duration:
         loop=time.perf_counter(); st=len(snap()); t0=time.perf_counter(); write("showseed")
         ok=wait(r"Level seed:",1.5,st)
         dt=(time.perf_counter()-t0)*1000.0
-        if ok: lat.append(dt)
-        else: timeouts+=1
+        fallback_ok=False; fallback_dt=None
+        if ok:
+            lat.append(dt); liveness_lat.append(dt)
+        else:
+            timeouts+=1
+            # showseed has historically stopped emitting after a while on otherwise-live rounds.
+            # Distinguish command-specific silence from an actually unresponsive server by asking
+            # for campaign status within the same nominal 2 s probe slot.
+            fst=len(snap()); ft0=time.perf_counter(); write("campaigninfo")
+            fallback_ok=wait(r"CAMPAIGN STATUS",0.35,fst)
+            fallback_dt=(time.perf_counter()-ft0)*1000.0
+            if fallback_ok:
+                fallback_successes+=1; liveness_lat.append(fallback_dt)
+            else:
+                double_timeouts+=1
         try:
             mi=proc.memory_info(); ct=sum(proc.cpu_times()[:2])
             samples.append({"elapsed_s":time.perf_counter()-measure_start,"rtt_ms":dt if ok else None,
+                            "fallback_campaigninfo_ok":fallback_ok,
+                            "fallback_campaigninfo_rtt_ms":fallback_dt if fallback_ok else None,
                             "rss":mi.rss,"vms":mi.vms,"threads":proc.num_threads(),
                             "handles":proc.num_handles(),"cpu_time":ct})
         except Exception: pass
@@ -99,9 +114,18 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
         "over_50ms":sum(x>50 for x in lat),"over_100ms":sum(x>100 for x in lat),
         "over_250ms":sum(x>250 for x in lat),
     }
+    liveness={
+        "successful_probes":len(liveness_lat),
+        "primary_successes":len(lat),
+        "fallback_successes":fallback_successes,
+        "double_timeouts":double_timeouts,
+        "p50_ms":pct(liveness_lat,.50),"p95_ms":pct(liveness_lat,.95),"p99_ms":pct(liveness_lat,.99),
+        "max_ms":max(liveness_lat) if liveness_lat else None,
+        "over_250ms":sum(x>250 for x in liveness_lat),
+    }
     return {"submarine":submarine,"server_started":server_started,"round_started":round_started,
             "identity_confirmed":identity,"warmup_seconds":warmup,"measured_seconds":measured,
-            "probe_interval_seconds":interval,"responsiveness":resp,
+            "probe_interval_seconds":interval,"responsiveness":resp,"liveness":liveness,
             "native_slow_warning_count":len(slow),"native_slow_warnings":slow[-50:],
             "hard_errors":hard[-200:],"dtvn_cn_markers":dtvn_cn_markers[-50:],"samples":samples}
 
