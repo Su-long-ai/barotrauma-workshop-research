@@ -295,7 +295,7 @@ No new runtime validation is authorized before explicit owner design acceptance.
 
 ## Electrical / Signal Wiring Closure
 
-Current state: **WIRING_ARCHITECTURE_LOCKED / EXACT_DLC_PORTS_PENDING / NO_RUNTIME_TESTS**
+Current state: **WIRING_ARCHITECTURE_LOCKED / DLC_ITEM_PORTS_RESOLVED / NO_RUNTIME_TESTS**
 
 Design files:
 - `ELECTRICAL_WIRING_ARCHITECTURE_R1.md`
@@ -330,6 +330,42 @@ QYZ-OMEGA uses:
 - selectable main/backup nav signal trunks
 - no weapon/fabricator/plasma-thruster load on emergency LIFE
 
-Exact Home & Harbor device connection names remain to be pinned from a licensed DLC install before implementation. This is an implementation input only; it must not silently change the already locked major bus topology.
+Owner supplied the Home & Harbor Items subtree as `Items.zip` (SHA256 `a27ba858fd8df7bef2f2e0ade2b617aa9b1561d5b061b0e7704f2107fe237f47`).
+
+Derived evidence:
+- `DLC_ITEM_CONTRACT_HOME_HARBOR_R1.json`
+
+Resolved exact item metadata:
+- Singularity Reactor: 10000 max output, exact control/status ports
+- 3 stabilizers planned for QYZ-OMEGA; 300 power each, 2 healthy sufficient for full containment
+- Plasma Thruster: 1000 power / 1000 max force / rotatable via `position_in`
+- Thales Cannon: 25000 power
+- Swarm Launcher: 5000 power
+- Cutting Laser: 600 power
+- Large Torpedo Launcher: 1000 power
+
+Remaining DLC/content inputs are now narrow:
+- base Vanilla `unitloaddevice` inherited definition
+- Home & Harbor content-package identity / exact RequiredContentPackages serialization.
 
 No new runtime validation is authorized before explicit owner design acceptance.
+
+
+## Owner-provided DLC Items closure
+
+Source:
+- owner upload `Items.zip`
+- SHA256: `a27ba858fd8df7bef2f2e0ade2b617aa9b1561d5b061b0e7704f2107fe237f47`
+
+Primary DLC item-data gap is mostly closed.
+
+New derived contract:
+- `DLC_ITEM_CONTRACT_HOME_HARBOR_R1.json`
+
+Design corrections applied:
+- QYZ-OMEGA Singularity room now explicitly anchors **3 stabilizers**
+- Thales receives a dedicated supercapacitor group because its defined load is **25000**
+- Plasma thruster vector control explicitly wires `position_in`
+- primary DLC device placement envelopes now use measured sprite dimensions
+
+Still no runtime test was triggered.
