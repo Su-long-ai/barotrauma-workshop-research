@@ -32,13 +32,15 @@ Steam delivery is a separate state. `SYNCED` requires B1 READY plus an owner rea
 
 ## Curation and maintenance budget
 
-Revision 14 is the size ceiling, not a target to keep filling: at most **5 product batches, 30 Workshop packages, 17 local supports and 47 non-Vanilla packages** in B1_FINAL. These are fail-closed machine limits.
+Revision 14 defines the current **soft operating budget**: **5 product batches, 30 Workshop packages, 17 local supports and 47 non-Vanilla packages** in B1_FINAL. These numbers expose complexity growth; they are not quality ceilings.
 
 - Candidate/research pools may grow without limit outside the canonical product target.
-- The canonical B1 target may not have net Workshop growth. A new default Workshop root must replace/remove an existing selected root rather than accumulate on top.
-- Local support growth is also bounded by the final package caps; prefer deleting/merging support layers when an upstream mod or better Chinese package makes them unnecessary.
+- The canonical B1 is replacement-first by default. Net Workshop growth is allowed only with a fresh machine-checked `HIGH_VALUE_LARGE_MOD` exception.
+- Exceeding any soft budget is allowed only while an active exception documents system coverage, uniqueness, maintenance delta, consolidation/replacement plan, review trigger, and at least five quality dimensions.
+- A stale exception cannot authorize another growth step. Each new net Workshop increase must revise the exception for that specific candidate/change.
+- Prefer deleting/merging support layers when an upstream mod or better Chinese package makes them unnecessary, but never remove high-value content merely to hit a number.
 - Unrelated Workshop drift invalidates only evidence whose identity/scope changed. Do not rerun the whole stack by default.
-- Raising these caps or changing replacement-first/low-churn policy is a product-policy change, not ordinary maintenance.
+- Changing the soft budgets or exception contract is a product-policy change, not ordinary maintenance. See [high-value large-mod curation](LARGE_MOD_CURATION.md).
 
 ## What counts as product progress
 
@@ -86,14 +88,14 @@ A historical receipt can be reused when its exact scope and hash match, but the 
 - No net growth in `.github/workflows/`; extend or reuse existing workflows.
 - At most six active workstreams; each product batch has exactly one owner.
 - Candidate pool = unrestricted, shipped target = replacement-first / low-churn.
-- B1_FINAL may not exceed 5 batches / 30 Workshop / 17 local support / 47 non-Vanilla packages, and canonical target Workshop count may not grow net.
+- 5 batches / 30 Workshop / 17 local support / 47 non-Vanilla are soft budgets. Exceeding them or net-growing Workshop roots requires a fresh high-value large-mod exception.
 - Every workstream must state a concrete next action, downstream consumer and exit condition.
 - Inventory and governance failures must not block a playable release unless they are directly part of the product's required evidence.
 - Do not create parallel product targets, optional Steam collections or route-local release identities.
 
 ## Machine enforcement
 
-The existing Product Progress workflow runs unit tests, canonical target/execution-plan validation, replacement-first size/churn validation, PR contract validation, stage-transition checks, same-PR artifact checks, maintenance-budget checks and workflow-growth checks:
+The existing Product Progress workflow runs unit tests, canonical target/execution-plan validation, replacement-first soft-budget/exception validation, PR contract validation, stage-transition checks, same-PR artifact checks, maintenance-budget checks and workflow-growth checks:
 
 ```bash
 python -m unittest scripts/tests/test_product_progress_gate.py scripts/tests/test_workflow_growth_gate.py -v
