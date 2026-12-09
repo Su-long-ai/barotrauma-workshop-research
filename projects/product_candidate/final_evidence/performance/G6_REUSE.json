@@ -1,0 +1,62 @@
+{
+  "schema": "qyz.final-evidence.import.v1",
+  "source": {
+    "workflow_run": 48266494260,
+    "job": 148173147609,
+    "head_sha": "4e864ea07c4a569733206f4702590e08cb58ecaf",
+    "workflow": "final-b0-release-gate.yml"
+  },
+  "result": {
+    "schema": "qyz.performance.b1-final-g6-reuse.v1",
+    "composition_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+    "pass": true,
+    "source_commit": "0c8e0de173ef0167cc0d68f5810634db22b275a8",
+    "source_profile_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+    "source_scope": "EXACT_B1_FINAL_HAIYEQU_NO_TEST_MOD_OVERLAY",
+    "source_result_sha256": "febb6e6adc7d2c9c64a53c6eb45df0b617d15781bdd7853ddae2ff1cd530f891",
+    "source_acceptance_sha256": "d217535b590d9475a1673cde88bef037f1dec2cdc20c1e7fc10ab5e156de85a0",
+    "source_identity_sha256": "5d101ecb2f2d77c99bbd0aaa82f45ea924eed9c279c17c711056ddc1df4a4078",
+    "source_runtime_identity_sha256": "3ed119ba95c5af198a7671f7793ce6b8676ad277b44b52d79a3f993734780ddc",
+    "production_packages": 48,
+    "variant": "B1_FINAL_HAIYEQU",
+    "submarine": "海夜曲护航型无人机母舰",
+    "locations": {
+      "A": {
+        "name": "艾尔科诺斯特哨站",
+        "type": "Outpost"
+      },
+      "A_index": 25,
+      "B": {
+        "name": "登维采站",
+        "type": "Military"
+      },
+      "B_index": 64,
+      "reload_B_index": 64,
+      "C_target": {
+        "name": "怀荒枢纽",
+        "type": "tsm_military"
+      },
+      "C_target_index": 36,
+      "B_to_C_round_started": true
+    },
+    "save_receipt": [
+      {
+        "path": "/home/runner/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/qyz-b1-final-haiyequ-g6.save",
+        "size": 311316,
+        "mtime": 1796801499.2089074,
+        "sha256": "aee807e576db2f71993950d2bc7b435bd13ce1b23cf6a34e568efd3394c69466"
+      }
+    ],
+    "checks": {
+      "A_to_B": true,
+      "save_at_B": true,
+      "clean_process_reload_at_B": true,
+      "B_to_C_round": true,
+      "no_test_mod_overlay": true,
+      "hard_errors_zero": true,
+      "receipt_digests_match": true
+    },
+    "errors": [],
+    "reuse_reason": "Exact B1_FINAL composition hash and exact 48-package production profile match; no test Mod overlay. Reuse avoids redundant G6 execution."
+  }
+}
