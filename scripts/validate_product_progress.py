@@ -79,6 +79,9 @@ def load_json_text(text, label):
 def load_registry(text):
     return {r["RegistryId"]: r for r in csv.DictReader(io.StringIO(text))}
 
+def canonical_digest(path):
+    return hashlib.sha256(Path(path).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+
 def batches_by_id(target):
     out = {}
     for b in target.get("batches", []):
@@ -204,7 +207,7 @@ def require_bound_evidence(bid, kind, evidence_paths, composition_path):
         return [f"{bid}: {kind} stage requires evidence"]
     if not path_exists_in_head(composition_path):
         return [f"{bid}: cannot bind {kind} evidence without composition"]
-    profile_hash = hashlib.sha256(Path(composition_path).read_bytes()).hexdigest()
+    profile_hash = canonical_digest(composition_path)
     bound = False
     for p in evidence_paths:
         if not path_exists_in_head(p):
@@ -333,7 +336,7 @@ def validate_execution_plan(target, plan):
             errors.append("SYNCED delivery requires an owner readback receipt")
         elif path_exists_in_head(comp):
             receipt_text = Path(receipt).read_text(encoding="utf-8", errors="replace")
-            profile_hash = hashlib.sha256(Path(comp).read_bytes()).hexdigest()
+            profile_hash = canonical_digest(comp)
             if profile_hash not in receipt_text or "3852311895" not in receipt_text:
                 errors.append("owner receipt must bind the exact B1 composition hash and collection ID")
 
