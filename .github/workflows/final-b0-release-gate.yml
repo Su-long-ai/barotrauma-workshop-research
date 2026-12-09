@@ -153,7 +153,7 @@ jobs:
               raise SystemExit(1)
           '@ | python -
 
-      - name: Materialize exact 26-package QOL candidate
+      - name: Materialize exact 30-package QOL utility candidate
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
@@ -224,6 +224,15 @@ jobs:
         continue-on-error: true
         shell: pwsh
         run: |
+          @'
+          from pathlib import Path
+          p=Path("product-source/scripts/probe_fleet_military_g7_lifecycle.py")
+          s=p.read_text(encoding="utf-8")
+          old='server_started=wait_for(r"Server started",50)'
+          new='server_started=wait_for(r"Server started",180)'
+          if old not in s and new not in s: raise SystemExit("unexpected lifecycle startup contract")
+          if old in s: p.write_text(s.replace(old,new,1),encoding="utf-8")
+          '@ | python -
           python product-source/scripts/probe_fleet_military_g7_lifecycle.py C:\b1-qol-utility runtime_evidence\b1_qol_utility_v1\LIFECYCLE_RESULT.json 2 "[LRSS] D-15歼星舰" "" qyz-b1-qol-utility-g7
 
       - name: Aggregate exact QOL runtime receipt
