@@ -9,7 +9,7 @@
   },
   "candidate": {
     "id": "B1_FINAL",
-    "stage": "RUNTIME_PASS",
+    "stage": "COMPOSED",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
     "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
@@ -103,24 +103,16 @@
       "private_ids_in_public_plan": false
     },
     "exact_final_runtime": {
-      "status": "PASS_EXACT",
-      "evidence": [
-        "projects/product_candidate/runtime/b1_final_r17_exact_v1/RESULT.json",
-        "projects/product_candidate/runtime/b1_final_r17_exact_v1/BINDING.json",
-        "projects/product_candidate/runtime/b1_final_r17_exact_v1/ACTIONS_RECEIPT.json"
-      ],
-      "source_run_id": "48361955419"
+      "status": "PENDING",
+      "evidence": []
     },
     "exact_final_server_performance": {
-      "status": "PASS_EXACT",
+      "status": "PENDING",
       "required": true,
       "gate": "SP1",
       "candidate": "DTV-N",
       "reference": "Bastion F 1.06",
-      "evidence": [
-        "projects/product_candidate/runtime/b1_final_r17_sp1_v1/RESULT.json"
-      ],
-      "source_run_id": "48365803240",
+      "evidence": [],
       "classifier_semantics": "liveness continuity + primary showseed RTT latency"
     },
     "exact_final_windows_client": {
@@ -139,6 +131,6 @@
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 17 exact runtime and exact DTV-N SP1 are PASS_EXACT on the 26-Workshop + 13-support composition. Remaining blockers are exact DTV-N G6, targeted G8 for current LuaCs/BetterHealthUI/DTV-N, owner binding for QYZ DTV-N CN Runtime 1.0, 39-member collection owner readback, and owner Windows graphical acceptance."
+    "reason": "Revision 18 retargets the unchanged 26-Workshop + 13-support composition to current Steam runtime 1.15.38.1. Existing 1.15.34.1-labelled runtime/SP1 receipts are historical until revalidated against observed 1.15.38.1 saves. DTV-N G6 already functionally completed A->B->reload->B->C on 1.15.38.1 in run 48370465270, pending promotion under the new target."
   }
 }
