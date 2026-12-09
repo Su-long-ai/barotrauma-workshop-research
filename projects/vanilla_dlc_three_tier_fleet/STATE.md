@@ -194,7 +194,15 @@ Required sequence:
 3. Owner explicitly accepts the design.
 4. Only after that acceptance may new Dedicated Server / G5 / G6 / G7 / Windows ClientGate runs begin.
 
-Current state: **DESIGN_REVIEW_PENDING**
+Current state: **DESIGN_REVIEW_READY**
 Owner acceptance: **NOT YET GIVEN**
 
 Do not treat historical runtime evidence for the previous QYZ-I revision as approval to test the new storage/survivability revision.
+
+
+## QYZ-I R2 Owner Review Ready
+
+- Review artifact: projects/vanilla_dlc_three_tier_fleet/DESIGN_REVIEW_QYZ-I-R2.md
+- Scope: 96-crate dual cargo holds + >=500 fixed storage slots + dual LIFE + 4 batteries + distributed sump + backup navigation + 8-suit EVA/damage-control coverage.
+- New QYZ-I build/smoke/G5/schema workflows are manual-only while approval is pending.
+- No new Dedicated Server / G5 / G6 / G7 / ClientGate run may start until owner explicitly accepts this design revision.
