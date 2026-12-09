@@ -312,6 +312,21 @@ jobs:
             encoding="utf-8")
           PY
 
+      - name: Cross current EventManager threshold without event or spawn injection
+        shell: bash
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("bt-harness/scripts/probe_barotraumatic_g4_liveclient.py")
+          s=p.read_text(encoding="utf-8")
+          old="for pct in (30,45,60,75):"
+          new="for pct in (30,45,60,75,90,95):"
+          if s.count(old)!=1:
+              raise SystemExit(f"natural progress anchor count={s.count(old)}")
+          p.write_text(s.replace(old,new),encoding="utf-8")
+          print("BT natural route progress extended to 90/95%; no event/monster/spawn command added")
+          PY
+
       - name: Run natural Cold20 main-path G4 witness
         shell: bash
         run: |
