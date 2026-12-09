@@ -545,7 +545,8 @@ def validate_advanced_artifacts(base_target, head_target, advanced, changed_path
             if old_rank < FINAL_RANK["READY"] <= new_rank:
                 require_changed(art.get("g8_evidence") or [], "B1_FINAL READY/G8")
             if old_rank > new_rank:
-                require_changed([art.get("composition")], "B1_FINAL revalidation reset")
+                reset = new_final.get("revalidation_reset") or {}
+                require_changed([art.get("composition"), reset.get("evidence")], "B1_FINAL revalidation reset")
             continue
 
         old = old_batches.get(bid)
@@ -567,7 +568,8 @@ def validate_advanced_artifacts(base_target, head_target, advanced, changed_path
         if old and old_rank == new_rank:
             require_changed([art.get("composition")], f"{bid} same-stage product composition change")
         if old and old_rank > new_rank:
-            require_changed([art.get("composition")], f"{bid} revalidation reset")
+            reset = new.get("revalidation_reset") or {}
+            require_changed([art.get("composition"), reset.get("evidence")], f"{bid} revalidation reset")
     return errors
 
 
