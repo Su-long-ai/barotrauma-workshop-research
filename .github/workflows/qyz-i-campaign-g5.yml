@@ -103,9 +103,11 @@ jobs:
           r=json.load(open("artifacts/qyz-i-g5/reload.json",encoding="utf-8"))
           assert c["pass"], c
           assert r["pass"], r
-          joined="\n".join(r.get("marker_lines",[]))
-          assert "60826" in joined, joined
-          print("G5 create/reload PASS")
+          assert r["campaign_loaded"], r
+          assert r["round_started_after_load"], r
+          assert r["campaign_status_seen"], r
+          assert not r["hard_errors"], r["hard_errors"]
+          print("G5 second-process campaign reload PASS")
           '@ | python -
 
       - name: Re-inspect save after reload
