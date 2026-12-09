@@ -291,3 +291,45 @@ QYZ-OMEGA:
 - 2556 fixed-slot plan using real Vanilla container capacities
 
 No new runtime validation is authorized before explicit owner design acceptance.
+
+
+## Electrical / Signal Wiring Closure
+
+Current state: **WIRING_ARCHITECTURE_LOCKED / EXACT_DLC_PORTS_PENDING / NO_RUNTIME_TESTS**
+
+Design files:
+- `ELECTRICAL_WIRING_ARCHITECTURE_R1.md`
+- `WIRING_GRAPH_R1.json`
+- `DEVICE_ANCHORS_R1.json`
+
+Shared verified wiring patterns retained from the previously runtime-proven QYZ-I engineering prototype:
+- reactor `power_out` -> separated junction buses
+- battery `power_in/power_out`
+- nav `velocity_x_out` -> engine `set_force`
+- nav `velocity_y_out` -> ballast pump `set_targetlevel`
+- water detector `signal_out` -> local sump `set_active`
+- nav `toggle_docking` -> dock `toggle`
+- dock `state_out` -> seal hatch `set_state`
+- weapon bus -> supercapacitor -> turret
+- periscope position/trigger -> turret position/trigger
+
+New family topology:
+- QYZ-I: LIFE-A / LIFE-B / PROP / WEAPON
+- QYZ-II: LIFE-A / LIFE-B / EMERGENCY / PROP-A / PROP-B / WEAPON
+- QYZ-III: COMMAND-LIFE-A / MEDICAL-LIFE-B / UTILITY / PROP-A / PROP-B-EMERGENCY / WEAPON
+- QYZ-OMEGA: COMMAND-LIFE-A / MEDICAL-LIFE-B / FORWARD-UTILITY / CORE-ENGINEERING / AFT-PROP / WEAPON-SPECIAL plus low-load EMERGENCY-LIFE spine
+
+QYZ-OMEGA uses:
+- conventional reactor as normal source
+- isolated singularity source with normally-off source-selection ties
+- 12 batteries in six physical groups
+- manual normally-off emergency cross-ties
+- four independent oxygen feeds
+- local autonomous sump loops
+- 4 weapon supercapacitor groups
+- selectable main/backup nav signal trunks
+- no weapon/fabricator/plasma-thruster load on emergency LIFE
+
+Exact Home & Harbor device connection names remain to be pinned from a licensed DLC install before implementation. This is an implementation input only; it must not silently change the already locked major bus topology.
+
+No new runtime validation is authorized before explicit owner design acceptance.
