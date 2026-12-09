@@ -53,6 +53,27 @@ class TestSP1Receipt(unittest.TestCase):
     def test_too_few_successful_probes_invalidates_measurement(self):
         d=self.good(); d["reference"]["responsiveness"]["successful_probes"]=29; d["reference"]["responsiveness"]["timeouts"]=31
         self.assertIn("REFERENCE_PROBES",v.validate_document(d)["errors"])
+
+    def test_paired_liveness_can_rescue_showseed_silence(self):
+        d=self.good()
+        d["candidate"]["responsiveness"]["successful_probes"]=21
+        d["candidate"]["responsiveness"]["timeouts"]=39
+        d["candidate"]["liveness"]={
+            "successful_probes":55,"primary_successes":21,"fallback_successes":34,"double_timeouts":5,
+            "p50_ms":35.0,"p95_ms":60.0,"p99_ms":75.0,"max_ms":90.0,"over_250ms":0
+        }
+        r=v.validate_document(d)
+        self.assertNotIn("CANDIDATE_PROBES",r["errors"])
+
+    def test_paired_liveness_still_fails_real_console_unresponsiveness(self):
+        d=self.good()
+        d["candidate"]["responsiveness"]["successful_probes"]=21
+        d["candidate"]["responsiveness"]["timeouts"]=39
+        d["candidate"]["liveness"]={
+            "successful_probes":25,"primary_successes":21,"fallback_successes":4,"double_timeouts":35,
+            "p50_ms":35.0,"p95_ms":60.0,"p99_ms":75.0,"max_ms":90.0,"over_250ms":0
+        }
+        self.assertIn("CANDIDATE_PROBES",v.validate_document(d)["errors"])
     def test_hash_binding_fails(self):
         d=self.good()
         self.assertIn("COMPOSITION_HASH",v.validate_document(d,"b"*64)["errors"])
