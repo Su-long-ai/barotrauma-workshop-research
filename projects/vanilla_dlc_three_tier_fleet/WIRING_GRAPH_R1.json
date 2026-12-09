@@ -1,6 +1,6 @@
 {
   "schema": "qyz.wiring-graph.v1",
-  "status": "design_locked_exact_dlc_ports_pending",
+  "status": "design_locked_dlc_ports_resolved_except_vanilla_uld_base",
   "verified_ports": {
     "reactor": [
       "power_out"
@@ -59,6 +59,64 @@
       "power_in",
       "power_out",
       "set_state"
+    ],
+    "singularity_reactor": [
+      "power_out",
+      "shutdown",
+      "escape_warning",
+      "collapse_warning",
+      "set_feedingrate",
+      "set_containmentrate",
+      "power_value_out",
+      "load_value_out",
+      "fuel_out",
+      "condition_out",
+      "fuel_percentage_left"
+    ],
+    "singularity_stabilizer": [
+      "power_in"
+    ],
+    "plasma_thruster": [
+      "power_in",
+      "set_force",
+      "position_in",
+      "condition_out",
+      "position_out"
+    ],
+    "thales_cannon": [
+      "power_in",
+      "position_in",
+      "trigger_in",
+      "toggle_light",
+      "set_light",
+      "set_auto_operate",
+      "toggle_auto_operate"
+    ],
+    "cutting_laser": [
+      "power_in",
+      "position_in",
+      "trigger_in",
+      "set_auto_operate",
+      "toggle_auto_operate"
+    ],
+    "swarm_launcher": [
+      "power_in",
+      "position_in",
+      "trigger_in",
+      "toggle_light",
+      "set_light",
+      "set_auto_operate",
+      "toggle_auto_operate"
+    ],
+    "large_torpedo_launcher": [
+      "power_in",
+      "position_in",
+      "trigger_in",
+      "toggle_light",
+      "set_light",
+      "set_auto_operate",
+      "toggle_auto_operate",
+      "condition_out"
     ]
   },
   "common_signal_patterns": {
@@ -390,7 +448,28 @@
         },
         "singularity_reactor": {
           "output": "SINGULARITY-SOURCE",
-          "exact_ports_pending": true
+          "exact_ports_pending": false,
+          "max_power_output": 10000,
+          "connections": [
+            "power_out",
+            "shutdown",
+            "escape_warning",
+            "collapse_warning",
+            "set_feedingrate",
+            "set_containmentrate",
+            "power_value_out",
+            "load_value_out",
+            "fuel_out",
+            "condition_out",
+            "fuel_percentage_left"
+          ],
+          "stabilizers": {
+            "identifier": "singularityreactorstabilizer1",
+            "count": 3,
+            "power_each": 300,
+            "total_nominal_power": 900,
+            "minimum_healthy_for_full_containment": 2
+          }
         }
       },
       "source_edges": [
@@ -464,7 +543,10 @@
           "oxygen_d",
           "reactor_room_sumps",
           "ballast_5",
-          "ballast_7"
+          "ballast_7",
+          "singularity_stabilizer_1",
+          "singularity_stabilizer_2",
+          "singularity_stabilizer_3"
         ],
         "AFT-PROP": [
           "engine_a",
@@ -577,6 +659,9 @@
         ],
         "CAP_HEAVY": [
           "heavy_special_overrides"
+        ],
+        "CAP_THALES": [
+          "dedicated_thales_supercapacitor"
         ]
       },
       "constraints": [
@@ -585,8 +670,88 @@
         "no_plasma_thruster_on_emergency_life",
         "emergency_ties_default_off",
         "local_sump_control_independent_of_cic",
-        "ordinary_doors_manual_local_control_remains"
-      ]
+        "ordinary_doors_manual_local_control_remains",
+        "singularity_reactor_requires_three_installed_stabilizers_with_two_healthy_for_full_containment",
+        "plasma_thruster_requires_position_in_vector_control",
+        "thales_25000_power_load_requires_dedicated_supercapacitor"
+      ],
+      "plasma_thruster": {
+        "identifier": "plasmathruster",
+        "power_consumption": 1000,
+        "max_force": 1000,
+        "connections": [
+          "power_in",
+          "set_force",
+          "position_in",
+          "condition_out",
+          "position_out"
+        ],
+        "control": [
+          [
+            "emergency_maneuver_force_signal",
+            "plasmathruster.set_force"
+          ],
+          [
+            "plasma_vector_periscope.position_out",
+            "plasmathruster.position_in"
+          ],
+          [
+            "WEAPON-SPECIAL.power",
+            "plasmathruster.power_in"
+          ]
+        ],
+        "note": "Rotatable thruster: set_force alone is insufficient; position_in controls vector."
+      },
+      "weapon_special_prefabs": {
+        "thalescannon": {
+          "power_consumption": 25000,
+          "connections": [
+            "power_in",
+            "position_in",
+            "trigger_in",
+            "toggle_light",
+            "set_light",
+            "set_auto_operate",
+            "toggle_auto_operate"
+          ],
+          "dedicated_supercap": true
+        },
+        "cuttinglaserturret": {
+          "power_consumption": 600,
+          "connections": [
+            "power_in",
+            "position_in",
+            "trigger_in",
+            "set_auto_operate",
+            "toggle_auto_operate"
+          ]
+        },
+        "swarmlauncher": {
+          "power_consumption": 5000,
+          "connections": [
+            "power_in",
+            "position_in",
+            "trigger_in",
+            "toggle_light",
+            "set_light",
+            "set_auto_operate",
+            "toggle_auto_operate"
+          ]
+        },
+        "torpedolauncher": {
+          "power_consumption": 1000,
+          "connections": [
+            "power_in",
+            "position_in",
+            "trigger_in",
+            "toggle_light",
+            "set_light",
+            "set_auto_operate",
+            "toggle_auto_operate",
+            "condition_out"
+          ]
+        }
+      }
     }
   }
 }
