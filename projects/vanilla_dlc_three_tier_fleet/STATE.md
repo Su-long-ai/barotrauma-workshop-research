@@ -369,3 +369,19 @@ Design corrections applied:
 - primary DLC device placement envelopes now use measured sprite dimensions
 
 Still no runtime test was triggered.
+
+
+## Home & Harbor package identity
+
+Official current `DLC/Home & Harbor/SharedSource/filelist.xml` pins:
+- package name: **Home & Harbor Expansion**
+- Steam AppID: **3714450**
+- gameversion: **1.15.38.1**
+- ownership check: true
+- requires fresh save: true
+
+Remaining primary-data gaps:
+1. Vanilla base `unitloaddevice` item definition inherited by the DLC descendant variant.
+2. A real official DLC `.sub` root to pin the exact `requiredcontentpackages` serialization string.
+
+These are now narrow metadata inputs, not design blockers.
