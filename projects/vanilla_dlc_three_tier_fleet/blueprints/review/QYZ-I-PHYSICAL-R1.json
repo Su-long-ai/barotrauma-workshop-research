@@ -457,6 +457,12 @@
       "w": 1,
       "h": 4,
       "role": "vertical_route",
+      "embedded": true,
+      "host_rooms": [
+        "fabrication",
+        "fore_armory"
+      ],
+      "clear_strip_required": true,
       "rect_units": {
         "x": -1024,
         "y": 768,
@@ -471,6 +477,9 @@
       "w": 1,
       "h": 6,
       "role": "vertical_route",
+      "embedded": false,
+      "host_rooms": [],
+      "clear_strip_required": true,
       "rect_units": {
         "x": 1024,
         "y": 768,
@@ -559,5 +568,10 @@
   "gates": {
     "runtime_tests_allowed": false,
     "owner_acceptance_required": true
+  },
+  "access_policy": {
+    "vertical_routes": "Dedicated shaft strips where possible; embedded strips are allowed only in listed host rooms.",
+    "embedded_rule": "Host-room equipment, ULDs, cabinets and waypoints may not occupy the reserved 256-unit ladder strip.",
+    "cargo_rule": "No full-height vertical route is allowed to depend on a cargo room."
   }
 }
