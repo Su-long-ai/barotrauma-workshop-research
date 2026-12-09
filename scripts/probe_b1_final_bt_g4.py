@@ -3,6 +3,7 @@ import json,pathlib,re,sys,threading,time
 from winpty import PtyProcess
 
 root=pathlib.Path(sys.argv[1]);out=pathlib.Path(sys.argv[2]);out.parent.mkdir(parents=True,exist_ok=True)
+composition_expected=sys.argv[3] if len(sys.argv)>3 else "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155"
 p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(240,100))
 buf=[];lock=threading.Lock();stop=False
 def reader():
@@ -145,7 +146,7 @@ if init:
     m=re.search(r"biome=([^|]+)",init[-1]);biome=m.group(1) if m else None
 report={
  "schema":"qyz.b1-final.barotraumatic-g4-native-windows.v1",
- "composition_expected":"701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+ "composition_expected":composition_expected,
  "transport":"Windows DedicatedServer native campaign/debug-console + LuaCs lua; no injected ContentPackage",
  "server_started":server_started,"campaign_started":campaign_started,"outpost_round_started":outpost_round,
  "travel_round_started":travel_round,"travel_biome":biome,"progress":progress,"natural_bt_species_seen":seen,
