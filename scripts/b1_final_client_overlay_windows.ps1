@@ -153,15 +153,30 @@ function Get-BaseStatus {
         ForEach-Object { [string]$_.workshop_id } |
         Where-Object { -not (Resolve-WorkshopFileList $_) }
     )
-    $actualText=[string]::Join([char]10,@($tokens))
+    $allowedTransient=@($Plan.allowed_transient_base_tokens)
+    $transient=@($tokens | Where-Object { $_ -in $allowedTransient })
+    $productBase=@($tokens | Where-Object { $_ -notin $allowedTransient })
+    $actualText=[string]::Join([char]10,@($productBase))
     $expectedText=[string]::Join([char]10,@($expect.BaseTokens))
-    $exact = ($tokens.Count -eq $expect.BaseTokens.Count -and $actualText -eq $expectedText)
+    $unknownExtra=@($tokens | Where-Object { $_ -notin $expect.BaseTokens -and $_ -notin $allowedTransient })
+    $duplicateTransient=@($transient | Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object { $_.Name })
+    $exact = (
+        $productBase.Count -eq $expect.BaseTokens.Count -and
+        $actualText -eq $expectedText -and
+        $unknownExtra.Count -eq 0 -and
+        $duplicateTransient.Count -eq 0
+    )
     return [ordered]@{
         RegularPackageCount=$tokens.Count
         ExpectedBaseCount=$expect.BaseTokens.Count
         ExactBaseMatched=$exact
         ActualTokens=$tokens
+        ProductBaseTokens=$productBase
         ExpectedBaseTokens=$expect.BaseTokens
+        AllowedTransientTokens=$allowedTransient
+        ActiveTransientTokens=$transient
+        UnknownExtraTokens=$unknownExtra
+        DuplicateTransientTokens=$duplicateTransient
         MissingAdditionWorkshopPayloads=$missingWorkshop
         ProductCompositionSha256=$expect.Product.Sha256
     }
