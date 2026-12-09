@@ -642,6 +642,11 @@ jobs:
           git diff --cached --quiet
           if($LASTEXITCODE -ne 0){
             git commit -m "[PERFORMANCE][B1_FINAL] persist exact-hash stability evidence"
+            # Auxiliary checkouts and runtime probes can leave unrelated worktree
+            # dirt after the evidence commit. The generated evidence is already
+            # committed, so clear only remaining runner-local dirt before rebase.
+            git reset --hard HEAD
+            git clean -fd
             $ok=$false
             foreach($attempt in 1..4){
               git fetch origin performance/b1-final-stability-2026-12-09
