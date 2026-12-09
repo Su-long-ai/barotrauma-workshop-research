@@ -293,7 +293,7 @@ jobs:
             encoding="utf-8")
           PY
 
-      - name: Run deterministic production ScriptedEvent G4 witness
+      - name: Run natural Cold20 main-path G4 witness
         shell: bash
         run: |
           python scripts/probe_barotraumatic_g4_liveclient.py \
@@ -302,8 +302,7 @@ jobs:
             --g6-script canonical-g6/scripts/probe_station_transition_g6.py \
             --out projects/hostile_ecology_2026-12-08/barotraumatic_g4_liveclient \
             --save-name qyz-bt-g4 \
-            --seed QYZ-BT-G4-01 \
-            --scoped-monster-event
+            --seed QYZ-BT-G4-01
 
       - name: Commit G4 receipt
         if: always()
