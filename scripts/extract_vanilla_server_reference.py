@@ -82,6 +82,7 @@ def _sample_item(item: ET.Element) -> dict:
         children.append(entry)
     return {
         "identifier": item.attrib.get("identifier", ""),
+        "rect": item.attrib.get("rect"),
         "attributes_without_layout": _safe_attrs(item.attrib),
         "component_tags": [c.tag for c in list(item)],
         "selected_components": children,
@@ -113,6 +114,29 @@ def parse_sub(path: pathlib.Path) -> dict | None:
     structure_ids = collections.Counter()
     build_samples: dict[str, list[dict]] = collections.defaultdict(list)
 
+    # Resolve saved wire IDs back to item/port endpoints so docking and other
+    # control topologies can be learned without retaining full official layouts.
+    wire_endpoints: dict[str, list[dict]] = collections.defaultdict(list)
+    for item in root.findall("Item"):
+        iid = item.attrib.get("ID")
+        ident = item.attrib.get("identifier")
+        panel = item.find("ConnectionPanel")
+        if panel is None:
+            continue
+        for conn in list(panel):
+            port = conn.attrib.get("name")
+            if not port:
+                continue
+            for link in conn.findall("link"):
+                wid = link.attrib.get("w")
+                if wid:
+                    wire_endpoints[wid].append({
+                        "item_id": iid,
+                        "identifier": ident,
+                        "port": port,
+                        "endpoint": link.attrib.get("i"),
+                    })
+
     for elem in root:
         if elem.tag == "Structure" and elem.attrib.get("identifier"):
             structure_ids[elem.attrib["identifier"]] += 1
@@ -136,6 +160,25 @@ def parse_sub(path: pathlib.Path) -> dict | None:
                     }
                     for lid in linked_ids
                 ]
+                # For each saved connection-panel link, retain only the small
+                # resolved peer endpoint tuple, not the official full wiring graph.
+                peer_edges = []
+                panel = elem.find("ConnectionPanel")
+                if panel is not None:
+                    for conn in list(panel):
+                        port = conn.attrib.get("name")
+                        if not port:
+                            continue
+                        for link in conn.findall("link"):
+                            wid = link.attrib.get("w")
+                            if not wid:
+                                continue
+                            peers = [
+                                ep for ep in wire_endpoints.get(wid, [])
+                                if ep["item_id"] != elem.attrib.get("ID")
+                            ]
+                            peer_edges.append({"port": port, "wire_id": wid, "peers": peers})
+                sample["resolved_connection_peers"] = peer_edges
                 build_samples[tag].append(sample)
 
     loader_inventory_samples = []
