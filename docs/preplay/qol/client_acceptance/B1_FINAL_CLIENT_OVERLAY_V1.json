@@ -1,0 +1,74 @@
+{
+  "schema": "qyz.b1-final-client-overlay.v1",
+  "game_version": "1.15.34.1",
+  "product_composition": "projects/product_candidate/B1_FINAL_V1.xml",
+  "product_composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "expected_base_regular_package_count": 37,
+  "expected_final_regular_package_count": 46,
+  "additions": [
+    {
+      "kind": "local_support",
+      "package_name": "QYZ LuaCs Policy Options CN 1.0.122",
+      "source": "docs/preplay/localization/support/QYZ_LuaCs_Policy_Options_CN_1.0.122"
+    },
+    {
+      "kind": "local_support",
+      "package_name": "QYZ ConditionBars Fixed CN Delta 1.1",
+      "source": "docs/preplay/localization/support/QYZ_ConditionBars_Fixed_CN_Delta_1.1"
+    },
+    {
+      "kind": "workshop",
+      "workshop_id": "3847124130",
+      "package_name": "ConditionBarsForInteractionLabels (Fixed)"
+    },
+    {
+      "kind": "local_support",
+      "package_name": "QYZ Crew Health Display CN Compat 3.1.0",
+      "source": "docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0"
+    },
+    {
+      "kind": "workshop",
+      "workshop_id": "3715230190",
+      "package_name": "Crew Health Display  船员血量显示"
+    },
+    {
+      "kind": "local_support",
+      "package_name": "QYZ Medical Icons CN Delta 2.1.1",
+      "source": "docs/preplay/localization/support/QYZ_Medical_Icons_CN_Delta_2.1.1"
+    },
+    {
+      "kind": "workshop",
+      "workshop_id": "3748775860",
+      "package_name": "QoL - Medical Icons"
+    },
+    {
+      "kind": "local_support",
+      "package_name": "QYZ More Orders CN Delta 1.2.2",
+      "source": "docs/preplay/localization/support/QYZ_More_Orders_CN_Delta_1.2.2"
+    },
+    {
+      "kind": "workshop",
+      "workshop_id": "3574799606",
+      "package_name": "More Orders"
+    }
+  ],
+  "canonical_replacements": [
+    {
+      "package_name": "QYZ BetterHealthUI CN Delta 2.3.0.2",
+      "source": "docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2"
+    }
+  ],
+  "mutation_policy": {
+    "live_game_or_server_running": "BLOCK",
+    "rebuild_exact_final_order": true,
+    "mutate_subscriptions": false,
+    "mutate_collection": false,
+    "launch_game": false,
+    "rollback_required": true,
+    "require_exact_base": true
+  },
+  "allowed_transient_base_tokens": [
+    "L:QYZ Fleet Haiyequ Client Probe"
+  ],
+  "revision13_note": "Enhanced Pirates and QYZ Hostile Military Bridge V1 were removed from B1_FINAL before owner graphical acceptance; this kit is bound to the 46-package direct-delivery final payload."
+}
