@@ -1,0 +1,211 @@
+name: B1 SP1 heavy-vessel server performance
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - performance/server-sp1-heavy-vessel-2026-12-09
+    paths:
+      - 'scripts/probe_heavy_vessel_server_perf.py'
+      - 'scripts/validate_heavy_vessel_perf_receipt.py'
+      - 'scripts/classify_heavy_vessel_perf.py'
+      - 'scripts/validate_b1_release_plan.py'
+      - 'docs/governance/SERVER_PERFORMANCE_GATE.md'
+      - 'docs/governance/SERVER_PERFORMANCE_REQUIREMENTS.csv'
+      - 'release/b1-final/PUBLIC_RELEASE_PLAN.json'
+      - '.github/workflows/b1-sp1-heavy-vessel.yml'
+  pull_request:
+    paths:
+      - 'scripts/probe_heavy_vessel_server_perf.py'
+      - 'scripts/validate_heavy_vessel_perf_receipt.py'
+      - 'scripts/classify_heavy_vessel_perf.py'
+      - 'scripts/validate_b1_release_plan.py'
+      - 'scripts/tests/test_validate_heavy_vessel_perf_receipt.py'
+      - 'scripts/tests/test_validate_b1_release_plan.py'
+      - 'docs/governance/SERVER_PERFORMANCE_GATE.md'
+      - 'docs/governance/SERVER_PERFORMANCE_REQUIREMENTS.csv'
+      - 'release/b1-final/PUBLIC_RELEASE_PLAN.json'
+      - '.github/workflows/b1-sp1-heavy-vessel.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  gate-code:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile SP1 tools
+        run: python -m py_compile scripts/classify_heavy_vessel_perf.py scripts/probe_heavy_vessel_server_perf.py scripts/validate_heavy_vessel_perf_receipt.py scripts/validate_b1_release_plan.py scripts/validate_global_mod_registry.py
+      - name: Test SP1 and B1 release gates
+        run: python -m unittest scripts/tests/test_validate_heavy_vessel_perf_receipt.py scripts/tests/test_validate_b1_release_plan.py -v
+      - name: Validate registry and current B1 fail-closed state
+        run: |
+          python scripts/validate_global_mod_registry.py
+          python scripts/validate_b1_release_plan.py
+
+  sp1-runtime:
+    if: github.event_name != 'pull_request'
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install probe dependencies
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check pywinpty psutil
+
+      - name: Bind exact B1 identity and Workshop roots
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,pathlib,xml.etree.ElementTree as ET,os
+          p=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml")
+          raw=p.read_bytes().replace(b"\r\n",b"\n")
+          h=hashlib.sha256(raw).hexdigest()
+          binding=json.loads(pathlib.Path("projects/product_candidate/B1_FINAL_V1_BINDING.json").read_text(encoding="utf-8"))
+          if h!=binding["composition_sha256"]: raise SystemExit("B1 hash drift")
+          root=ET.fromstring(raw)
+          ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
+          if len(ids)!=30: raise SystemExit(f"expected 30 Workshop roots, got {len(ids)}")
+          pathlib.Path("sp1_roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f: f.write("B1_FINAL_HASH="+h+"\n")
+          print(h, len(ids))
+          '@ | python -
+
+      - name: Install Dedicated Server and exact Workshop dependency closure
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+
+          Copy-Item sp1_roots.txt sp1_all.txt
+          Copy-Item sp1_roots.txt sp1_pending.txt
+          foreach($round in 1..7){
+            $pending=@(Get-Content sp1_pending.txt | Where-Object{$_.Trim()})
+            if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\sp1-dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\sp1-dl.txt
+            "login anonymous"|Add-Content C:\sp1-dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\sp1-dl.txt}
+            "quit"|Add-Content C:\sp1-dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\sp1-dl.txt
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("sp1_all.txt").read_text().splitlines() if x.strip()]
+          seen=set(); q=list(ids)
+          while q:
+              wid=q.pop(0)
+              if wid in seen: continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try: r=ET.parse(fl).getroot()
+              except Exception: continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q: q.append(dep)
+          allids=sorted(seen)
+          missing=[x for x in allids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("sp1_all.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("sp1_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content sp1_pending.txt -ErrorAction SilentlyContinue | Where-Object{$_.Trim()})
+          if($left.Count -gt 0){throw "unclosed dependencies: $($left -join ',')"}
+          Get-Content sp1_all.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+      - name: Materialize exact 46-package B1 final server
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile projects/product_candidate/B1_FINAL_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --local-root docs/preplay/localization/support --local-root docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 --out-root C:\b1-final --identity-out "$env:RUNNER_TEMP\sp1-identity.json" --server-name "QYZ B1 SP1"
+          @'
+          import json,os,pathlib
+          j=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1-identity.json").read_text(encoding="utf-8"))
+          if j.get("profile_sha256")!=os.environ["B1_FINAL_HASH"]: raise SystemExit("materialized profile hash mismatch")
+          if len(j.get("packages",[]))!=46: raise SystemExit("materialized package count mismatch")
+          print("exact materialization",j["profile_sha256"],len(j["packages"]))
+          '@ | python -
+
+      - name: Static-classify Haiyequ as SP1-required
+        shell: pwsh
+        run: |
+          $sub=Get-ChildItem C:\workshop\3330701878 -Recurse -File -Filter *.sub | Sort-Object Length -Descending | Select-Object -First 1
+          if(-not $sub){throw "Haiyequ .sub missing"}
+          python scripts/classify_heavy_vessel_perf.py "$($sub.FullName)" --out "$env:RUNNER_TEMP\sp1-static.json"
+          @'
+          import json,os,pathlib
+          j=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1-static.json").read_text(encoding="utf-8"))
+          if not j.get("sp1_required"): raise SystemExit("Haiyequ no longer triggers SP1; review thresholds/variant identity")
+          print(j)
+          '@ | python -
+
+      - name: Run exact-final SP1 reference-vs-Haiyequ sustained simulation
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\sp1" | Out-Null
+          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-final --out "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:B1_FINAL_HASH" --reference "Bastion F 1.06" --candidate "海夜曲护航型无人机母舰" --warmup 15 --seconds 120 --interval 0.5
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+
+      - name: Validate SP1 receipt independently
+        if: always()
+        shell: pwsh
+        run: |
+          if(-not(Test-Path "$env:RUNNER_TEMP\sp1\RESULT.json")){throw "SP1 receipt missing"}
+          python scripts/validate_heavy_vessel_perf_receipt.py "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:B1_FINAL_HASH" --candidate "海夜曲护航型无人机母舰"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b1-sp1-heavy-vessel-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}\sp1\RESULT.json
+            ${{ runner.temp }}\sp1-static.json
+            ${{ runner.temp }}\sp1-identity.json
+          retention-days: 30
+          if-no-files-found: warn
