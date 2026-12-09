@@ -370,29 +370,42 @@
       ]
     },
     "sp1": {
-      "status": "REPLICATE_IN_PROGRESS",
-      "first_current_run_id": "48375514944",
-      "first_failure": "CANDIDATE_P99",
-      "first_candidate_p99_ms": 108.16255200002155,
-      "first_threshold_ms": 107.2228999999254,
-      "first_candidate_max_ms": 139.577700000018,
-      "first_candidate_over_250ms": 0,
-      "second_run_id": "48377862610"
+      "status": "PASS_EXACT",
+      "source_run_id": "48380881122",
+      "sampling_interval_seconds": 0.5,
+      "numeric_thresholds_relaxed": false,
+      "reference_primary_samples": 194,
+      "candidate_primary_samples": 155,
+      "reference_p95_ms": 45.11348999996585,
+      "reference_p99_ms": 50.73148400001685,
+      "candidate_p95_ms": 53.108089999955126,
+      "candidate_p99_ms": 77.1027779999965,
+      "candidate_max_ms": 248.90160000006745,
+      "candidate_over_250ms": 0,
+      "observed_game_version": "1.15.38.1",
+      "evidence": "projects/product_candidate/runtime/b1_final_r19_sp1_v1/RESULT.json"
     },
     "targeted_g4": {
-      "status": "IN_PROGRESS",
-      "run_id": "48377295117",
-      "avp_completed": true,
-      "barotraumatic_in_progress": true
+      "status": "PASS_EXACT",
+      "avp_killxenoqueen": true,
+      "advancedarmor_repair_bridge": true,
+      "barotraumatic_natural_mainpath": true,
+      "bt_source_run_id": "48382056681",
+      "bt_post_witness_harness_failure_isolated": true,
+      "stability_credit_from_bt_witness": false,
+      "evidence": "projects/product_candidate/runtime/b1_final_r19_semantic_g4_v1/RESULT.json"
     },
     "remaining_release_gates": [
-      "revision-19 SP1 replicate / exact server performance",
-      "revision-19 targeted semantic G4 and machine G8",
-      "owner binding for QYZ DTV-N CN Runtime 1.0",
-      "39-member private collection owner double readback after authorized Steam update",
-      "owner Windows graphical client acceptance"
+      "owner/private Workshop binding for QYZ DTV-N CN Runtime 1.0",
+      "owner Windows graphical client acceptance: UI, hotkeys, Chinese, DTV-N gameplay and frame pacing",
+      "after those close and Steam write is authorized: update existing private collection 3852311895 to 39 members and complete owner double readback"
     ],
     "steam_mutated": false,
-    "b0_rollback_unchanged": true
+    "b0_rollback_unchanged": true,
+    "g8": {
+      "status": "PASS_EXACT_MACHINE",
+      "game_version": "1.15.38.1",
+      "evidence": "projects/product_candidate/runtime/b1_final_r19_g8_v1/RESULT.json"
+    }
   }
 }
