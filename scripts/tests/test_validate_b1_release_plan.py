@@ -20,7 +20,7 @@ class TestB1ReleasePlan(unittest.TestCase):
     def test_order_drift_fails(self):
         p=self.base(); p["active_order"]["workshop_ids"][0:2]=reversed(p["active_order"]["workshop_ids"][0:2]); self.assertIn("B1_WORKSHOP_ORDER_DRIFT",self.run_plan(p)["errors"])
     def test_count_drift_fails(self):
-        p=self.base(); p["candidate"]["active_local_support_count"]=16; self.assertIn("B1_SUPPORT_COUNT_DRIFT",self.run_plan(p)["errors"])
+        p=self.base(); p["candidate"]["active_local_support_count"]+=1; self.assertIn("B1_SUPPORT_COUNT_DRIFT",self.run_plan(p)["errors"])
     def test_collection_drift_fails(self):
         p=self.base(); p["collection"]["id"]="3852311896"; self.assertIn("COLLECTION_ID_DRIFT",self.run_plan(p)["errors"])
     def test_premature_ready_fails(self):

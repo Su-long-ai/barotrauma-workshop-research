@@ -57,7 +57,7 @@ def validate(root: Path, plan_path: Path):
     final=target["final_candidate"]
     chk(final["id"]=="B1_FINAL" and final["artifacts"]["composition"]==p["candidate"]["composition"],"B1_TARGET_DRIFT")
     chk(final["stage"]==p["candidate"]["stage"],"B1_STAGE_DRIFT")
-    chk(binding["stage"]=="COMPOSED","B1_BINDING_STAGE_DRIFT")
+    chk(binding["stage"]==p["candidate"]["stage"],"B1_BINDING_STAGE_DRIFT")
     chk(len(b1_nodes)+1==p["candidate"]["nodes_including_vanilla"]==binding["enabled_nodes_including_vanilla"],"B1_NODE_COUNT_DRIFT")
     chk(len(workshops)==p["candidate"]["active_workshop_count"]==binding["workshop_nodes"],"B1_WORKSHOP_COUNT_DRIFT")
     chk(len(locals_)==p["candidate"]["active_local_support_count"]==binding["local_support_nodes"],"B1_SUPPORT_COUNT_DRIFT")

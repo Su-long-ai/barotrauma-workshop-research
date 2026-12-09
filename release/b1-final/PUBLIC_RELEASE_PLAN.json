@@ -11,11 +11,11 @@
     "id": "B1_FINAL",
     "stage": "RUNTIME_PASS",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-    "composition_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+    "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
-    "nodes_including_vanilla": 49,
-    "active_workshop_count": 31,
-    "active_local_support_count": 17,
+    "nodes_including_vanilla": 47,
+    "active_workshop_count": 30,
+    "active_local_support_count": 16,
     "composition_hash_mode": "sha256_lf_canonical"
   },
   "active_order": {
@@ -37,7 +37,6 @@
       "3638836658",
       "3231293294",
       "3822006749",
-      "3790825866",
       "3603749650",
       "3748775860",
       "3574799606",
@@ -68,8 +67,7 @@
       "QYZ EA CN Delta 1.45",
       "QYZ Tidebreaker CN Delta 1.0.59",
       "QYZ SAFS Hide Effect Fix 1.15.34.1",
-      "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
-      "QYZ Hostile Military Bridge V1"
+      "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1"
     ]
   },
   "b0_rollback": {
@@ -89,26 +87,25 @@
     "subscription_dependency_closure": {
       "status": "PASS_EXACT",
       "evidence": "release/b1-final/DEPENDENCY_CLOSURE_PUBLIC.json",
-      "exact_collection_member_count": 51,
+      "exact_collection_member_count": 48,
       "subscription_only_ids": [
         "2772926011",
-        "3846835191",
-        "3786423733"
+        "3846835191"
       ]
     },
     "owner_private_support_bindings": {
       "status": "PASS_EXACT",
       "evidence": "release/b1-final/OWNER_SUPPORT_BINDING_PUBLIC.json",
-      "expected_active_supports": 17,
+      "expected_active_supports": 16,
       "private_ids_in_public_plan": false,
       "private_binding_ledger_sha256": "1f41d3c7ec1b434465252d739b343b74f802c039e03798b2d66be57a78e5f3eb"
     },
     "exact_final_runtime": {
       "status": "PASS_EXACT",
       "evidence": [
-        "projects/product_candidate/runtime/b1_final_v1/RESULT.json",
-        "projects/product_candidate/runtime/b1_final_v1/BINDING.json",
-        "projects/product_candidate/runtime/b1_final_v1/ACTIONS_RECEIPT.json"
+        "projects/product_candidate/runtime/b1_final_no_ep_v1/RESULT.json",
+        "projects/product_candidate/runtime/b1_final_no_ep_v1/BINDING.json",
+        "projects/product_candidate/runtime/b1_final_no_ep_v1/ACTIONS_RECEIPT.json"
       ]
     },
     "exact_final_windows_client": {
@@ -127,6 +124,6 @@
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "B1_FINAL has exact runtime PASS; exact Windows graphical client, G8, and post-update owner double-readback are still pending."
+    "reason": "Revision-13 B1_FINAL has exact direct-delivery runtime PASS; owner graphical client acceptance, exact final G8, and post-update owner double-readback remain pending."
   }
 }

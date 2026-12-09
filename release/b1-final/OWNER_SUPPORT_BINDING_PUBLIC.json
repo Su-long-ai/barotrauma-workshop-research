@@ -1,17 +1,17 @@
 {
   "schema": "qyz.b1-owner-support-binding-public.v1",
   "candidate": "B1_FINAL",
-  "composition_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+  "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
   "observed_utc": "2026-12-09T07:51:17.816730+00:00",
   "collection_id": "3852311895",
   "collection_visibility": "Private",
   "private_ids_in_public_receipt": false,
   "private_binding_ledger_sha256": "1f41d3c7ec1b434465252d739b343b74f802c039e03798b2d66be57a78e5f3eb",
-  "active_support_count": 17,
+  "active_support_count": 16,
   "b0_inherited_support_count": 6,
-  "b1_addition_support_count": 11,
-  "b1_addition_owner_private_count": 11,
-  "b1_addition_payload_exact_count": 11,
+  "b1_addition_support_count": 10,
+  "b1_addition_owner_private_count": 10,
+  "b1_addition_payload_exact_count": 10,
   "b1_addition_payload_verification": "Steamworks DownloadAsync without subscription, followed by recursive filename + per-file SHA256 comparison against the selected source package",
   "download_preserved_subscription_state": true,
   "collection_membership_after_support_prep": {
@@ -22,5 +22,12 @@
   },
   "steam_collection_write_during_support_prep": false,
   "status": "PASS_EXACT",
-  "b0_inherited_binding_receipt": "docs/preplay/collection/B0-final-owner.json"
+  "b0_inherited_binding_receipt": "docs/preplay/collection/B0-final-owner.json",
+  "binding_derivation": {
+    "mode": "STRICT_SUBSET_REUSE",
+    "source_exact_support_count": 17,
+    "removed_local_support": "QYZ Hostile Military Bridge V1",
+    "added_local_supports": 0,
+    "statement": "All 16 surviving support payloads are unchanged members of the previously owner-downloaded and per-file-SHA256-verified exact 17-support ledger; no new private Workshop binding is claimed."
+  }
 }
