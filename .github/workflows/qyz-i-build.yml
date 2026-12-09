@@ -1,0 +1,64 @@
+name: qyz-i-build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/vanilla-dlc-three-tier-fleet
+    paths:
+      - "scripts/generate_qyz_i.py"
+      - "scripts/validate_qyz_sub.py"
+      - "scripts/inspect_official_sub_schema.py"
+      - "projects/vanilla_dlc_three_tier_fleet/blueprints/QYZ-I.json"
+      - "projects/vanilla_dlc_three_tier_fleet/PREFAB_CONTRACT_VANILLA.json"
+      - ".github/workflows/qyz-i-build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Generate QYZ-I engineering prototype
+        run: |
+          python scripts/generate_qyz_i.py \
+            --blueprint projects/vanilla_dlc_three_tier_fleet/blueprints/QYZ-I.json \
+            --contract projects/vanilla_dlc_three_tier_fleet/PREFAB_CONTRACT_VANILLA.json \
+            --game-version 1.15.35.0 \
+            --output artifacts/qyz-i/QYZ-I.sub
+
+      - name: Structural gate
+        run: |
+          python scripts/validate_qyz_sub.py \
+            --sub artifacts/qyz-i/QYZ-I.sub \
+            --output artifacts/qyz-i/static-validation.json
+
+      - name: Re-parse generated file with independent inspector
+        run: |
+          python scripts/inspect_official_sub_schema.py \
+            --source "qyz_i=artifacts/qyz-i/QYZ-I.sub" \
+            --output artifacts/qyz-i/schema-report.json
+          python - <<'PY'
+          import json
+          p=json.load(open("artifacts/qyz-i/schema-report.json",encoding="utf-8"))
+          r=p["reports"][0]
+          assert r["root_tag"] == "Submarine"
+          assert r["element_counts"].get("Hull",0) >= 18
+          assert r["element_counts"].get("Item",0) > 0
+          assert r["required_content_packages"] == ["Vanilla"]
+          print("independent reparse PASS", r["compressed_sha256"], r["element_counts"])
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QYZ-I-engineering-prototype
+          path: |
+            artifacts/qyz-i/QYZ-I.sub
+            artifacts/qyz-i/static-validation.json
+            artifacts/qyz-i/schema-report.json
+          if-no-files-found: error
+          retention-days: 14
