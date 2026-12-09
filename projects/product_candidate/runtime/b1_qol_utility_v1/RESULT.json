@@ -1,0 +1,29 @@
+{
+  "schema": "qyz.product-b1-qol-utility-runtime.v1",
+  "derivation": "re-derived-from-run-48252900836",
+  "source_run_id": 48252900836,
+  "product_source_commit": "132a7e27e503ac088eac431b80338376d4a0d3c8",
+  "current_product_main_at_derivation": "87b65e0cb1aa3e992dc959421a24feeca3fe9fac",
+  "profile": "projects/product_candidate/B1_QOL_UTILITY_V1.xml",
+  "composition_repo_sha256": "450de65d8de3525a2360de33150dbee9d53167c0bd6346f2fed7663412d16ba0",
+  "composition_git_blob": "d2fa67b3ee7e0e3486b6e41f76baf301246461de",
+  "raw_aggregate_pass": false,
+  "aggregate_correction": {
+    "reason": "The raw workflow incorrectly required B0_PUBLIC_PAYLOAD.outcome=MATCH even though that field includes two subscribe-only availability checks. The same evidence explicitly declares those IDs non-blocking; all mandatory enabled B0 roots are active_outcome=MATCH.",
+    "raw_result_path": "projects/product_candidate/runtime/b1_qol_utility_v1/RAW_RESULT.json"
+  },
+  "checks": {
+    "composition_bound": true,
+    "current_composition_same_git_blob": true,
+    "exact_package_count_30": true,
+    "every_package_hashed": true,
+    "required_workshop_present": true,
+    "required_local_support_present": true,
+    "active_b0_payload_match": true,
+    "subscribe_only_nonblocking_policy": true,
+    "lifecycle_two_cycle_pass": true,
+    "identity_confirmed": true,
+    "hard_errors_zero": true
+  },
+  "pass": true
+}
