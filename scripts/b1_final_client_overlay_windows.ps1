@@ -91,15 +91,63 @@ function Resolve-WorkshopFileList([string]$Id) {
     return $null
 }
 
-function Get-CanonicalLocalSource($Entry) {
-    $src = Join-Path $RepoRoot ([string]$Entry.source -replace "/","\")
-    $fl = Join-Path $src "filelist.xml"
-    if (-not (Test-Path $fl)) { throw "Canonical support missing: $fl" }
-    $name = Read-PackageName $fl
-    if ($name -ne [string]$Entry.package_name) {
-        throw "Canonical support name mismatch: expected '$($Entry.package_name)', got '$name'"
+function Find-SupportSourceByName([string]$Name) {
+    # Prefer owner/private Workshop payloads: release preparation already bound
+    # these by recursive filename + per-file SHA256, so copying them into a
+    # local staging directory preserves exact support bytes without exposing IDs
+    # in the public client plan.
+    $roots = @($WorkshopInstalledRoot,$WorkshopSteamRoot)
+    if ($WorkshopCacheRoot) { $roots = @($WorkshopCacheRoot) + $roots }
+    foreach ($root in $roots) {
+        if (-not $root -or -not (Test-Path $root)) { continue }
+        foreach ($d in @(Get-ChildItem $root -Directory -ErrorAction SilentlyContinue)) {
+            $fl = Join-Path $d.FullName "filelist.xml"
+            if (-not (Test-Path $fl)) { continue }
+            try {
+                if ((Read-PackageName $fl) -eq $Name) { return $d.FullName }
+            } catch {}
+        }
     }
-    return $src
+
+    # Reuse an already configured local support when it is the only available
+    # source. This is still copied into the transaction staging area.
+    foreach ($path in @(Get-ConfigPackagePaths)) {
+        try {
+            $fl = Resolve-ConfigFileListPath $path
+            if ((Test-Path $fl) -and (Read-PackageName $fl) -eq $Name) {
+                return (Split-Path $fl -Parent)
+            }
+        } catch {}
+    }
+
+    foreach ($d in @(Get-ChildItem $LocalModsRoot -Directory -ErrorAction SilentlyContinue)) {
+        $fl = Join-Path $d.FullName "filelist.xml"
+        if (-not (Test-Path $fl)) { continue }
+        try {
+            if ((Read-PackageName $fl) -eq $Name) { return $d.FullName }
+        } catch {}
+    }
+    return $null
+}
+
+function Get-CanonicalLocalSource($Entry) {
+    $wanted = [string]$Entry.package_name
+    $ownerSource = Find-SupportSourceByName $wanted
+    if ($ownerSource) { return $ownerSource }
+
+    $sourceProperty = $Entry.PSObject.Properties["source"]
+    if ($sourceProperty -and [string]$Entry.source) {
+        $src = Join-Path $RepoRoot ([string]$Entry.source -replace "/","\")
+        $fl = Join-Path $src "filelist.xml"
+        if (Test-Path $fl) {
+            $name = Read-PackageName $fl
+            if ($name -ne $wanted) {
+                throw "Canonical support name mismatch: expected '$wanted', got '$name'"
+            }
+            return $src
+        }
+    }
+    throw "No verified local/owner support payload available for '$wanted'"
 }
 
 function Get-ProductInfo {
