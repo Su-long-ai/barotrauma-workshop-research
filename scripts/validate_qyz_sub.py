@@ -62,6 +62,7 @@ def main() -> None:
         "reactor1": 1,
         "engine": 2,
         "oxygenerator": 1,
+        "vent": 13,
         "fabricator": 1,
         "deconstructor": 1,
         "medicalfabricator": 1,
@@ -93,6 +94,29 @@ def main() -> None:
         fail(errors, f"items={len(items)} exceeds QYZ-I budget 1100")
     if len(structures) < 4:
         fail(errors, "outer shell structures missing")
+
+    vent_ids = {int(e.attrib["ID"]) for e in items if e.attrib.get("identifier") == "vent"}
+    oxygen_items = [e for e in items if e.attrib.get("identifier") == "oxygenerator"]
+    for oxygen in oxygen_items:
+        linked = [x.strip() for x in oxygen.attrib.get("linked", "").split(",") if x.strip()]
+        if len(linked) < 10:
+            fail(errors, f"oxygenerator#{oxygen.attrib.get('ID')} links only {len(linked)} vents; expected distributed life support")
+        resolved = []
+        for target in linked:
+            if not target.isdigit():
+                fail(errors, f"oxygenerator#{oxygen.attrib.get('ID')} has non-integer linked target {target!r}")
+                continue
+            tid = int(target)
+            resolved.append(tid)
+            if tid not in vent_ids:
+                fail(errors, f"oxygenerator#{oxygen.attrib.get('ID')} links non-vent or missing entity {tid}")
+        if len(resolved) != len(set(resolved)):
+            fail(errors, f"oxygenerator#{oxygen.attrib.get('ID')} contains duplicate vent links")
+    if oxygen_items and set().union(*[
+        {int(x) for x in oxygen.attrib.get("linked", "").split(",") if x.strip().isdigit()}
+        for oxygen in oxygen_items
+    ]) != vent_ids:
+        fail(errors, "not every QYZ-I vent is linked to an oxygen generator")
 
     wire_refs: collections.Counter[int] = collections.Counter()
     for item in items:
