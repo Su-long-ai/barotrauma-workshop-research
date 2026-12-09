@@ -112,12 +112,16 @@
       "source_run_id": "48361955419"
     },
     "exact_final_server_performance": {
-      "status": "PENDING",
+      "status": "PASS_EXACT",
       "required": true,
       "gate": "SP1",
       "candidate": "DTV-N",
       "reference": "Bastion F 1.06",
-      "evidence": []
+      "evidence": [
+        "projects/product_candidate/runtime/b1_final_r17_sp1_v1/RESULT.json"
+      ],
+      "source_run_id": "48365803240",
+      "classifier_semantics": "liveness continuity + primary showseed RTT latency"
     },
     "exact_final_windows_client": {
       "status": "PENDING",
@@ -135,6 +139,6 @@
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 17 exact 26-Workshop + 13-support runtime is PASS_EXACT from run 48361955419. B1 delivery is curated to 39 members. SP1 remains independently pending under the corrected liveness gate; G6 exact DTV-N, targeted G8 for current LuaCs/BetterHealthUI/DTV-N, one new DTV-N owner-support binding, collection readback and owner Windows graphical acceptance remain."
+    "reason": "Revision 17 exact runtime and exact DTV-N SP1 are PASS_EXACT on the 26-Workshop + 13-support composition. Remaining blockers are exact DTV-N G6, targeted G8 for current LuaCs/BetterHealthUI/DTV-N, owner binding for QYZ DTV-N CN Runtime 1.0, 39-member collection owner readback, and owner Windows graphical acceptance."
   }
 }
