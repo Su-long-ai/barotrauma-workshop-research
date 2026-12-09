@@ -120,5 +120,9 @@ end)
 Hook.Add("signalReceived", "qyz.dtvn.cn.signal", function(signal, connection)
     if connection == nil or connection.Item == nil then return end
     if tostring(connection.Name) ~= "set_text" then return end
+    local name = subName(connection.Item)
+    if name == nil or TARGET_SUBS[name] ~= true then return end
+    local value = signal ~= nil and tostring(signal.value or signal.Value or "") or ""
+    if LABELS[value] == nil then return end
     Timer.Wait(function() patchItem(connection.Item) end, 1)
 end)
