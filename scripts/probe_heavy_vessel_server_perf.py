@@ -121,6 +121,6 @@ def main():
     a.out.parent.mkdir(parents=True,exist_ok=True)
     a.out.write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps({"pass":doc["pass"],"reference":ref["responsiveness"],"candidate":cand["responsiveness"],
-                      "errors":verdict["errors"]},ensure_ascii=False,indent=2))
+                      "errors":verdict["errors"]},ensure_ascii=True,indent=2))
     return 0 if doc["pass"] else 2
 if __name__=="__main__": sys.exit(main())
