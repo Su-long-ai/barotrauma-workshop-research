@@ -13,8 +13,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: b1-r19-bt-liveclient-${{ github.ref }}
-  cancel-in-progress: true
+  group: b1-r19-bt-liveclient-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   g4:
