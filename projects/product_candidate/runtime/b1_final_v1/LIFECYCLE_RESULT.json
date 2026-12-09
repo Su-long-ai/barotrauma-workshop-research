@@ -1,20 +1,62 @@
 {
-  "server_started": false,
+  "server_started": true,
   "requested_cycles": 2,
-  "records": [],
-  "observed_round_started_lines": 0,
+  "records": [
+    {
+      "cycle": 1,
+      "round_started": true,
+      "metrics_after_start": {
+        "rss": 2392395776,
+        "vms": 2224250880,
+        "cpu_time": 162.578125,
+        "threads": 30,
+        "handles": 799
+      },
+      "end_command_seen": true,
+      "metrics_after_end": {
+        "rss": 2403520512,
+        "vms": 2233430016,
+        "cpu_time": 165.25,
+        "threads": 30,
+        "handles": 803
+      }
+    },
+    {
+      "cycle": 2,
+      "round_started": true,
+      "metrics_after_start": {
+        "rss": 2483478528,
+        "vms": 2308636672,
+        "cpu_time": 215.28125,
+        "threads": 29,
+        "handles": 817
+      },
+      "end_command_seen": true,
+      "metrics_after_end": {
+        "rss": 2466435072,
+        "vms": 2291953664,
+        "cpu_time": 217.5625,
+        "threads": 29,
+        "handles": 817
+      }
+    }
+  ],
+  "observed_round_started_lines": 2,
   "hard_errors": [],
   "submarine": "海夜曲护航型无人机母舰",
   "path_assert_token": "",
   "save_name": "qyz-b1-final-g7",
   "path_assert_count": 0,
   "path_assert_lines": [],
-  "selected_lines": [],
+  "selected_lines": [
+    "Selected sub: Azimuth                                                                    ",
+    "Selected sub: ???????????                                                                "
+  ],
   "selected_exact": false,
   "selected_console_prefix_match": false,
   "identity_confirmed": false,
-  "rss_start_bytes": null,
-  "rss_end_bytes": null,
-  "rss_growth_bytes": null,
+  "rss_start_bytes": 2392395776,
+  "rss_end_bytes": 2483478528,
+  "rss_growth_bytes": 91082752,
   "pass": false
 }
