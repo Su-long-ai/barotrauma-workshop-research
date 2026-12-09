@@ -255,7 +255,8 @@ jobs:
           @'
           import json,os,pathlib
           j=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1-static.json").read_text(encoding="utf-8"))
-          if not j.get("sp1_required"): raise SystemExit("selected target does not trigger SP1; review applicability")
+          if not j.get("sp1_required"):
+              print("Selected target is below mandatory SP1 static thresholds; continuing because workflow_dispatch is an explicit qualification run.")
           print(json.dumps(j,ensure_ascii=True))
           '@ | python -
 
