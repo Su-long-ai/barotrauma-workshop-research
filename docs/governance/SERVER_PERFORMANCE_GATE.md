@@ -61,3 +61,7 @@ Machine tools:
 - `scripts/classify_heavy_vessel_perf.py`
 - `scripts/probe_heavy_vessel_server_perf.py`
 - `scripts/validate_heavy_vessel_perf_receipt.py`
+
+## Current B1 application
+
+The exact B1_FINAL candidate currently contains `海夜曲护航型无人机母舰`; its SP1 state is `PENDING`. This is a READY blocker until an exact-final receipt passes the machine validator.
