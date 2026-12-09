@@ -16,7 +16,13 @@
       "requiresfreshsave": true,
       "source": "FakeFishGames/Barotrauma DLC/Home & Harbor/SharedSource/filelist.xml"
     },
-    "requiredcontentpackages_sub_serialization_pending": true
+    "requiredcontentpackages_sub_serialization_pending": false,
+    "requiredcontentpackages_target": "Vanilla, Home & Harbor Expansion",
+    "requiredcontentpackages_serialization": {
+      "save": "comma+space separated by Submarine.SaveToXElement",
+      "parse": "comma split + trim",
+      "source": "current public Submarine.cs + SubmarineInfo.cs"
+    }
   },
   "product_goal": "strong_low_friction_campaign_completion",
   "shared_design_language": {
@@ -210,12 +216,10 @@
     }
   ],
   "physical_design_policy": {
-    "status": "dlc_item_geometry_resolved_except_unitloaddevice_base",
+    "status": "dlc_geometry_and_uld_resolved_owner_review_pending",
     "runtime_tests_allowed": false,
     "owner_acceptance_required": true,
-    "exact_dlc_footprints_pending": [
-      "unitloaddevice_base_inherited_scale_capacity"
-    ],
+    "exact_dlc_footprints_pending": [],
     "rule": "DLC footprint pinning may adjust local anchors inside reserved envelopes but must not silently change vessel dimensions or major room topology.",
     "resolved_from_owner_archive": [
       "singularityreactor",
@@ -230,6 +234,24 @@
       "torpedolauncher",
       "largetorpedoloader"
     ],
-    "evidence_contract": "DLC_ITEM_CONTRACT_HOME_HARBOR_R1.json"
+    "evidence_contract": "DLC_ITEM_CONTRACT_HOME_HARBOR_R1.json",
+    "unitloaddevice": {
+      "prefab": "descendantunitloaddevice",
+      "scale": 0.5,
+      "rect_units": [
+        288,
+        224
+      ],
+      "crates": 12,
+      "tags": [
+        "cargocontainer"
+      ],
+      "evidence": "official DTVLogisticalSupremacy.sub"
+    },
+    "current_version_scalar_drift_gate": {
+      "required": true,
+      "known": "Sarissa Cutting Laser uses less power in 1.29.3.1 than owner archive 1.28.1.0 / game 1.15.34.1",
+      "scope": "scalar prefab values only; no physical-layout reopen unless current geometry actually differs"
+    }
   }
 }
