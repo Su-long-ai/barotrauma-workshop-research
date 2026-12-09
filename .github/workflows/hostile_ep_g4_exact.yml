@@ -239,7 +239,7 @@ jobs:
               for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 60",1),("mission Pirate",2),("sub Dugong",2),("start",55)]:
                 commands.append(cmd);c.sendline(cmd);pump(wait,wait_round=(cmd=="start"))
               if not round_started:raise RuntimeError("round did not start")
-              pump(8);send("ep_active",2);send("ep_exact_prefab",2)
+              pump(8);send("ep_active",2);send("ep_exact_prefab",2);send("ep_exact_start",4)
               for _ in range(5):
                 pump(8);send("ep_exact_state",2)
             except Exception as e:err=repr(e)
