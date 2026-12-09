@@ -1,0 +1,22 @@
+{
+  "schema": "qyz.b1-final-client-overlay-synthetic-receipt.v1",
+  "product_composition": "projects/product_candidate/B1_FINAL_V1.xml",
+  "product_composition_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+  "workflow_run_id": 48256833908,
+  "workflow_job_id": 148140584718,
+  "tested_head_sha": "6e4fbec3e7c6aaecab320a05d9d174b5ee6d62c8",
+  "conclusion": "success",
+  "assertions": {
+    "synthetic_current": "39 exact product-base + 1 explicit transient client probe",
+    "exact_base_recognition": "PASS",
+    "prepare": "PASS",
+    "activate_exact_final_48": "PASS",
+    "transient_removed_on_activate": "PASS",
+    "canonical_betterhealth_replacement": "PASS",
+    "rollback_config_byte_exact": "PASS",
+    "rollback_betterhealth_original": "PASS",
+    "rollback_state_removed": "PASS",
+    "transient_restored_on_rollback": "PASS"
+  },
+  "boundary": "Synthetic Windows transaction evidence only; does not claim graphical CLIENT_PASS."
+}
