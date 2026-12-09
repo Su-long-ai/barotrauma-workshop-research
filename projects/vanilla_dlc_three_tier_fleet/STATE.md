@@ -194,7 +194,7 @@ Required sequence:
 3. Owner explicitly accepts the design.
 4. Only after that acceptance may new Dedicated Server / G5 / G6 / G7 / Windows ClientGate runs begin.
 
-Current state: **DESIGN_REVIEW_READY**
+Current state: **DESIGN_COMPLETE_OWNER_REVIEW_READY**
 Owner acceptance: **NOT YET GIVEN**
 
 Do not treat historical runtime evidence for the previous QYZ-I revision as approval to test the new storage/survivability revision.
@@ -206,3 +206,23 @@ Do not treat historical runtime evidence for the previous QYZ-I revision as appr
 - Scope: 96-crate dual cargo holds + >=500 fixed storage slots + dual LIFE + 4 batteries + distributed sump + backup navigation + 8-suit EVA/damage-control coverage.
 - New QYZ-I build/smoke/G5/schema workflows are manual-only while approval is pending.
 - No new Dedicated Server / G5 / G6 / G7 / ClientGate run may start until owner explicitly accepts this design revision.
+
+
+## Three-Vessel Design Closure
+
+- QYZ-I review blueprint: `blueprints/review/QYZ-I-R2.2.json`
+- QYZ-II review blueprint: `blueprints/review/QYZ-II-R1.json`
+- QYZ-III review blueprint: `blueprints/review/QYZ-III-R1.json`
+- Family logistics/survivability: `LOGISTICS_SURVIVABILITY_FAMILY_SPEC_R1.md`
+- Placement matrix: `LOGISTICS_PLACEMENT_MATRIX_R1.md`
+- Failure matrix: `FAILURE_SURVIVAL_MATRIX_R1.md`
+- Weapons/auxiliary: `WEAPON_AUXILIARY_PLAN_R1.md`
+- Chinese signage/alarm standard: `SIGNAGE_ALARM_STANDARD_R1.md`
+- Unified owner review: `DESIGN_REVIEW_FAMILY_R1.md`
+
+Current design targets:
+- QYZ-I: 120 crates / >=650 storage / 2 cargo zones / dual oxygen / 4 batteries / 2 DC stations.
+- QYZ-II: 192 crates / >=1050 storage / 3 cargo zones / dual independent oxygen / 6 batteries / 3 DC stations.
+- QYZ-III: 288 crates / >=1600 storage / 4 cargo zones / 3 oxygen sources / 8 batteries / 4 DC stations / one small rescue-repair craft max.
+
+No new runtime validation is authorized before owner acceptance.
