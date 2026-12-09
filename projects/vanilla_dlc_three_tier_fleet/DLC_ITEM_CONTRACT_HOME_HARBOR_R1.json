@@ -5,7 +5,18 @@
     "filename": "Items.zip",
     "sha256": "a27ba858fd8df7bef2f2e0ade2b617aa9b1561d5b061b0e7704f2107fe237f47",
     "extracted_scope": "Home & Harbor Items subtree",
-    "note": "Derived metadata only; raw DLC assets are not committed."
+    "note": "Derived metadata only; raw DLC assets are not committed.",
+    "full_archive": {
+      "filename": "Home & Harbor.zip",
+      "sha256": "8c671ee55290af0766a0bd6f9c2f5ad086523cc11298ecbbf40bab3e44cb5c6b",
+      "filelist_gameversion": "1.15.34.1",
+      "filelist_modversion": "1.28.1.0"
+    },
+    "current_public_reference": {
+      "gameversion": "1.15.38.1",
+      "modversion": "1.29.3.1",
+      "note": "Current public hotfix changes singularity behavior and reduces Sarissa Cutting Laser power; archive scalar values must be treated as versioned evidence."
+    }
   },
   "items": {
     "singularityreactor": {
@@ -25,7 +36,6 @@
         2.64,
         1.68
       ],
-      "max_power_output": 10000,
       "fuel_consumption_rate": 0.2,
       "fuel_slots": 4,
       "links_to_tag": "singularityreactorstabilizer",
@@ -50,7 +60,10 @@
         "escape_containment_delay_s": 10,
         "escape_min_instability": 75,
         "strength_damage_threshold": 75
-      }
+      },
+      "max_power_output_archive_prefab_1_15_34_1": 10000,
+      "official_saved_sub_examples_max_power_output": 7000,
+      "note": "Official saved DLC subs contain 7000 on older serialized components, while archive prefab default is 10000. QYZ release generation must pin the current loaded prefab value rather than copy stale saved-sub component values."
     },
     "singularityreactorstabilizer1": {
       "identifier": "singularityreactorstabilizer1",
@@ -212,7 +225,6 @@
         1.44,
         1.36
       ],
-      "power_consumption": 600,
       "max_charge_time_s": 2.3,
       "rotation_limits": [
         180,
@@ -227,7 +239,10 @@
           "toggle_auto_operate"
         ],
         "outputs": []
-      }
+      },
+      "power_consumption_archive_1_15_34_1": 600,
+      "current_1_15_38_1_power_consumption": "CURRENT_VALUE_PENDING",
+      "current_change_evidence": "v1.29.3.1 changelog: Sarissa Cutting Laser uses less power"
     },
     "cuttinglaserloader": {
       "identifier": "cuttinglaserloader",
@@ -419,18 +434,39 @@
     "descendantunitloaddevice": {
       "identifier": "descendantunitloaddevice",
       "variantof": "unitloaddevice",
-      "sprite_source_rect": [
+      "scale": 0.5,
+      "serialized_rect_units": [
+        288,
+        224
+      ],
+      "serialized_rect_m": [
+        2.88,
+        2.24
+      ],
+      "tags": [
+        "cargocontainer"
+      ],
+      "itemcontainer_capacity": 12,
+      "source_sprite_rect": [
         928,
         0,
         576,
         448
       ],
-      "itemcontainer_override": {
-        "itempos": "138,-364"
-      },
-      "exact_inherited_scale_pending": true,
-      "exact_inherited_capacity_pending": true,
-      "note": "Owner archive contains only the DLC variant. Base unitloaddevice definition is in Vanilla content and is still needed to pin inherited scale/capacity from primary files."
+      "itempos": "138,-364",
+      "evidence": "DTVLogisticalSupremacy.sub: 4 instances, 12 serialized ItemContainer slots each, root cargocapacity=48"
+    },
+    "descendantsupercapacitor": {
+      "identifier": "descendantsupercapacitor",
+      "variantof": "supercapacitor",
+      "scale": 0.5,
+      "capacity": 30,
+      "charge": 30,
+      "recharge_speed": 1500,
+      "max_recharge_speed": 3000,
+      "max_output": 20000000,
+      "efficiency": 0.1,
+      "source": "Home & Harbor/Content/Items/PowerItems.xml"
     }
   },
   "power_design_implications": {
