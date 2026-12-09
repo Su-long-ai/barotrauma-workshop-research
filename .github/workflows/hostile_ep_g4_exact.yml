@@ -236,7 +236,7 @@ jobs:
             try:
               pump(120,wait_server=True)
               if not started:raise RuntimeError("server did not start")
-              for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 60",1),("mission Pirate",2),("sub Dugong",2),("start",55)]:
+              for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 60",1),("mission Cargo",2),("sub Dugong",2),("start",55)]:
                 commands.append(cmd);c.sendline(cmd);pump(wait,wait_round=(cmd=="start"))
               if not round_started:raise RuntimeError("round did not start")
               pump(8);send("ep_active",2);send("ep_exact_prefab",2);send("ep_exact_start",4)
@@ -273,8 +273,11 @@ jobs:
                "scale_applied":scale_applied[-80:],"production_scaling_witness":scaling[-80:],
                "hard_errors":hard,"command_errors":cmd_err,
                "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-1500:]}
-          active_exact=any(re.search(r"\[EP_G4_ACTIVE\].*id=pirate1\b",x) for x in active)
+          exact_started=any(re.search(r"\[EP_G4_EXACT\].*start_ok=true.*sub_loaded=true",x) for x in exact)
+          exact_state=any(re.search(r"\[EP_G4_STATE\].*id=pirate1\b",x) for x in states)
+          active_exact=exact_started and exact_state
           rec["active_exact_pirate1"]=active_exact
+          rec["exact_start_loaded"]=exact_started
           rec["pass"]=started and round_started and not err and not hard and not cmd_err and active_exact and bool(subs) and bool(scale_applied)
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/ep_g4_exact");d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
