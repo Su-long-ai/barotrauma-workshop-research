@@ -1,0 +1,29 @@
+import copy, json, tempfile, unittest
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/"scripts"))
+import validate_b1_release_plan as v
+
+PLAN=ROOT/"release"/"b1-final"/"PUBLIC_RELEASE_PLAN.json"
+
+class TestB1ReleasePlan(unittest.TestCase):
+    def base(self): return json.loads(PLAN.read_text(encoding="utf-8"))
+    def run_plan(self,p):
+        with tempfile.TemporaryDirectory() as td:
+            q=Path(td)/"plan.json"; q.write_text(json.dumps(p,ensure_ascii=False),encoding="utf-8")
+            return v.validate(ROOT,q)
+    def test_current_structure_is_valid_but_not_ready(self):
+        r=self.run_plan(self.base()); self.assertEqual(r["status"],"PASS_STRUCTURAL_NOT_READY"); self.assertFalse(r["ready"]); self.assertFalse(r["errors"]); self.assertIn("EXACT_FINAL_G8",r["blockers"])
+    def test_hash_drift_fails(self):
+        p=self.base(); p["candidate"]["composition_sha256"]="0"*64; self.assertIn("B1_HASH_DRIFT",self.run_plan(p)["errors"])
+    def test_order_drift_fails(self):
+        p=self.base(); p["active_order"]["workshop_ids"][0:2]=reversed(p["active_order"]["workshop_ids"][0:2]); self.assertIn("B1_WORKSHOP_ORDER_DRIFT",self.run_plan(p)["errors"])
+    def test_count_drift_fails(self):
+        p=self.base(); p["candidate"]["active_local_support_count"]=16; self.assertIn("B1_SUPPORT_COUNT_DRIFT",self.run_plan(p)["errors"])
+    def test_collection_drift_fails(self):
+        p=self.base(); p["collection"]["id"]="3852311896"; self.assertIn("COLLECTION_ID_DRIFT",self.run_plan(p)["errors"])
+    def test_premature_ready_fails(self):
+        p=self.base(); p["decision"]["ready"]=True; self.assertIn("PREMATURE_READY_CLAIM",self.run_plan(p)["errors"])
+
+if __name__=="__main__": unittest.main()
