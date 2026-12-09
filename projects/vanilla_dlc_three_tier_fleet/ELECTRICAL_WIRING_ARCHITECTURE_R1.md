@@ -1,6 +1,6 @@
 # QYZ 四舰电力 / 信号接线架构 R1
 
-状态：**DESIGN_LOCKED / EXACT_DLC_PORTS_PENDING / NO_RUNTIME_TESTS**
+状态：**DESIGN_LOCKED / DLC_PORTS_RESOLVED_EXCEPT_ULD_BASE / NO_RUNTIME_TESTS**
 
 本文件把四舰从“有几个电网”推进到“每类设备具体怎么接”。
 
@@ -265,7 +265,14 @@ CORE-SOURCE 再分别接：
 - 奇点反应堆事故把 COMMAND/MEDICAL 直接短在同一物理舱
 - 两 reactor 的输出端直接裸并联
 
-精确 Singularity 端口名等正版 DLC prefab 提取后锁定。
+已由 owner 提供的 Home & Harbor `Items.zip` 锁定：
+- identifier: `singularityreactor`
+- `power_out` 最大输出：**10000**
+- 输入：`shutdown`, `set_feedingrate`, `set_containmentrate`
+- 输出：`escape_warning`, `collapse_warning`, `power_value_out`, `load_value_out`, `fuel_out`, `condition_out`, `fuel_percentage_left`
+- fuel slots: **4**
+- QYZ-OMEGA 安装 **3 × singularityreactorstabilizer1**
+- 每个 stabilizer 需要 `power_in`，额定 **300**；两个健康 stabilizer 即可达到 100% containment，第三个用于单故障冗余。
 
 ## 5.2 12 Battery
 
@@ -357,6 +364,15 @@ Secondary CIC:
 Plasma 不直接跟普通 `velocity_x_out` 永久联动。
 单独“应急机动”控制启用，避免正常巡航误吃巨量电。
 
+Owner DLC 数据已锁定 `plasmathruster`：
+- power consumption: **1000**
+- max force: **1000**
+- no backwards thrust
+- 输入：`power_in`, `set_force`, **`position_in`**
+- 输出：`condition_out`, `position_out`
+
+所以它必须有独立的矢量方向控制；只接 `set_force` 是不完整的。
+
 ## 5.8 16 武器
 
 四个 capacitor group：
@@ -372,7 +388,13 @@ Plasma 不直接跟普通 `velocity_x_out` 永久联动。
 `local periscope.position_out -> turret.position_in`
 `local periscope.trigger_out -> turret.trigger_in`
 
-DLC 重武器端口在真实 prefab 提取前保持 symbolic，但仍必须挂 SPECIAL bus/cap，不允许直接挂 LIFE。
+DLC 重武器已由 owner DLC 数据锁定：
+- `thalescannon`: **25000** power，必须独立 Supercapacitor bank
+- `swarmlauncher`: **5000** power
+- `cuttinglaserturret`: **600** power
+- `torpedolauncher`: **1000** power
+
+它们均使用 `power_in / position_in / trigger_in` 基础炮塔链；Thales/Swarm/Large Torpedo 还有灯光/auto-operate 输入。全部挂 WEAPON-SPECIAL / capacitor，绝不直接挂 LIFE。
 
 ## 5.9 Local flood loop
 
@@ -430,3 +452,26 @@ Airlock：
 - no signal/control circuit is the only way to manually open an ordinary interior door
 
 这些在 owner 验收后实装时成为机器 gate。
+
+
+# 8. Owner-provided Home & Harbor evidence
+
+Source archive:
+- `Items.zip`
+- SHA256: `a27ba858fd8df7bef2f2e0ade2b617aa9b1561d5b061b0e7704f2107fe237f47`
+
+Derived machine contract:
+- `DLC_ITEM_CONTRACT_HOME_HARBOR_R1.json`
+
+Resolved exact primary item definitions:
+- singularityreactor
+- singularityreactorstabilizer1
+- plasmathruster
+- thalescannon / loader
+- cuttinglaserturret / loader
+- swarmlauncher / loader
+- torpedolauncher / torpedotube / largetorpedoloader
+
+Still pending from primary Vanilla/DLC package files:
+- base `unitloaddevice` inherited scale/capacity definition
+- exact Home & Harbor content-package identity / RequiredContentPackages serialization
