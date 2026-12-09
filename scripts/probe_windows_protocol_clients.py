@@ -121,7 +121,7 @@ def main():
     rss=[x["rss"] for x in samples if isinstance(x.get("rss"),int)]
     th=[x["threads"] for x in samples if isinstance(x.get("threads"),int)]
     last=fake_states[-1] if fake_states else {}
-    report={"schema":"qyz.performance.b1-final-windows-protocol.v1","clients":args.clients,"requested_seconds":args.seconds,
+    report={"schema":"qyz.performance.b1-final-windows-protocol.v1","composition_sha256":__import__("os").environ.get("B1_FINAL_HASH"),"clients":args.clients,"requested_seconds":args.seconds,
       "submarine":args.sub,"spawned_crawlers":args.spawn_crawlers,"state":state,"probe_error":error,
       "last_fake_state":last,"fake_states":fake_states,"hard_errors":hard[-100:],
       "resource_summary":{"samples":len(samples),"rss_mean":sum(rss)/len(rss) if rss else None,
