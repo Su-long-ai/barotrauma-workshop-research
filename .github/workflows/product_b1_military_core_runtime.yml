@@ -1,10 +1,10 @@
-name: Product B1 military-core exact runtime V1
+name: Product B1 hostile-counterbalance exact runtime V1
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - integration/fleet-military-continuation-2026-12-08
+      - route/hostile-counterbalance-runtime-2026-12-09
     paths:
       - '.github/workflows/product_b1_military_core_runtime.yml'
 
@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: product-b1-military-core-runtime-v1
+  group: product-b1-hostile-counterbalance-runtime-v1
   cancel-in-progress: false
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: 15afb9d9dc0287491baf098e5ba6673504dc5fae
+          ref: 2903556de5ba7c9ea2ac16755549cc23bc0aa361
           path: product-source
           persist-credentials: false
 
@@ -50,7 +50,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
-          $ev="projects\product_candidate_runtime\b1_military_core_v1"
+          $ev="projects\product_candidate_runtime\b1_hostile_counterbalance_v1"
           New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\historical,$ev | Out-Null
           Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
           Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
@@ -67,7 +67,7 @@ jobs:
 
           @'
           import pathlib,xml.etree.ElementTree as ET
-          p=pathlib.Path("product-source/projects/product_candidate/B1_MILITARY_CORE_V1.xml")
+          p=pathlib.Path("product-source/projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml")
           ids=[]
           for e in ET.parse(p).getroot():
               if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:
@@ -144,18 +144,33 @@ jobs:
           git archive --format=zip --output=C:\historical.zip origin/agent/military-industrial-2026-12-08 projects/latest_unrestricted_cn_2026-12-07/local_support
           Expand-Archive C:\historical.zip C:\historical -Force
 
+      - name: Apply exact Enhanced Pirates 1.15.34.1 compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          ev="projects/product_candidate_runtime/b1_hostile_counterbalance_v1"
+          git fetch origin compat/global-adversarial-2026-12-08:refs/remotes/origin/compat/global-adversarial-2026-12-08
+          git fetch origin compat/ep-shipcommand-commander-2026-12-09:refs/remotes/origin/compat/ep-shipcommand-commander-2026-12-09
+          git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > /c/patch_ep_api.py
+          git show origin/compat/ep-shipcommand-commander-2026-12-09:scripts/patch_hostile_ai_stack_11534.py > /c/patch_ep_stack.py
+          rm -rf /c/ep-patched
+          python /c/patch_ep_api.py C:/workshop/3790825866 C:/ep-patched --report "$ev/EP_API_PATCH.json"
+          python /c/patch_ep_stack.py C:/ep-patched --report "$ev/EP_STACK_PATCH.json"
+          rm -rf /c/workshop/3790825866
+          cp -a /c/ep-patched /c/workshop/3790825866
+
       - name: Materialize exact B1 candidate and hash every enabled package
         shell: pwsh
         run: |
-          $ev="projects\product_candidate_runtime\b1_military_core_v1"
-          python scripts/materialize_fleet_military_profile.py --profile product-source/projects/product_candidate/B1_MILITARY_CORE_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support --out-root C:\b1-military-core --identity-out "$ev\IDENTITY.json" --server-name "QYZ B1 Military Core Runtime V1"
+          $ev="projects\product_candidate_runtime\b1_hostile_counterbalance_v1"
+          python scripts/materialize_fleet_military_profile.py --profile product-source/projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root C:\historical\projects\latest_unrestricted_cn_2026-12-07\local_support --out-root C:\b1-hostile-counterbalance --identity-out "$ev\IDENTITY.json" --server-name "QYZ B1 Hostile Counterbalance Runtime V1"
 
           @'
           import json,pathlib,xml.etree.ElementTree as ET
-          profile=pathlib.Path("product-source/projects/product_candidate/B1_MILITARY_CORE_V1.xml")
-          ident=json.loads(pathlib.Path("projects/product_candidate_runtime/b1_military_core_v1/IDENTITY.json").read_text(encoding="utf-8"))
+          profile=pathlib.Path("product-source/projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml")
+          ident=json.loads(pathlib.Path("projects/product_candidate_runtime/b1_hostile_counterbalance_v1/IDENTITY.json").read_text(encoding="utf-8"))
           expected=sum(1 for e in ET.parse(profile).getroot() if e.tag.split("}")[-1]!="Vanilla")
-          required={"2764968387","3341377109","2964069479","3732248096","3516482057"}
+          required={"2764968387","3341377109","2964069479","3732248096","3516482057","2518816103","2510534927","3790825866"}
           got={str(x.get("id")) for x in ident["packages"] if x.get("type")=="Workshop"}
           if len(ident["packages"])!=expected: raise SystemExit(f"package count drift {len(ident['packages'])}!={expected}")
           if not required.issubset(got): raise SystemExit(f"military core missing {sorted(required-got)}")
@@ -172,21 +187,21 @@ jobs:
           roots={wid:str(pathlib.Path("C:/workshop")/wid) for wid in ids}
           pathlib.Path("b1_military_roots.json").write_text(json.dumps(roots),encoding="utf-8")
           '@ | python -
-          python scripts/select_military_runtime_samples.py b1_military_roots.json projects\product_candidate_runtime\b1_military_core_v1\SAMPLES.json
+          python scripts/select_military_runtime_samples.py b1_military_roots.json projects\product_candidate_runtime\b1_hostile_counterbalance_v1\SAMPLES.json
 
       - name: Exact B1 D-15 content exercise
         id: content
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_military_g3_runtime.py C:\b1-military-core projects\product_candidate_runtime\b1_military_core_v1\SAMPLES.json projects\product_candidate_runtime\b1_military_core_v1\CONTENT_RESULT.json
+          python scripts/probe_military_g3_runtime.py C:\b1-hostile-counterbalance projects\product_candidate_runtime\b1_hostile_counterbalance_v1\SAMPLES.json projects\product_candidate_runtime\b1_hostile_counterbalance_v1\CONTENT_RESULT.json
 
       - name: Exact B1 two-cycle lifecycle
         id: lifecycle
         continue-on-error: true
         shell: pwsh
         run: |
-          python scripts/probe_fleet_military_g7_lifecycle.py C:\b1-military-core projects\product_candidate_runtime\b1_military_core_v1\LIFECYCLE_RESULT.json 2 "[LRSS] D-15歼星舰" "" qyz-b1-military-core-g7
+          python scripts/probe_fleet_military_g7_lifecycle.py C:\b1-hostile-counterbalance projects\product_candidate_runtime\b1_hostile_counterbalance_v1\LIFECYCLE_RESULT.json 2 "[LRSS] D-15歼星舰" "" qyz-b1-hostile-counterbalance-g7
 
       - name: Aggregate exact B1 runtime receipt
         if: always()
@@ -194,23 +209,23 @@ jobs:
         run: |
           @'
           import json,pathlib,sys
-          d=pathlib.Path("projects/product_candidate_runtime/b1_military_core_v1")
+          d=pathlib.Path("projects/product_candidate_runtime/b1_hostile_counterbalance_v1")
           def read(n):
               p=d/n
               return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else None
           ident=read("IDENTITY.json");public=read("B0_PUBLIC_PAYLOAD.json");content=read("CONTENT_RESULT.json");life=read("LIFECYCLE_RESULT.json");samples=read("SAMPLES.json")
-          required={"2764968387","3341377109","2964069479","3732248096","3516482057"}
+          required={"2764968387","3341377109","2964069479","3732248096","3516482057","2518816103","2510534927","3790825866"}
           ids={str(x.get("id")) for x in (ident or {}).get("packages",[]) if x.get("type")=="Workshop"}
           r={
-            "schema":"qyz.product-b1-military-core-runtime.v1",
+            "schema":"qyz.product-b1-hostile-counterbalance-runtime.v1",
             "product_source_commit":"15afb9d9dc0287491baf098e5ba6673504dc5fae",
-            "profile":"projects/product_candidate/B1_MILITARY_CORE_V1.xml",
+            "profile":"projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml",
             "identity":ident,
             "b0_public_payload":public,
             "content":content,
             "lifecycle":life,
             "samples":samples,
-            "required_military_ids":sorted(required)
+            "required_product_ids":sorted(required)
           }
           r["pass"]=bool(
             ident and public and public.get("outcome")=="MATCH"
@@ -238,13 +253,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/product_candidate_runtime/b1_military_core_v1
+          git add projects/product_candidate_runtime/b1_hostile_counterbalance_v1
           git diff --cached --quiet
           if($LASTEXITCODE -ne 0){
-            git commit -m "[fleet-military] record exact B1 military-core runtime"
+            git commit -m "[hostile] record exact B1 hostile-counterbalance runtime"
             for($i=1;$i -le 5;$i++){
-              git pull --rebase origin integration/fleet-military-continuation-2026-12-08
-              git push origin HEAD:integration/fleet-military-continuation-2026-12-08
+              git pull --rebase origin route/hostile-counterbalance-runtime-2026-12-09
+              git push origin HEAD:route/hostile-counterbalance-runtime-2026-12-09
               if($LASTEXITCODE -eq 0){exit 0}
               Start-Sleep -Seconds (2*$i)
             }
@@ -254,8 +269,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: product-b1-military-core-runtime-v1
-          path: projects/product_candidate_runtime/b1_military_core_v1
+          name: product-b1-hostile-counterbalance-runtime-v1
+          path: projects/product_candidate_runtime/b1_hostile_counterbalance_v1
           if-no-files-found: warn
 
       - name: Enforce exact B1 runtime
@@ -264,4 +279,4 @@ jobs:
         run: |
           if ("${{ steps.content.outcome }}" -ne "success") { throw "B1 content exercise failed" }
           if ("${{ steps.lifecycle.outcome }}" -ne "success") { throw "B1 lifecycle failed" }
-          python -c "import json,sys,pathlib; p=pathlib.Path('projects/product_candidate_runtime/b1_military_core_v1/RESULT.json'); r=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; sys.exit(0 if r.get('pass') else 2)"
+          python -c "import json,sys,pathlib; p=pathlib.Path('projects/product_candidate_runtime/b1_hostile_counterbalance_v1/RESULT.json'); r=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; sys.exit(0 if r.get('pass') else 2)"
