@@ -1,0 +1,135 @@
+name: qyz-i-campaign-g5
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/vanilla-dlc-three-tier-fleet
+    paths:
+      - "scripts/generate_qyz_i.py"
+      - "scripts/validate_qyz_sub.py"
+      - "scripts/probe_fleet_military_campaign_create.py"
+      - "scripts/probe_fleet_military_campaign_reload.py"
+      - "scripts/inspect_barotrauma_save.py"
+      - "projects/vanilla_dlc_three_tier_fleet/blueprints/QYZ-I.json"
+      - "projects/vanilla_dlc_three_tier_fleet/PREFAB_CONTRACT_VANILLA.json"
+      - ".github/workflows/qyz-i-campaign-g5.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  g5:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install DepotDownloader
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "depotdownloader.zip"
+          $dir = Join-Path $env:RUNNER_TEMP "depotdownloader"
+          Invoke-WebRequest -Uri "https://github.com/SteamRE/DepotDownloader/releases/download/DepotDownloader_3.4.0/DepotDownloader-windows-x64.zip" -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $dir -Force
+          "DEPOT_DOWNLOADER=$dir\DepotDownloader.exe" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Download current public Windows Dedicated Server
+        shell: pwsh
+        run: |
+          $server = Join-Path $env:RUNNER_TEMP "barotrauma-server"
+          & $env:DEPOT_DOWNLOADER -app 1026340 -depot 1026341 -os windows -dir $server
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "BARO_SERVER=$server" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Install PTY and detect exact server version
+        shell: pwsh
+        run: |
+          python -m pip install --disable-pip-version-check pywinpty
+          $productVersion = (Get-Item "$env:BARO_SERVER\DedicatedServer.exe").VersionInfo.ProductVersion
+          $version = ($productVersion -split '[+]')[0]
+          $parsed = $null
+          if (-not [System.Version]::TryParse($version, [ref]$parsed)) { throw "Invalid server version: $productVersion" }
+          "BARO_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "BARO_PRODUCT_VERSION=$productVersion" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Generate, gate, and inject QYZ-I
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          New-Item -ItemType Directory -Force artifacts/qyz-i-g5 | Out-Null
+          python scripts/generate_qyz_i.py --blueprint projects/vanilla_dlc_three_tier_fleet/blueprints/QYZ-I.json --contract projects/vanilla_dlc_three_tier_fleet/PREFAB_CONTRACT_VANILLA.json --game-version "$env:BARO_VERSION" --output artifacts/qyz-i-g5/QYZ-I.sub
+          python scripts/validate_qyz_sub.py --sub artifacts/qyz-i-g5/QYZ-I.sub --output artifacts/qyz-i-g5/static-validation.json
+          $target = Join-Path $env:BARO_SERVER "Content\Submarines\Barsuk.sub"
+          if (!(Test-Path $target)) { throw "Vanilla Barsuk.sub missing" }
+          Copy-Item "artifacts\qyz-i-g5\QYZ-I.sub" $target -Force
+
+      - name: G5 phase A - create campaign with QYZ-I
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: "utf-8"
+        run: |
+          python scripts/probe_fleet_military_campaign_create.py "$env:BARO_SERVER" "artifacts/qyz-i-g5/create.txt" "乾元 I" "qyz-i-g5"
+
+      - name: Inspect persisted campaign save
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $saveDir = Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $save = Get-ChildItem -Path $saveDir -Filter "qyz-i-g5*.save" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          if ($null -eq $save) { throw "qyz-i-g5 save not found" }
+          python scripts/inspect_barotrauma_save.py "$($save.FullName)" --out artifacts/qyz-i-g5/save-before-reload.json --needle "乾元 I"
+          @'
+          import json
+          p=json.load(open("artifacts/qyz-i-g5/save-before-reload.json",encoding="utf-8"))
+          assert p["submarine"] == "乾元 I", p["submarine"]
+          assert p["map"]["currentlocation"] >= 0
+          print("save identity PASS", p["submarine"], p["save_sha256"])
+          '@ | python -
+
+      - name: G5 phase B - second-process campaign reload
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: "utf-8"
+        run: |
+          python scripts/probe_fleet_military_campaign_reload.py "$env:BARO_SERVER" "artifacts/qyz-i-g5/reload.txt"
+          @'
+          import json
+          c=json.load(open("artifacts/qyz-i-g5/create.json",encoding="utf-8"))
+          r=json.load(open("artifacts/qyz-i-g5/reload.json",encoding="utf-8"))
+          assert c["pass"], c
+          assert r["pass"], r
+          joined="\n".join(r.get("marker_lines",[]))
+          assert "60826" in joined, joined
+          print("G5 create/reload PASS")
+          '@ | python -
+
+      - name: Re-inspect save after reload
+        shell: pwsh
+        env:
+          PYTHONUTF8: "1"
+        run: |
+          $saveDir = Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $save = Get-ChildItem -Path $saveDir -Filter "qyz-i-g5*.save" | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+          python scripts/inspect_barotrauma_save.py "$($save.FullName)" --out artifacts/qyz-i-g5/save-after-reload.json --needle "乾元 I"
+          @'
+          import json
+          a=json.load(open("artifacts/qyz-i-g5/save-before-reload.json",encoding="utf-8"))
+          b=json.load(open("artifacts/qyz-i-g5/save-after-reload.json",encoding="utf-8"))
+          assert b["submarine"] == "乾元 I", b["submarine"]
+          assert b["map"]["currentlocation"] == a["map"]["currentlocation"], (a["map"],b["map"])
+          print("post-reload identity PASS", b["submarine"], b["save_sha256"])
+          '@ | python -
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: QYZ-I-G5
+          path: |
+            artifacts/qyz-i-g5/**
+          if-no-files-found: warn
+          retention-days: 14
