@@ -1,0 +1,45 @@
+{
+  "schema": "qyz.b1-final-cross-platform-identity.v1",
+  "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "logical_package_count": 46,
+  "windows_runtime": {
+    "platform": "windows-2025",
+    "identity": "projects/product_candidate/runtime/b1_final_no_ep_v1/IDENTITY.json",
+    "runtime_source_commit": "5d4ce329d87267de11eb5a126d9425ef00fbd0ed",
+    "preplay_source": "60890d66644d370dc6e7962201cbc01f460b893e",
+    "world_source": "a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084",
+    "military_source": "44168d85fa4854c6a8b5ef24b476bc81a0cbf924",
+    "role": "RELEASE_PAYLOAD_AUTHORITY"
+  },
+  "linux_g6": {
+    "platform": "ubuntu-latest",
+    "identity": "projects/product_candidate_runtime/b1_final_no_ep_g6_v1/IDENTITY.json",
+    "product_source_commit": "db168cb3100dc4ddc8559111e9b3b64fc74b72d8",
+    "preplay_source": "60890d66644d370dc6e7962201cbc01f460b893e",
+    "world_source": "a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084",
+    "military_source": "44168d85fa4854c6a8b5ef24b476bc81a0cbf924",
+    "role": "G6_SEMANTIC_TRANSITION_EVIDENCE"
+  },
+  "checks": {
+    "composition_sha_match": true,
+    "token_order_match": true,
+    "package_count_match": true,
+    "preplay_source_match": true,
+    "world_source_match": true,
+    "military_source_match": true,
+    "direct_unmodified_workshop": true
+  },
+  "raw_tree_hash_comparison": {
+    "equal_count": 4,
+    "different_count": 42,
+    "equal_tokens": [
+      "W:3623124595",
+      "W:3783463427",
+      "W:3736991687",
+      "W:3330701878"
+    ],
+    "interpretation": "Raw package tree hashes are platform-materialization identities and are not asserted equal across Windows and Linux. Windows exact identities remain authoritative for release bytes; Linux G6 is accepted only as same logical composition/source transition evidence."
+  },
+  "pass": true,
+  "boundary": "This receipt does not promote G8 by itself and does not relabel Linux G6 as byte-exact Windows evidence."
+}
