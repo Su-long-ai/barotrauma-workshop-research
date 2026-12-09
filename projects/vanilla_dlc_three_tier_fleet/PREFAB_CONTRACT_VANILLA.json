@@ -21,6 +21,14 @@
         "horizontal_hatch": "hatch item linked -> Gap(horizontal=false); ladder path waypoint can use both gap=<gap ID> and ladders=<ladder ID>",
         "ladder": "waypoints along shaft use ladders=<ladder item ID>"
       }
+    },
+    "weapon_evidence": {
+      "actions_run": 48368156716,
+      "notes": [
+        "Official current player submarines link coilgun Item to coilgunloader by Item linked=<loader ID>.",
+        "Official current turrets use power_in, position_in and trigger_in; periscope uses position_out and trigger_out.",
+        "coilgunloader is observed on 19 current player submarines; coilgun is observed on 17."
+      ]
     }
   },
   "prefabs": {
@@ -193,6 +201,12 @@
     },
     "ladder": {
       "identifier": "ladder"
+    },
+    "coilgun_loader": {
+      "identifier": "coilgunloader"
+    },
+    "coilgun_ammo_shelf": {
+      "identifier": "coilgunammoshelf"
     }
   },
   "structures": {
