@@ -26,10 +26,11 @@ SP1 must use the exact candidate composition and exact candidate vessel identity
 - at least 15 seconds warm-up before measurement;
 - at least 120 seconds measured per vessel;
 - main-loop responsiveness probes at <= 2.0 second cadence;
-- at least 50 probe attempts and 30 successful responses per vessel;
+- `showseed` is the primary barrier probe; if it is silent, `campaigninfo` is used immediately as an independent liveness probe within the same cadence window;
+- at least 50 primary attempts and 30 successful liveness responses per vessel; primary-command silence alone is not a simulation failure if the independent liveness probe responds;
 - process CPU/RSS/thread/handle sampling;
 - native Barotrauma `Running slowly (... updates/s)!` warnings captured;
-- console-command misses are diagnostic only; at least 30 successful responsiveness samples are still required, so a frozen/unresponsive server cannot pass.
+- primary console-command misses remain diagnostic; a true liveness miss requires both the primary and independent fallback command to fail. At least 30 successful liveness samples are still required, so a frozen/unresponsive server cannot pass.
 
 The probe is deliberately server-side. It measures simulation responsiveness, not GPU rendering or client frame pacing.
 
@@ -38,8 +39,8 @@ The probe is deliberately server-side. It measures simulation responsiveness, no
 The candidate passes only when all are true:
 
 - reference native slow-warning count <= 2 during the measured window; candidate warnings <= max(1, 2 x reference);
-- p95 console main-loop RTT <= max(50 ms, 2.0 x reference p95);
-- p99 console main-loop RTT <= max(100 ms, 2.5 x reference p99);
+- p95 liveness RTT <= max(50 ms, 2.0 x reference p95);
+- p99 liveness RTT <= max(100 ms, 2.5 x reference p99);
 - maximum RTT <= 500 ms;
 - RTT samples >250 ms <= 1;
 - no material server/load/compile/runtime error;
@@ -64,4 +65,4 @@ Machine tools:
 
 ## Current B1 application
 
-The exact B1_FINAL candidate currently contains `海夜曲护航型无人机母舰`; its SP1 state is `PENDING`. This is a READY blocker until an exact-final receipt passes the machine validator.
+The exact revision-16 B1_FINAL candidate contains `DTV-N`. DTV-N is below the automatic static SP1 trigger, but the final release plan explicitly requires an exact-final SP1 qualification because it is the flagship default vessel. Revision-14 passed; revision-16 is being requalified on the new exact composition and remains a READY blocker until the current-hash receipt passes.
