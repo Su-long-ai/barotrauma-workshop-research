@@ -1,7 +1,8 @@
 param(
     [ValidateSet("Status","Prepare","Activate","Rollback")]
     [string]$Action = "Status",
-    [string]$BarotraumaDir = "D:\steam\steamapps\common\Barotrauma"
+    [string]$BarotraumaDir = "D:\steam\steamapps\common\Barotrauma",
+    [string]$WorkshopCacheRoot = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -79,6 +80,10 @@ function Get-ConfigPackageToken([string]$Path) {
 }
 
 function Resolve-WorkshopFileList([string]$Id) {
+    if ($WorkshopCacheRoot) {
+        $cache = Join-Path (Join-Path $WorkshopCacheRoot $Id) "filelist.xml"
+        if (Test-Path $cache) { return $cache }
+    }
     $installed = Join-Path (Join-Path $WorkshopInstalledRoot $Id) "filelist.xml"
     if (Test-Path $installed) { return $installed }
     $steam = Join-Path (Join-Path $WorkshopSteamRoot $Id) "filelist.xml"
