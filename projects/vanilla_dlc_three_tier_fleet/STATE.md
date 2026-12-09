@@ -1,7 +1,7 @@
 # Vanilla + DLC 三档舰系 · STATE
 
 - 状态：IN_PROGRESS
-- 目标游戏版本：Barotrauma 1.15.34.1
+- 目标游戏版本：跟随当前 public build；Gate 运行时读取并锁定实际版本/hash，不手写固定版本
 - 目标内容边界：Vanilla + 官方 Home & Harbor DLC；0 Workshop Mod 依赖
 - 产品定位：面向单人 + AI、明显偏强、低挫败、能较轻松完成战役
 - 当前分支：`feature/vanilla-dlc-three-tier-fleet`
@@ -78,7 +78,7 @@
 - [x] 用户确认整体偏强，以较轻松通关为目标。
 - [x] 独立工作分支建立。
 - [x] 产品边界、舰级梯度与 Gate 固化。
-- [ ] 从本机 1.15.34.1 内容包读取真实 prefab/官方 DLC 舰艇作为实现参考。
+- [ ] 从当前 public 内容与本机 DLC 安装读取真实 prefab/官方 DLC 舰艇作为实现参考。
 - [ ] QYZ-I 实体布局/船体/系统原型。
 - [ ] QYZ-I 真实加载与 round-start。
 - [ ] 在 QYZ-I 成熟公共模块上派生 QYZ-II。
@@ -92,7 +92,14 @@
 ## 下一步
 
 Local MCP 恢复后，第一动作不是打开编辑器盲画，而是：
-1. 读取当前安装的 Vanilla / Home & Harbor content package 和官方潜艇文件；
+1. 读取当前 public / 本机安装的 Vanilla / Home & Harbor content package 和官方潜艇文件；
 2. 提取可复用的官方部件标识、DLC RequiredContentPackages 形式、AI waypoint/供电/对接的实际结构；
 3. 生成 QYZ-I 最小可加载原型；
 4. 先跑加载/round-start，再继续扩舰体与武器，避免大船完成后才发现底层格式错误。
+
+## 2026-12-10 云端推进
+
+- 当前 public Dedicated Server 内容已可由 DepotDownloader 匿名提取并解析；23 个官方/测试 Player .sub 均成功读取。
+- 当前分发内容中的 Mule 与 Orca .sub 的保存版本标记为 1.15.35.0；因此本路线已取消手写 1.15.34.1，改为 public-build/hash 驱动。
+- 官方真实 .sub GZip/XML 序列化探针 PASS；下一层正在提取组件->prefab 与接线序列化映射。
+- 私人合集 3852311895、B1_FINAL 和本机实时配置均未修改。
