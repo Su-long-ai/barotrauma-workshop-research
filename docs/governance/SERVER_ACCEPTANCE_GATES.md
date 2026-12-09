@@ -16,6 +16,12 @@ This is the repository-wide server-side acceptance contract for Barotrauma 1.15.
 | G7 | Lifecycle / stability | Repeated StartRound/EndRound/load cycles, responsive process barriers, no new material errors, no obvious runaway memory/task/thread state. High-risk mods need longer or multiplayer-specific probes. |
 | G8 | Exact final composition | Re-run the required gates in the exact candidate composition: exact Workshop/support payloads, order, dependency closure and profile hash. Near-equivalent historical profiles do not transfer READY status. |
 
+SP1 is a separate server-performance gate, not a replacement for G7. G7 answers "does it remain stable"; SP1 answers "does the real server simulation remain responsive under the candidate vessel/content load". See `docs/governance/SERVER_PERFORMANCE_GATE.md`.
+
+## SP1 server-performance applicability
+
+Heavy vessels must pass SP1 before default promotion. A vessel is heavy when the static classifier finds any of: Item >= 3000, Wire >= 1500, signal/logic components >= 500, or an explicit super-heavy/flagship designation. Missing SP1 evidence is fail-closed and cannot be substituted by G6, G7, G8, memory soak, protocol-client load or graphical-client acceptance.
+
 ## G6 station-transition receipt
 
 A passing receipt must record, at minimum:
@@ -36,7 +42,7 @@ For world, mission, hostile and vessel candidates, a missing G6 is a blocker for
 
 ## Applicability
 
-- **Vessels:** G0,G1,G2,G3,G5,G6,G7,G8. G4 is required when the vessel ships custom automation/AI/mission behavior.
+- **Vessels:** G0,G1,G2,G3,G5,G6,G7,G8. G4 is required when the vessel ships custom automation/AI/mission behavior. Heavy vessels additionally require SP1.
 - **World / exploration:** G0,G1,G2,G3,G5,G6,G7,G8; G4 when active mechanics are claimed.
 - **Hostile / mission / AI:** G0-G8, including G4.
 - **Military / campaign equipment:** G0,G1,G2,G3,G5,G6,G7,G8 when economy/shops/manufacturing or campaign state is affected; narrow stateless items may mark G6 NOT_REQUIRED with rationale.
@@ -62,7 +68,7 @@ Registry gate cells use:
 
 ## Promotion rule
 
-A row may use `PromotionState=PROMOTE` only when every gate named in `RequiredServerGates` is `PASS_EXACT`, `PASS_PROFILE` or `NOT_REQUIRED`, with the latter justified. If `ClientRequired=YES`, `ClientGate` must also pass before final default release.
+A row may use `PromotionState=PROMOTE` only when every gate named in `RequiredServerGates` is `PASS_EXACT`, `PASS_PROFILE` or `NOT_REQUIRED`, with the latter justified. If the row is listed as SP1-required in `SERVER_PERFORMANCE_REQUIREMENTS.csv`, SP1 must also be `PASS_EXACT` or `PASS_PROFILE`. If `ClientRequired=YES`, `ClientGate` must also pass before final default release.
 
 Workshop/payload drift invalidates only the evidence whose identity assumptions changed. Do not restart all research automatically: classify the drift, mark affected gates STALE, and rerun the smallest sufficient subset.
 
