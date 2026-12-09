@@ -14,7 +14,7 @@ class TestB1ReleasePlan(unittest.TestCase):
             q=Path(td)/"plan.json"; q.write_text(json.dumps(p,ensure_ascii=False),encoding="utf-8")
             return v.validate(ROOT,q)
     def test_current_structure_is_valid_but_not_ready(self):
-        r=self.run_plan(self.base()); self.assertEqual(r["status"],"PASS_STRUCTURAL_NOT_READY"); self.assertFalse(r["ready"]); self.assertFalse(r["errors"]); self.assertIn("EXACT_FINAL_G8",r["blockers"])
+        r=self.run_plan(self.base()); self.assertEqual(r["status"],"PASS_STRUCTURAL_NOT_READY"); self.assertFalse(r["ready"]); self.assertFalse(r["errors"]); self.assertIn("EXACT_FINAL_SERVER_PERFORMANCE",r["blockers"]); self.assertIn("EXACT_FINAL_WINDOWS_CLIENT",r["blockers"])
     def test_hash_drift_fails(self):
         p=self.base(); p["candidate"]["composition_sha256"]="0"*64; self.assertIn("B1_HASH_DRIFT",self.run_plan(p)["errors"])
     def test_order_drift_fails(self):
@@ -37,5 +37,11 @@ class TestB1ReleasePlan(unittest.TestCase):
     def test_runtime_receipt_list_drift_fails(self):
         p=self.base(); p["release_gates"]["exact_final_runtime"]["evidence"]=p["release_gates"]["exact_final_runtime"]["evidence"][:1]
         self.assertIn("RUNTIME_RECEIPT_LIST_DRIFT",self.run_plan(p)["errors"])
+    def test_server_perf_gate_cannot_be_disabled(self):
+        p=self.base(); p["release_gates"]["exact_final_server_performance"]["required"]=False
+        self.assertIn("SERVER_PERF_GATE_NOT_REQUIRED",self.run_plan(p)["errors"])
+    def test_server_perf_pass_requires_exact_receipt(self):
+        p=self.base(); p["release_gates"]["exact_final_server_performance"]["status"]="PASS_EXACT"
+        self.assertIn("SERVER_PERF_RECEIPT_LIST",self.run_plan(p)["errors"])
 
 if __name__=="__main__": unittest.main()
