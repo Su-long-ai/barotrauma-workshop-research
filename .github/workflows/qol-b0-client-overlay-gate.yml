@@ -6,6 +6,8 @@ on:
       - 'docs/preplay/qol/client_acceptance/**'
       - 'projects/product_candidate/B1_QOL_CLIENT_V1.xml'
       - 'scripts/qol_b0_client_overlay_windows.ps1'
+      - 'scripts/b1_final_client_overlay_windows.ps1'
+      - 'docs/preplay/qol/client_acceptance/B1_FINAL_CLIENT_OVERLAY_V1.json'
       - 'docs/preplay/localization/support/QYZ_Crew_Health_Display_CN_Compat_3.1.0/**'
       - 'docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2/**'
       - '.github/workflows/qol-b0-client-overlay-gate.yml'
@@ -46,6 +48,55 @@ jobs:
             exit 1
           }
           Write-Host "PASS: PowerShell parser"
+
+      - name: Parse revision-13 final client controller
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path "scripts/b1_final_client_overlay_windows.ps1"),
+            [ref]$tokens,
+            [ref]$errors
+          )
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host "PASS: B1 FINAL PowerShell parser"
+
+      - name: Validate revision-13 final overlay contract
+        shell: python
+        run: |
+          import hashlib,json,xml.etree.ElementTree as ET
+          from pathlib import Path
+          H="701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155"
+          plan=json.loads(Path("docs/preplay/qol/client_acceptance/B1_FINAL_CLIENT_OVERLAY_V1.json").read_text(encoding="utf-8"))
+          def tokens(path):
+              raw=Path(path).read_bytes().replace(b"\r\n",b"\n").replace(b"\r",b"\n")
+              root=ET.fromstring(raw)
+              out=[]
+              for e in root:
+                  if e.tag=="Vanilla": continue
+                  if e.tag=="Workshop": out.append("W:"+e.attrib["id"])
+                  elif e.tag=="Local": out.append("L:"+e.attrib["name"])
+                  else: raise AssertionError(e.tag)
+              return raw,out
+          raw,final=tokens(plan["product_composition"])
+          _,base=tokens("projects/product_candidate/B1_QOL_CLIENT_V1.xml")
+          assert hashlib.sha256(raw).hexdigest()==H==plan["product_composition_sha256"]
+          assert len(base)==plan["expected_base_regular_package_count"]==26
+          assert len(final)==plan["expected_final_regular_package_count"]==46
+          add=[]
+          for a in plan["additions"]:
+              add.append(("W:"+a["workshop_id"]) if a["kind"]=="workshop" else ("L:"+a["package_name"]))
+          assert len(add)==20 and len(set(add))==20
+          assert [x for x in final if x not in set(add)]==base
+          assert all(x in final for x in add)
+          assert plan["mutation_policy"]["mutate_subscriptions"] is False
+          assert plan["mutation_policy"]["mutate_collection"] is False
+          assert plan["mutation_policy"]["launch_game"] is False
+          print("PASS: exact 26-package B1_QOL_CLIENT base -> exact 46-package revision-13 final")
 
       - name: Validate B0 overlay against canonical evidence and supports
         shell: python
