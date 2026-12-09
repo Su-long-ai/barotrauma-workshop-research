@@ -182,3 +182,19 @@ Frozen systems at this point:
 - official-style top docking chain and independent bottom repair/EVA exit
 
 This is the reusable QYZ family systems baseline. It does **not** mean ClientGate, G5, G6, G7 or final visual acceptance are complete.
+
+
+## Owner Design Acceptance Gate
+
+For the current QYZ-I design revision, runtime validation is intentionally paused.
+
+Required sequence:
+1. Finish storage-capacity and survivability design changes.
+2. Produce a review package for the owner: layout, storage plan, redundancy/flood-control plan, power survival plan, weapon/ammo logistics, and exact expected tradeoffs.
+3. Owner explicitly accepts the design.
+4. Only after that acceptance may new Dedicated Server / G5 / G6 / G7 / Windows ClientGate runs begin.
+
+Current state: **DESIGN_REVIEW_PENDING**
+Owner acceptance: **NOT YET GIVEN**
+
+Do not treat historical runtime evidence for the previous QYZ-I revision as approval to test the new storage/survivability revision.
