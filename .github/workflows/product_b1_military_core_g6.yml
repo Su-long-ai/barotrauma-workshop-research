@@ -1,10 +1,10 @@
-name: Product B1 military-core exact G6 V1
+name: Product B1 hostile-counterbalance exact G6 V1
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - integration/fleet-military-continuation-2026-12-08
+      - route/hostile-counterbalance-runtime-2026-12-09
     paths:
       - '.github/workflows/product_b1_military_core_g6.yml'
 
@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: product-b1-military-core-g6-v1
+  group: product-b1-hostile-counterbalance-g6-v1
   cancel-in-progress: false
 
 jobs:
@@ -26,7 +26,7 @@ jobs:
 
       - uses: actions/checkout@v4
         with:
-          ref: 4e586bdebb47de8707fcd1aca7987e555323b90a
+          ref: 2903556de5ba7c9ea2ac16755549cc23bc0aa361
           path: product-source
           persist-credentials: false
 
@@ -67,7 +67,7 @@ jobs:
           SV="$RUNNER_TEMP/sv"
           LIB="$RUNNER_TEMP/lib"
           HIST="$RUNNER_TEMP/historical"
-          EV="projects/product_candidate_runtime/b1_military_core_g6_v1"
+          EV="projects/product_candidate_runtime/b1_hostile_counterbalance_g6_v1"
           mkdir -p "$SC" "$SV" "$LIB" "$HIST" "$HOME/.steam/sdk64" "$EV"
           curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf "$SC/sc.tgz" -C "$SC"
@@ -82,7 +82,7 @@ jobs:
 
           python - <<'PY'
           import pathlib,xml.etree.ElementTree as ET
-          p=pathlib.Path("product-source/projects/product_candidate/B1_MILITARY_CORE_V1.xml")
+          p=pathlib.Path("product-source/projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml")
           ids=[]
           for e in ET.parse(p).getroot():
               if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:
@@ -154,13 +154,30 @@ jobs:
           echo "LIB=$LIB" >> "$GITHUB_ENV"
           echo "HIST=$HIST" >> "$GITHUB_ENV"
 
+      - name: Apply exact Enhanced Pirates 1.15.34.1 compatibility
+        shell: bash
+        run: |
+          set -euo pipefail
+          EV="projects/product_candidate_runtime/b1_hostile_counterbalance_g6_v1"
+          git fetch origin compat/global-adversarial-2026-12-08:refs/remotes/origin/compat/global-adversarial-2026-12-08
+          git fetch origin compat/ep-shipcommand-commander-2026-12-09:refs/remotes/origin/compat/ep-shipcommand-commander-2026-12-09
+          git show origin/compat/global-adversarial-2026-12-08:scripts/patch_enhanced_pirates_11534.py > "$RUNNER_TEMP/patch_ep_api.py"
+          git show origin/compat/ep-shipcommand-commander-2026-12-09:scripts/patch_hostile_ai_stack_11534.py > "$RUNNER_TEMP/patch_ep_stack.py"
+          EP="$LIB/steamapps/workshop/content/602960/3790825866"
+          PATCHED="$RUNNER_TEMP/ep-patched"
+          rm -rf "$PATCHED"
+          python "$RUNNER_TEMP/patch_ep_api.py" "$EP" "$PATCHED" --report "$EV/EP_API_PATCH.json"
+          python "$RUNNER_TEMP/patch_ep_stack.py" "$PATCHED" --report "$EV/EP_STACK_PATCH.json"
+          rm -rf "$EP"
+          mv "$PATCHED" "$EP"
+
       - name: Materialize exact B1 profile in locked order
         shell: bash
         run: |
           python - <<'PY'
           import hashlib,json,os,pathlib,shutil,xml.etree.ElementTree as ET
-          profile=pathlib.Path("product-source/projects/product_candidate/B1_MILITARY_CORE_V1.xml")
-          product_commit="4e586bdebb47de8707fcd1aca7987e555323b90a"
+          profile=pathlib.Path("product-source/projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml")
+          product_commit="2903556de5ba7c9ea2ac16755549cc23bc0aa361"
           rows=[]
           for e in ET.parse(profile).getroot():
               tag=e.tag.split("}")[-1]
@@ -219,18 +236,18 @@ jobs:
 
           psha=hashlib.sha256(profile.read_bytes()).hexdigest()
           identity={
-              "schema":"qyz.g6.exact-b1-military.identity.v1",
+              "schema":"qyz.g6.exact-b1-hostile-counterbalance.identity.v1",
               "game_version":"1.15.34.1",
               "product_source_commit":product_commit,
-              "profile_path":"projects/product_candidate/B1_MILITARY_CORE_V1.xml",
+              "profile_path":"projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml",
               "profile_sha256":psha,
               "production_packages":active,
               "active_count":len(active),
               "expected_active_count":sum(1 for r in rows if r["type"]!="Vanilla"),
               "server_exe_sha256":hashlib.sha256((sv/"DedicatedServer").read_bytes()).hexdigest(),
-              "scope":"EXACT_B1_MILITARY_CORE_NO_TEST_MOD_OVERLAY"
+              "scope":"EXACT_B1_HOSTILE_COUNTERBALANCE_NO_TEST_MOD_OVERLAY"
           }
-          out=pathlib.Path("projects/product_candidate_runtime/b1_military_core_g6_v1")
+          out=pathlib.Path("projects/product_candidate_runtime/b1_hostile_counterbalance_g6_v1")
           (out/"IDENTITY.json").write_text(json.dumps(identity,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           if identity["active_count"]!=identity["expected_active_count"]:raise SystemExit("active package count mismatch")
           if not all(x.get("tree_sha256") for x in active):raise SystemExit("package tree hash missing")
@@ -450,12 +467,12 @@ jobs:
           test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
           echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
 
-      - name: Run canonical exact-B1 G6 with Bastion
+      - name: Run exact hostile-counterbalance G6 with Bastion
         continue-on-error: true
         shell: bash
         run: |
           set -euxo pipefail
-          OUT="projects/product_candidate_runtime/b1_military_core_g6_v1/bastion"
+          OUT="projects/product_candidate_runtime/b1_hostile_counterbalance_g6_v1/bastion"
           rm -f "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/"*.save 2>/dev/null || true
           python g6-source/scripts/probe_station_transition_g6.py \
             --server "$B1SERVER_BASTION" \
@@ -474,22 +491,22 @@ jobs:
             --out "$OUT/RUNTIME_IDENTITY.json"
           python g6-source/scripts/pack_g6_receipt.py \
             --result "$OUT/RESULT.json" \
-            --identity "projects/product_candidate_runtime/b1_military_core_g6_v1/IDENTITY.json" \
+            --identity "projects/product_candidate_runtime/b1_hostile_counterbalance_g6_v1/IDENTITY.json" \
             --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json" \
             --game-version "1.15.34.1" \
-            --variant "B1_MILITARY_CORE_BASTION" \
+            --variant "B1_HOSTILE_COUNTERBALANCE_BASTION" \
             --submarine "Bastion F 1.06" \
             --vessel-workshop-id "3850067179" \
             --source-commit "1fe6f2945aa1f58c986e69231fb9e580d381b4e2" \
             --evidence-status PASS_PROFILE \
             --out "$OUT/ACCEPTANCE.json"
 
-      - name: Run canonical exact-B1 G6 with D-15
+      - name: Run exact hostile-counterbalance G6 with D-15
         continue-on-error: true
         shell: bash
         run: |
           set -euxo pipefail
-          OUT="projects/product_candidate_runtime/b1_military_core_g6_v1/d15"
+          OUT="projects/product_candidate_runtime/b1_hostile_counterbalance_g6_v1/d15"
           rm -f "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/"*.save 2>/dev/null || true
           python g6-source/scripts/probe_station_transition_g6.py \
             --server "$B1SERVER_D15" \
@@ -508,23 +525,23 @@ jobs:
             --out "$OUT/RUNTIME_IDENTITY.json"
           python g6-source/scripts/pack_g6_receipt.py \
             --result "$OUT/RESULT.json" \
-            --identity "projects/product_candidate_runtime/b1_military_core_g6_v1/IDENTITY.json" \
+            --identity "projects/product_candidate_runtime/b1_hostile_counterbalance_g6_v1/IDENTITY.json" \
             --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json" \
             --game-version "1.15.34.1" \
-            --variant "B1_MILITARY_CORE_D15" \
+            --variant "B1_HOSTILE_COUNTERBALANCE_D15" \
             --submarine "[LRSS] D-15歼星舰" \
             --vessel-workshop-id "3116931023" \
             --source-commit "1fe6f2945aa1f58c986e69231fb9e580d381b4e2" \
             --evidence-status PASS_PROFILE \
             --out "$OUT/ACCEPTANCE.json"
 
-      - name: Aggregate exact B1 military-core G6 receipt
+      - name: Aggregate exact B1 hostile-counterbalance G6 receipt
         if: always()
         shell: bash
         run: |
           python - <<'PY'
           import json,pathlib
-          root=pathlib.Path("projects/product_candidate_runtime/b1_military_core_g6_v1")
+          root=pathlib.Path("projects/product_candidate_runtime/b1_hostile_counterbalance_g6_v1")
           def load(rel):
               p=root/rel
               if not p.is_file():
@@ -538,7 +555,7 @@ jobs:
           d15=load("d15/RESULT.json")
           d15_accept=load("d15/ACCEPTANCE.json")
           result={
-              "schema":"qyz.g6.exact-b1-military.v2",
+              "schema":"qyz.g6.exact-b1-hostile-counterbalance.v1",
               "g6_source_commit":"1fe6f2945aa1f58c986e69231fb9e580d381b4e2",
               "identity":identity,
               "b0_public_payload_outcome":public.get("outcome"),
@@ -556,7 +573,7 @@ jobs:
               }
           }
           result["profile_g6_pass"]=bool(
-              identity.get("product_source_commit")=="4e586bdebb47de8707fcd1aca7987e555323b90a"
+              identity.get("product_source_commit")=="2903556de5ba7c9ea2ac16755549cc23bc0aa361"
               and identity.get("active_count")==identity.get("expected_active_count")
               and public.get("outcome")=="MATCH"
               and all(v["pass"] for v in result["vessels"].values())
@@ -576,7 +593,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ROOT="projects/product_candidate_runtime/b1_military_core_g6_v1"
+          ROOT="projects/product_candidate_runtime/b1_hostile_counterbalance_g6_v1"
           RUN_DIR="$ROOT/runs/$GITHUB_RUN_ID"
           mkdir -p "$RUN_DIR"
           for item in IDENTITY.json B0_PUBLIC_PAYLOAD.json RESULT.json bastion d15; do
@@ -594,12 +611,12 @@ jobs:
             # run-specific directory is already inside the commit.
             git reset --hard HEAD
             for i in 1 2 3 4 5; do
-              git pull --rebase origin integration/fleet-military-continuation-2026-12-08 || {
+              git pull --rebase origin route/hostile-counterbalance-runtime-2026-12-09 || {
                 git rebase --abort 2>/dev/null || true
                 sleep $((i*2))
                 continue
               }
-              if git push origin HEAD:integration/fleet-military-continuation-2026-12-08; then exit 0; fi
+              if git push origin HEAD:route/hostile-counterbalance-runtime-2026-12-09; then exit 0; fi
               sleep $((i*2))
             done
             exit 1
@@ -608,6 +625,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: product-b1-military-core-g6-v1
-          path: projects/product_candidate_runtime/b1_military_core_g6_v1
+          name: product-b1-hostile-counterbalance-g6-v1
+          path: projects/product_candidate_runtime/b1_hostile_counterbalance_g6_v1
           if-no-files-found: warn
