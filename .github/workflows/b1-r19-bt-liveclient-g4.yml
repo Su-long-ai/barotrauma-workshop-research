@@ -1,0 +1,398 @@
+name: B1 revision-19 Barotraumatic natural G4 live client
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - runtime/b1-r18-semantic-g4-2026-12-10
+    paths:
+      - '.github/workflows/b1-r19-bt-liveclient-g4.yml'
+      - 'scripts/probe_barotraumatic_g4_liveclient.py'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: b1-r19-bt-liveclient-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  g4:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: runtime/b1-r18-semantic-g4-2026-12-10
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Su-long-ai/barotrauma-workshop-research
+          ref: 66a745c79a6a84e5916547526a4480595672e48d
+          path: canonical-g6
+          fetch-depth: 1
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Su-long-ai/barotrauma-workshop-research
+          ref: e74f73790fa00d1e7e5f2506d27e7787d14c95b7
+          path: bt-harness
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - run: pip install --disable-pip-version-check pexpect
+
+      - name: Install current server and Barotraumatic closure
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc";SV="$RUNNER_TEMP/sv";LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          for id in 2559634234 2518816103; do
+            ok=0
+            for i in 1 2 3 4; do
+              "$SC/steamcmd.sh" +force_install_dir "$LIB" +login anonymous +workshop_download_item 602960 "$id" validate +quit && ok=1 && break
+              sleep $((i*2))
+            done
+            test "$ok" = 1
+          done
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          test -f "$PUB/DedicatedServer.dll"
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Build canonical production protocol client
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python canonical-g6/scripts/patch_g6_fakeclient.py rebound-upstream/tools/fakeclients/Program.cs
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("rebound-upstream/tools/fakeclients/fakeclients.csproj")
+          s=p.read_text(encoding="utf-8")
+          s=s.replace("<TargetFramework>net8.0</TargetFramework>","<TargetFramework>net9.0</TargetFramework>")
+          marker='  <ItemGroup>\n    <Reference Include="DedicatedServer"'
+          if marker not in s:
+              raise SystemExit("fakeclient reference item group anchor missing")
+          s=s.replace(marker,'  <ItemGroup>\n    <PackageReference Include="System.Collections.Immutable" Version="9.0.0" />\n  </ItemGroup>\n  <ItemGroup>\n    <Reference Include="DedicatedServer"',1)
+          p.write_text(s,encoding="utf-8")
+          PY
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients" -p:GameDir="$SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/System.Collections.Immutable.dll"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Build observation-only Barotraumatic fixture
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import os,pathlib,shutil
+          sv=pathlib.Path(os.environ["SERVER"])
+          lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          lm=sv/"LocalMods";shutil.rmtree(lm,ignore_errors=True);lm.mkdir()
+          for wid in ("2559634234","2518816103"):
+              shutil.copytree(lib/wid,lm/wid,dirs_exist_ok=True)
+          probe=lm/"QYZ_BT_G4_Observer_1.0";(probe/"Lua/Autorun").mkdir(parents=True)
+          lua=r'''
+          local TARGETS={
+            icecrab=true,minoga=true,whitefish=true,crawlerold=true,crawlersmart=true,
+            barahna=true,iceshark=true,europantrout=true,hammerhead_young=true,
+            hullfish=true,scorpion=true,barracuda=true,paralyticshark=true,
+            seaurchin=true,seaurchinqueen=true,icewhale=true,molochrandom=true,
+            praywhale=true,endwormcoral=true,giantcrabice=true,stonewandererice=true,
+            trichordate=true,trichordatemetalvore=true,stonewanderericelarge=true,
+            fractalherald=true
+          }
+          local seen={}
+          local function ensure(name)
+            local ok,d=pcall(function() return LuaUserData.RegisterType(name) end)
+            if ok then return d end
+            return nil
+          end
+          local emd=ensure("Barotrauma.EventManager")
+          local eventSetDesc=ensure("Barotrauma.EventSet")
+          local eventPrefabDesc=ensure("Barotrauma.EventPrefab")
+          local monsterEventDesc=ensure("Barotrauma.MonsterEvent")
+          if emd~=nil then
+            for _,f in ipairs({"roundDuration","distanceTraveled","eventCoolDown","eventThreshold"}) do
+              pcall(function() LuaUserData.MakeFieldAccessible(emd,f) end)
+            end
+          end
+          local function scan(label)
+            local n=0;local names={}
+            for c in Character.CharacterList do
+              if c~=nil then
+                local sp=string.lower(tostring(c.SpeciesName or ""))
+                if TARGETS[sp] then
+                  n=n+1;table.insert(names,sp)
+                  local key=sp..":"..tostring(c.ID or c)
+                  if not seen[key] then
+                    seen[key]=true
+                    print("[QYZ BT] target="..key.." species="..sp.." dead="..tostring(c.IsDead).." label="..label)
+                  end
+                end
+              end
+            end
+            print("[QYZ BT] scan label="..label.." count="..tostring(n).." names="..table.concat(names,","))
+          end
+          local function state(label)
+            local em=Game.GameSession and Game.GameSession.EventManager or nil
+            local rd,dist,cd,thr,biome="nil","nil","nil","nil","nil"
+            if em~=nil then
+              pcall(function() rd=tostring(em.roundDuration) end)
+              pcall(function() dist=tostring(em.distanceTraveled) end)
+              pcall(function() cd=tostring(em.eventCoolDown) end)
+              pcall(function() thr=tostring(em.eventThreshold) end)
+            end
+            pcall(function() biome=tostring(Level.Loaded and Level.Loaded.Biome and Level.Loaded.Biome.Identifier or "nil") end)
+            print("[QYZ BT] state label="..label.." biome="..biome.." round="..rd.." distance="..dist.." cooldown="..cd.." threshold="..thr)
+          end
+          Game.AddCommand("qyz_bt_progress","test-only route-distance acceleration via real navigation waypoint",function(args)
+            if Level.Loaded==nil or Submarine.MainSub==nil then print("[QYZ BT] progress failed=no-level");return end
+            local pct=tonumber(args and args[1] or nil);if pct==nil then return end
+            local a=Level.Loaded.StartPosition;local b=Level.Loaded.EndPosition
+            local targetX=a.X+(b.X-a.X)*(pct/100.0)
+            local best=nil;local bestdx=1e30
+            pcall(function()
+              for wp in WayPoint.WayPointList do
+                local usable=true
+                pcall(function() if wp.Submarine~=nil then usable=false end end)
+                if usable then
+                  local dx=math.abs(wp.WorldPosition.X-targetX)
+                  if dx<bestdx then best=wp;bestdx=dx end
+                end
+              end
+            end)
+            if best==nil then
+              print("[QYZ BT] progress failed=no-navigation-waypoint pct="..tostring(pct))
+              return
+            end
+            Submarine.MainSub.SetPosition(best.WorldPosition)
+            -- Teleporting to a real navigation waypoint does not update EventManager.distanceTraveled
+            -- on a dedicated server. Advance only that scheduler input to the matching route fraction;
+            -- this does not invoke any event, spawn, monster, or Barotraumatic-specific command.
+            local em=Game.GameSession and Game.GameSession.EventManager or nil
+            local before=-1
+            local after=-1
+            if em~=nil then
+              pcall(function()
+                before=tonumber(em.distanceTraveled) or 0
+                local requested=math.max(0,math.min(1,pct/100.0))
+                if before<requested then em.distanceTraveled=requested end
+                after=tonumber(em.distanceTraveled) or before
+              end)
+            end
+            print("[QYZ BT] progress pct="..tostring(pct).." targetx="..tostring(targetX)..
+              " waypointx="..tostring(best.WorldPosition.X).." waypointy="..tostring(best.WorldPosition.Y)..
+              " dx="..tostring(bestdx).." distance_before="..tostring(before).." distance_after="..tostring(after))
+          end,nil,false)
+          Game.AddCommand("qyz_bt_state","observation-only BT/EventManager state",function(args) state(tostring(args and args[1] or "manual")) end,nil,false)
+          Game.AddCommand("qyz_bt_trigger_monster","activate a loaded BT MonsterEvent prefab by species; never direct-spawns a character",function(args)
+            local wanted=string.lower(tostring(args and args[1] or ""))
+            if wanted=="" then print("[QYZ BT] trigger failed=missing-species");return end
+            local em=Game.GameSession and Game.GameSession.EventManager or nil
+            if em==nil then print("[QYZ BT] trigger species="..wanted.." failed=no-event-manager");return end
+            local matched=nil
+            local matchedPrefab=nil
+            local packageName=""
+            local ok,prefabs=pcall(function() return EventSet.GetAllEventPrefabs() end)
+            if not ok or prefabs==nil then
+              print("[QYZ BT] trigger species="..wanted.." failed=no-prefabs")
+              return
+            end
+
+            -- Do not CreateInstance() every event prefab just to inspect it.
+            -- Current BT contains old/non-representative event definitions that
+            -- can throw while being instantiated (for example legacy PositionType
+            -- values). The game normally filters prefabs before instantiation.
+            -- Mirror that behavior: use prefab metadata/XML first, then instantiate
+            -- only the one BT-authored MonsterEvent that names the requested species.
+            for prefab in prefabs do
+              local typeName=""
+              local pkg=""
+              local xml=""
+              pcall(function()
+                if prefab.EventType~=nil then
+                  typeName=string.lower(tostring(prefab.EventType.FullName or prefab.EventType.Name or prefab.EventType))
+                end
+              end)
+              pcall(function() pkg=tostring(prefab.ContentPackage and prefab.ContentPackage.Name or "") end)
+              pcall(function() xml=string.lower(tostring(prefab.ConfigElement or "")) end)
+              local sp=string.match(xml,'characterfile%s*=%s*"([^"]+)"') or ""
+              if string.find(typeName,"monsterevent",1,true)
+                and sp==wanted
+                and string.find(string.lower(pkg),"barotraumatic",1,true) then
+                matchedPrefab=prefab
+                packageName=pkg
+                break
+              end
+            end
+            if matchedPrefab==nil then
+              print("[QYZ BT] trigger species="..wanted.." failed=no-loaded-monster-event")
+              return
+            end
+
+            local createOk,createErr=pcall(function() matched=matchedPrefab.CreateInstance(em.RandomSeed) end)
+            if not createOk or matched==nil then
+              print("[QYZ BT] trigger species="..wanted.." failed=create-instance err="..tostring(createErr))
+              return
+            end
+            local activated,err=pcall(function() em.ActivateEvent(matched) end)
+            if not activated then
+              print("[QYZ BT] trigger species="..wanted.." failed=activate-error err="..tostring(err))
+              return
+            end
+            print("[QYZ BT] trigger species="..wanted.." activated=true package="..packageName..
+              " prefab="..tostring(matchedPrefab and matchedPrefab.Identifier or ""))
+          end,nil,false)
+          Game.AddCommand("qyz_bt_scan","observation-only BT target scan",function(args) scan(tostring(args and args[1] or "manual")) end,nil,false)
+          Game.AddCommand("qyz_bt_scan_species","observation-only exact species scan",function(args)
+            local label=tostring(args and args[1] or "manual")
+            local wanted=string.lower(tostring(args and args[2] or ""))
+            local n=0
+            for c in Character.CharacterList do
+              if c~=nil then
+                local sp=string.lower(tostring(c.SpeciesName or ""))
+                if sp==wanted then
+                  n=n+1
+                  print("[QYZ BT] target="..sp..":"..tostring(c.ID or c).." species="..sp..
+                    " dead="..tostring(c.IsDead).." label="..label)
+                end
+              end
+            end
+            print("[QYZ BT] exactscan label="..label.." species="..wanted.." count="..tostring(n))
+          end,nil,false)
+          Hook.Add("roundStart","qyz.bt.g4.reset",function()
+            seen={};Timer.Wait(function() state("round_t2");scan("round_t2") end,2000)
+          end)
+          '''
+          (probe/"Lua/Autorun/probe.lua").write_text(lua,encoding="utf-8")
+          (probe/"filelist.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<contentpackage name="QYZ BT G4 Observer 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.38.1">\n'
+            '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n'
+            '</contentpackage>\n',encoding="utf-8")
+          (sv/"config_player.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<config language="English" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">\n'
+            '  <contentpackages><corepackage path="Content/ContentPackages/Vanilla.xml" /><regularpackages>\n'
+            '    <package path="LocalMods/2559634234/filelist.xml" enabled="true" />\n'
+            '    <package path="LocalMods/2518816103/filelist.xml" enabled="true" />\n'
+            '    <package path="LocalMods/QYZ_BT_G4_Observer_1.0/filelist.xml" enabled="true" />\n'
+            '  </regularpackages></contentpackages>\n'
+            '</config>\n',encoding="utf-8")
+          (sv/"serversettings.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<serversettings name="QYZ BT Natural G4" IsPublic="False" password="" port="27015" queryport="27016" '
+            'enableupnp="false" RequireAuthentication="False" MaxPlayers="4" autorestart="false" />\n',
+            encoding="utf-8")
+          PY
+
+      - name: Run natural Cold20 main-path G4 witness
+        shell: bash
+        run: |
+          python bt-harness/scripts/probe_barotraumatic_g4_liveclient.py \
+            --server "$SERVER" \
+            --fake-client "$FAKE" \
+            --g6-script canonical-g6/scripts/probe_station_transition_g6.py \
+            --out projects/product_candidate/runtime/b1_final_r19_bt_liveclient_v1 \
+            --save-name qyz-bt-r19 \
+            --seed QYZ-BT-G4-01
+
+      - name: Bind current game version and exact Barotraumatic payload
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SAVE="$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/qyz-bt-r19.save"
+          test -f "$SAVE"
+          python scripts/inspect_barotrauma_save.py "$SAVE" --out projects/product_candidate/runtime/b1_final_r19_bt_liveclient_v1/SAVE_IDENTITY.json
+          python - <<'PY'
+          import hashlib,json,pathlib,os
+          root=pathlib.Path("projects/product_candidate/runtime/b1_final_r19_bt_liveclient_v1")
+          result=json.loads((root/"RESULT.json").read_text(encoding="utf-8"))
+          save=json.loads((root/"SAVE_IDENTITY.json").read_text(encoding="utf-8"))
+          bt=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960/2518816103"
+          h=hashlib.sha256()
+          for f in sorted(x for x in bt.rglob("*") if x.is_file()):
+              h.update(f.relative_to(bt).as_posix().encode());h.update(b"\0")
+              h.update(f.read_bytes())
+          tree=h.hexdigest()
+          version=(save.get("root_attrib") or {}).get("version")
+          binding={
+            "schema":"qyz.bt-natural-g4-current-version-binding.v1",
+            "product_revision":19,
+            "game_version":"1.15.38.1",
+            "observed_save_version":version,
+            "final_composition_sha256":"c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+            "workshop_id":"2518816103",
+            "barotraumatic_tree_sha256":tree,
+            "expected_exact_final_tree_sha256":"9e2c46a147e96ec7dc096970c28f9e41e866bad74e983c67e31e6f013637e9e1",
+            "natural_mainpath_pass":bool(result.get("pass")),
+            "observed_species":result.get("natural_bt_species_seen",[]),
+            "target_event_or_monster_command_used":result.get("target_event_or_monster_command_used"),
+            "direct_spawn_command_used":result.get("direct_spawn_command_used"),
+            "hard_errors":len(result.get("hard_errors") or []),
+            "source_run_id":os.environ.get("GITHUB_RUN_ID")
+          }
+          binding["pass"]=all([
+            binding["natural_mainpath_pass"],
+            version=="1.15.38.1",
+            tree==binding["expected_exact_final_tree_sha256"],
+            not binding["target_event_or_monster_command_used"],
+            not binding["direct_spawn_command_used"],
+            binding["hard_errors"]==0
+          ])
+          (root/"BINDING.json").write_text(json.dumps(binding,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(binding,ensure_ascii=True,indent=2))
+          if not binding["pass"]: raise SystemExit(2)
+          PY
+
+      - name: Commit G4 receipt
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_final_r19_bt_liveclient_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "hostile ecology: persist Barotraumatic natural mainpath G4"
+            for i in 1 2 3 4; do
+              git pull --rebase origin runtime/b1-r18-semantic-g4-2026-12-10
+              git push origin HEAD:runtime/b1-r18-semantic-g4-2026-12-10 && exit 0
+              sleep $((i*2))
+            done
+            exit 1
+          fi
+
+      - name: Upload G4 receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b1-r19-bt-liveclient-${{ github.run_id }}-${{ github.run_attempt }}
+          path: projects/product_candidate/runtime/b1_final_r19_bt_liveclient_v1
+          if-no-files-found: warn
