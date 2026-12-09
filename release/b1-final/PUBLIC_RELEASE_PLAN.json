@@ -11,11 +11,11 @@
     "id": "B1_FINAL",
     "stage": "RUNTIME_PASS",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-    "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+    "composition_sha256": "4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
-    "nodes_including_vanilla": 47,
+    "nodes_including_vanilla": 48,
     "active_workshop_count": 30,
-    "active_local_support_count": 16,
+    "active_local_support_count": 17,
     "composition_hash_mode": "sha256_lf_canonical"
   },
   "active_order": {
@@ -49,7 +49,7 @@
       "3732248096",
       "3850067179",
       "3116931023",
-      "3330701878"
+      "3851090051"
     ],
     "local_support_names": [
       "QYZ Barotraumatic CN Delta 1.0.282",
@@ -67,7 +67,8 @@
       "QYZ EA CN Delta 1.45",
       "QYZ Tidebreaker CN Delta 1.0.59",
       "QYZ SAFS Hide Effect Fix 1.15.34.1",
-      "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1"
+      "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+      "QYZ DTV-N CN Runtime 1.0"
     ]
   },
   "b0_rollback": {
@@ -85,27 +86,32 @@
   },
   "release_gates": {
     "subscription_dependency_closure": {
-      "status": "PASS_EXACT",
-      "evidence": "release/b1-final/DEPENDENCY_CLOSURE_PUBLIC.json",
-      "exact_collection_member_count": 48,
+      "status": "PENDING",
+      "evidence": [],
+      "exact_collection_member_count": 49,
       "subscription_only_ids": [
         "2772926011",
         "3846835191"
       ]
     },
     "owner_private_support_bindings": {
-      "status": "PASS_EXACT",
-      "evidence": "release/b1-final/OWNER_SUPPORT_BINDING_PUBLIC.json",
-      "expected_active_supports": 16,
-      "private_ids_in_public_plan": false,
-      "private_binding_ledger_sha256": "1f41d3c7ec1b434465252d739b343b74f802c039e03798b2d66be57a78e5f3eb"
+      "status": "PENDING",
+      "evidence": [],
+      "expected_active_supports": 17,
+      "private_ids_in_public_plan": false
     },
     "exact_final_runtime": {
+      "status": "PENDING",
+      "evidence": []
+    },
+    "exact_final_server_performance": {
       "status": "PASS_EXACT",
+      "required": true,
+      "gate": "SP1",
+      "candidate": "DTV-N",
+      "reference": "Bastion F 1.06",
       "evidence": [
-        "projects/product_candidate/runtime/b1_final_no_ep_v1/RESULT.json",
-        "projects/product_candidate/runtime/b1_final_no_ep_v1/BINDING.json",
-        "projects/product_candidate/runtime/b1_final_no_ep_v1/ACTIONS_RECEIPT.json"
+        "projects/product_candidate/runtime/b1_final_sp1_dtvn_direct_v1/RESULT.json"
       ]
     },
     "exact_final_windows_client": {
@@ -113,19 +119,17 @@
       "evidence": []
     },
     "exact_final_g8": {
-      "status": "PASS_EXACT",
-      "evidence": [
-        "projects/product_candidate/runtime/b1_final_r13_g8_v1/RESULT.json"
-      ]
+      "status": "PENDING",
+      "evidence": []
     },
     "owner_double_readback": {
-      "status": "PASS_TWICE",
-      "evidence": "release/b1-final/PREGRAPHICAL_COLLECTION_SYNC_PUBLIC.json"
+      "status": "PENDING",
+      "evidence": []
     }
   },
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision-13 exact runtime, machine G8, collection synchronization and double owner readback are closed; owner Windows graphical client acceptance is the only remaining READY blocker."
+    "reason": "Revision 14 replaces SP1-blocked Haiyequ with DTV-N plus QYZ DTV-N CN Runtime 1.0. Exact DTV-N SP1/runtime-CN qualification passes; new-hash generic runtime, G8, 17-support binding, 49-member collection closure/readback and owner Windows graphical acceptance must be reclosed."
   }
 }

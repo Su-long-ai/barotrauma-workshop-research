@@ -94,14 +94,14 @@
     {
       "id": "fleet-expansion",
       "stage": "RUNTIME_PASS",
-      "intent": "Expand beyond the two-vessel B0 baseline with a previously audited high-value playable fleet candidate.",
+      "intent": "Expand beyond the two-vessel B0 baseline with DTV-N, retaining carrier/craft value while replacing the SP1-blocked Haiyequ default.",
       "registry_ids": [
-        "workshop:3330701878"
+        "workshop:3851090051"
       ],
       "artifacts": {
-        "composition": "projects/product_candidate/B1_FLEET_EXPANSION_HAIYEQU_V1.xml",
+        "composition": "projects/product_candidate/B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml",
         "runtime_evidence": [
-          "projects/product_candidate_runtime/b1_fleet_haiyequ_no_ep_v1/RESULT.json"
+          "projects/product_candidate/runtime/b1_fleet_dtvn_direct_v1/RESULT.json"
         ],
         "client_evidence": []
       },
@@ -109,7 +109,12 @@
         "military-core",
         "hostile-counterbalance"
       ],
-      "support_additions": []
+      "support_additions": [
+        {
+          "kind": "Local",
+          "name": "QYZ DTV-N CN Runtime 1.0"
+        }
+      ]
     },
     {
       "id": "qol-client-cn",
@@ -174,14 +179,10 @@
     "artifacts": {
       "composition": "projects/product_candidate/B1_FINAL_V1.xml",
       "runtime_evidence": [
-        "projects/product_candidate/runtime/b1_final_no_ep_v1/RESULT.json",
-        "projects/product_candidate/runtime/b1_final_no_ep_v1/BINDING.json",
-        "projects/product_candidate/runtime/b1_final_no_ep_v1/ACTIONS_RECEIPT.json"
+        "projects/product_candidate/runtime/b1_final_sp1_dtvn_direct_v1/RESULT.json"
       ],
       "client_evidence": [],
-      "g8_evidence": [
-        "projects/product_candidate/runtime/b1_final_r13_g8_v1/RESULT.json"
-      ]
+      "g8_evidence": []
     }
   }
 }
