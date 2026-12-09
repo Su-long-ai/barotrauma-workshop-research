@@ -59,8 +59,26 @@ def main():
             monster_rows.append({"file":file,"attrs":at,"refs":refs,
                                  "eventset_chain":[x["attrs"] for x in chain]})
         elif low=="scriptedevent":
+            # ScriptedEvent is the deterministic G4 surface. Preserve only compact,
+            # semantic subtree facts: referenced BT species and descendant action tags.
+            # This avoids storing the entire Workshop XML while letting the runtime gate
+            # choose a real authored event instead of guessing from an identifier.
+            scripted_species=[]
+            action_tags=[]
+            for d in node.iter():
+                dl=d.tag.split("}")[-1].lower()
+                if d is not node and dl not in action_tags:
+                    action_tags.append(dl)
+                for key,val in d.attrib.items():
+                    vv=str(val).strip()
+                    if vv and vv.lower() in species:
+                        hit={"tag":dl,"attribute":str(key).lower(),"value":vv}
+                        if hit not in scripted_species:
+                            scripted_species.append(hit)
             scripted_rows.append({"file":file,"attrs":at,
-                                  "eventset_chain":[x["attrs"] for x in chain]})
+                                  "eventset_chain":[x["attrs"] for x in chain],
+                                  "bt_species_refs":scripted_species,
+                                  "action_tags":action_tags[:80]})
         for c in list(node): walk(c,file,next_chain)
 
     parse_errors=[]
