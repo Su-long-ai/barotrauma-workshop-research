@@ -43,6 +43,15 @@ class ProductProgressGateTests(unittest.TestCase):
         head["final_candidate"] = {"id":"B1_FINAL","stage":"COMPOSED"}
         self.assertIn(("B1_FINAL","NOT_COMPOSED","COMPOSED"), classify(base, head))
 
+    def test_selection_policy_revision_is_b1_final_product_delta(self):
+        base = self.target("RUNTIME_PASS")
+        head = self.target("RUNTIME_PASS")
+        base["selection_policy_revision"] = 1
+        head["selection_policy_revision"] = 2
+        base["final_candidate"] = {"id":"B1_FINAL","stage":"RUNTIME_PASS"}
+        head["final_candidate"] = {"id":"B1_FINAL","stage":"RUNTIME_PASS"}
+        self.assertIn(("B1_FINAL","RUNTIME_PASS","RUNTIME_PASS"), classify(base, head))
+
     def test_same_stage_batch_content_change_is_product_progress(self):
         base = self.target("COMPOSED")
         head = self.target("COMPOSED")
