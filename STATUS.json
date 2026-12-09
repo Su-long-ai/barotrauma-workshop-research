@@ -321,9 +321,9 @@
   },
   "route_summary_scope": "Published B0 Steam collection only. Historical route research remains under route_entries, not a statement of release membership.",
   "b1_current_candidate": {
-    "product_revision": 18,
+    "product_revision": 19,
     "selection_policy_revision": 2,
-    "stage": "COMPOSED",
+    "stage": "RUNTIME_PASS",
     "game_version": "1.15.38.1",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
     "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
@@ -331,37 +331,68 @@
     "workshop_packages": 26,
     "local_support_packages": 13,
     "non_vanilla_packages": 39,
-    "prospective_collection_members_with_subscription_only_dependencies": 39,
-    "removed_in_revision_16": [
-      "workshop:3516482057 Tidebreaker Arsenals",
-      "workshop:3341377109 S.A.F.S",
-      "workshop:3715230190 Crew Health Display",
-      "workshop:3748775860 QoL - Medical Icons",
-      "support:QYZ Tidebreaker CN Delta 1.0.59",
-      "support:QYZ SAFS Hide Effect Fix 1.15.34.1",
-      "support:QYZ Crew Health Display CN Compat 3.1.0",
-      "support:QYZ Medical Icons CN Delta 2.1.1"
-    ],
-    "exact_evidence_state": "RESET_FOR_CURRENT_STEAM_1_15_38_1",
+    "prospective_collection_members": 39,
+    "runtime": {
+      "status": "PASS_EXACT",
+      "source_run_id": "48375514944",
+      "server_exe_sha256": "5931cd955a1aac310384be5f78a2c88cb57069affba9ffb91724203f3626202a",
+      "reference_observed_game_version": "1.15.38.1",
+      "candidate_observed_game_version": "1.15.38.1",
+      "hard_errors": 0
+    },
+    "g6": {
+      "status": "PASS_EXACT",
+      "source_run_id": "48370465270",
+      "vessel": "DTV-N",
+      "path": "A->B->save->independent reload at B->B->C"
+    },
+    "g7": {
+      "status": "PASS_EXACT_REUSE",
+      "source_run_id": "48370713491",
+      "cycles": 8,
+      "exact_package_tree_matches": 39,
+      "package_tree_drift": 0,
+      "server_exe_match": true,
+      "hard_errors": 0
+    },
+    "dependency_closure": {
+      "status": "PASS_EXACT",
+      "active_workshop_roots": 26,
+      "recursive_required_items": 26,
+      "missing_required_items": 0,
+      "subscription_only_ids": [],
+      "future_collection_members": 39
+    },
+    "owner_support_binding": {
+      "reusable_exact": 12,
+      "pending_new": [
+        "QYZ DTV-N CN Runtime 1.0"
+      ]
+    },
+    "sp1": {
+      "status": "REPLICATE_IN_PROGRESS",
+      "first_current_run_id": "48375514944",
+      "first_failure": "CANDIDATE_P99",
+      "first_candidate_p99_ms": 108.16255200002155,
+      "first_threshold_ms": 107.2228999999254,
+      "first_candidate_max_ms": 139.577700000018,
+      "first_candidate_over_250ms": 0,
+      "second_run_id": "48377862610"
+    },
+    "targeted_g4": {
+      "status": "IN_PROGRESS",
+      "run_id": "48377295117",
+      "avp_completed": true,
+      "barotraumatic_in_progress": true
+    },
     "remaining_release_gates": [
-      "exact revision-18 runtime/SP1 with observed 1.15.38.1 save-version proof",
-      "promote DTV-N exact G6 run 48370465270 under 1.15.38.1",
-      "targeted G8 for current LuaCs, current BetterHealthUI and DTV-N",
-      "owner binding for QYZ DTV-N CN Runtime 1.0 (12 prior supports reusable)",
-      "39-member collection owner readback",
+      "revision-19 SP1 replicate / exact server performance",
+      "revision-19 targeted semantic G4 and machine G8",
+      "owner binding for QYZ DTV-N CN Runtime 1.0",
+      "39-member private collection owner double readback after authorized Steam update",
       "owner Windows graphical client acceptance"
     ],
     "steam_mutated": false,
-    "b0_rollback_unchanged": true,
-    "subscription_only_members": [],
-    "delivery_note": "Revision-16 exact SteamCMD closure is 26/26 public roots with no extra required Workshop dependencies; the two B0-only subscription members remain rollback history and are not part of B1 delivery.",
-    "runtime_evidence": [],
-    "latest_version_migration": {
-      "target": "1.15.38.1",
-      "observed_g6_run_id": "48370465270",
-      "g6_functional_transition_pass": true,
-      "previous_validator_expected": "1.15.34.1",
-      "steam_mutated": false
-    }
+    "b0_rollback_unchanged": true
   }
 }
