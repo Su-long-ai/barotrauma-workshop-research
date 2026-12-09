@@ -9,7 +9,7 @@
 ## 当前产品主线：B0 稳定基线 + 唯一 B1 候选
 
 - **B0**：唯一私人 Steam 合集 `3852311895`，Private，23 项订阅 / 21 项启用 / 2 项仅订阅依赖。B0 是回滚基线；本次 B1 候选变更没有修改 Steam 合集。
-- **B1**：唯一开发产品候选，当前产品修订号 **14**。方向已切换为 **中文优先 + 最新支持版本 + 大型全面但少而精 + replacement-first / low-churn**。候选发现不设上限，但正式 B1 不再通过净增加 Workshop 根扩张。
+- **B1**：唯一开发产品候选，当前产品修订号 **15**。方向已切换为 **中文优先 + 最新支持版本 + 大型全面但少而精 + replacement-first / low-churn**。候选发现不设上限；正式 B1 默认 replacement-first，但真正高价值的大型 Mod 可通过机器化例外净增加。
 
 | B1 批次 | 阶段 | 当前含义 |
 |---|---|---|
@@ -19,7 +19,7 @@
 | qol-client-cn | RUNTIME_PASS | 服务器侧已过，Windows 图形 UI/热键/中文仍是 owner 客户端边界 |
 | qol-utility-expansion | RUNTIME_PASS | Medical Icons + More Orders 已进入当前候选，不再默认继续加便利 Mod |
 
-**B1_FINAL 已组成并处于 RUNTIME_PASS。** 当前 revision-14 精确组合为 30 个 Workshop + 17 个本地支持（47 个非原版包）；这组规模现在是机器上限，不是继续填满的目标。DTV-N SP1 已 PASS_EXACT；revision-14 仍需重新闭合通用 exact runtime、G8、17 个支持绑定、49-member 订阅闭包/双回读，以及 owner Windows 图形客户端验收。旧 revision-13 的 exact G8/collection receipts 保留为历史证据，但不能跨 hash 直接转移 READY。
+**B1_FINAL 已组成并处于 RUNTIME_PASS。** 当前 revision-14 精确组合为 30 个 Workshop + 17 个本地支持（47 个非原版包）；这组规模现在是**软预算**而非硬上限。超过预算必须提交新的高价值大型 Mod 例外，不能无理由累加。DTV-N SP1 已 PASS_EXACT；revision-14 仍需重新闭合通用 exact runtime、G8、17 个支持绑定、49-member 订阅闭包/双回读，以及 owner Windows 图形客户端验收。旧 revision-13 的 exact G8/collection receipts 保留为历史证据，但不能跨 hash 直接转移 READY。
 
 机器事实源：
 - [唯一 B1 批次与最终组合状态](docs/governance/PRODUCT_TARGET.json)
@@ -91,7 +91,7 @@ Steam 所有者执行后两次回读，并由独立 Steamworks 进程再次双�
 1. 闭合 revision-14 exact generic runtime 与 G8，并把证据绑定到当前 composition hash。
 2. 闭合 17 个 owner/local support 的精确绑定，以及 49-member 订阅依赖闭包和 owner 双回读。
 3. 由用户在 Windows 图形客户端完成最终 UI、热键、中文和实战观感验收；机器不得替代视觉结论。
-4. 发现新候选时只做“是否值得替换当前项”的比较；默认不净增 Workshop 根。高覆盖、成熟、中文好、依赖简单、维护成本低者优先。
+4. 发现新候选时先做“是否值得替换当前项”的比较；若候选确实是高覆盖、深度高、成熟、中文条件好、依赖简单、不可替代且低维护的大型 Mod，可带例外净增加，不因 30/47 这两个数字直接淘汰。
 5. Workshop 漂移只重验受影响证据；不因无关更新触发全组合重测。
 
 ## 研究范围数字不要混用

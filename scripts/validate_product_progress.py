@@ -21,14 +21,20 @@ RANK = {name: i for i, name in enumerate(STAGES)}
 PASS = {"PASS_EXACT", "PASS_PROFILE", "NOT_REQUIRED"}
 CURATION_POLICY = {
     "candidate_pool": "UNRESTRICTED",
-    "curation_mode": "REPLACEMENT_FIRST",
+    "curation_mode": "REPLACEMENT_FIRST_WITH_EXCEPTIONS",
     "maintenance_mode": "LOW_CHURN",
-    "max_target_batches": 5,
-    "max_final_workshop_packages": 30,
-    "max_final_local_support_packages": 17,
-    "max_final_non_vanilla_packages": 47,
-    "net_workshop_growth_allowed": False,
+    "soft_target_batch_budget": 5,
+    "soft_final_workshop_budget": 30,
+    "soft_final_local_support_budget": 17,
+    "soft_final_non_vanilla_budget": 47,
+    "net_workshop_growth_policy": "HIGH_VALUE_EXCEPTION_REQUIRED",
+    "large_mod_exception_kind": "HIGH_VALUE_LARGE_MOD",
+    "large_mod_exception_min_quality_dimensions": 5,
     "broad_retest_on_unrelated_drift": False,
+}
+LARGE_MOD_QUALITY = {
+    "COVERAGE","DEPTH","MATURITY","CN_READINESS","DEPENDENCY_SIMPLICITY",
+    "COMPATIBILITY","PERFORMANCE","MAINTENANCE","UNIQUENESS",
 }
 GATE_COL = {
     "G0": "G0_Package", "G1": "G1_Load", "G2": "G2_Round", "G3": "G3_Content",
@@ -318,6 +324,38 @@ def validate_final_candidate(target, registry, batches):
     return errors
 
 
+def validate_large_mod_exception(target, required=False):
+    errors = []
+    final = target.get("final_candidate") or {}
+    exc = final.get("curation_exception") or {"status":"NONE"}
+    status = exc.get("status")
+    if status not in {"NONE","ACTIVE"}:
+        return ["B1_FINAL curation_exception.status must be NONE or ACTIVE"]
+    if status == "NONE":
+        if required:
+            errors.append("high-value large-mod curation exception is required")
+        return errors
+    if exc.get("kind") != "HIGH_VALUE_LARGE_MOD":
+        errors.append("active curation exception kind must be HIGH_VALUE_LARGE_MOD")
+    dims = exc.get("quality_dimensions") or []
+    if len(set(dims)) < 5 or any(d not in LARGE_MOD_QUALITY for d in dims):
+        errors.append("active curation exception requires at least five valid quality_dimensions")
+    for field in ("candidate","coverage_gain","uniqueness","maintenance_delta","consolidation_plan","review_trigger"):
+        if len(str(exc.get(field) or "").strip()) < 20:
+            errors.append(f"active curation exception field {field} must contain a concrete justification")
+    return errors
+
+def curation_metrics(target):
+    final = target.get("final_candidate") or {}
+    comp = (final.get("artifacts") or {}).get("composition")
+    metrics = {"batches":len(target.get("batches") or []),"workshop":0,"local":0,"non_vanilla":0}
+    if final.get("stage") != "NOT_COMPOSED" and path_exists_in_head(comp):
+        tokens = composition_tokens(comp)
+        metrics["workshop"] = sum(t.startswith("W:") for t in tokens)
+        metrics["local"] = sum(t.startswith("L:") for t in tokens)
+        metrics["non_vanilla"] = metrics["workshop"] + metrics["local"]
+    return metrics
+
 def validate_execution_plan(target, plan):
     errors = []
     if plan.get("schema") != "qyz.product-execution-plan.v1":
@@ -340,33 +378,14 @@ def validate_execution_plan(target, plan):
     for key, expected in CURATION_POLICY.items():
         if policy.get(key) != expected:
             errors.append(f"execution plan curation policy {key} must remain {expected!r}")
-    if len(target.get("batches") or []) > CURATION_POLICY["max_target_batches"]:
-        errors.append(
-            f"PRODUCT_TARGET exceeds curated batch cap: {len(target.get('batches') or [])} > "
-            f"{CURATION_POLICY['max_target_batches']}"
-        )
-    final = target.get("final_candidate") or {}
-    final_comp = (final.get("artifacts") or {}).get("composition")
-    if final.get("stage") != "NOT_COMPOSED" and path_exists_in_head(final_comp):
-        tokens = composition_tokens(final_comp)
-        workshop_count = sum(t.startswith("W:") for t in tokens)
-        local_count = sum(t.startswith("L:") for t in tokens)
-        non_vanilla_count = workshop_count + local_count
-        if workshop_count > CURATION_POLICY["max_final_workshop_packages"]:
-            errors.append(
-                f"B1_FINAL Workshop package cap exceeded: {workshop_count} > "
-                f"{CURATION_POLICY['max_final_workshop_packages']}"
-            )
-        if local_count > CURATION_POLICY["max_final_local_support_packages"]:
-            errors.append(
-                f"B1_FINAL local-support cap exceeded: {local_count} > "
-                f"{CURATION_POLICY['max_final_local_support_packages']}"
-            )
-        if non_vanilla_count > CURATION_POLICY["max_final_non_vanilla_packages"]:
-            errors.append(
-                f"B1_FINAL non-Vanilla package cap exceeded: {non_vanilla_count} > "
-                f"{CURATION_POLICY['max_final_non_vanilla_packages']}"
-            )
+    metrics = curation_metrics(target)
+    over_soft_budget = (
+        metrics["batches"] > CURATION_POLICY["soft_target_batch_budget"] or
+        metrics["workshop"] > CURATION_POLICY["soft_final_workshop_budget"] or
+        metrics["local"] > CURATION_POLICY["soft_final_local_support_budget"] or
+        metrics["non_vanilla"] > CURATION_POLICY["soft_final_non_vanilla_budget"]
+    )
+    errors.extend(validate_large_mod_exception(target, required=over_soft_budget))
 
     delivery = plan.get("steam_delivery") or {}
     if delivery.get("maintained_collection_count") != 1:
@@ -426,17 +445,16 @@ def validate_execution_plan(target, plan):
 def validate_curation_transition(base_target, head_target, base_registry, head_registry, plan):
     errors = []
     policy = plan.get("policy") or {}
-    if policy.get("net_workshop_growth_allowed") is False:
-        base_tokens = declared_product_tokens(base_target, base_registry)
-        head_tokens = declared_product_tokens(head_target, head_registry)
-        base_workshop = sum(t.startswith("W:") for t in base_tokens)
-        head_workshop = sum(t.startswith("W:") for t in head_tokens)
-        if head_workshop > base_workshop:
-            errors.append(
-                "replacement-first curation forbids net Workshop growth in the canonical B1 target; "
-                f"declared target Workshop additions {base_workshop} -> {head_workshop}. "
-                "Replace/remove an existing root instead of accumulating another default mod."
-            )
+    base_tokens = declared_product_tokens(base_target, base_registry)
+    head_tokens = declared_product_tokens(head_target, head_registry)
+    base_workshop = sum(t.startswith("W:") for t in base_tokens)
+    head_workshop = sum(t.startswith("W:") for t in head_tokens)
+    if policy.get("net_workshop_growth_policy") == "HIGH_VALUE_EXCEPTION_REQUIRED" and head_workshop > base_workshop:
+        errors.extend(validate_large_mod_exception(head_target, required=True))
+        base_exc = (base_target.get("final_candidate") or {}).get("curation_exception")
+        head_exc = (head_target.get("final_candidate") or {}).get("curation_exception")
+        if base_exc == head_exc:
+            errors.append("net Workshop growth requires a fresh or revised curation_exception for this candidate")
     return errors
 
 def parse_pr_contract(body):
@@ -556,6 +574,8 @@ def validate_target(target, registry):
         errors.append("PRODUCT_TARGET must contain at least one batch")
     if not str(target.get("game_version") or "").strip():
         errors.append("PRODUCT_TARGET must bind an explicit game_version")
+    if not isinstance(target.get("selection_policy_revision"), int) or target.get("selection_policy_revision") < 1:
+        errors.append("PRODUCT_TARGET must bind selection_policy_revision >= 1")
     if not path_exists_in_head(target.get("baseline_composition", "")):
         errors.append("PRODUCT_TARGET baseline_composition is missing")
     seen = set()
@@ -637,7 +657,9 @@ def classify(base_target, head_target):
             raise ValueError("B1_FINAL has an invalid stage")
         if FINAL_RANK[new_stage] < FINAL_RANK[old_stage]:
             raise ValueError(f"B1_FINAL stage regression {old_stage} -> {new_stage}")
-        if FINAL_RANK[new_stage] > FINAL_RANK[old_stage]:
+        final_stage_advanced = FINAL_RANK[new_stage] > FINAL_RANK[old_stage]
+        selection_policy_changed = base_target.get("selection_policy_revision") != head_target.get("selection_policy_revision")
+        if final_stage_advanced or selection_policy_changed:
             advanced.append(("B1_FINAL", old_stage, new_stage))
     return advanced
 
@@ -737,7 +759,7 @@ def main():
         return 1
 
     if args.canonical_only:
-        print("PASS: canonical B1 target, replacement-first low-churn caps, one final candidate, six owned workstreams and single private Steam delivery target")
+        print("PASS: canonical B1 target, replacement-first soft budgets with high-value exceptions, one final candidate, six owned workstreams and single private Steam delivery target")
         return 0
     if not args.base_ref:
         return fail("--base-ref is required unless --canonical-only is used")
