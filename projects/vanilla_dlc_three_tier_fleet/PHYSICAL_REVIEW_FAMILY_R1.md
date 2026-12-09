@@ -1,6 +1,6 @@
 # QYZ 四舰物理设计验收总览 R1
 
-状态：**PHYSICAL_LAYOUT_LOCKED / DLC_EXACT_FOOTPRINT_PENDING / NO_RUNTIME_TESTS**
+状态：**PHYSICAL_LAYOUT_LOCKED / MOST_DLC_FOOTPRINTS_RESOLVED / NO_RUNTIME_TESTS**
 
 本文件是四舰测试前 owner review 的物理设计汇总。当前所有尺寸都是实际 Barotrauma display/world units 换算后的米制，不再是抽象逻辑格子。
 
@@ -104,18 +104,25 @@ Cargo 继续使用 Home & Harbor `unitloaddevice` 的 12-crate 容量规划：
 - T3/OMEGA 至少两条主竖向路线在单一 cargo/flood zone 失守后仍可使用
 - docking / auxiliary craft 不得成为 campaign 主路径单点
 
-## 6. 仍待精确输入
+## 6. DLC 精确输入状态
 
-Home & Harbor 公开源码/公开 Wiki 可以确认 prefab 和容量，但没有给出所有 DLC 静态设备的完整实际序列化 footprint。
+Owner 提供的 Home & Harbor `Items.zip` 已经锁定大多数关键设备：
+- Singularity Reactor: 264×168 rendered units, max output 10000
+- Stabilizer: 80×88, 300 power each
+- Plasma Thruster: 247.5×187.5, 1000 power, requires `position_in`
+- Thales: 220×185.5, 25000 power
+- Cutting Laser: 144×136, 600 power
+- Swarm Launcher: 112×120, 5000 power
+- Large Torpedo Launcher root: 99×140, 1000 power; external launch-tube geometry remains inside conservative hardpoint envelope
 
-因此最终 owner 视觉/工程验收前仍需补：
-- Unit Load Device exact sprite/interaction footprint
-- Singularity Reactor footprint
-- rotatable plasma thruster footprint
-- Thales / Cutting Laser / Swarm / Large Torpedo geometry
-- official DLC docking/component serialization where relevant
+Derived evidence:
+- `DLC_ITEM_CONTRACT_HOME_HARBOR_R1.json`
 
-当前已经为这些设备预留保守 placement envelope；精确值只能在 envelope 内局部调整，不允许再无理由改变主要船体尺寸和舱室拓扑。
+仍待 primary file 闭合：
+- Vanilla base `unitloaddevice` definition（DLC 包里只提供 `descendantunitloaddevice variantof=unitloaddevice`）
+- Home & Harbor content package identity / RequiredContentPackages exact serialization
+
+这两个缺口不会要求重画舰体，只影响货运 prefab 的最终继承参数和 Mod 依赖声明。
 
 ## 7. 测试锁
 
