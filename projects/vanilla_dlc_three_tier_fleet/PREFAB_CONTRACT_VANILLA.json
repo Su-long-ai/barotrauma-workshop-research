@@ -48,6 +48,11 @@
       "actions_run": 48369444371,
       "observation": "Official oxygenerator root Item uses linked=<vent item IDs>; Azimuth sample links one oxygenerator to multiple vent/loosevent Item entities.",
       "rule": "QYZ oxygen generators must explicitly link to distributed vent items; a powered generator without linked vents is not accepted as a complete life-support system."
+    },
+    "hidden_container_evidence": {
+      "runtime_run": 48370239053,
+      "warning": "No hidden containers caused the game to auto-convert a vent to a loose vent.",
+      "official_reference": "Current official boats use loosevent, and oxygen generators may link to loosevent alongside vent."
     }
   },
   "prefabs": {
@@ -232,6 +237,9 @@
     },
     "vent": {
       "identifier": "vent"
+    },
+    "loose_vent": {
+      "identifier": "loosevent"
     }
   },
   "structures": {
