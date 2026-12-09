@@ -412,6 +412,20 @@ jobs:
               "                break;",
           ]
           s=s.replace(anchor,"\n".join(block)+"\n"+anchor)
+          # G6 only needs a protocol-valid campaign witness, not a full entity replica.
+          # Current 1.15.34.1 entity-event payloads can contain data the historical load
+          # client does not understand. SegmentTableReader already bounds each segment, so
+          # skip those payloads instead of corrupting the reader and stalling STARTGAMEFINALIZE.
+          entity_anchor="""                case ServerNetSegment.EntityEventInitial:
+                case ServerNetSegment.EntityEvent:
+                    ReadEvents(segment, seg);
+                    break;"""
+          if s.count(entity_anchor) != 1:
+              raise SystemExit(f"fakeclient entity-event anchor count={s.count(entity_anchor)}")
+          s=s.replace(entity_anchor,"""                case ServerNetSegment.EntityEventInitial:
+                case ServerNetSegment.EntityEvent:
+                    // G6 witness intentionally does not decode entity payloads.
+                    break;""")
           tick_anchor="        if (finalized) SendIngame(); else SendLobby();"
           if s.count(tick_anchor) != 1:
               raise SystemExit(f"fakeclient tick anchor count={s.count(tick_anchor)}")
