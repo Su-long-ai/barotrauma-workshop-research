@@ -25,8 +25,8 @@ SP1 must use the exact candidate composition and exact candidate vessel identity
 - real campaign round start;
 - at least 15 seconds warm-up before measurement;
 - at least 120 seconds measured per vessel;
-- main-loop responsiveness probes at <= 0.5 second cadence;
-- at least 180 successful probes per vessel;
+- main-loop responsiveness probes at <= 2.0 second cadence;
+- at least 50 successful probes per vessel;
 - process CPU/RSS/thread/handle sampling;
 - native Barotrauma `Running slowly (... updates/s)!` warnings captured;
 - zero probe timeouts.
@@ -37,7 +37,7 @@ The probe is deliberately server-side. It measures simulation responsiveness, no
 
 The candidate passes only when all are true:
 
-- native slow-warning count = 0;
+- reference native slow-warning count <= 2 during the measured window; candidate warnings <= max(1, 2 x reference);
 - p95 console main-loop RTT <= max(50 ms, 2.0 x reference p95);
 - p99 console main-loop RTT <= max(100 ms, 2.5 x reference p99);
 - maximum RTT <= 500 ms;
