@@ -9,7 +9,7 @@
   },
   "candidate": {
     "id": "B1_FINAL",
-    "stage": "RUNTIME_PASS",
+    "stage": "COMPOSED",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
     "composition_sha256": "4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
@@ -101,7 +101,7 @@
       "private_ids_in_public_plan": false
     },
     "exact_final_runtime": {
-      "status": "PASS_EXACT",
+      "status": "STALE_GAME_VERSION",
       "evidence": [
         "projects/product_candidate/runtime/b1_final_r14_runtime_v1/RESULT.json",
         "projects/product_candidate/runtime/b1_final_r14_runtime_v1/BINDING.json",
@@ -109,7 +109,7 @@
       ]
     },
     "exact_final_server_performance": {
-      "status": "PASS_EXACT",
+      "status": "STALE_GAME_VERSION",
       "required": true,
       "gate": "SP1",
       "candidate": "DTV-N",
@@ -134,6 +134,12 @@
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 14 exact Windows runtime and DTV-N SP1 are PASS_EXACT. Exact G6/G8, 17-support private binding, 49-member collection closure/readback, and owner Windows graphical acceptance remain to be reclosed."
+    "reason": "Steam public runtime advanced from 1.15.34.1 to observed 1.15.38.1. Prior exact runtime/SP1 evidence is historical only; reclose latest runtime, compatibility, SP1/G6/G8 and owner graphical acceptance before READY."
+  },
+  "game_version_policy": {
+    "mode": "FOLLOW_STEAM_PUBLIC_LATEST",
+    "authority": "docs/governance/GAME_VERSION_TARGET.json",
+    "resolved_version": "1.15.38.1",
+    "previous_exact_evidence_version": "1.15.34.1"
   }
 }
