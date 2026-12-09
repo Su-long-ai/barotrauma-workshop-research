@@ -1,6 +1,6 @@
 {
   "schema": "qyz.wiring-graph.v1",
-  "status": "design_locked_dlc_ports_resolved_except_vanilla_uld_base",
+  "status": "design_locked_official_dlc_sub_wiring_integrated_current_scalar_drift_gate",
   "verified_ports": {
     "reactor": [
       "power_out"
@@ -468,7 +468,20 @@
             "count": 3,
             "power_each": 300,
             "total_nominal_power": 900,
-            "minimum_healthy_for_full_containment": 2
+            "minimum_healthy_for_full_containment": 2,
+            "official_reference_count": 2,
+            "power_topology": {
+              "source": "CORE-ENGINEERING",
+              "isolation": "STABILIZER-RELAY",
+              "relay_default": "on",
+              "relay_required_max_power_min": 900,
+              "target": [
+                "stabilizer_1",
+                "stabilizer_2",
+                "stabilizer_3"
+              ],
+              "official_reference": "Knuckleduster: two stabilizers fed from one relaycomponent power_out"
+            }
           }
         }
       },
@@ -660,9 +673,11 @@
         "CAP_HEAVY": [
           "heavy_special_overrides"
         ],
-        "CAP_THALES": [
-          "dedicated_thales_supercapacitor"
-        ]
+        "CAP_THALES": {
+          "policy": "qyz_dedicated_or_sector_redundant",
+          "technical_requirement": false,
+          "note": "Official Knuckleduster shares one descendant supercapacitor across Thales + Swarm + torpedo tube; QYZ may dedicate a bank for availability, not because 25k load requires exclusivity."
+        }
       },
       "constraints": [
         "no_weapon_backfeed_to_life",
@@ -700,7 +715,19 @@
             "plasmathruster.power_in"
           ]
         ],
-        "note": "Rotatable thruster: set_force alone is insufficient; position_in controls vector."
+        "note": "Rotatable thruster: set_force alone is insufficient; position_in controls vector.",
+        "power_topology": {
+          "source": "WEAPON-SPECIAL",
+          "capacitors": [
+            "PLASMA-CAP-A",
+            "PLASMA-CAP-B"
+          ],
+          "capacitor_prefab": "descendantsupercapacitor",
+          "capacitor_capacity_each": 30,
+          "capacitor_recharge_speed_each": 1500,
+          "connection": "both capacitor power_out -> plasmathruster.power_in",
+          "official_reference": "Knuckleduster uses two descendant supercapacitors in parallel"
+        }
       },
       "weapon_special_prefabs": {
         "thalescannon": {
@@ -751,7 +778,18 @@
             "condition_out"
           ]
         }
+      },
+      "current_version_scalar_gate": {
+        "archive_version": "1.15.34.1",
+        "target_version": "current_public",
+        "known_drift": [
+          "cuttinglaserturret power consumption changed in 1.29.3.1 hotfix"
+        ],
+        "action": "read current installed prefab at release/client gate before final serialized component values"
       }
     }
-  }
+  },
+  "evidence_files": [
+    "DLC_PACKAGE_EVIDENCE_HOME_HARBOR_R1.json"
+  ]
 }
