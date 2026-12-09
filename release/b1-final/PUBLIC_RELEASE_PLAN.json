@@ -113,8 +113,10 @@
       "evidence": []
     },
     "exact_final_g8": {
-      "status": "PENDING",
-      "evidence": []
+      "status": "PASS_EXACT",
+      "evidence": [
+        "projects/product_candidate/runtime/b1_final_r13_g8_v1/RESULT.json"
+      ]
     },
     "owner_double_readback": {
       "status": "PASS_TWICE",
@@ -124,6 +126,6 @@
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision-13 B1_FINAL has exact direct-delivery runtime PASS and the existing Private collection is already synchronized/read back twice; only exact final machine G8 and owner graphical client acceptance remain before READY."
+    "reason": "Revision-13 exact runtime, machine G8, collection synchronization and double owner readback are closed; owner Windows graphical client acceptance is the only remaining READY blocker."
   }
 }
