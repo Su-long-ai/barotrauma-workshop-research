@@ -76,7 +76,7 @@ print('QYZ_BT_INIT|ok='..tostring(ok)..'|biome='..biome..'|END')
 """,1)
         if not wait(r"QYZ_BT_INIT\|.*\|END",20,m):raise RuntimeError("BT native Lua init missing")
 
-        for pct in (30,45,60,75):
+        for pct in (30,45,60,75,90,95):
             m=mark()
             lua(f"""
 local pct={pct};local best=nil;local bestdx=1e30;local targetX=0;
