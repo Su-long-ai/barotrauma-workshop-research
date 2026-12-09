@@ -62,7 +62,8 @@ def main() -> None:
         "reactor1": 1,
         "engine": 2,
         "oxygenerator": 1,
-        "vent": 13,
+        "vent": 12,
+        "loosevent": 1,
         "fabricator": 1,
         "deconstructor": 1,
         "medicalfabricator": 1,
@@ -95,12 +96,16 @@ def main() -> None:
     if len(structures) < 4:
         fail(errors, "outer shell structures missing")
 
-    vent_ids = {int(e.attrib["ID"]) for e in items if e.attrib.get("identifier") == "vent"}
+    oxygen_outlet_ids = {
+        int(e.attrib["ID"])
+        for e in items
+        if e.attrib.get("identifier") in {"vent", "loosevent"}
+    }
     oxygen_items = [e for e in items if e.attrib.get("identifier") == "oxygenerator"]
     for oxygen in oxygen_items:
         linked = [x.strip() for x in oxygen.attrib.get("linked", "").split(",") if x.strip()]
         if len(linked) < 10:
-            fail(errors, f"oxygenerator#{oxygen.attrib.get('ID')} links only {len(linked)} vents; expected distributed life support")
+            fail(errors, f"oxygenerator#{oxygen.attrib.get('ID')} links only {len(linked)} oxygen outlets; expected distributed life support")
         resolved = []
         for target in linked:
             if not target.isdigit():
@@ -108,15 +113,15 @@ def main() -> None:
                 continue
             tid = int(target)
             resolved.append(tid)
-            if tid not in vent_ids:
+            if tid not in oxygen_outlet_ids:
                 fail(errors, f"oxygenerator#{oxygen.attrib.get('ID')} links non-vent or missing entity {tid}")
         if len(resolved) != len(set(resolved)):
-            fail(errors, f"oxygenerator#{oxygen.attrib.get('ID')} contains duplicate vent links")
+            fail(errors, f"oxygenerator#{oxygen.attrib.get('ID')} contains duplicate oxygen outlet links")
     if oxygen_items and set().union(*[
         {int(x) for x in oxygen.attrib.get("linked", "").split(",") if x.strip().isdigit()}
         for oxygen in oxygen_items
-    ]) != vent_ids:
-        fail(errors, "not every QYZ-I vent is linked to an oxygen generator")
+    ]) != oxygen_outlet_ids:
+        fail(errors, "not every QYZ-I vent/loosevent is linked to an oxygen generator")
 
     wire_refs: collections.Counter[int] = collections.Counter()
     for item in items:
