@@ -544,6 +544,8 @@ def validate_advanced_artifacts(base_target, head_target, advanced, changed_path
                 require_changed(art.get("client_evidence") or [], "B1_FINAL CLIENT_PASS")
             if old_rank < FINAL_RANK["READY"] <= new_rank:
                 require_changed(art.get("g8_evidence") or [], "B1_FINAL READY/G8")
+            if old_rank > new_rank:
+                require_changed([art.get("composition")], "B1_FINAL revalidation reset")
             continue
 
         old = old_batches.get(bid)
@@ -564,6 +566,8 @@ def validate_advanced_artifacts(base_target, head_target, advanced, changed_path
             require_changed([REGISTRY], f"{bid} READY registry gates")
         if old and old_rank == new_rank:
             require_changed([art.get("composition")], f"{bid} same-stage product composition change")
+        if old and old_rank > new_rank:
+            require_changed([art.get("composition")], f"{bid} revalidation reset")
     return errors
 
 
@@ -623,6 +627,19 @@ def validate_target(target, registry):
     errors.extend(validate_final_candidate(target, registry, batches))
     return errors
 
+def valid_revalidation_reset(spec, old_stage, new_stage):
+    reset = spec.get("revalidation_reset")
+    if not isinstance(reset, dict):
+        return False
+    if reset.get("from_stage") != old_stage or reset.get("to_stage") != new_stage:
+        return False
+    if new_stage != "COMPOSED":
+        return False
+    return (
+        len(str(reset.get("reason") or "").strip()) >= 20 and
+        len(str(reset.get("trigger") or "").strip()) >= 20
+    )
+
 def classify(base_target, head_target):
     old = batches_by_id(base_target)
     new = batches_by_id(head_target)
@@ -633,13 +650,17 @@ def classify(base_target, head_target):
                 advanced.append((bid, None, nb["stage"]))
             continue
         ob = old[bid]
-        if RANK[nb["stage"]] < RANK[ob["stage"]]:
-            raise ValueError(f"{bid}: stage regression {ob['stage']} -> {nb['stage']}")
-        stage_advanced = RANK[nb["stage"]] > RANK[ob["stage"]]
         product_payload_changed = any(
             ob.get(key) != nb.get(key)
-            for key in ("registry_ids", "support_additions", "inherits_batches")
+            for key in ("registry_ids", "support_additions", "inherits_batches", "revalidation_reset")
         ) or (ob.get("artifacts") or {}).get("composition") != (nb.get("artifacts") or {}).get("composition")
+        if RANK[nb["stage"]] < RANK[ob["stage"]]:
+            if not product_payload_changed or not valid_revalidation_reset(nb, ob["stage"], nb["stage"]):
+                raise ValueError(
+                    f"{bid}: stage regression {ob['stage']} -> {nb['stage']} requires a product-payload change "
+                    "and explicit revalidation_reset to COMPOSED"
+                )
+        stage_advanced = RANK[nb["stage"]] > RANK[ob["stage"]]
         if stage_advanced or product_payload_changed:
             advanced.append((bid, ob["stage"], nb["stage"]))
     for bid in old:
@@ -655,11 +676,16 @@ def classify(base_target, head_target):
         new_stage = new_final.get("stage", "NOT_COMPOSED")
         if old_stage not in FINAL_RANK or new_stage not in FINAL_RANK:
             raise ValueError("B1_FINAL has an invalid stage")
+        final_reset_changed = (old_final or {}).get("revalidation_reset") != new_final.get("revalidation_reset")
         if FINAL_RANK[new_stage] < FINAL_RANK[old_stage]:
-            raise ValueError(f"B1_FINAL stage regression {old_stage} -> {new_stage}")
+            if not final_reset_changed or not valid_revalidation_reset(new_final, old_stage, new_stage):
+                raise ValueError(
+                    f"B1_FINAL stage regression {old_stage} -> {new_stage} requires explicit "
+                    "revalidation_reset to COMPOSED"
+                )
         final_stage_advanced = FINAL_RANK[new_stage] > FINAL_RANK[old_stage]
         selection_policy_changed = base_target.get("selection_policy_revision") != head_target.get("selection_policy_revision")
-        if final_stage_advanced or selection_policy_changed:
+        if final_stage_advanced or selection_policy_changed or final_reset_changed:
             advanced.append(("B1_FINAL", old_stage, new_stage))
     return advanced
 
