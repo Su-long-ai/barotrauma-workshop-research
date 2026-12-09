@@ -96,9 +96,10 @@ class TestSP1Receipt(unittest.TestCase):
         d["game_version"]="1.15.38.1"
         d["reference"]["observed_game_version"]="1.15.38.1"
         d["candidate"]["observed_game_version"]="1.15.38.1"
-        self.assertEqual(v.validate_document(d,HASH,"DTV-N","1.15.38.1")["errors"],[])
+        d["candidate"]["submarine"]="DTV-N"
+        self.assertEqual(v.validate_document(d,"a"*64,"DTV-N","1.15.38.1")["errors"],[])
         d["candidate"]["observed_game_version"]="1.15.34.1"
-        self.assertIn("CANDIDATE_OBSERVED_GAME_VERSION",v.validate_document(d,HASH,"DTV-N","1.15.38.1")["errors"])
+        self.assertIn("CANDIDATE_OBSERVED_GAME_VERSION",v.validate_document(d,"a"*64,"DTV-N","1.15.38.1")["errors"])
 
     def test_hash_binding_fails(self):
         d=self.good()
