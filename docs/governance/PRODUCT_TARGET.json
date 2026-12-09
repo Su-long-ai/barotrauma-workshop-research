@@ -59,17 +59,15 @@
     {
       "id": "hostile-counterbalance",
       "stage": "RUNTIME_PASS",
-      "intent": "Raise hostile ecology with the player power increase instead of shipping military growth alone.",
+      "intent": "Raise hostile ecology with Barotraumatic + AVP alongside player military growth, while excluding Enhanced Pirates until its current-version fixes are deliverable without mutating third-party Workshop bytes.",
       "registry_ids": [
         "workshop:2518816103",
-        "workshop:2510534927",
-        "workshop:3790825866"
+        "workshop:2510534927"
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml",
         "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_hostile_counterbalance_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_hostile_counterbalance_v1/ARTIFACT_RECEIPT.json"
+          "projects/product_candidate_runtime/b1_hostile_counterbalance_no_ep_v1/RESULT.json"
         ],
         "client_evidence": []
       },
@@ -90,10 +88,6 @@
           "kind": "Workshop",
           "id": "3659141035",
           "name": "AVP-Aliens CN patch"
-        },
-        {
-          "kind": "Local",
-          "name": "QYZ Hostile Military Bridge V1"
         }
       ]
     },
@@ -107,10 +101,7 @@
       "artifacts": {
         "composition": "projects/product_candidate/B1_FLEET_EXPANSION_HAIYEQU_V1.xml",
         "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_fleet_haiyequ_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_fleet_haiyequ_v1/BINDING.json",
-          "projects/product_candidate/runtime/b1_fleet_haiyequ_v1/g6/ACCEPTANCE.json",
-          "projects/product_candidate/runtime/b1_fleet_military_ai_repair_v1/RESULT.json"
+          "projects/product_candidate_runtime/b1_fleet_haiyequ_no_ep_v1/RESULT.json"
         ],
         "client_evidence": []
       },
@@ -183,9 +174,8 @@
     "artifacts": {
       "composition": "projects/product_candidate/B1_FINAL_V1.xml",
       "runtime_evidence": [
-        "projects/product_candidate/runtime/b1_final_v1/RESULT.json",
-        "projects/product_candidate/runtime/b1_final_v1/BINDING.json",
-        "projects/product_candidate/runtime/b1_final_v1/ACTIONS_RECEIPT.json"
+        "projects/product_candidate/runtime/b1_final_no_ep_v1/RESULT.json",
+        "projects/product_candidate/runtime/b1_final_no_ep_v1/BINDING.json"
       ],
       "client_evidence": [],
       "g8_evidence": []
