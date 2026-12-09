@@ -1,0 +1,69 @@
+{
+  "schema": "qyz.b1-final-r19-machine-g8.v1",
+  "product_revision": 19,
+  "candidate": "B1_FINAL",
+  "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "game_version": "1.15.38.1",
+  "exact_runtime": {
+    "status": "PASS_EXACT",
+    "source_run_id": "48375514944",
+    "evidence": "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+    "identity": "projects/product_candidate/runtime/b1_final_r18_exact_v1/IDENTITY.json",
+    "non_vanilla_packages": 39,
+    "hard_errors": 0,
+    "observed_game_version": "1.15.38.1"
+  },
+  "g4_semantics": {
+    "status": "PASS_EXACT",
+    "evidence": "projects/product_candidate/runtime/b1_final_r19_semantic_g4_v1/RESULT.json",
+    "checks": [
+      "AVP killxenoqueen",
+      "AdvancedArmor repair bridge",
+      "Barotraumatic natural mainpath"
+    ]
+  },
+  "g6_station_transition": {
+    "status": "PASS_EXACT",
+    "evidence": "projects/product_candidate/runtime/b1_final_r18_g6_dtvn_v1/RESULT.json",
+    "route": "A->B->save->independent reload at B->B->C",
+    "vessel": "DTV-N",
+    "hard_errors": 0
+  },
+  "g7_lifecycle": {
+    "status": "PASS_EXACT",
+    "evidence": "projects/product_candidate/runtime/b1_final_r18_g7_reuse_v1/RESULT.json",
+    "cycles": 8,
+    "exact_package_tree_count": 39,
+    "package_tree_drift": [],
+    "resource_signal": "NO_MONOTONIC_RESIDUE_SIGNAL"
+  },
+  "release_performance_sp1": {
+    "status": "PASS_EXACT",
+    "source_run_id": "48380881122",
+    "evidence": "projects/product_candidate/runtime/b1_final_r19_sp1_v1/RESULT.json",
+    "reference": "Bastion F 1.06",
+    "candidate": "DTV-N",
+    "reference_primary_samples": 194,
+    "candidate_primary_samples": 155,
+    "candidate_p95_ms": 53.108089999955126,
+    "candidate_p99_ms": 77.1027779999965,
+    "candidate_max_ms": 248.90160000006745,
+    "candidate_over_250ms": 0
+  },
+  "dependency_closure": {
+    "status": "PASS_EXACT",
+    "evidence": "release/b1-final/DEPENDENCY_CLOSURE_R18.json",
+    "active_workshop_roots": 26,
+    "recursively_required_workshop_roots": 26,
+    "missing": [],
+    "future_collection_members": 39
+  },
+  "excluded_from_machine_g8": {
+    "owner_private_support_binding": "Release-delivery ownership gate; 12/13 reused, DTV-N support owner binding still pending.",
+    "owner_windows_graphical_client": "Human visual/UI/input/frame-pacing gate; intentionally not inferred from dedicated-server evidence.",
+    "owner_collection_double_readback": "Runs only after authorized mutation of the existing private collection."
+  },
+  "pass": true,
+  "status": "PASS_EXACT_MACHINE",
+  "evidence_boundary": "Machine G8 proves the exact revision-19 composition's runtime, selected semantic behavior, campaign transition, lifecycle/stability, server performance, and dependency closure on 1.15.38.1. It does not replace owner graphical-client acceptance or Steam owner delivery/readback."
+}
