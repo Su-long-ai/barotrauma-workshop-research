@@ -109,6 +109,9 @@ def main() -> None:
         for e in items
         if e.attrib.get("identifier") in {"vent", "loosevent"}
     }
+    loose_vents = [e for e in items if e.attrib.get("identifier") == "loosevent"]
+    if not any("hidden" in {x.strip().lower() for x in e.attrib.get("tags", "").split(",") if x.strip()} for e in loose_vents):
+        fail(errors, "loosevent exists but no loosevent carries required hidden tag")
     oxygen_items = [e for e in items if e.attrib.get("identifier") == "oxygenerator"]
     for oxygen in oxygen_items:
         linked = [x.strip() for x in oxygen.attrib.get("linked", "").split(",") if x.strip()]
