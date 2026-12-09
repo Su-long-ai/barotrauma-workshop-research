@@ -1,0 +1,46 @@
+{
+  "schema": "qyz.b1-r19-advancedarmor-current-compat.v1",
+  "product_revision": 19,
+  "game_version": "1.15.38.1",
+  "candidate": "B1_FINAL",
+  "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "workshop_id": "2964069479",
+  "exact_tree_sha256": "d2621bc34efff1f448b23624ae9ae68f0685ba9a7a4ec56c452c0a64eab3cd3c",
+  "source": {
+    "run_id": "48377295117",
+    "exact_full_profile": true,
+    "log_path": "projects/product_candidate/runtime/b1_final_r18_semantic_g4_v1/runs/48377295117/AVP_G4.txt",
+    "log_git_blob_sha": "2493df03b8aca487ba58bb2b149007e15bba7ed5",
+    "server_exe_sha256": "5931cd955a1aac310384be5f78a2c88cb57069affba9ffb91724203f3626202a"
+  },
+  "core_support_bridge": {
+    "package": "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+    "standard_added": 1,
+    "diving_added": 26,
+    "exosuit_added": 12,
+    "ready": "True/True/True",
+    "failed": 0,
+    "pass": true
+  },
+  "current_upstream_self_audit": {
+    "optional_or_auxiliary_hook_degradations": [
+      "Hitscan ballistics and network events: Projectile.DoRayCast no longer matches the mod's verified IL contract.",
+      "Native creature authoritative sever: Character.ApplyAttack -> TrySeverLimbJoints contract changed."
+    ],
+    "plugin_unload_warning_observed": true,
+    "hard_runtime_exception_observed": false
+  },
+  "product_decision": {
+    "keep_default": true,
+    "accepted_core_scope": "replaceable armor plates, armor durability and normal protection path plus repair-tag support",
+    "excluded_from_current_acceptance": [
+      "experimental physical ricochet/penetration continuation hook",
+      "native-creature authoritative sever compatibility hook"
+    ],
+    "rationale": "The latest game update changed exactly the two reported integration surfaces. Current exact runtime and eight-cycle lifecycle remain stable, and the mod documents physical ricochet as experimental/default-off. Do not count degraded optional hooks as accepted functionality; do not discard the whole high-value armor system for those local regressions."
+  },
+  "status": "PASS_CORE_WITH_OPTIONAL_DEGRADED",
+  "machine_g8_eligible_core": true,
+  "client_followup_required": true,
+  "evidence_boundary": "Does not claim the two degraded hooks work on 1.15.38.1. Owner graphical/combat acceptance remains required."
+}
