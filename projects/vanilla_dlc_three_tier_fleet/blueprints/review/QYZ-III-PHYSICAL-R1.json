@@ -861,41 +861,60 @@
   "shafts": [
     {
       "id": "shaft_fore",
-      "x": 8,
+      "x": 7,
+      "y": 0,
+      "w": 1,
+      "h": 4,
+      "role": "vertical_route",
+      "embedded": true,
+      "host_rooms": [
+        "bridge",
+        "fore_armory"
+      ],
+      "clear_strip_required": true,
+      "rect_units": {
+        "x": -1664,
+        "y": 1280,
+        "w": 256,
+        "h": 1024
+      }
+    },
+    {
+      "id": "shaft_mid",
+      "x": 15,
       "y": 0,
       "w": 1,
       "h": 8,
       "role": "vertical_route",
+      "embedded": true,
+      "host_rooms": [
+        "central_logistics",
+        "engineering_control",
+        "emergency_battery"
+      ],
+      "clear_strip_required": true,
       "rect_units": {
-        "x": -1408,
+        "x": 384,
         "y": 1280,
         "w": 256,
         "h": 2048
       }
     },
     {
-      "id": "shaft_mid",
-      "x": 17,
-      "y": 0,
-      "w": 1,
-      "h": 10,
-      "role": "vertical_route",
-      "rect_units": {
-        "x": 896,
-        "y": 1280,
-        "w": 256,
-        "h": 2560
-      }
-    },
-    {
       "id": "shaft_aft",
-      "x": 23,
+      "x": 22,
       "y": 0,
       "w": 1,
       "h": 8,
       "role": "vertical_route",
+      "embedded": true,
+      "host_rooms": [
+        "reactor",
+        "engine_room_a"
+      ],
+      "clear_strip_required": true,
       "rect_units": {
-        "x": 2432,
+        "x": 2176,
         "y": 1280,
         "w": 256,
         "h": 2048
@@ -1036,5 +1055,10 @@
   "gates": {
     "runtime_tests_allowed": false,
     "owner_acceptance_required": true
+  },
+  "access_policy": {
+    "vertical_routes": "Dedicated shaft strips where possible; embedded strips are allowed only in listed host rooms.",
+    "embedded_rule": "Host-room equipment, ULDs, cabinets and waypoints may not occupy the reserved 256-unit ladder strip.",
+    "cargo_rule": "No full-height vertical route is allowed to depend on a cargo room."
   }
 }
