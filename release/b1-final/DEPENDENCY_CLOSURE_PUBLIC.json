@@ -1,12 +1,12 @@
 {
   "schema": "qyz.b1-release-dependency-closure.v1",
   "candidate": "B1_FINAL",
-  "composition_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+  "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
   "observed_utc": "2026-12-09T07:51:17.816730+00:00",
   "method": "Steamworks.Ugc.Query.Items.WithFileId(...).WithChildren(true), recursive owner-session readback",
-  "active_public_workshop_count": 31,
-  "active_private_support_count": 17,
-  "recursively_read_public_item_count": 34,
+  "active_public_workshop_count": 30,
+  "active_private_support_count": 16,
+  "recursively_read_public_item_count": 32,
   "all_public_readbacks_ok": true,
   "public_required_edges": [
     {
@@ -84,18 +84,6 @@
       ]
     },
     {
-      "parent": "3786423733",
-      "children": [
-        "3790825866"
-      ]
-    },
-    {
-      "parent": "3790825866",
-      "children": [
-        "3786423733"
-      ]
-    },
-    {
       "parent": "3822006749",
       "children": [
         "2559634234"
@@ -125,22 +113,25 @@
     "3715230190",
     "3736991687",
     "3748775860",
-    "3790825866",
     "3822006749",
     "3847124130"
   ],
   "private_support_ids_exposed": false,
   "subscription_only_ids": [
     "2772926011",
-    "3846835191",
-    "3786423733"
+    "3846835191"
   ],
-  "subscription_only_count": 3,
-  "exact_collection_member_count_when_released": 51,
+  "subscription_only_count": 2,
+  "exact_collection_member_count_when_released": 48,
   "closure_status": "PASS_EXACT",
   "notes": [
-    "Required Items from all 31 public active roots were recursively read through Steamworks; all reached public items were readable.",
-    "All 17 private support roots were also read privately; their direct public requirements add no item outside the same public closure.",
-    "The Enhanced Pirates requirement reaches Better Submarine Upgrades, which points back to Enhanced Pirates; the cycle is closed by including both."
-  ]
+    "Revision 13 is a strict removal-only projection of the exact owner-session closure: Enhanced Pirates, Better Submarine Upgrades, and the Hostile Military Bridge root are absent; no new root or Required Item was introduced.",
+    "The surviving 30 active public roots retain their previously read Required Items; their recursive closure contains exactly the two subscribe-only public items 2772926011 and 3846835191.",
+    "The surviving 16 private support roots are a strict subset of the prior exact 17-root owner readback and add no public item outside this closure."
+  ],
+  "derivation": {
+    "mode": "STRICT_SUBSET_OF_EXACT_OWNER_READBACK",
+    "source_observed_utc": "2026-12-09T07:51:17.816730+00:00",
+    "reason": "Revision 13 removes Enhanced Pirates (3790825866), its reciprocal Required Item 3786423733, and one private support root; it adds no Workshop or support root. Required-item edges for every surviving root are reused unchanged from the exact owner-session readback."
+  }
 }
