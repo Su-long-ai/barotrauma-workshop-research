@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Representative Barotraumatic G4 natural main-path behavior witness.
+"""Representative Barotraumatic G4 behavior witness.
 
 Uses the canonical G6 production protocol client to enter a real campaign travel
-round. Test-only movement may accelerate the player's submarine along the already
-selected route until EventManager.distanceTraveled >= 0.20. It never forces an
-event or spawns a target creature.
+round. By default it preserves the historical natural-main-path witness. When
+--scoped-events-json is supplied, it deterministically triggers only production
+ScriptedEvent prefabs selected from the currently downloaded Barotraumatic XML
+through the game's own "triggerevent" command, then observes the authored
+SpawnAction result. It never uses a direct monster/character spawn command.
 """
 from __future__ import annotations
 import argparse,importlib.util,json,os,pathlib,re,subprocess,sys,time
@@ -59,13 +61,23 @@ def main():
     ap.add_argument("--out",type=pathlib.Path,required=True)
     ap.add_argument("--save-name",default="qyz-bt-g4")
     ap.add_argument("--seed",default="QYZ-BT-G4-01")
+    ap.add_argument("--scoped-events-json",type=pathlib.Path,
+                    help="JSON list of production {event_id,species,...} candidates selected from the exact current BT package")
     a=ap.parse_args();a.out.mkdir(parents=True,exist_ok=True)
     g6=load_g6(a.g6_script)
     slog=a.out/"server.txt";flog=a.out/"fakeclient.txt"
     sv=g6.Server(a.server,slog);fakeproc=ff=None
-    rec={"schema":"qyz.hostile.barotraumatic.g4-mainpath-live-client.v1",
+    scoped_candidates=[]
+    if a.scoped_events_json:
+        scoped_candidates=json.loads(a.scoped_events_json.read_text(encoding="utf-8"))
+        if not isinstance(scoped_candidates,list) or not scoped_candidates:
+            raise SystemExit("scoped event candidate list is empty")
+    rec={"schema":"qyz.hostile.barotraumatic.g4-mainpath-live-client.v2",
          "seed":a.seed,"save_name":a.save_name,
-         "target_event_or_monster_command_used":False}
+         "mode":"SCOPED_PRODUCTION_EVENT" if scoped_candidates else "NATURAL_MAINPATH",
+         "scoped_candidates":scoped_candidates,
+         "target_event_or_monster_command_used":False,
+         "direct_spawn_command_used":False}
     try:
         if not sv.wait_for(r"Server started",90): raise RuntimeError("server did not start")
         # Use the canonical protocol client but keep WALK=0. This preserves the
@@ -109,30 +121,78 @@ def main():
         rec["travel_witness"]=tw
 
         sv.send("qyz_bt_state t0",1)
-        # Test-only travel acceleration. Never calls event/spawn/monster.
         progress_receipts=[]
-        for pct in (20,30,40,50,60,70,80):
-            mark=sv.mark()
-            sv.send(f"qyz_bt_progress {pct}",1)
-            sv.send(f"qyz_bt_state p{pct}",.5)
-            if not sv.wait_for_new(rf"\[QYZ BT\] state label=p{pct}.*distance=",30,mark):
-                progress_receipts.append({"requested_percent":pct,"engine_distance":None,"receipt_timeout":True})
-                continue
-            dist=last_distance(g6.clean(sv.text()))
-            progress_receipts.append({"requested_percent":pct,"engine_distance":dist})
-            if dist is not None and dist>=0.20: break
-        rec["progress_receipts"]=progress_receipts
-        reached=next((x for x in reversed(progress_receipts) if x["engine_distance"] is not None),None)
-        rec["engine_distance_gate_reached"]=bool(reached and reached["engine_distance"]>=0.20)
-        if not rec["engine_distance_gate_reached"]:
-            raise RuntimeError(f"could not reach engine distance 0.20: {progress_receipts}")
+        scoped_receipts=[]
+        if scoped_candidates:
+            # Deterministic G4: exercise Barotraumatic's own production
+            # ScriptedEvent prefab via the engine's event activation command.
+            # The candidate list is derived from the exact downloaded BT XML and
+            # requires a BT-defined species SpawnAction. No direct spawn command.
+            for idx,cand in enumerate(scoped_candidates[:12],1):
+                event_id=str(cand.get("event_id","")).strip()
+                expected=str(cand.get("species","")).strip().lower()
+                if not event_id or not expected: continue
+                before=g6.clean(sv.text())
+                before_hits,before_species=parse_targets(before)
+                prev_sec=0
+                mark=sv.mark()
+                sv.send(f"triggerevent {event_id}",1)
+                initialized=sv.wait_for_new(rf"Initialized event\s+{re.escape(event_id)}\b",15,mark)
+                # Let the real ScriptedEvent update loop execute its authored
+                # SpawnAction, then ask the observation-only fixture for the
+                # exact expected species.
+                for sec in (2,5,8,12):
+                    sv.pump(max(0.1,sec-(0 if sec==2 else prev_sec)))
+                    sv.send(f"qyz_bt_scan_species scoped{idx}_{sec} {expected}",.5)
+                    cur=g6.clean(sv.text())
+                    _,cur_species=parse_targets(cur)
+                    if expected in cur_species:
+                        scoped_receipts.append({
+                            "event_id":event_id,"expected_species":expected,
+                            "initialized":bool(initialized),"observed":True,
+                            "source_file":cand.get("source_file"),
+                            "spawn_location":cand.get("spawn_location")
+                        })
+                        rec["scoped_event_witness"]=scoped_receipts[-1]
+                        break
+                    prev_sec=sec
+                else:
+                    scoped_receipts.append({
+                        "event_id":event_id,"expected_species":expected,
+                        "initialized":bool(initialized),"observed":False,
+                        "source_file":cand.get("source_file"),
+                        "spawn_location":cand.get("spawn_location")
+                    })
+                if rec.get("scoped_event_witness"): break
+            rec["scoped_event_receipts"]=scoped_receipts
+            rec["engine_distance_gate_reached"]="NOT_REQUIRED_SCOPED_EVENT"
+            if not rec.get("scoped_event_witness"):
+                raise RuntimeError(f"no scoped production event produced its authored BT species: {scoped_receipts}")
+        else:
+            # Historical natural-main-path witness. Test-only route acceleration
+            # never invokes an event or direct spawn.
+            for pct in (20,30,40,50,60,70,80):
+                mark=sv.mark()
+                sv.send(f"qyz_bt_progress {pct}",1)
+                sv.send(f"qyz_bt_state p{pct}",.5)
+                if not sv.wait_for_new(rf"\[QYZ BT\] state label=p{pct}.*distance=",30,mark):
+                    progress_receipts.append({"requested_percent":pct,"engine_distance":None,"receipt_timeout":True})
+                    continue
+                dist=last_distance(g6.clean(sv.text()))
+                progress_receipts.append({"requested_percent":pct,"engine_distance":dist})
+                if dist is not None and dist>=0.20: break
+            rec["progress_receipts"]=progress_receipts
+            reached=next((x for x in reversed(progress_receipts) if x["engine_distance"] is not None),None)
+            rec["engine_distance_gate_reached"]=bool(reached and reached["engine_distance"]>=0.20)
+            if not rec["engine_distance_gate_reached"]:
+                raise RuntimeError(f"could not reach engine distance 0.20: {progress_receipts}")
 
-        start=time.monotonic()
-        for sec in (0,5,10,15,20,30,40):
-            while time.monotonic()-start<sec and sv.p.isalive(): sv.pump(.5)
-            sv.send(f"qyz_bt_state hold{sec}",.5)
-            sv.send(f"qyz_bt_scan hold{sec}",.5)
-        sv.pump(3)
+            start=time.monotonic()
+            for sec in (0,5,10,15,20,30,40):
+                while time.monotonic()-start<sec and sv.p.isalive(): sv.pump(.5)
+                sv.send(f"qyz_bt_state hold{sec}",.5)
+                sv.send(f"qyz_bt_scan hold{sec}",.5)
+            sv.pump(3)
 
         full=g6.clean(sv.text());hits,species=parse_targets(full)
         rec.update({
@@ -145,17 +205,32 @@ def main():
         })
         commands=[x for x in full.splitlines() if x.strip().startswith(">>> ")]
         rec["target_event_or_monster_command_used"]=any(
-            re.search(r">>>\s+(event|monster|spawncharacter)\b",x,re.I) or
+            re.search(r">>>\s+(triggerevent|event|monster|spawncharacter)\b",x,re.I)
+            for x in commands
+        )
+        rec["direct_spawn_command_used"]=any(
+            re.search(r">>>\s+(monster|spawncharacter)\b",x,re.I) or
             (re.search(r">>>\s+spawn\b",x,re.I) and not re.search(r"spawn\s+mechanic\b",x,re.I))
             for x in commands
         )
-        rec["pass"]=all([
-            rec["engine_distance_gate_reached"],
-            rec["client_final"].get("ingame")==1,
-            rec["natural_bt_species_count"]>0,
-            not rec["target_event_or_monster_command_used"],
-            not rec["hard_errors"],
-        ])
+        if scoped_candidates:
+            rec["pass"]=all([
+                bool(rec.get("scoped_event_witness")),
+                rec["client_final"].get("ingame")==1,
+                rec["natural_bt_species_count"]>0,
+                rec["target_event_or_monster_command_used"],
+                not rec["direct_spawn_command_used"],
+                not rec["hard_errors"],
+            ])
+        else:
+            rec["pass"]=all([
+                rec["engine_distance_gate_reached"],
+                rec["client_final"].get("ingame")==1,
+                rec["natural_bt_species_count"]>0,
+                not rec["target_event_or_monster_command_used"],
+                not rec["direct_spawn_command_used"],
+                not rec["hard_errors"],
+            ])
     except Exception as e:
         rec["probe_error"]=repr(e)
         full=g6.clean(sv.text());hits,species=parse_targets(full)
