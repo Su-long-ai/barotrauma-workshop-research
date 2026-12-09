@@ -67,6 +67,19 @@
         "coilgunammoshelf": 17
       },
       "note": "Powered suit lockers and oxygen-tank shelves expose power_in on current official player submarines."
+    },
+    "docking_evidence": {
+      "actions_run": 48370872852,
+      "artifact_id": 16318425416,
+      "artifact_sha256": "5e617a68f56a3a470c455fc294ab9417c8f9acdaae13bf74357f3b9e9eba2e36",
+      "official_sample": {
+        "docking_hatch": "dockinghatch",
+        "seal_hatch": "hatch",
+        "nav_edge": "navterminal.toggle_docking -> dockinghatch.toggle",
+        "power_edge": "junctionbox.power <-> dockinghatch.power",
+        "seal_edge": "dockinghatch.state_out -> hatch.set_state",
+        "seal_relation": "hatch linked -> Gap(horizontal=false)"
+      }
     }
   },
   "prefabs": {
@@ -151,7 +164,8 @@
       "identifier": "dockinghatch",
       "connections": {
         "toggle": "toggle",
-        "power": "power"
+        "power": "power",
+        "state": "state_out"
       }
     },
     "fabricator": {
@@ -275,6 +289,12 @@
     },
     "medium_steel_cabinet": {
       "identifier": "mediumsteelcabinet"
+    },
+    "docking_seal_hatch": {
+      "identifier": "hatch",
+      "connections": {
+        "set_state": "set_state"
+      }
     }
   },
   "structures": {
