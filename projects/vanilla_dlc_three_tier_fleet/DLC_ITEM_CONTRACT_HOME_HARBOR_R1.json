@@ -1,0 +1,450 @@
+{
+  "schema": "qyz.home-harbor-item-contract.v1",
+  "source": {
+    "kind": "owner_provided_archive",
+    "filename": "Items.zip",
+    "sha256": "a27ba858fd8df7bef2f2e0ade2b617aa9b1561d5b061b0e7704f2107fe237f47",
+    "extracted_scope": "Home & Harbor Items subtree",
+    "note": "Derived metadata only; raw DLC assets are not committed."
+  },
+  "items": {
+    "singularityreactor": {
+      "identifier": "singularityreactor",
+      "scale": 0.5,
+      "sprite_source_rect": [
+        0,
+        0,
+        528,
+        336
+      ],
+      "rendered_sprite_units": [
+        264,
+        168
+      ],
+      "rendered_sprite_m": [
+        2.64,
+        1.68
+      ],
+      "max_power_output": 10000,
+      "fuel_consumption_rate": 0.2,
+      "fuel_slots": 4,
+      "links_to_tag": "singularityreactorstabilizer",
+      "connections": {
+        "outputs": [
+          "power_out",
+          "escape_warning",
+          "collapse_warning",
+          "power_value_out",
+          "load_value_out",
+          "fuel_out",
+          "condition_out",
+          "fuel_percentage_left"
+        ],
+        "inputs": [
+          "shutdown",
+          "set_feedingrate",
+          "set_containmentrate"
+        ]
+      },
+      "safety": {
+        "escape_containment_delay_s": 10,
+        "escape_min_instability": 75,
+        "strength_damage_threshold": 75
+      }
+    },
+    "singularityreactorstabilizer1": {
+      "identifier": "singularityreactorstabilizer1",
+      "tags": [
+        "singularityreactorstabilizer"
+      ],
+      "scale": 0.5,
+      "sprite_source_rect": [
+        544,
+        0,
+        160,
+        176
+      ],
+      "rendered_sprite_units": [
+        80,
+        88
+      ],
+      "rendered_sprite_m": [
+        0.8,
+        0.88
+      ],
+      "pump_power_consumption": 300,
+      "max_flow": 50,
+      "min_voltage": 0.3,
+      "connections": {
+        "inputs": [
+          "power_in"
+        ],
+        "outputs": []
+      },
+      "code_inference": {
+        "healthy_stabilizer_max_containment_contribution": 50,
+        "minimum_healthy_stabilizers_for_100pct_containment": 2,
+        "recommended_qyz_omega_count": 3,
+        "rationale": "two healthy units can maintain full containment; third provides one-unit redundancy"
+      }
+    },
+    "plasmathruster": {
+      "identifier": "plasmathruster",
+      "scale": 0.5,
+      "sprite_source_rect": [
+        9,
+        4,
+        495,
+        375
+      ],
+      "rendered_sprite_units": [
+        247.5,
+        187.5
+      ],
+      "rendered_sprite_m": [
+        2.475,
+        1.875
+      ],
+      "engine": {
+        "power_consumption": 1000,
+        "max_force": 1000,
+        "min_voltage": 0.5,
+        "allow_backwards_thrust": false
+      },
+      "rotatable": true,
+      "turret_rotation_limits": [
+        0,
+        360
+      ],
+      "connections": {
+        "inputs": [
+          "power_in",
+          "set_force",
+          "position_in"
+        ],
+        "outputs": [
+          "condition_out",
+          "position_out"
+        ]
+      }
+    },
+    "thalescannon": {
+      "identifier": "thalescannon",
+      "scale": 0.5,
+      "sprite_source_rect": [
+        6,
+        5,
+        440,
+        371
+      ],
+      "rendered_sprite_units": [
+        220,
+        185.5
+      ],
+      "rendered_sprite_m": [
+        2.2,
+        1.855
+      ],
+      "power_consumption": 25000,
+      "reload_s": 1.5,
+      "max_charge_time_s": 1.5,
+      "rotation_limits": [
+        180,
+        360
+      ],
+      "allowed_links": [
+        "thalescannonammosource",
+        "turretcover"
+      ],
+      "connections": {
+        "inputs": [
+          "power_in",
+          "position_in",
+          "trigger_in",
+          "toggle_light",
+          "set_light",
+          "set_auto_operate",
+          "toggle_auto_operate"
+        ],
+        "outputs": []
+      }
+    },
+    "thalescannonloader": {
+      "identifier": "thalescannonloader",
+      "scale": 0.5,
+      "sprite_source_rect": [
+        1,
+        395,
+        186,
+        355
+      ],
+      "rendered_sprite_units": [
+        93,
+        177.5
+      ],
+      "rendered_sprite_m": [
+        0.93,
+        1.775
+      ],
+      "capacity": 1,
+      "connections": {
+        "inputs": [],
+        "outputs": [
+          "condition_out",
+          "contained_items"
+        ]
+      }
+    },
+    "cuttinglaserturret": {
+      "identifier": "cuttinglaserturret",
+      "scale": 0.5,
+      "sprite_source_rect": [
+        128,
+        0,
+        288,
+        272
+      ],
+      "rendered_sprite_units": [
+        144,
+        136
+      ],
+      "rendered_sprite_m": [
+        1.44,
+        1.36
+      ],
+      "power_consumption": 600,
+      "max_charge_time_s": 2.3,
+      "rotation_limits": [
+        180,
+        360
+      ],
+      "connections": {
+        "inputs": [
+          "power_in",
+          "position_in",
+          "trigger_in",
+          "set_auto_operate",
+          "toggle_auto_operate"
+        ],
+        "outputs": []
+      }
+    },
+    "cuttinglaserloader": {
+      "identifier": "cuttinglaserloader",
+      "scale": 0.5,
+      "sprite_source_rect": [
+        0,
+        336,
+        176,
+        368
+      ],
+      "rendered_sprite_units": [
+        88,
+        184
+      ],
+      "rendered_sprite_m": [
+        0.88,
+        1.84
+      ],
+      "capacity": 1,
+      "connections": {
+        "inputs": [],
+        "outputs": [
+          "condition_out",
+          "contained_conditions"
+        ]
+      }
+    },
+    "swarmlauncher": {
+      "identifier": "swarmlauncher",
+      "scale": 0.5,
+      "sprite_source_rect": [
+        0,
+        13,
+        224,
+        240
+      ],
+      "rendered_sprite_units": [
+        112,
+        120
+      ],
+      "rendered_sprite_m": [
+        1.12,
+        1.2
+      ],
+      "power_consumption": 5000,
+      "reload_s": 0.3,
+      "rotation_limits": [
+        180,
+        360
+      ],
+      "max_active_projectiles": 10,
+      "ai_max_active_projectiles": 3,
+      "connections": {
+        "inputs": [
+          "power_in",
+          "position_in",
+          "trigger_in",
+          "toggle_light",
+          "set_light",
+          "set_auto_operate",
+          "toggle_auto_operate"
+        ],
+        "outputs": []
+      }
+    },
+    "swarmlauncherloader": {
+      "identifier": "swarmlauncherloader",
+      "scale": 0.5,
+      "sprite_source_rect": [
+        478,
+        0,
+        165,
+        352
+      ],
+      "rendered_sprite_units": [
+        82.5,
+        176
+      ],
+      "rendered_sprite_m": [
+        0.825,
+        1.76
+      ],
+      "capacity": 1,
+      "connections": {
+        "inputs": [],
+        "outputs": [
+          "condition_out",
+          "contained_conditions"
+        ]
+      }
+    },
+    "torpedolauncher": {
+      "identifier": "torpedolauncher",
+      "scale": 0.5,
+      "sprite_source_rect": [
+        0,
+        225,
+        198,
+        280
+      ],
+      "rendered_root_sprite_units": [
+        99,
+        140
+      ],
+      "rendered_root_sprite_m": [
+        0.99,
+        1.4
+      ],
+      "note": "composite launch-tube decorative sprite extends beyond root sprite; reserve larger external envelope",
+      "power_consumption": 1000,
+      "reload_s": 1.5,
+      "rotation_limits": [
+        180,
+        360
+      ],
+      "integrated_capacity": 1,
+      "connections": {
+        "inputs": [
+          "power_in",
+          "position_in",
+          "trigger_in",
+          "toggle_light",
+          "set_light",
+          "set_auto_operate",
+          "toggle_auto_operate"
+        ],
+        "outputs": [
+          "condition_out"
+        ]
+      }
+    },
+    "torpedotube": {
+      "identifier": "torpedotube",
+      "scale": 0.5,
+      "sprite_source_rect": [
+        0,
+        0,
+        198,
+        225
+      ],
+      "rendered_sprite_units": [
+        99,
+        112.5
+      ],
+      "rendered_sprite_m": [
+        0.99,
+        1.125
+      ],
+      "power_consumption": 1000,
+      "reload_s": 1.5,
+      "rotation_limits": [
+        180,
+        360
+      ],
+      "connections": {
+        "inputs": [
+          "power_in",
+          "position_in",
+          "trigger_in"
+        ],
+        "outputs": []
+      }
+    },
+    "largetorpedoloader": {
+      "identifier": "largetorpedoloader",
+      "scale": 0.5,
+      "sprite_source_rect": [
+        0,
+        225,
+        198,
+        280
+      ],
+      "rendered_sprite_units": [
+        99,
+        140
+      ],
+      "rendered_sprite_m": [
+        0.99,
+        1.4
+      ],
+      "capacity": 1,
+      "connections": {
+        "inputs": [],
+        "outputs": [
+          "contained_items"
+        ]
+      }
+    },
+    "descendantunitloaddevice": {
+      "identifier": "descendantunitloaddevice",
+      "variantof": "unitloaddevice",
+      "sprite_source_rect": [
+        928,
+        0,
+        576,
+        448
+      ],
+      "itemcontainer_override": {
+        "itempos": "138,-364"
+      },
+      "exact_inherited_scale_pending": true,
+      "exact_inherited_capacity_pending": true,
+      "note": "Owner archive contains only the DLC variant. Base unitloaddevice definition is in Vanilla content and is still needed to pin inherited scale/capacity from primary files."
+    }
+  },
+  "power_design_implications": {
+    "singularity_stabilizers": {
+      "qyz_omega_count": 3,
+      "total_nominal_stabilizer_load": 900
+    },
+    "thales": {
+      "dedicated_supercapacitor_bank_required": true,
+      "reason": "25,000 power consumption is far above ordinary turret loads"
+    },
+    "plasma_thruster": {
+      "requires_rotation_signal": true,
+      "note": "position_in must be wired in addition to set_force and power_in"
+    }
+  }
+}
