@@ -61,13 +61,15 @@ class ProductProgressGateTests(unittest.TestCase):
                 "max_consecutive_maintenance_prs":2,
                 "workflow_growth":"NO_NET_ADDITIONS",
                 "candidate_pool":"UNRESTRICTED",
-                "curation_mode":"REPLACEMENT_FIRST",
+                "curation_mode":"REPLACEMENT_FIRST_WITH_EXCEPTIONS",
                 "maintenance_mode":"LOW_CHURN",
-                "max_target_batches":5,
-                "max_final_workshop_packages":30,
-                "max_final_local_support_packages":17,
-                "max_final_non_vanilla_packages":47,
-                "net_workshop_growth_allowed":False,
+                "soft_target_batch_budget":5,
+                "soft_final_workshop_budget":30,
+                "soft_final_local_support_budget":17,
+                "soft_final_non_vanilla_budget":47,
+                "net_workshop_growth_policy":"HIGH_VALUE_EXCEPTION_REQUIRED",
+                "large_mod_exception_kind":"HIGH_VALUE_LARGE_MOD",
+                "large_mod_exception_min_quality_dimensions":5,
                 "broad_retest_on_unrelated_drift":False,
             },
             "steam_delivery":{
@@ -114,30 +116,52 @@ class ProductProgressGateTests(unittest.TestCase):
             "artifacts":{"composition":None,"runtime_evidence":[],"client_evidence":[],"g8_evidence":[]},
         }
         plan = self.execution_plan()
-        plan["policy"]["max_final_workshop_packages"] = 31
+        plan["policy"]["soft_final_workshop_budget"] = 31
         errs = validate_execution_plan(target, plan)
-        self.assertTrue(any("curation policy max_final_workshop_packages" in e for e in errs))
+        self.assertTrue(any("curation policy soft_final_workshop_budget" in e for e in errs))
 
-    def test_replacement_first_blocks_net_workshop_growth(self):
-        base = {
-            "batches":[{
-                "id":"military-core","stage":"SELECTED",
-                "registry_ids":["workshop:1"],"artifacts":{}
-            }]
+    def large_mod_exception(self):
+        return {
+            "status":"ACTIVE",
+            "kind":"HIGH_VALUE_LARGE_MOD",
+            "candidate":"Example comprehensive overhaul candidate",
+            "quality_dimensions":["COVERAGE","DEPTH","MATURITY","MAINTENANCE","UNIQUENESS"],
+            "coverage_gain":"Adds a complete gameplay domain rather than a narrow item set.",
+            "uniqueness":"Provides system-level content not already covered by the current roots.",
+            "maintenance_delta":"Adds one maintained root with bounded dependencies and no recurring private patch burden.",
+            "consolidation_plan":"Evaluate which narrower overlapping roots can be removed after exact-composition acceptance.",
+            "review_trigger":"Review at the next product revision or major game-version compatibility event."
         }
-        head = {
-            "batches":[{
-                "id":"military-core","stage":"SELECTED",
-                "registry_ids":["workshop:1","workshop:2"],"artifacts":{}
-            }]
-        }
+
+    def test_replacement_first_requires_exception_for_net_workshop_growth(self):
+        base = {"batches":[{"id":"military-core","stage":"SELECTED","registry_ids":["workshop:1"],"artifacts":{}}],
+                "final_candidate":{"curation_exception":{"status":"NONE"}}}
+        head = {"batches":[{"id":"military-core","stage":"SELECTED","registry_ids":["workshop:1","workshop:2"],"artifacts":{}}],
+                "final_candidate":{"curation_exception":{"status":"NONE"}}}
         base_registry = {"workshop:1":{"Kind":"WORKSHOP","WorkshopId":"1"}}
-        head_registry = {
-            "workshop:1":{"Kind":"WORKSHOP","WorkshopId":"1"},
-            "workshop:2":{"Kind":"WORKSHOP","WorkshopId":"2"},
-        }
+        head_registry = {"workshop:1":{"Kind":"WORKSHOP","WorkshopId":"1"},"workshop:2":{"Kind":"WORKSHOP","WorkshopId":"2"}}
         errs = validate_curation_transition(base, head, base_registry, head_registry, self.execution_plan())
-        self.assertTrue(any("forbids net Workshop growth" in e for e in errs))
+        self.assertTrue(any("curation exception is required" in e for e in errs))
+
+    def test_high_value_exception_allows_net_workshop_growth(self):
+        base = {"batches":[{"id":"military-core","stage":"SELECTED","registry_ids":["workshop:1"],"artifacts":{}}],
+                "final_candidate":{"curation_exception":{"status":"NONE"}}}
+        head = {"batches":[{"id":"military-core","stage":"SELECTED","registry_ids":["workshop:1","workshop:2"],"artifacts":{}}],
+                "final_candidate":{"curation_exception":self.large_mod_exception()}}
+        base_registry = {"workshop:1":{"Kind":"WORKSHOP","WorkshopId":"1"}}
+        head_registry = {"workshop:1":{"Kind":"WORKSHOP","WorkshopId":"1"},"workshop:2":{"Kind":"WORKSHOP","WorkshopId":"2"}}
+        self.assertEqual(validate_curation_transition(base, head, base_registry, head_registry, self.execution_plan()), [])
+
+    def test_stale_exception_cannot_authorize_another_growth(self):
+        exc=self.large_mod_exception()
+        base = {"batches":[{"id":"military-core","stage":"SELECTED","registry_ids":["workshop:1"],"artifacts":{}}],
+                "final_candidate":{"curation_exception":exc}}
+        head = {"batches":[{"id":"military-core","stage":"SELECTED","registry_ids":["workshop:1","workshop:2"],"artifacts":{}}],
+                "final_candidate":{"curation_exception":exc}}
+        base_registry = {"workshop:1":{"Kind":"WORKSHOP","WorkshopId":"1"}}
+        head_registry = {"workshop:1":{"Kind":"WORKSHOP","WorkshopId":"1"},"workshop:2":{"Kind":"WORKSHOP","WorkshopId":"2"}}
+        errs=validate_curation_transition(base,head,base_registry,head_registry,self.execution_plan())
+        self.assertTrue(any("fresh or revised curation_exception" in e for e in errs))
 
     def test_replacement_first_allows_one_for_one_replacement(self):
         base = {"batches":[{"id":"military-core","stage":"SELECTED","registry_ids":["workshop:1"],"artifacts":{}}]}
