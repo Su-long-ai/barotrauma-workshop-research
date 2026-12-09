@@ -318,5 +318,38 @@
       }
     }
   },
-  "route_summary_scope": "Published B0 Steam collection only. Historical route research remains under route_entries, not a statement of release membership."
+  "route_summary_scope": "Published B0 Steam collection only. Historical route research remains under route_entries, not a statement of release membership.",
+  "b1_current_candidate": {
+    "product_revision": 16,
+    "selection_policy_revision": 2,
+    "stage": "COMPOSED",
+    "game_version": "1.15.34.1",
+    "composition": "projects/product_candidate/B1_FINAL_V1.xml",
+    "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+    "nodes_including_vanilla": 40,
+    "workshop_packages": 26,
+    "local_support_packages": 13,
+    "non_vanilla_packages": 39,
+    "prospective_collection_members_with_subscription_only_dependencies": 41,
+    "removed_in_revision_16": [
+      "workshop:3516482057 Tidebreaker Arsenals",
+      "workshop:3341377109 S.A.F.S",
+      "workshop:3715230190 Crew Health Display",
+      "workshop:3748775860 QoL - Medical Icons",
+      "support:QYZ Tidebreaker CN Delta 1.0.59",
+      "support:QYZ SAFS Hide Effect Fix 1.15.34.1",
+      "support:QYZ Crew Health Display CN Compat 3.1.0",
+      "support:QYZ Medical Icons CN Delta 2.1.1"
+    ],
+    "exact_evidence_state": "RESET_TO_COMPOSED_AFTER_MEMBERSHIP_CHANGE",
+    "remaining_release_gates": [
+      "exact revision-16 runtime",
+      "exact revision-16 G8",
+      "13 owner/local support bindings",
+      "41-member subscription/dependency closure and owner readback",
+      "owner Windows graphical client acceptance"
+    ],
+    "steam_mutated": false,
+    "b0_rollback_unchanged": true
+  }
 }
