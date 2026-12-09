@@ -1,0 +1,66 @@
+{
+  "schema": "qyz.b1-final-owner-perf-triage.v1",
+  "date": "2026-12-09",
+  "game_version": "1.15.34.1",
+  "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "current_owner_activation": {
+    "active_workshop_packages": 46,
+    "active_local_packages": 0,
+    "dlc_packages": 1,
+    "preset_workshop_entries": 46,
+    "preset_unique_workshop_ids": 46
+  },
+  "observed_frame_instability": {
+    "source": "KAIO owner-client spike log plus read-only process/GPU sampling",
+    "severe_frame_gaps_ms": [
+      283,
+      132,
+      1128,
+      2575
+    ],
+    "kaio_measured_sections_ms": [
+      "~1",
+      "~3",
+      "~1",
+      "<0.5"
+    ],
+    "interpretation": "The severe hitches are real, but the ordinary measured KAIO sections account for only a few milliseconds. Do not attribute the large hitches to KAIO without patch-level timing evidence.",
+    "gpu_sample_percent": 60,
+    "gpu_vram_used_mb": 2916,
+    "gpu_vram_total_mb": 8188,
+    "process_note": "Overall utilization was not saturated; frame-time instability is the client blocker, not average throughput."
+  },
+  "vessel_scale_context": {
+    "owner_runtime_boat_copy_items_range": [
+      3908,
+      3965
+    ],
+    "candidate_sub_item_counts": {
+      "Bastion F 1.06": 1491,
+      "D-15": 2562,
+      "Haiyequ escort carrier": 3749,
+      "Haiyequ expanded variant": 5275
+    },
+    "conclusion": "The owner runtime entity count is strongly consistent with a Haiyequ-scale giant vessel plus runtime inventory/spawns. This is a primary frame-time stressor hypothesis, not a proven exact current-vessel identity."
+  },
+  "performance_mod_reuse_decisions": {
+    "ItemOptimizer": "BLOCKED: current 1.15.34.1 compile/load incompatibility on removed APIs.",
+    "Shadow_Culling": "HOLD: prior client acceptance reproduced a rendered-black transition.",
+    "NoMoreRubberbanding": "RESEARCH: profile evidence exists but exact G6/G8/client acceptance remains incomplete.",
+    "Enhanced_Loading": "ACTIVE: already in B1_FINAL and retained."
+  },
+  "owner_machine_baseline_hardening": {
+    "applied": true,
+    "vsync": false,
+    "frame_limit": 120,
+    "historical_localmods_quarantined": 269,
+    "historical_localmods_deleted": 0,
+    "remaining_localmods": 24,
+    "active_config_localmod_refs": 0,
+    "ai_light_cpu_applied": false,
+    "rollback_prepared": true,
+    "rationale": "FrameLimit is effective only with VSync disabled in Barotrauma client code. Historical LocalMods are moved out of discovery scope to reduce startup/mod-list scan cost. KAIO Light CPU is intentionally deferred because current spike evidence does not make it the primary culprit."
+  },
+  "gate": "CLIENT_PERFORMANCE_RECHECK_REQUIRED",
+  "evidence_boundary": "No graphical smoothness PASS is claimed. Owner must re-run the client after the hardened baseline; CLIENT_PASS/READY remain gated on that real client result."
+}
