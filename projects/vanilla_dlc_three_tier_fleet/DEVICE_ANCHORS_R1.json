@@ -1,0 +1,754 @@
+{
+  "schema": "qyz.device-anchors.v1",
+  "status": "design_locked_exact_dlc_prefab_geometry_pending",
+  "vessels": {
+    "QYZ-I": {
+      "navigation": [
+        {
+          "role": "main_nav",
+          "x": -384,
+          "y": 640,
+          "room": "bridge"
+        },
+        {
+          "role": "backup_nav",
+          "x": -256,
+          "y": -128,
+          "room": "aft_engineering_backup_nav"
+        }
+      ],
+      "oxygen": [
+        {
+          "role": "main_oxygen",
+          "x": -1472,
+          "y": -128,
+          "room": "crew_supplies"
+        },
+        {
+          "role": "emergency_oxygen",
+          "x": 768,
+          "y": 640,
+          "room": "emergency_life"
+        }
+      ],
+      "batteries": [
+        {
+          "role": "battery_1",
+          "x": 480,
+          "y": 168,
+          "room": "reactor"
+        },
+        {
+          "role": "battery_2",
+          "x": 800,
+          "y": 88,
+          "room": "reactor"
+        },
+        {
+          "role": "battery_3",
+          "x": 704,
+          "y": 640,
+          "room": "emergency_life"
+        },
+        {
+          "role": "battery_4",
+          "x": 0,
+          "y": -128,
+          "room": "aft_engineering_backup_nav"
+        }
+      ],
+      "reactors": [
+        {
+          "role": "main_reactor",
+          "prefab": "reactor1",
+          "x": 640,
+          "y": 128,
+          "room": "reactor"
+        }
+      ],
+      "engines": [
+        {
+          "role": "engine_a",
+          "prefab": "engine",
+          "x": 1664,
+          "y": -88,
+          "room": "engine_room"
+        },
+        {
+          "role": "engine_b",
+          "prefab": "engine",
+          "x": 1920,
+          "y": -168,
+          "room": "engine_room"
+        }
+      ],
+      "ballast_pumps": [
+        {
+          "role": "ballast_pump_1",
+          "prefab": "pump",
+          "x": -1664,
+          "y": -512,
+          "room": "ballast_fore"
+        },
+        {
+          "role": "ballast_pump_2",
+          "prefab": "pump",
+          "x": 128,
+          "y": -512,
+          "room": "ballast_mid"
+        },
+        {
+          "role": "ballast_pump_3",
+          "prefab": "pump",
+          "x": 1792,
+          "y": -512,
+          "room": "ballast_aft"
+        }
+      ],
+      "cargo_sumps": [
+        {
+          "role": "cargo_sump_1",
+          "prefab": "smallpump",
+          "x": -1792,
+          "y": 64,
+          "room": "cargo_a"
+        },
+        {
+          "role": "cargo_sump_2",
+          "prefab": "smallpump",
+          "x": 1792,
+          "y": 64,
+          "room": "cargo_b"
+        }
+      ],
+      "damage_control": [
+        {
+          "role": "dc_station_1",
+          "x": -2048,
+          "y": -128,
+          "room": "fore_dc"
+        },
+        {
+          "role": "dc_station_2",
+          "x": -128,
+          "y": -128,
+          "room": "aft_engineering_backup_nav"
+        }
+      ]
+    },
+    "QYZ-II": {
+      "navigation": [
+        {
+          "role": "main_nav",
+          "x": -1664,
+          "y": 896,
+          "room": "bridge"
+        },
+        {
+          "role": "backup_nav",
+          "x": 1792,
+          "y": 896,
+          "room": "secondary_control"
+        }
+      ],
+      "oxygen": [
+        {
+          "role": "oxygen_a",
+          "x": 160,
+          "y": 896,
+          "room": "emergency_life"
+        },
+        {
+          "role": "oxygen_b",
+          "x": 2144,
+          "y": -128,
+          "room": "prop_control"
+        }
+      ],
+      "batteries": [
+        {
+          "role": "battery_pair_fore",
+          "count": 2,
+          "x": -640,
+          "y": 896,
+          "room": "medical"
+        },
+        {
+          "role": "battery_pair_core",
+          "count": 2,
+          "x": 1536,
+          "y": 384,
+          "room": "engineering_control"
+        },
+        {
+          "role": "battery_pair_aft",
+          "count": 2,
+          "x": 1952,
+          "y": -128,
+          "room": "prop_control"
+        }
+      ],
+      "reactors": [
+        {
+          "role": "main_reactor",
+          "prefab": "reactor1",
+          "x": 2432,
+          "y": 384,
+          "room": "reactor"
+        }
+      ],
+      "engines": [
+        {
+          "role": "engine_a",
+          "prefab": "engine",
+          "x": 2560,
+          "y": -640,
+          "room": "engine_room_a"
+        },
+        {
+          "role": "engine_b",
+          "prefab": "engine",
+          "x": 2560,
+          "y": -896,
+          "room": "engine_room_b"
+        }
+      ],
+      "ballast_pumps": [
+        {
+          "role": "ballast_pump_1",
+          "prefab": "pump",
+          "x": -2432,
+          "y": -768,
+          "room": "ballast_fore_a"
+        },
+        {
+          "role": "ballast_pump_2",
+          "prefab": "pump",
+          "x": -1408,
+          "y": -768,
+          "room": "ballast_fore_b"
+        },
+        {
+          "role": "ballast_pump_3",
+          "prefab": "pump",
+          "x": 256,
+          "y": -768,
+          "room": "ballast_mid"
+        },
+        {
+          "role": "ballast_pump_4",
+          "prefab": "pump",
+          "x": 1408,
+          "y": -768,
+          "room": "ballast_aft_a"
+        },
+        {
+          "role": "ballast_pump_5",
+          "prefab": "pump",
+          "x": 1920,
+          "y": -768,
+          "room": "ballast_aft_b"
+        }
+      ],
+      "cargo_sumps": [
+        {
+          "role": "cargo_sump_1",
+          "prefab": "smallpump",
+          "x": -2304,
+          "y": 320,
+          "room": "cargo_a"
+        },
+        {
+          "role": "cargo_sump_2",
+          "prefab": "smallpump",
+          "x": -1408,
+          "y": -192,
+          "room": "cargo_b"
+        },
+        {
+          "role": "cargo_sump_3",
+          "prefab": "smallpump",
+          "x": 896,
+          "y": -192,
+          "room": "cargo_c_secure"
+        }
+      ],
+      "damage_control": [
+        {
+          "role": "dc_station_1",
+          "x": -2688,
+          "y": -128,
+          "room": "fore_dc"
+        },
+        {
+          "role": "dc_station_2",
+          "x": 1536,
+          "y": 384,
+          "room": "engineering_control"
+        },
+        {
+          "role": "dc_station_3",
+          "x": 2688,
+          "y": -128,
+          "room": "aft_dc"
+        }
+      ]
+    },
+    "QYZ-III": {
+      "navigation": [
+        {
+          "role": "main_nav",
+          "x": -2176,
+          "y": 1152,
+          "room": "bridge"
+        },
+        {
+          "role": "main_cic",
+          "x": -896,
+          "y": 1152,
+          "room": "main_cic"
+        },
+        {
+          "role": "backup_nav",
+          "x": 1664,
+          "y": 1152,
+          "room": "secondary_cic"
+        }
+      ],
+      "oxygen": [
+        {
+          "role": "oxygen_forward",
+          "x": 896,
+          "y": 1152,
+          "room": "emergency_life"
+        },
+        {
+          "role": "oxygen_aft",
+          "x": 2592,
+          "y": 128,
+          "room": "prop_control"
+        },
+        {
+          "role": "oxygen_emergency",
+          "x": 224,
+          "y": -384,
+          "room": "emergency_battery"
+        }
+      ],
+      "batteries": [
+        {
+          "role": "battery_pair_a",
+          "count": 2,
+          "x": 1408,
+          "y": 128,
+          "room": "battery_bank_a"
+        },
+        {
+          "role": "battery_pair_b",
+          "count": 2,
+          "x": 1920,
+          "y": 128,
+          "room": "battery_bank_b"
+        },
+        {
+          "role": "battery_quad_emergency",
+          "count": 4,
+          "x": 128,
+          "y": -384,
+          "room": "emergency_battery"
+        }
+      ],
+      "reactors": [
+        {
+          "role": "main_reactor",
+          "prefab": "reactor1",
+          "x": 2816,
+          "y": 640,
+          "room": "reactor"
+        }
+      ],
+      "engines": [
+        {
+          "role": "engine_a",
+          "prefab": "largeengine",
+          "x": 2432,
+          "y": -384,
+          "room": "engine_room_a"
+        },
+        {
+          "role": "engine_b",
+          "prefab": "largeengine",
+          "x": 3072,
+          "y": -384,
+          "room": "engine_room_b"
+        }
+      ],
+      "ballast_pumps": [
+        {
+          "role": "ballast_pump_1",
+          "prefab": "pump",
+          "x": -2944,
+          "y": -1024,
+          "room": "ballast_1"
+        },
+        {
+          "role": "ballast_pump_2",
+          "prefab": "pump",
+          "x": -1920,
+          "y": -1024,
+          "room": "ballast_2"
+        },
+        {
+          "role": "ballast_pump_3",
+          "prefab": "pump",
+          "x": -640,
+          "y": -1024,
+          "room": "ballast_3"
+        },
+        {
+          "role": "ballast_pump_4",
+          "prefab": "pump",
+          "x": 384,
+          "y": -1024,
+          "room": "ballast_4"
+        },
+        {
+          "role": "ballast_pump_5",
+          "prefab": "pump",
+          "x": 1664,
+          "y": -1024,
+          "room": "ballast_5"
+        },
+        {
+          "role": "ballast_pump_6",
+          "prefab": "pump",
+          "x": 2816,
+          "y": -1024,
+          "room": "ballast_6"
+        }
+      ],
+      "cargo_sumps": [
+        {
+          "role": "cargo_sump_1",
+          "prefab": "smallpump",
+          "x": -2816,
+          "y": 576,
+          "room": "forward_cargo"
+        },
+        {
+          "role": "cargo_sump_2",
+          "prefab": "smallpump",
+          "x": -1536,
+          "y": 64,
+          "room": "central_cargo"
+        },
+        {
+          "role": "cargo_sump_3",
+          "prefab": "smallpump",
+          "x": 1536,
+          "y": -448,
+          "room": "secure_cargo"
+        },
+        {
+          "role": "cargo_sump_4",
+          "prefab": "smallpump",
+          "x": 1792,
+          "y": -704,
+          "room": "aft_cargo"
+        }
+      ],
+      "damage_control": [
+        {
+          "role": "dc_station_1",
+          "x": -3200,
+          "y": 128,
+          "room": "forward_dc"
+        },
+        {
+          "role": "dc_station_2",
+          "x": 512,
+          "y": 128,
+          "room": "engineering_control"
+        },
+        {
+          "role": "dc_station_3",
+          "x": 3200,
+          "y": 128,
+          "room": "aft_dc"
+        },
+        {
+          "role": "dc_station_4",
+          "x": 3200,
+          "y": -640,
+          "room": "aft_service"
+        }
+      ]
+    },
+    "QYZ-OMEGA": {
+      "navigation": [
+        {
+          "role": "main_nav",
+          "x": -3840,
+          "y": 1152,
+          "room": "main_bridge"
+        },
+        {
+          "role": "main_cic",
+          "x": -1792,
+          "y": 1152,
+          "room": "main_cic"
+        },
+        {
+          "role": "backup_nav",
+          "x": 2048,
+          "y": 1152,
+          "room": "secondary_cic"
+        }
+      ],
+      "oxygen": [
+        {
+          "role": "main_oxygen_a",
+          "x": -256,
+          "y": 1152,
+          "room": "emergency_life_a"
+        },
+        {
+          "role": "main_oxygen_b",
+          "x": 2944,
+          "y": 128,
+          "room": "aft_engineering"
+        },
+        {
+          "role": "emergency_oxygen_a",
+          "x": 1280,
+          "y": 1152,
+          "room": "emergency_life_b"
+        },
+        {
+          "role": "emergency_oxygen_b",
+          "x": -512,
+          "y": -896,
+          "room": "auxiliary_systems"
+        }
+      ],
+      "batteries": [
+        {
+          "role": "forward_life_pair",
+          "count": 2,
+          "x": -3712,
+          "y": 128,
+          "room": "forward_life_battery"
+        },
+        {
+          "role": "citadel_pair",
+          "count": 2,
+          "x": 1280,
+          "y": 1152,
+          "room": "emergency_life_b"
+        },
+        {
+          "role": "core_pair",
+          "count": 2,
+          "x": 2304,
+          "y": 128,
+          "room": "core_battery"
+        },
+        {
+          "role": "aft_engineering_pair",
+          "count": 2,
+          "x": 2944,
+          "y": 128,
+          "room": "aft_engineering"
+        },
+        {
+          "role": "propulsion_pair",
+          "count": 2,
+          "x": 3968,
+          "y": -896,
+          "room": "propulsion_battery"
+        },
+        {
+          "role": "emergency_lower_pair",
+          "count": 2,
+          "x": -2560,
+          "y": -896,
+          "room": "emergency_battery_a"
+        }
+      ],
+      "reactors": [
+        {
+          "role": "conventional_reactor",
+          "prefab": "reactor1",
+          "x": -2560,
+          "y": 128,
+          "room": "conventional_reactor"
+        },
+        {
+          "role": "singularity_reactor",
+          "prefab": "DLC_PENDING_SINGULARITY",
+          "x": -1536,
+          "y": 128,
+          "room": "singularity_reactor",
+          "exact_prefab_footprint_pending": true
+        }
+      ],
+      "engines": [
+        {
+          "role": "engine_a",
+          "prefab": "largeengine",
+          "x": 2944,
+          "y": -384,
+          "room": "engine_room_a"
+        },
+        {
+          "role": "engine_b",
+          "prefab": "largeengine",
+          "x": 3968,
+          "y": -384,
+          "room": "engine_room_b"
+        },
+        {
+          "role": "plasma_emergency",
+          "prefab": "DLC_PENDING_PLASMA_THRUSTER",
+          "x": 4608,
+          "y": -384,
+          "room": "plasma_thruster_control",
+          "exact_prefab_footprint_pending": true
+        }
+      ],
+      "ballast_pumps": [
+        {
+          "role": "ballast_pump_1",
+          "prefab": "pump",
+          "x": -4352,
+          "y": -1152,
+          "room": "ballast_1"
+        },
+        {
+          "role": "ballast_pump_2",
+          "prefab": "pump",
+          "x": -3328,
+          "y": -1152,
+          "room": "ballast_2"
+        },
+        {
+          "role": "ballast_pump_3",
+          "prefab": "pump",
+          "x": -2176,
+          "y": -1152,
+          "room": "ballast_3"
+        },
+        {
+          "role": "ballast_pump_4",
+          "prefab": "pump",
+          "x": -896,
+          "y": -1152,
+          "room": "ballast_4"
+        },
+        {
+          "role": "ballast_pump_5",
+          "prefab": "pump",
+          "x": 384,
+          "y": -1152,
+          "room": "ballast_5"
+        },
+        {
+          "role": "ballast_pump_6",
+          "prefab": "pump",
+          "x": 1664,
+          "y": -1152,
+          "room": "ballast_6"
+        },
+        {
+          "role": "ballast_pump_7",
+          "prefab": "pump",
+          "x": 2944,
+          "y": -1152,
+          "room": "ballast_7"
+        },
+        {
+          "role": "ballast_pump_8",
+          "prefab": "pump",
+          "x": 4224,
+          "y": -1152,
+          "room": "ballast_8"
+        }
+      ],
+      "cargo_sumps": [
+        {
+          "role": "cargo_sump_1",
+          "prefab": "smallpump",
+          "x": -4352,
+          "y": 576,
+          "room": "cargo_a"
+        },
+        {
+          "role": "cargo_sump_2",
+          "prefab": "smallpump",
+          "x": 4352,
+          "y": 576,
+          "room": "cargo_b_secure"
+        },
+        {
+          "role": "cargo_sump_3",
+          "prefab": "smallpump",
+          "x": -1280,
+          "y": -448,
+          "room": "cargo_c_aft"
+        },
+        {
+          "role": "cargo_sump_4",
+          "prefab": "smallpump",
+          "x": -4608,
+          "y": -448,
+          "room": "cargo_d_lower_forward"
+        },
+        {
+          "role": "cargo_sump_5",
+          "prefab": "smallpump",
+          "x": 1024,
+          "y": -448,
+          "room": "cargo_e_central_lower"
+        }
+      ],
+      "damage_control": [
+        {
+          "role": "dc_station_1",
+          "x": -5376,
+          "y": 128,
+          "room": "forward_damage_control"
+        },
+        {
+          "role": "dc_station_2",
+          "x": -1536,
+          "y": 896,
+          "room": "corridor_d1_core"
+        },
+        {
+          "role": "dc_station_3",
+          "x": 4480,
+          "y": 896,
+          "room": "corridor_d1_tail"
+        },
+        {
+          "role": "dc_station_4",
+          "x": -1536,
+          "y": -128,
+          "room": "corridor_d3_core"
+        },
+        {
+          "role": "dc_station_5",
+          "x": -1536,
+          "y": -896,
+          "room": "lower_dc_fore"
+        },
+        {
+          "role": "dc_station_6",
+          "x": 2816,
+          "y": -896,
+          "room": "lower_dc_aft"
+        }
+      ]
+    }
+  }
+}
