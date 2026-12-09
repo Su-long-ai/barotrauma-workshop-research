@@ -12,6 +12,10 @@ on:
       - ".github/workflows/performance_b1_final_stability.yml"
       - "scripts/probe_windows_lifecycle_resources.py"
       - "scripts/probe_windows_resource_soak.py"
+      - "scripts/probe_windows_protocol_clients.py"
+      - "scripts/probe_performance_g6_transition.py"
+      - "scripts/inspect_barotrauma_save.py"
+      - "projects/performance_stability_current_2026-12-09/g6_test_harness/**"
 
 permissions:
   contents: write
@@ -23,7 +27,7 @@ concurrency:
 jobs:
   runtime:
     runs-on: windows-2025
-    timeout-minutes: 110
+    timeout-minutes: 160
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,6 +66,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
 
       - name: Validate reused exact-runtime drivers
         shell: pwsh
@@ -346,6 +354,211 @@ jobs:
           r["pass"]=all(r["checks"].values())
           (d/"RESULT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(r,ensure_ascii=True,indent=2))
+          if not r["pass"]:raise SystemExit(2)
+          '@ | python -
+
+
+      - name: Build pinned protocol fake clients
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          git clone --filter=blob:none --no-checkout https://github.com/NewBlackovo/mod-optimization.git C:\protocol-upstream
+          git -C C:\protocol-upstream fetch --depth=1 origin 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          git -C C:\protocol-upstream checkout --detach FETCH_HEAD
+          $pub=Get-ChildItem C:\workshop\2559634234\Content\Publicized -Filter DedicatedServer.dll -Recurse |
+            Where-Object { $_.FullName -match '[\\/]Windows[\\/]' } | Select-Object -First 1
+          if(-not $pub){$pub=Get-ChildItem C:\workshop\2559634234\Content\Publicized -Filter DedicatedServer.dll -Recurse | Select-Object -First 1}
+          if(-not $pub){throw "LuaCs publicized DedicatedServer.dll missing"}
+          dotnet build C:\protocol-upstream\tools\fakeclients\fakeclients.csproj -c Release -o C:\fakeclients -p:GameDir="C:\b1-final" -p:PubDir="$($pub.DirectoryName)"
+          if($LASTEXITCODE -ne 0 -or -not(Test-Path C:\fakeclients\fakeclients.dll)){throw "fake client build failed"}
+
+      - name: Exact-final 8-client protocol load
+        shell: pwsh
+        run: |
+          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_8" --clients 8 --seconds 75 --sub "Bastion F 1.06" --spawn-crawlers 0 --seed qyz-b1-final-p8
+
+      - name: Exact-final 32-client protocol load
+        shell: pwsh
+        run: |
+          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32" --clients 32 --seconds 75 --sub "Bastion F 1.06" --spawn-crawlers 0 --seed qyz-b1-final-p32
+
+      - name: Exact-final 32-client high-load protocol regression
+        shell: pwsh
+        run: |
+          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32_HIGH" --clients 32 --seconds 120 --sub "[LRSS] D-15歼星舰" --spawn-crawlers 30 --seed qyz-b1-final-p32-high
+
+      - name: Build official upstream Windows client for G6 network transition gate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $upstream="d0f6921309e3e172ca9e6113bea8335d5bd35324"
+          git clone --filter=blob:none --no-checkout https://github.com/FakeFishGames/Barotrauma.git C:\upstream
+          git -C C:\upstream fetch --depth=1 origin $upstream
+          git -C C:\upstream checkout --detach FETCH_HEAD
+          $gm="C:\upstream\Barotrauma\BarotraumaClient\ClientSource\GameMain.cs"
+          $raw=Get-Content $gm -Raw
+          $needle="static bool waitForKeyHit = true;"
+          if(($raw.Split($needle).Count - 1) -ne 1){throw "waitForKeyHit anchor drift"}
+          $raw=$raw.Replace($needle,"static bool waitForKeyHit = false; // QYZ network-only cloud harness")
+          Set-Content $gm $raw -Encoding UTF8
+          dotnet build C:\upstream\Barotrauma\BarotraumaClient\WindowsClient.csproj -c Release -p:Platform=x64 -p:BuildHash=$upstream -p:BuildBranch=master
+          if($LASTEXITCODE -ne 0){throw "client build failed"}
+          $exe=Get-ChildItem C:\upstream\Barotrauma\bin -Filter Barotrauma.exe -Recurse | Select-Object -First 1
+          if(-not $exe){throw "Barotrauma.exe missing"}
+          $clientRoot=$exe.DirectoryName
+          New-Item -ItemType Directory -Force "$env:B1_PERF_OUT\G6" | Out-Null
+          $clientRoot | Set-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt"
+          New-Item -ItemType Directory -Force (Join-Path $clientRoot "Content") | Out-Null
+          Copy-Item -Recurse -Force C:\baroserver\Content\* (Join-Path $clientRoot "Content")
+          $water=Join-Path $clientRoot "Content\Effects\waterbump.png"
+          if(-not(Test-Path $water)){
+            New-Item -ItemType Directory -Force (Split-Path $water) | Out-Null
+            [IO.File]::WriteAllBytes($water,[Convert]::FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lm1Z9QAAAABJRU5ErkJggg=="))
+          }
+
+      - name: Overlay isolated G6 harness onto exact final server and client
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $clientRoot=(Get-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt" -Raw).Trim()
+          $harness="projects\performance_stability_current_2026-12-09\g6_test_harness"
+          $dst="C:\b1-final\LocalMods\QYZ_PERF_G6_HARNESS"
+          if(Test-Path $dst){Remove-Item -Recurse -Force $dst}
+          Copy-Item -Recurse -Force $harness $dst
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          server=pathlib.Path("C:/b1-final")
+          cfg=server/"config_player.xml"
+          tree=ET.parse(cfg);root=tree.getroot()
+          cps=root.find("contentpackages")
+          regs=cps.find("regularpackages") if cps is not None else None
+          if regs is None: raise SystemExit("regularpackages missing")
+          rel="LocalMods/QYZ_PERF_G6_HARNESS/filelist.xml"
+          if not any(e.attrib.get("path")==rel for e in regs):
+              ET.SubElement(regs,"package",{"path":rel,"enabled":"true"})
+          ET.indent(tree,space="  ");tree.write(cfg,encoding="utf-8",xml_declaration=True)
+          (server/"serversettings.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<serversettings name="QYZ Performance B1 FINAL G6" ServerName="QYZ Performance B1 FINAL G6" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" RequireAuthentication="False" StartWhenClientsReady="False" AllowSpectating="True" MaxPlayers="4" AutoRestart="False" />\n',
+              encoding="utf-8")
+          '@ | python -
+          $clientMods=Join-Path $clientRoot "LocalMods"
+          if(Test-Path $clientMods){Remove-Item -Recurse -Force $clientMods}
+          New-Item -ItemType Junction -Path $clientMods -Target "C:\b1-final\LocalMods" | Out-Null
+          Copy-Item -Force C:\b1-final\config_player.xml (Join-Path $clientRoot "config_player.xml")
+          $env:REAL_CLIENT_ROOT=$clientRoot
+          @'
+          import os,pathlib,xml.etree.ElementTree as ET
+          client=pathlib.Path(os.environ["REAL_CLIENT_ROOT"])
+          p=client/"config_player.xml";tree=ET.parse(p);root=tree.getroot()
+          root.set("pauseonfocuslost","false")
+          if root.find("graphicssettings") is None:
+              root.insert(0,ET.Element("graphicssettings",{
+                "display":"0","width":"800","height":"600","vsync":"false","framelimit":"30","displaymode":"Windowed",
+                "particlelimit":"100","specularity":"false","chromaticaberration":"false","losmode":"Transparent",
+                "hudscale":"1","inventoryscale":"1","lightmapscale":"0.25","visiblelightlimit":"10","textscale":"1","radialdistortion":"false"}))
+          if root.find("audio") is None:
+              root.insert(1,ET.Element("audio",{"musicvolume":"0","soundvolume":"0","uivolume":"0","voicechatvolume":"0",
+                "microphonevolume":"0","muteonfocuslost":"false","dynamicrangecompressionenabled":"false",
+                "usedirectionalvoicechat":"false","voipattenuationenabled":"false","voicesetting":"Disabled",
+                "audiooutputdevice":"","voicecapturedevice":"","noisegatethreshold":"0","disablevoicechatfilters":"true"}))
+          ET.indent(tree,space="  ");tree.write(p,encoding="utf-8",xml_declaration=True)
+          '@ | python -
+
+      - name: G6 process 1 create campaign and transition A to B
+        shell: pwsh
+        run: |
+          $clientRoot=(Get-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt" -Raw).Trim()
+          python scripts/probe_performance_g6_transition.py C:\b1-final $clientRoot "$env:B1_PERF_OUT\G6\AB.json" create_ab qyz-b1-final-g6
+
+      - name: Inspect exact-final campaign save at B
+        shell: pwsh
+        run: |
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $save=Get-ChildItem $saveDir -Filter "qyz-b1-final-g6*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+          if(-not $save){throw "G6 save at B missing"}
+          python scripts/inspect_barotrauma_save.py $save.FullName --needle wrench --needle fuelrod --out "$env:B1_PERF_OUT\G6\SAVE_B.json"
+
+      - name: G6 process 2 reload B and transition B to C
+        shell: pwsh
+        run: |
+          $clientRoot=(Get-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt" -Raw).Trim()
+          python scripts/probe_performance_g6_transition.py C:\b1-final $clientRoot "$env:B1_PERF_OUT\G6\BC.json" reload_bc qyz-b1-final-g6
+
+      - name: Inspect exact-final campaign save at C
+        shell: pwsh
+        run: |
+          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
+          $save=Get-ChildItem $saveDir -Filter "qyz-b1-final-g6*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
+          if(-not $save){throw "G6 save at C missing"}
+          python scripts/inspect_barotrauma_save.py $save.FullName --needle wrench --needle fuelrod --out "$env:B1_PERF_OUT\G6\SAVE_C.json"
+
+      - name: G6 process 3 reload C
+        shell: pwsh
+        run: |
+          $clientRoot=(Get-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt" -Raw).Trim()
+          python scripts/probe_performance_g6_transition.py C:\b1-final $clientRoot "$env:B1_PERF_OUT\G6\C_RELOAD.json" reload_c qyz-b1-final-g6
+
+      - name: Aggregate strict exact-final A B C save reload receipt
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib
+          d=pathlib.Path(os.environ["B1_PERF_OUT"])/"G6"
+          def load(n):
+              p=d/n
+              return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+          ab=load("AB.json");bc=load("BC.json");cr=load("C_RELOAD.json");sb=load("SAVE_B.json");sc=load("SAVE_C.json")
+          def first_current(r):
+              xs=(r or {}).get("statuses",[]);return xs[0].get("current") if xs else None
+          def last_current(r):
+              xs=(r or {}).get("statuses",[]);return xs[-1].get("current") if xs else None
+          A=first_current(ab);B=last_current(ab);B2=first_current(bc);C=last_current(bc);C2=last_current(cr)
+          def bank(s):
+              b=(s or {}).get("bank")
+              if not b:return None
+              for k in ("balance","Balance"):
+                  if k in b:
+                      try:return int(b[k])
+                      except:pass
+              return b
+          def needle(s,n):return ((s or {}).get("needle_counts",{}).get(n,{}) or {}).get("all_files",0)
+          sent={"wrench_B":needle(sb,"wrench"),"wrench_C":needle(sc,"wrench"),
+                "fuelrod_B":needle(sb,"fuelrod"),"fuelrod_C":needle(sc,"fuelrod")}
+          rec={"schema":"qyz.performance.b1-final-g6.v1","composition_sha256":os.environ["B1_FINAL_HASH"],
+               "locations":{"A":A,"B":B,"reload_B":B2,"C":C,"reload_C":C2},
+               "bank_B":bank(sb),"bank_C":bank(sc),"sentinels":sent,"phases":{"A_to_B":ab,"B_to_C":bc,"reload_C":cr},
+               "test_overlay":"QYZ_PERF_G6_HARNESS","graphical_scope":"network/transition harness; not FPS/render credit"}
+          loc_ok=all([A,B,B2,C,C2]) and A!=B and B==B2 and B!=C and C==C2
+          sent_ok=all(isinstance(v,int) and v>0 for v in sent.values())
+          bank_ok=rec["bank_B"] is not None and rec["bank_C"]==rec["bank_B"]
+          phase_ok=all((x or {}).get("pass",False) for x in (ab,bc,cr))
+          rec["pass"]=bool(loc_ok and sent_ok and bank_ok and phase_ok)
+          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"pass":rec["pass"],"locations":rec["locations"],"bank_B":rec["bank_B"],"bank_C":rec["bank_C"],"sentinels":sent},ensure_ascii=True,indent=2))
+          if not rec["pass"]:raise SystemExit(2)
+          '@ | python -
+
+      - name: Aggregate full exact-hash B1 FINAL performance gate
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib
+          d=pathlib.Path(os.environ["B1_PERF_OUT"])
+          def load(p):
+              p=d/p
+              return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else None
+          base=load("RESULT.json");p8=load("PROTOCOL_8/RESULT.json");p32=load("PROTOCOL_32/RESULT.json")
+          p32h=load("PROTOCOL_32_HIGH/RESULT.json");g6=load("G6/RESULT.json")
+          r={"schema":"qyz.performance.b1-final-full-gate.v1","composition_sha256":os.environ["B1_FINAL_HASH"],
+             "checks":{"windows_stability":bool(base and base.get("pass")),"protocol_8":bool(p8 and p8.get("pass")),
+                       "protocol_32":bool(p32 and p32.get("pass")),"protocol_32_high":bool(p32h and p32h.get("pass")),
+                       "g6_a_b_c_save_reload":bool(g6 and g6.get("pass"))},
+             "evidence_boundary":"Exact B1_FINAL hash: 8-cycle lifecycle, 90s high load, 300s residency, Enhanced Loading Task/thread audit, 8/32 clients, 32-client+30-hostile load, and A->B->C save/reload network transition."}
+          r["pass"]=all(r["checks"].values())
+          (d/"FINAL_RESULT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(r,indent=2))
           if not r["pass"]:raise SystemExit(2)
           '@ | python -
 
