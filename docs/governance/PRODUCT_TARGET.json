@@ -57,7 +57,7 @@
     },
     {
       "id": "hostile-counterbalance",
-      "stage": "COMPOSED",
+      "stage": "RUNTIME_PASS",
       "intent": "Raise hostile ecology with the player power increase instead of shipping military growth alone.",
       "registry_ids": [
         "workshop:2518816103",
@@ -66,7 +66,10 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml",
-        "runtime_evidence": [],
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_hostile_counterbalance_v1/RESULT.json",
+          "projects/product_candidate/runtime/b1_hostile_counterbalance_v1/ARTIFACT_RECEIPT.json"
+        ],
         "client_evidence": []
       },
       "inherits_batches": [
