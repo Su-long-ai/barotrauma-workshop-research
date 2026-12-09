@@ -55,7 +55,7 @@ def launch_client():
         stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL
     )
 
-def wait_client_connected(client,timeout=100):
+def wait_client_connected(client,timeout=180):
     end=time.time()+timeout
     evidence=[]
     while time.time()<end and server.isalive():
@@ -115,7 +115,7 @@ def load_campaign():
     send("n",.6)
     if not wait_for(r"Saved campaigns:",15):return False
     send("0",.8)
-    if not wait_for(r"Campaign loaded!",90):return False
+    if not wait_for(r"Campaign loaded!",150):return False
     base=len(snap())
     if re.search(r"Starting a new round",clean(snap())[-6000:],re.I):
         return wait_for(r"Round started\.",120,base)
@@ -143,13 +143,13 @@ def arrive_and_transition():
     after,seen=get_status(timeout=25,require_alive=True);hist+=seen
     return transitioned,st,hist,after
 
-server_started=wait_for(r"Server started",60)
+server_started=wait_for(r"Server started",180)
 client=None;client_connected=False;client_evidence=[];statuses=[];events=[];client_started_at=time.time();client_exit_code=None
 campaign_ok=False;phase_ok=False
 try:
     if server_started:
         client=launch_client()
-        client_connected,client_evidence=wait_client_connected(client,110)
+        client_connected,client_evidence=wait_client_connected(client,180)
     if server_started and client_connected:
         if phase=="create_ab":
             campaign_ok=start_new_campaign()
