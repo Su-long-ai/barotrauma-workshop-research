@@ -44,7 +44,7 @@ Revision 14 defines the current **soft operating budget**: **5 product batches, 
 
 ## What counts as product progress
 
-A PR is a product delta only when a canonical B1 batch or `B1_FINAL` advances, or when declared batch contents change (registry IDs, support additions, inheritance or composition). A same-stage product-content change must also update the exact composition artifact.
+A PR is a product delta when a canonical B1 batch or `B1_FINAL` advances, declared batch contents change (registry IDs, support additions, inheritance or composition), or `PRODUCT_TARGET.selection_policy_revision` changes. Selection-policy revisions are explicitly product-facing because they change what B1 is allowed to ship; they increment `product_revision` even when the exact composition hash stays unchanged.
 
 These do not count as B1 progress:
 - adding SELECTED-only ideas;
