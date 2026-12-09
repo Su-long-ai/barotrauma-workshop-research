@@ -320,9 +320,9 @@
   },
   "route_summary_scope": "Published B0 Steam collection only. Historical route research remains under route_entries, not a statement of release membership.",
   "b1_current_candidate": {
-    "product_revision": 16,
+    "product_revision": 17,
     "selection_policy_revision": 2,
-    "stage": "COMPOSED",
+    "stage": "RUNTIME_PASS",
     "game_version": "1.15.34.1",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
     "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
@@ -330,7 +330,7 @@
     "workshop_packages": 26,
     "local_support_packages": 13,
     "non_vanilla_packages": 39,
-    "prospective_collection_members_with_subscription_only_dependencies": 41,
+    "prospective_collection_members_with_subscription_only_dependencies": 39,
     "removed_in_revision_16": [
       "workshop:3516482057 Tidebreaker Arsenals",
       "workshop:3341377109 S.A.F.S",
@@ -341,15 +341,23 @@
       "support:QYZ Crew Health Display CN Compat 3.1.0",
       "support:QYZ Medical Icons CN Delta 2.1.1"
     ],
-    "exact_evidence_state": "RESET_TO_COMPOSED_AFTER_MEMBERSHIP_CHANGE",
+    "exact_evidence_state": "PASS_EXACT_RUNTIME_FROM_RUN_48361955419",
     "remaining_release_gates": [
-      "exact revision-16 runtime",
-      "exact revision-16 G8",
-      "13 owner/local support bindings",
-      "41-member subscription/dependency closure and owner readback",
+      "revision-17 exact SP1",
+      "DTV-N exact G6 A->B->reload->B->C",
+      "targeted G8 for current LuaCs, current BetterHealthUI and DTV-N",
+      "owner binding for QYZ DTV-N CN Runtime 1.0 (12 prior supports reusable)",
+      "39-member collection owner readback",
       "owner Windows graphical client acceptance"
     ],
     "steam_mutated": false,
-    "b0_rollback_unchanged": true
+    "b0_rollback_unchanged": true,
+    "subscription_only_members": [],
+    "delivery_note": "Revision-16 exact SteamCMD closure is 26/26 public roots with no extra required Workshop dependencies; the two B0-only subscription members remain rollback history and are not part of B1 delivery.",
+    "runtime_evidence": [
+      "projects/product_candidate/runtime/b1_final_r17_exact_v1/RESULT.json",
+      "projects/product_candidate/runtime/b1_final_r17_exact_v1/BINDING.json",
+      "projects/product_candidate/runtime/b1_final_r17_exact_v1/ACTIONS_RECEIPT.json"
+    ]
   }
 }

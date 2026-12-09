@@ -1,0 +1,54 @@
+{
+  "schema": "qyz.product-b1-final-runtime.v1",
+  "product_revision": 17,
+  "game_version": "1.15.34.1",
+  "profile": "projects/product_candidate/B1_FINAL_V1.xml",
+  "composition_repo_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "component_profile_sha256": {
+    "military-core": "98655694419af8d8760700b89e0dbfe4beef43b77cd011e59b326ac276f60344",
+    "hostile-counterbalance": "20a27d4a0edd87df0f6faa0ce653fbec1b9ce229418d57a42a727b7ff2e43cf9",
+    "fleet-expansion": "44791cb93ddf1cce8b6a2499b6575d707be81a0e5d5467ec047592d7da865f3d",
+    "qol-client-cn": "536890142e3a82cea597742788d2a722f2125f595ae18750e49124f290eb8e1b",
+    "qol-utility-expansion": "2d65ee779df1d826ccc64b60403fbdec88bc03280ebfcbb97c78e408a7c407a8"
+  },
+  "source": {
+    "workflow": "Final B0 one-click release gate / CURRENT_FINAL",
+    "workflow_run_id": "48361955419",
+    "workflow_head": "5a14f8831875878e98521a0677b7cdaa6a16b310",
+    "evidence_boundary": "The run's SP1 performance verdict failed only CANDIDATE_PROBES. Exact runtime credit is independently derived from the same immutable run facts: exact identity/materialization, server start, round start, vessel identity and zero hard errors."
+  },
+  "package_identity": {
+    "non_vanilla_count": 39,
+    "workshop_count": 26,
+    "local_support_count": 13,
+    "unexpected_new_tokens": [],
+    "common_tree_drift_count": 2,
+    "expected_new_tokens": [
+      "W:3851090051",
+      "L:QYZ DTV-N CN Runtime 1.0"
+    ]
+  },
+  "runtime": {
+    "reference_vessel": "Bastion F 1.06",
+    "candidate_vessel": "DTV-N",
+    "reference_server_started": true,
+    "reference_round_started": true,
+    "reference_identity_confirmed": true,
+    "candidate_server_started": true,
+    "candidate_round_started": true,
+    "candidate_identity_confirmed": true,
+    "reference_hard_errors": [],
+    "candidate_hard_errors": [],
+    "dtvn_cn_unresolved_labels": 0,
+    "dtvn_cn_unresolved_descriptions": 0
+  },
+  "pass": true,
+  "sp1_performance_credit": false,
+  "binding": {
+    "composition_repo_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+    "runtime_profile_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+    "package_count": 39,
+    "workshop_count": 26,
+    "local_count": 13
+  }
+}
