@@ -394,6 +394,7 @@ class Builder:
         life_j = item("junction", "engineering_control", -64)
         prop_j = item("junction", "engineering_control", 0)
         utility_j = item("junction", "engineering_control", 64)
+        weapon_j = item("junction", "fore_armory", 64)
 
         engine_a = item("engine_standard", "engine_room", 48, 24)
         engine_b = item("engine_standard", "engine_room", 48, -24)
@@ -418,6 +419,7 @@ class Builder:
         self.connect((reactor, "power_out", "output"), (life_j, "power", "output"))
         self.connect((reactor, "power_out", "output"), (prop_j, "power", "output"))
         self.connect((reactor, "power_out", "output"), (utility_j, "power", "output"))
+        self.connect((reactor, "power_out", "output"), (weapon_j, "power", "output"))
         self.connect((life_j, "power", "output"), (nav, "power_in", "input"))
         self.connect((life_j, "power", "output"), (oxygen, "power_in", "input"))
         self.connect((prop_j, "power", "output"), (engine_a, "power_in", "input"))
@@ -442,6 +444,51 @@ class Builder:
         for detector, pump in sump_pairs:
             self.connect((life_j, "power", "output"), (pump, "power_in", "input"))
             self.connect((detector, "signal_out", "output"), (pump, "set_active", "input"), signal=True)
+
+        # Six practical Tier-1 weapon stations. Every turret gets its own
+        # periscope and loader; two turrets share one supercapacitor. This
+        # keeps the weapon pulse load off LIFE/PROP and uses common coilgun
+        # ammunition instead of making T1 depend on rare late-game ammo.
+        rows = self.bp["coordinate_model"]["rows"]
+        ship_top = rows * CELL_H // 2
+        ship_bottom = -ship_top
+        weapon_specs = [
+            ("top_fore", "upper_fore_weapon", self.room_center("upper_fore_weapon")[0], ship_top + 48, False, -64),
+            ("top_mid", "upper_fore_weapon", self.room_center("medical")[0], ship_top + 48, False, 64),
+            ("top_aft", "aft_weapon", self.room_center("aft_weapon")[0], ship_top + 48, False, 0),
+            ("bottom_fore", "fore_armory", self.room_center("ballast_fore")[0], ship_bottom - 48, True, -64),
+            ("bottom_mid", "lower_weapon", self.room_center("ballast_mid")[0], ship_bottom - 48, True, 0),
+            ("bottom_aft", "aft_weapon", self.room_center("ballast_aft")[0], ship_bottom - 48, True, 64),
+        ]
+
+        supercaps = [
+            item("supercapacitor", "fore_armory", -64, 32),
+            item("supercapacitor", "lower_weapon", 0, 32),
+            item("supercapacitor", "aft_weapon", 0, 32),
+        ]
+        for cap in supercaps:
+            self.connect((weapon_j, "power", "output"), (cap, "power_in", "input"))
+
+        for idx, (zone, control_room, turret_x, turret_y, flipped, control_dx) in enumerate(weapon_specs):
+            loader = item("coilgun_loader", control_room, control_dx, -40)
+            periscope = item("periscope", control_room, control_dx, 48)
+            turret_attrs = {
+                "linked": str(loader),
+                "Scale": "0.5",
+                "Tags": "smallturret,light,turret",
+            }
+            if flipped:
+                turret_attrs["flippedy"] = "true"
+            turret = self.add_item(
+                p["coilgun"]["identifier"],
+                turret_x,
+                turret_y,
+                attrs=turret_attrs,
+            )
+            cap = supercaps[idx // 2]
+            self.connect((cap, "power_out", "output"), (turret, "power_in", "input"))
+            self.connect((periscope, "position_out", "output"), (turret, "position_in", "input"), signal=True)
+            self.connect((periscope, "trigger_out", "output"), (turret, "trigger_in", "input"), signal=True)
 
         self.finalize_connection_panels()
 
