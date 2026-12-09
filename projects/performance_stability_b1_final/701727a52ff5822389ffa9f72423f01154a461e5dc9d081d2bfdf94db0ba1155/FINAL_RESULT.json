@@ -1,0 +1,14 @@
+{
+  "schema": "qyz.performance.b1-final-full-gate.v1",
+  "gate_version": "2026-12-09-v2",
+  "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "checks": {
+    "windows_stability": true,
+    "protocol_8": true,
+    "protocol_32": true,
+    "protocol_32_high": true,
+    "g6_a_b_c_save_reload": true
+  },
+  "evidence_boundary": "Exact B1_FINAL hash: cached 8-cycle lifecycle, 90s Bastion+30-crawler high load, genuine strict-identity Dugong 300s residency held by one lobby-first pinned protocol client, Dugong 8/32-client protocol baselines, strict-identity Bastion+32-client+30-crawler composite, Enhanced Loading Task/thread audit, and exact-production A->B->C save/reload evidence.",
+  "pass": true
+}
