@@ -84,8 +84,10 @@ def main() -> None:
         "coilgunammobox": 6,
         "periscope": 6,
         "doorwbuttons": 15,
-        "hatchwbuttons": 6,
-        "ladder": 6,
+        "hatchwbuttons": 7,
+        "hatch": 1,
+        "dockinghatch": 1,
+        "ladder": 8,
     }
     for ident, count in required_counts.items():
         if identifiers[ident] < count:
@@ -130,22 +132,28 @@ def main() -> None:
         fail(errors, "not every QYZ-I vent/loosevent is linked to an oxygen generator")
 
     wire_refs: collections.Counter[int] = collections.Counter()
+    wire_endpoint_ports: dict[int, list[tuple[int, str, str]]] = collections.defaultdict(list)
     for item in items:
-        for link in item.findall("./ConnectionPanel/*/link"):
-            try:
-                wid = int(link.attrib["w"])
-                end = int(link.attrib["i"])
-            except Exception:
-                fail(errors, f"malformed wire link on item {item.attrib.get('ID')}: {link.attrib}")
-                continue
-            wire_refs[wid] += 1
-            target = item_by_id.get(wid)
-            if target is None:
-                fail(errors, f"wire link references missing item {wid}")
-            elif target.find("Wire") is None:
-                fail(errors, f"wire link {wid} references non-Wire item")
-            if end not in (0, 1):
-                fail(errors, f"wire {wid} invalid endpoint index {end}")
+        iid = int(item.attrib["ID"])
+        ident = item.attrib.get("identifier", "")
+        for conn in item.findall("./ConnectionPanel/*"):
+            port = conn.attrib.get("name", "")
+            for link in conn.findall("link"):
+                try:
+                    wid = int(link.attrib["w"])
+                    end = int(link.attrib["i"])
+                except Exception:
+                    fail(errors, f"malformed wire link on item {item.attrib.get('ID')}: {link.attrib}")
+                    continue
+                wire_refs[wid] += 1
+                wire_endpoint_ports[wid].append((iid, ident, port))
+                target = item_by_id.get(wid)
+                if target is None:
+                    fail(errors, f"wire link references missing item {wid}")
+                elif target.find("Wire") is None:
+                    fail(errors, f"wire link {wid} references non-Wire item")
+                if end not in (0, 1):
+                    fail(errors, f"wire {wid} invalid endpoint index {end}")
 
     wire_items = {iid for iid, item in item_by_id.items() if item.find("Wire") is not None}
     for wid in sorted(wire_items):
@@ -155,7 +163,7 @@ def main() -> None:
 
     for item in items:
         ident = item.attrib.get("identifier")
-        if ident not in {"doorwbuttons", "hatchwbuttons"}:
+        if ident not in {"doorwbuttons", "hatchwbuttons", "hatch"}:
             continue
         linked = [x.strip() for x in item.attrib.get("linked", "").split(",") if x.strip()]
         if len(linked) != 1:
@@ -174,6 +182,27 @@ def main() -> None:
         expected = "true" if ident == "doorwbuttons" else "false"
         if horizontal != expected:
             fail(errors, f"{ident}#{item.attrib.get('ID')} linked Gap {gap_id} horizontal={horizontal}, expected {expected}")
+
+    # Primary docking topology must match the official wiring contract:
+    # nav toggle -> docking toggle, one junction power edge, docking state -> seal hatch.
+    def has_wire_edge(a_ident: str, a_port: str, b_ident: str, b_port: str) -> bool:
+        for endpoints in wire_endpoint_ports.values():
+            aset = {(ident, port) for _, ident, port in endpoints}
+            if (a_ident, a_port) in aset and (b_ident, b_port) in aset:
+                return True
+        return False
+
+    if not has_wire_edge("navterminal", "toggle_docking", "dockinghatch", "toggle"):
+        fail(errors, "missing navterminal.toggle_docking -> dockinghatch.toggle wire")
+    if not has_wire_edge("junctionbox", "power", "dockinghatch", "power"):
+        fail(errors, "missing junctionbox.power <-> dockinghatch.power wire")
+    if not has_wire_edge("dockinghatch", "state_out", "hatch", "set_state"):
+        fail(errors, "missing dockinghatch.state_out -> docking seal hatch.set_state wire")
+
+    dock_items = [e for e in items if e.attrib.get("identifier") == "dockinghatch"]
+    seal_items = [e for e in items if e.attrib.get("identifier") == "hatch"]
+    if len(dock_items) != 1 or len(seal_items) != 1:
+        fail(errors, f"expected exactly one primary dockinghatch and one plain seal hatch, got {len(dock_items)} / {len(seal_items)}")
 
     # Every installed coilgun must have one real loader link. Each loader
     # must start with one distinct real coilgun ammo box using the same root
@@ -245,7 +274,8 @@ def main() -> None:
     # ConnectionPanel if the generator intends it to be wired.
     wired_core = {"navterminal", "reactor1", "engine", "oxygenerator", "fabricator",
                   "deconstructor", "medicalfabricator", "battery", "pump",
-                  "smallpump", "junctionbox", "divingsuitlocker", "oxygentankshelf2"}
+                  "smallpump", "junctionbox", "divingsuitlocker", "oxygentankshelf2",
+                  "dockinghatch"}
     for item in items:
         if item.attrib.get("identifier") in wired_core and item.find("ConnectionPanel") is None:
             fail(errors, f"wired core item {item.attrib.get('identifier')}#{item.attrib.get('ID')} has no ConnectionPanel")
