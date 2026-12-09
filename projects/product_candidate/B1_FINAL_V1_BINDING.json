@@ -1,0 +1,33 @@
+{
+  "schema": "qyz.product-final-binding.v1",
+  "candidate": "B1_FINAL",
+  "stage": "COMPOSED",
+  "composition": "projects/product_candidate/B1_FINAL_V1.xml",
+  "composition_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+  "enabled_nodes_including_vanilla": 49,
+  "workshop_nodes": 31,
+  "local_support_nodes": 17,
+  "baseline": "projects/product_candidate/B0_BASELINE_V1.xml",
+  "included_batches": [
+    "military-core",
+    "hostile-counterbalance",
+    "fleet-expansion",
+    "qol-client-cn",
+    "qol-utility-expansion"
+  ],
+  "source_blob_shas": {
+    "B1_MILITARY_CORE_V1.xml": "00c066810ad253da85ae54cd8126ad0a121e00c7",
+    "B1_HOSTILE_COUNTERBALANCE_V1.xml": "45266a9ca36769d2d92279573208d53b9de0ec4d",
+    "B1_FLEET_EXPANSION_HAIYEQU_V1.xml": "8ae454eda0ac1e65b3998f67fd753524eeab2c49",
+    "B1_QOL_CLIENT_V1.xml": "cacff38abda51c3149a98b365f23e3ea979721db",
+    "B1_QOL_UTILITY_V1.xml": "d2fa67b3ee7e0e3486b6e41f76baf301246461de"
+  },
+  "invariants": {
+    "preserves_b0_membership": true,
+    "preserves_b0_relative_order": true,
+    "union_of_selected_batch_members": true,
+    "runtime_credit": "NONE_YET_FOR_EXACT_FINAL_HASH",
+    "client_credit": "NONE_YET_FOR_EXACT_FINAL_HASH",
+    "g8_credit": "NONE_YET_FOR_EXACT_FINAL_HASH"
+  }
+}
