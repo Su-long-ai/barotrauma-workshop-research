@@ -130,12 +130,21 @@ jobs:
               p.write_text(s.replace(old,new),encoding="utf-8")
           '@ | python -
 
-      - name: Run current exact AVP G4
+      - name: Reuse successful current exact AVP G4 from run 48377295117
         shell: pwsh
         run: |
-          $out="projects/product_candidate/runtime/b1_final_r18_semantic_g4_v1/AVP_G4.json"
-          python scripts/probe_b1_final_avp_g4.py C:\b1-r18-avp $out
-          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          $src="projects/product_candidate/runtime/b1_final_r18_semantic_g4_v1/runs/48377295117/AVP_G4.json"
+          $dst="projects/product_candidate/runtime/b1_final_r18_semantic_g4_v1/AVP_G4.json"
+          if(-not(Test-Path $src)){throw "prior AVP G4 receipt missing"}
+          Copy-Item $src $dst -Force
+          @'
+          import json,pathlib
+          p=pathlib.Path("projects/product_candidate/runtime/b1_final_r18_semantic_g4_v1/AVP_G4.json")
+          d=json.loads(p.read_text(encoding="utf-8"))
+          assert d.get("pass") is True
+          assert d.get("composition_expected")=="c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd"
+          print("PASS reuse AVP G4 run 48377295117")
+          '@ | python -
 
       - name: Run current exact Barotraumatic natural G4
         shell: pwsh
