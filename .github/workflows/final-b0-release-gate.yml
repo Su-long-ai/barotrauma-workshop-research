@@ -334,6 +334,15 @@ jobs:
           "B1_FINAL_HASH=$h" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "B1_PERF_OUT=projects\performance_stability_b1_final\$h" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
+      - name: Reuse prior exact-hash performance artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: performance-b1-final-stability-48273443434
+          path: projects/performance_stability_b1_final
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: 48273443434
+
       - name: Detect exact-hash reusable component evidence
         id: exact_cache
         shell: pwsh
@@ -631,23 +640,20 @@ jobs:
           git diff --cached --quiet
           if($LASTEXITCODE -ne 0){
             git commit -m "[PERFORMANCE][B1_FINAL] persist exact-hash stability evidence"
-            # Auxiliary checkouts and runtime probes can leave unrelated worktree
-            # dirt after the evidence commit. The generated evidence is already
-            # committed, so clear only remaining runner-local dirt before rebase.
-            git reset --hard HEAD
-            git clean -fd
-            $ok=$false
-            foreach($attempt in 1..4){
+            # Push first: the common case has no remote race and preserves the
+            # generated evidence commit without touching unrelated runner dirt.
+            git push origin HEAD:performance/b1-final-no-ep-stability-2026-12-09
+            if($LASTEXITCODE -ne 0){
+              git restore --worktree --staged .
+              git clean -ffd
               git fetch origin performance/b1-final-no-ep-stability-2026-12-09
-              if($LASTEXITCODE -ne 0){Start-Sleep -Seconds (2*$attempt);continue}
+              if($LASTEXITCODE -ne 0){throw "evidence fetch failed; Actions artifact remains authoritative"}
               git rebase origin/performance/b1-final-no-ep-stability-2026-12-09
               if($LASTEXITCODE -ne 0){
                 git rebase --abort
                 throw "evidence rebase conflict; Actions artifact remains authoritative"
               }
               git push origin HEAD:performance/b1-final-no-ep-stability-2026-12-09
-              if($LASTEXITCODE -eq 0){$ok=$true;break}
-              Start-Sleep -Seconds (2*$attempt)
+              if($LASTEXITCODE -ne 0){throw "evidence push failed after rebase; Actions artifact remains authoritative"}
             }
-            if(-not $ok){throw "evidence push race exhausted retries; Actions artifact remains authoritative"}
           }
