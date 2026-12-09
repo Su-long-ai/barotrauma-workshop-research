@@ -1,0 +1,63 @@
+{
+  "schema": "qyz.b1-r19-owner-support-preflight.v1",
+  "candidate": "B1_FINAL",
+  "product_revision": 19,
+  "game_version": "1.15.38.1",
+  "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "support": {
+    "name": "QYZ DTV-N CN Runtime 1.0",
+    "source_path": "docs/preplay/localization/support/QYZ_DTVN_CN_Runtime_1.0",
+    "exact_runtime_tree_sha256": "185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64",
+    "files": [
+      "filelist.xml",
+      "README.md",
+      "Lua/Autorun/dtvn_cn_runtime.lua"
+    ],
+    "required_public_workshop_ids": [
+      "3851090051",
+      "2559634234"
+    ],
+    "required_public_names": [
+      "DTV-N",
+      "LuaCsForBarotrauma"
+    ]
+  },
+  "runtime_proof": {
+    "exact_runtime_run_id": "48375514944",
+    "composition_identity": "projects/product_candidate/runtime/b1_final_r18_exact_v1/IDENTITY.json",
+    "source_receipt": "projects/product_candidate/runtime/b1_final_r18_exact_v1/SP1_RESULT.json",
+    "server_started": true,
+    "round_started": true,
+    "identity_confirmed": true,
+    "observed_game_version": "1.15.38.1",
+    "runtime_support_loaded": true,
+    "patched_labels": 9,
+    "patched_descriptions": 4,
+    "unresolved_labels": 0,
+    "unresolved_descriptions": 0,
+    "hard_errors": 0
+  },
+  "delivery_contract": {
+    "visibility": "Private",
+    "collection_id": "3852311895",
+    "create_new_collection": false,
+    "mutate_collection_during_support_prep": false,
+    "mutate_live_game_configuration": false,
+    "expose_private_workshop_id_in_public_receipt": false,
+    "edit_source_payload_before_upload": false,
+    "upload_exact_verified_bytes": true,
+    "post_upload_verification": "Owner-session Steamworks DownloadAsync without subscription, then recursively compare downloaded filenames and file bytes/tree hash against exact_runtime_tree_sha256.",
+    "required_post_upload_result": "PASS_EXACT",
+    "expected_collection_during_support_prep": "UNCHANGED_B0_23_MEMBERS"
+  },
+  "owner_action_remaining": {
+    "publish_or_update_one_private_workshop_item": true,
+    "bind_private_id_in_private_ledger": true,
+    "download_without_subscribing": true,
+    "verify_exact_payload": true,
+    "reread_collection_unchanged": true
+  },
+  "status": "PREPARED_OWNER_ACTION_PENDING",
+  "pass": false,
+  "evidence_boundary": "This preflight proves the exact source payload and runtime behavior to publish. It does not claim that an owner/private Workshop item already exists or that Steam collection membership changed."
+}
