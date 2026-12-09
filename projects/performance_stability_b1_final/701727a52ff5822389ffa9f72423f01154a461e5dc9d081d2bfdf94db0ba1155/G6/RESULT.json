@@ -1,0 +1,53 @@
+{
+  "schema": "qyz.performance.b1-final-g6-reuse.v1",
+  "composition_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "pass": true,
+  "source_commit": "7ff683ddc3da4c7398381cddb5993ac519df5621",
+  "source_profile_sha256": "701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
+  "source_scope": "EXACT_B1_FINAL_NO_EP_HAIYEQU_NO_TEST_MOD_OVERLAY",
+  "source_result_sha256": "e53fae67fbfacd88f5c83b79fae31876ca7289c5a03f8e9c6ef3e6532899d086",
+  "source_acceptance_sha256": "801caf3f83ccb75b40b6a6bde0d518a0266adffbf5554a070781c3ab0de93903",
+  "source_identity_sha256": "2889e3430b62e4923b8ea849efbedbe5824ab6b02639c66b18fe173ffaf7b213",
+  "source_runtime_identity_sha256": "91a1f43815ad2dfcb3ee55a0290fecfc76533562d21c2ef2ec0137da67f566f4",
+  "production_packages": 46,
+  "variant": "B1_FINAL_NO_EP_HAIYEQU",
+  "submarine": "海夜曲护航型无人机母舰",
+  "locations": {
+    "A": {
+      "name": "艾尔科诺斯特哨站",
+      "type": "Outpost"
+    },
+    "A_index": 25,
+    "B": {
+      "name": "登维采站",
+      "type": "Military"
+    },
+    "B_index": 64,
+    "reload_B_index": 64,
+    "C_target": {
+      "name": "怀荒枢纽",
+      "type": "tsm_military"
+    },
+    "C_target_index": 36,
+    "B_to_C_round_started": true
+  },
+  "save_receipt": [
+    {
+      "path": "/home/runner/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/qyz-b1-final-noep-haiyequ-g6.save",
+      "size": 310248,
+      "mtime": 1796808913.192413,
+      "sha256": "ccb1b67b9e33dd69597b21ff4826a29d438323289ad64f5bde181120e4386d57"
+    }
+  ],
+  "checks": {
+    "A_to_B": true,
+    "save_at_B": true,
+    "clean_process_reload_at_B": true,
+    "B_to_C_round": true,
+    "no_test_mod_overlay": true,
+    "hard_errors_zero": true,
+    "receipt_digests_match": true
+  },
+  "errors": [],
+  "reuse_reason": "Exact revision-13 B1_FINAL composition hash and exact 46-package direct-delivery profile match; no test Mod overlay or third-party byte mutation."
+}
