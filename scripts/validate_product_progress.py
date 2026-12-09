@@ -19,6 +19,17 @@ FINAL_RANK = {name: i for i, name in enumerate(FINAL_STAGES)}
 STAGES = ["SELECTED", "COMPOSED", "RUNTIME_PASS", "CLIENT_PASS", "READY"]
 RANK = {name: i for i, name in enumerate(STAGES)}
 PASS = {"PASS_EXACT", "PASS_PROFILE", "NOT_REQUIRED"}
+CURATION_POLICY = {
+    "candidate_pool": "UNRESTRICTED",
+    "curation_mode": "REPLACEMENT_FIRST",
+    "maintenance_mode": "LOW_CHURN",
+    "max_target_batches": 5,
+    "max_final_workshop_packages": 30,
+    "max_final_local_support_packages": 17,
+    "max_final_non_vanilla_packages": 47,
+    "net_workshop_growth_allowed": False,
+    "broad_retest_on_unrelated_drift": False,
+}
 GATE_COL = {
     "G0": "G0_Package", "G1": "G1_Load", "G2": "G2_Round", "G3": "G3_Content",
     "G4": "G4_Behavior", "G5": "G5_Campaign", "G6": "G6_StationTransition",
@@ -161,6 +172,21 @@ def cumulative_delta_tokens(bid, batches, registry, visiting=None):
     for spec in b.get("support_additions") or []:
         out.add(support_token(spec))
     visiting.remove(bid)
+    return out
+
+def declared_product_tokens(target, registry):
+    out = set()
+    batches = batches_by_id(target)
+    for bid in batches:
+        b = batches[bid]
+        for rid in b.get("registry_ids") or []:
+            row = registry.get(rid)
+            if row:
+                tok = registry_token(row)
+                if tok:
+                    out.add(tok)
+        for spec in b.get("support_additions") or []:
+            out.add(support_token(spec))
     return out
 
 def validate_composition_scope(target, bid, b, batches, registry):
@@ -311,6 +337,36 @@ def validate_execution_plan(target, plan):
         errors.append("execution plan maintenance budget must remain 2")
     if policy.get("workflow_growth") != "NO_NET_ADDITIONS":
         errors.append("execution plan must reuse existing workflows (NO_NET_ADDITIONS)")
+    for key, expected in CURATION_POLICY.items():
+        if policy.get(key) != expected:
+            errors.append(f"execution plan curation policy {key} must remain {expected!r}")
+    if len(target.get("batches") or []) > CURATION_POLICY["max_target_batches"]:
+        errors.append(
+            f"PRODUCT_TARGET exceeds curated batch cap: {len(target.get('batches') or [])} > "
+            f"{CURATION_POLICY['max_target_batches']}"
+        )
+    final = target.get("final_candidate") or {}
+    final_comp = (final.get("artifacts") or {}).get("composition")
+    if final.get("stage") != "NOT_COMPOSED" and path_exists_in_head(final_comp):
+        tokens = composition_tokens(final_comp)
+        workshop_count = sum(t.startswith("W:") for t in tokens)
+        local_count = sum(t.startswith("L:") for t in tokens)
+        non_vanilla_count = workshop_count + local_count
+        if workshop_count > CURATION_POLICY["max_final_workshop_packages"]:
+            errors.append(
+                f"B1_FINAL Workshop package cap exceeded: {workshop_count} > "
+                f"{CURATION_POLICY['max_final_workshop_packages']}"
+            )
+        if local_count > CURATION_POLICY["max_final_local_support_packages"]:
+            errors.append(
+                f"B1_FINAL local-support cap exceeded: {local_count} > "
+                f"{CURATION_POLICY['max_final_local_support_packages']}"
+            )
+        if non_vanilla_count > CURATION_POLICY["max_final_non_vanilla_packages"]:
+            errors.append(
+                f"B1_FINAL non-Vanilla package cap exceeded: {non_vanilla_count} > "
+                f"{CURATION_POLICY['max_final_non_vanilla_packages']}"
+            )
 
     delivery = plan.get("steam_delivery") or {}
     if delivery.get("maintained_collection_count") != 1:
@@ -366,6 +422,22 @@ def validate_execution_plan(target, plan):
             errors.append(f"{bid}: must have exactly one owning workstream; found {owners}")
     return errors
 
+
+def validate_curation_transition(base_target, head_target, base_registry, head_registry, plan):
+    errors = []
+    policy = plan.get("policy") or {}
+    if policy.get("net_workshop_growth_allowed") is False:
+        base_tokens = declared_product_tokens(base_target, base_registry)
+        head_tokens = declared_product_tokens(head_target, head_registry)
+        base_workshop = sum(t.startswith("W:") for t in base_tokens)
+        head_workshop = sum(t.startswith("W:") for t in head_tokens)
+        if head_workshop > base_workshop:
+            errors.append(
+                "replacement-first curation forbids net Workshop growth in the canonical B1 target; "
+                f"declared target Workshop additions {base_workshop} -> {head_workshop}. "
+                "Replace/remove an existing root instead of accumulating another default mod."
+            )
+    return errors
 
 def parse_pr_contract(body):
     values = {}
@@ -482,6 +554,8 @@ def validate_target(target, registry):
     batches = batches_by_id(target)
     if not batches:
         errors.append("PRODUCT_TARGET must contain at least one batch")
+    if not str(target.get("game_version") or "").strip():
+        errors.append("PRODUCT_TARGET must bind an explicit game_version")
     if not path_exists_in_head(target.get("baseline_composition", "")):
         errors.append("PRODUCT_TARGET baseline_composition is missing")
     seen = set()
@@ -663,7 +737,7 @@ def main():
         return 1
 
     if args.canonical_only:
-        print("PASS: canonical B1 target, one final candidate, six owned workstreams and single private Steam delivery target")
+        print("PASS: canonical B1 target, replacement-first low-churn caps, one final candidate, six owned workstreams and single private Steam delivery target")
         return 0
     if not args.base_ref:
         return fail("--base-ref is required unless --canonical-only is used")
@@ -691,6 +765,7 @@ def main():
         merge_intent = parse_pr_contract(args.pr_body).get("merge-intent", "").upper()
         budget_streak = 0 if merge_intent == "HOLD" and is_draft else streak
         errors = validate_transition(base_state, head_state, advanced, budget_streak, b0_release_advanced)
+        errors.extend(validate_curation_transition(base_target, head_target, base_registry, registry, plan))
         errors.extend(artifact_errors)
         errors.extend(contract_errors)
     except ValueError as e:

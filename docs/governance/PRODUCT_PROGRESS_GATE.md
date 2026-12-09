@@ -2,6 +2,8 @@
 
 B0 is the frozen rollback baseline. There is exactly one active next product: `B1-candidate`. Research profiles and route MAIN lists are evidence producers, not separate products or release candidates.
 
+The product direction is **Chinese-first, latest-supported-version, comprehensive but curated**. Candidate discovery is unrestricted; shipping is not. The canonical B1 is replacement-first and low-churn: prefer a small number of mature, high-coverage roots over accumulating many narrow mods or support layers.
+
 ## Canonical product topology
 
 - `PRODUCT_TARGET.json` is the only B1 batch/stage authority.
@@ -27,6 +29,16 @@ A batch READY is not the same as B1 READY. B1 READY requires:
 - all required G0-G8 and ClientGate conditions satisfied.
 
 Steam delivery is a separate state. `SYNCED` requires B1 READY plus an owner readback receipt containing the exact final composition SHA-256 and collection ID. A GitHub merge or a generated XML does not prove Steam delivery.
+
+## Curation and maintenance budget
+
+Revision 14 is the size ceiling, not a target to keep filling: at most **5 product batches, 30 Workshop packages, 17 local supports and 47 non-Vanilla packages** in B1_FINAL. These are fail-closed machine limits.
+
+- Candidate/research pools may grow without limit outside the canonical product target.
+- The canonical B1 target may not have net Workshop growth. A new default Workshop root must replace/remove an existing selected root rather than accumulate on top.
+- Local support growth is also bounded by the final package caps; prefer deleting/merging support layers when an upstream mod or better Chinese package makes them unnecessary.
+- Unrelated Workshop drift invalidates only evidence whose identity/scope changed. Do not rerun the whole stack by default.
+- Raising these caps or changing replacement-first/low-churn policy is a product-policy change, not ordinary maintenance.
 
 ## What counts as product progress
 
@@ -73,13 +85,15 @@ A historical receipt can be reused when its exact scope and hash match, but the 
 - Maximum consecutive maintenance-only merges: **2**. A real product delta resets the streak.
 - No net growth in `.github/workflows/`; extend or reuse existing workflows.
 - At most six active workstreams; each product batch has exactly one owner.
+- Candidate pool = unrestricted, shipped target = replacement-first / low-churn.
+- B1_FINAL may not exceed 5 batches / 30 Workshop / 17 local support / 47 non-Vanilla packages, and canonical target Workshop count may not grow net.
 - Every workstream must state a concrete next action, downstream consumer and exit condition.
 - Inventory and governance failures must not block a playable release unless they are directly part of the product's required evidence.
 - Do not create parallel product targets, optional Steam collections or route-local release identities.
 
 ## Machine enforcement
 
-The existing Product Progress workflow runs unit tests, canonical target/execution-plan validation, PR contract validation, stage-transition checks, same-PR artifact checks, maintenance-budget checks and workflow-growth checks:
+The existing Product Progress workflow runs unit tests, canonical target/execution-plan validation, replacement-first size/churn validation, PR contract validation, stage-transition checks, same-PR artifact checks, maintenance-budget checks and workflow-growth checks:
 
 ```bash
 python -m unittest scripts/tests/test_product_progress_gate.py scripts/tests/test_workflow_growth_gate.py -v

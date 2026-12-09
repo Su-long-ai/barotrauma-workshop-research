@@ -8,7 +8,16 @@
     "max_active_workstreams": 6,
     "max_consecutive_maintenance_prs": 2,
     "workflow_growth": "NO_NET_ADDITIONS",
-    "research_candidates_do_not_imply_release_membership": true
+    "research_candidates_do_not_imply_release_membership": true,
+    "candidate_pool": "UNRESTRICTED",
+    "curation_mode": "REPLACEMENT_FIRST",
+    "maintenance_mode": "LOW_CHURN",
+    "max_target_batches": 5,
+    "max_final_workshop_packages": 30,
+    "max_final_local_support_packages": 17,
+    "max_final_non_vanilla_packages": 47,
+    "net_workshop_growth_allowed": false,
+    "broad_retest_on_unrelated_drift": false
   },
   "steam_delivery": {
     "collection_id": "3852311895",
@@ -25,7 +34,7 @@
         "military-core",
         "fleet-expansion"
       ],
-      "next_action": "Close the high-value fleet expansion batch by validating the selected playable vessel, dependencies, weapon fit and AI repair; then bind the batch to the final B1 composition.",
+      "next_action": "Close the selected DTV-N/fleet and military evidence already in B1; do not widen the default fleet unless a clearly better low-maintenance replacement displaces an existing root.",
       "consumer": "B1 final composition",
       "exit_condition": "The selected fleet batch has exact composition, runtime and applicable client evidence; preserve high-value ships through bounded compatibility fixes."
     },
@@ -34,7 +43,7 @@
       "batch_ids": [
         "hostile-counterbalance"
       ],
-      "next_action": "Complete the hostile counterbalance batch with real mission, monster and enemy behavior evidence against the military candidate.",
+      "next_action": "Close the selected Barotraumatic + AVP hostile stack against the current B1 exact composition; do not add another hostile root by default.",
       "consumer": "B1 final composition",
       "exit_condition": "The exact hostile batch reaches runtime and applicable client acceptance, including campaign persistence and interaction evidence."
     },
@@ -44,14 +53,14 @@
         "qol-client-cn",
         "qol-utility-expansion"
       ],
-      "next_action": "Close remaining Windows client UI, hotkey and Chinese acceptance for the composed QOL batches; only add utilities that pass the same exact-profile gates.",
+      "next_action": "Close the current Windows UI, hotkey and Chinese acceptance for selected QOL content; prefer fixes or replacements over adding more utility mods.",
       "consumer": "B1 final composition",
       "exit_condition": "Every selected QOL package and support layer has exact-composition client evidence, with known hotkey conflicts excluded or fixed."
     },
     {
       "id": "performance-stability",
       "batch_ids": [],
-      "next_action": "Run targeted regressions on the final B1 profile only; reuse prior lifecycle and multiplayer evidence when profile hashes and scope match.",
+      "next_action": "Run only the minimum targeted regressions needed for the exact current B1 final profile; reuse matching evidence and avoid broad retesting after unrelated drift.",
       "consumer": "B1 final G7/G8 and client stability acceptance",
       "exit_condition": "Final B1 lifecycle, multiplayer and relevant client performance blockers have exact evidence; historical freezes remain unattributed without reproduction."
     },
@@ -59,7 +68,7 @@
       "id": "integration-acceptance",
       "batch_ids": [],
       "scope": "cross-cutting",
-      "next_action": "Build one final B1 composition from all selected batches, resolve cross-route collisions, and run exact-hash G0-G8 plus Windows client acceptance.",
+      "next_action": "Freeze additive package growth and close revision-14 B1_FINAL runtime/G8/support-binding/collection/client blockers; future content changes are replacement-first.",
       "consumer": "B1 READY and the single private Steam collection",
       "exit_condition": "One exact final composition reaches READY; update the existing collection only after owner readback proves the exact intended membership."
     },

@@ -49,6 +49,8 @@ main 与 integration 分叉，禁止直接重置 main、强制合并发布分支
 
 不得把候选发现数、清单数和 Steam 实际成员数统称为“当前 Mod 数”。一键发布的实际启用内容以发布配置为准。
 
+**候选池不再是产品边界。** 可以继续从全 Workshop/社区发现更好的候选，但 canonical B1 采用 replacement-first / low-churn：发现更好的 Mod 时优先替换现有低收益或高维护项，而不是继续把默认组合做大。当前产品规模上限由 `PRODUCT_EXECUTION_PLAN.json` 和 Product Progress gate 机器检查。
+
 ## 证据等级
 
 所有结论都必须注明对象、版本和环境：

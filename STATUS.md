@@ -9,17 +9,17 @@
 ## 当前产品主线：B0 稳定基线 + 唯一 B1 候选
 
 - **B0**：唯一私人 Steam 合集 `3852311895`，Private，23 项订阅 / 21 项启用 / 2 项仅订阅依赖。B0 是回滚基线；本次 B1 候选变更没有修改 Steam 合集。
-- **B1**：唯一开发产品候选，产品修订号 7。当前批次状态如下：
+- **B1**：唯一开发产品候选，当前产品修订号 **14**。方向已切换为 **中文优先 + 最新支持版本 + 大型全面但少而精 + replacement-first / low-churn**。候选发现不设上限，但正式 B1 不再通过净增加 Workshop 根扩张。
 
 | B1 批次 | 阶段 | 当前含义 |
 |---|---|---|
-| military-core | RUNTIME_PASS | 军工核心精确服务器运行证据已登记 |
-| hostile-counterbalance | COMPOSED | 已组成，真实生态行为和后续运行验收未闭合 |
-| fleet-expansion | COMPOSED | 已组成，舰队扩展尚未完成完整运行/客户端验收 |
-| qol-client-cn | RUNTIME_PASS | QOL 中文批次服务器运行通过，Windows 图形客户端证据仍需补齐 |
-| qol-utility-expansion | COMPOSED | Medical Icons + More Orders 已组成；Medical Icons 客户端菜单/图标/持久化仍待验收 |
+| military-core | RUNTIME_PASS | 当前军工核心已进入精确运行阶段；后续只闭合现有选择，不继续横向堆军工根 |
+| hostile-counterbalance | RUNTIME_PASS | 当前默认敌对核心为 Barotraumatic + AVP；Enhanced Pirates 已因交付等价性问题退出默认 |
+| fleet-expansion | RUNTIME_PASS | DTV-N 已替代 SP1 阻塞的海夜曲默认路线，精确 SP1 / runtime-CN 已通过 |
+| qol-client-cn | RUNTIME_PASS | 服务器侧已过，Windows 图形 UI/热键/中文仍是 owner 客户端边界 |
+| qol-utility-expansion | RUNTIME_PASS | Medical Icons + More Orders 已进入当前候选，不再默认继续加便利 Mod |
 
-**B1_FINAL 当前为 NOT_COMPOSED。** 尚无一个同时包含全部五个批次的最终精确组合，因此不能宣称 B1 已完成 G8、CLIENT_PASS、READY 或已同步到 Steam。任何路线 MAIN、单独 Profile 或分支证据都不能代替 B1_FINAL。
+**B1_FINAL 已组成并处于 RUNTIME_PASS。** 当前 revision-14 精确组合为 30 个 Workshop + 17 个本地支持（47 个非原版包）；这组规模现在是机器上限，不是继续填满的目标。DTV-N SP1 已 PASS_EXACT；revision-14 仍需重新闭合通用 exact runtime、G8、17 个支持绑定、49-member 订阅闭包/双回读，以及 owner Windows 图形客户端验收。旧 revision-13 的 exact G8/collection receipts 保留为历史证据，但不能跨 hash 直接转移 READY。
 
 机器事实源：
 - [唯一 B1 批次与最终组合状态](docs/governance/PRODUCT_TARGET.json)
@@ -86,13 +86,13 @@ Steam 所有者执行后两次回读，并由独立 Steamworks 进程再次双�
 
 ## 当前需要继续完成的工作
 
-先服务正在交付的 B0：验证自然战役能否选到相连任务、实际生成何种敌人，核对装备取得/使用、玩家可见中文、长回合响应与客户端边界。只在独立分支 A/B，不改已发 23 项。[按路线找证据和具体缺口](docs/ROUTE_INDEX.md)。以下为旧组合仍未完成的独立门槛，不是 B0 已包含的模组：
+现在只围绕 revision-14 的唯一 B1_FINAL 收尾，不再把“扩候选、补更多 Mod、重跑所有历史路线”当主线：
 
-1. 为 FULL、COMBAT、FLEET 重新生成与当前 profile **精确 hash 匹配**的 Windows runtime 和 round-start 证据。
-2. 分别为 MAIN 与 FLEET_8 补齐精确 SHA 对应的 Windows Dedicated Server、真实 round-start 和 Windows 客户端烟测。客户端检查新战役、可玩场景、中文可见文本、存档/重载、日志错误。
-3. 对需要 Home & Harbor 的配置确认 DLC 已拥有并启用。
-4. 继续处理 Kubek 等少量硬编码运行时英文；不宣称整个组合 100% 无英文。
-5. 旧工作流按[历史差异盘点](docs/BRANCH_RECONCILIATION.md)跟进；没有等价和回归证据前，保留历史工作流，不强制重置分支。
+1. 闭合 revision-14 exact generic runtime 与 G8，并把证据绑定到当前 composition hash。
+2. 闭合 17 个 owner/local support 的精确绑定，以及 49-member 订阅依赖闭包和 owner 双回读。
+3. 由用户在 Windows 图形客户端完成最终 UI、热键、中文和实战观感验收；机器不得替代视觉结论。
+4. 发现新候选时只做“是否值得替换当前项”的比较；默认不净增 Workshop 根。高覆盖、成熟、中文好、依赖简单、维护成本低者优先。
+5. Workshop 漂移只重验受影响证据；不因无关更新触发全组合重测。
 
 ## 研究范围数字不要混用
 
