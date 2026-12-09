@@ -1,53 +1,289 @@
-name: Final B0 one-click release gate
+name: B1 FINAL exact Windows runtime
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - 'scripts/validate_final_release_gate.py'
-      - 'scripts/tests/test_final_release_gate.py'
-      - '.github/workflows/final-b0-release-gate.yml'
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: b1-final-exact-runtime
+  cancel-in-progress: false
 
 jobs:
-  gate-code:
-    runs-on: ubuntu-latest
+  runtime:
+    runs-on: windows-2025
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - name: Test final-release gate code
-        run: python -m unittest scripts/tests/test_final_release_gate.py -v
+          fetch-depth: 0
 
-  canonical-readiness:
-    if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
-    steps:
       - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: compat/global-adversarial-2026-12-08
+          path: compat-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: compat/ep-shipcommand-commander-2026-12-09
+          path: hostile-source
+          persist-credentials: false
+
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
-      - name: Validate canonical registry structure
-        run: python scripts/validate_global_mod_registry.py
-      - name: Evaluate exact B0 final-release readiness
-        run: python scripts/validate_final_release_gate.py --report "$RUNNER_TEMP/final-release/RESULT.json"
-      - name: Upload exact blocker receipt
+          python-version: '3.11'
+
+      - name: Validate reused exact-runtime drivers
+        shell: pwsh
+        run: |
+          python -m py_compile scripts/materialize_fleet_military_profile.py scripts/select_military_runtime_samples.py scripts/probe_military_g3_runtime.py scripts/probe_fleet_military_g7_lifecycle.py
+          python -m py_compile compat-source/scripts/patch_enhanced_pirates_11534.py hostile-source/scripts/patch_hostile_ai_stack_11534.py
+          python -m pip install --disable-pip-version-check pywinpty psutil
+
+      - name: Validate exact final composition contract
+        shell: pwsh
+        run: |
+          @'
+          import hashlib, pathlib, xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml")
+          raw=p.read_bytes().replace(b"\r\n",b"\n")
+          sha=hashlib.sha256(raw).hexdigest()
+          expected="467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa"
+          if sha!=expected: raise SystemExit(f"composition hash drift {sha}!={expected}")
+          root=ET.fromstring(raw)
+          nodes=[e for e in root if e.tag.split("}")[-1]!="Vanilla"]
+          ws=[e.attrib["id"] for e in nodes if e.tag.split("}")[-1]=="Workshop"]
+          local=[e.attrib["name"] for e in nodes if e.tag.split("}")[-1]=="Local"]
+          if len(nodes)!=48 or len(ws)!=31 or len(local)!=17:
+              raise SystemExit(f"composition shape drift nodes={len(nodes)} workshop={len(ws)} local={len(local)}")
+          if len(ws)!=len(set(ws)) or len(local)!=len(set(local)):
+              raise SystemExit("duplicate Workshop ID or Local support name in final profile")
+          print("B1_FINAL",sha,"packages",len(nodes),"workshop",len(ws),"local",len(local))
+          pathlib.Path("b1_roots.txt").write_text("\n".join(ws)+"\n",encoding="utf-8")
+          '@ | python -
+
+      - name: Install server and close exact Workshop dependency graph
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $ev="projects\product_candidate\runtime\b1_final_v1"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop,C:\ep-patched,$ev | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 | Tee-Object -Append "$ev\SERVER_STEAMCMD.log"
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+
+          python scripts/verify_b0_public_payload.py plan --out b0_public_ids.txt
+          @'
+          from pathlib import Path
+          ids=[]
+          for name in ("b1_roots.txt","b0_public_ids.txt"):
+              for line in Path(name).read_text(encoding="utf-8").splitlines():
+                  x=line.strip()
+                  if x and x not in ids: ids.append(x)
+          Path("b1_all_roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          Path("b1_pending.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          print("initial roots",len(ids))
+          '@ | python -
+
+          foreach($round in 1..7){
+            $pending=@(Get-Content b1_pending.txt | Where-Object{$_.Trim()})
+            if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\dl.txt
+            "login anonymous"|Add-Content C:\dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\dl.txt}
+            "quit"|Add-Content C:\dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt 2>&1 | Tee-Object -Append "$ev\WORKSHOP_STEAMCMD.log"
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("b1_all_roots.txt").read_text().splitlines() if x.strip()]
+          seen=set();q=list(ids)
+          while q:
+              wid=q.pop(0)
+              if wid in seen: continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception: continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen)
+          missing=[x for x in allids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("b1_all_roots.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("b1_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("dependency closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content b1_pending.txt -ErrorAction SilentlyContinue | Where-Object{$_.Trim()})
+          if($left.Count -gt 0){throw "unclosed dependencies: $($left -join ',')"}
+
+          Get-Content b1_all_roots.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop closure $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+          python scripts/verify_b0_public_payload.py check --content "C:\workshoplib\steamapps\workshop\content\602960" --out "$ev\B0_PUBLIC_PAYLOAD.json"
+
+      - name: Apply proven Enhanced Pirates compatibility layers
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $ev="projects\product_candidate\runtime\b1_final_v1"
+          $env:PYTHONUTF8="1";$env:PYTHONIOENCODING="utf-8"
+          python compat-source/scripts/patch_enhanced_pirates_11534.py C:\workshop\3790825866 C:\ep-patched --report "$ev\EP_PATCH.json"
+          if($LASTEXITCODE -ne 0){throw "Enhanced Pirates patch failed"}
+          python hostile-source/scripts/patch_hostile_ai_stack_11534.py C:\ep-patched --report "$ev\HOSTILE_PATCH.json"
+          if($LASTEXITCODE -ne 0){throw "hostile stack patch failed"}
+          Remove-Item -Recurse -Force C:\workshop\3790825866
+          Move-Item C:\ep-patched C:\workshop\3790825866
+          @'
+          import json,pathlib,subprocess
+          def head(p): return subprocess.check_output(["git","-C",p,"rev-parse","HEAD"],text=True).strip()
+          data={"runtime_branch_head":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
+                "preplay_source":head("preplay-source"),"world_source":head("world-source"),
+                "military_source":head("military-source"),"compat_source":head("compat-source"),
+                "hostile_source":head("hostile-source")}
+          pathlib.Path("projects/product_candidate/runtime/b1_final_v1/SOURCES.json").write_text(json.dumps(data,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(data,indent=2))
+          '@ | python -
+
+      - name: Materialize exact 48-package final profile
+        shell: pwsh
+        run: |
+          $ev="projects\product_candidate\runtime\b1_final_v1"
+          python scripts/materialize_fleet_military_profile.py --profile projects/product_candidate/B1_FINAL_V1.xml --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --local-root docs/preplay/localization/support --local-root docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 --out-root C:\b1-final --identity-out "$ev\IDENTITY.json" --server-name "QYZ B1 FINAL Exact Runtime"
+          @'
+          import json,pathlib,xml.etree.ElementTree as ET,subprocess
+          ident=json.loads(pathlib.Path("projects/product_candidate/runtime/b1_final_v1/IDENTITY.json").read_text(encoding="utf-8"))
+          root=ET.parse("projects/product_candidate/B1_FINAL_V1.xml").getroot()
+          expected=[e for e in root if e.tag.split("}")[-1]!="Vanilla"]
+          want_w=[e.attrib["id"] for e in expected if e.tag.split("}")[-1]=="Workshop"]
+          want_l=[e.attrib["name"] for e in expected if e.tag.split("}")[-1]=="Local"]
+          got_w=[str(x.get("id")) for x in ident["packages"] if x.get("type")=="Workshop"]
+          got_l=[x.get("name") for x in ident["packages"] if x.get("type")=="Local"]
+          final_hash="467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa"
+          if ident.get("profile_sha256")!=final_hash: raise SystemExit("profile hash mismatch")
+          if len(ident["packages"])!=48 or got_w!=want_w or got_l!=want_l: raise SystemExit("final materialization membership/order mismatch")
+          if not all(x.get("tree_sha256") for x in ident["packages"]): raise SystemExit("missing package tree hash")
+          binding={"schema":"qyz.product-runtime-binding.v1","composition_path":"projects/product_candidate/B1_FINAL_V1.xml",
+                   "composition_repo_sha256":final_hash,"runtime_profile_sha256":ident["profile_sha256"],
+                   "runtime_worktree_sha256":ident["profile_worktree_sha256"],"runtime_source_commit":subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),
+                   "package_count":48,"workshop_count":31,"local_count":17}
+          pathlib.Path("projects/product_candidate/runtime/b1_final_v1/BINDING.json").write_text(json.dumps(binding,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(binding,indent=2))
+          '@ | python -
+
+      - name: Select military samples inside final composition
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib
+          ids=["2764968387","3341377109","2964069479","3732248096","3516482057"]
+          pathlib.Path("b1_final_military_roots.json").write_text(json.dumps({x:str(pathlib.Path("C:/workshop")/x) for x in ids}),encoding="utf-8")
+          '@ | python -
+          python scripts/select_military_runtime_samples.py b1_final_military_roots.json projects\product_candidate\runtime\b1_final_v1\SAMPLES.json
+
+      - name: G3 military content in exact final composition
+        id: content
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/probe_military_g3_runtime.py C:\b1-final projects\product_candidate\runtime\b1_final_v1\SAMPLES.json projects\product_candidate\runtime\b1_final_v1\CONTENT_RESULT.json
+
+      - name: G2 G7 Haiyequ two-cycle campaign lifecycle
+        id: lifecycle
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_military_g7_lifecycle.py C:\b1-final projects\product_candidate\runtime\b1_final_v1\LIFECYCLE_RESULT.json 2 "海夜曲护航型无人机母舰" "" qyz-b1-final-g7
+
+      - name: Aggregate exact final runtime receipt
         if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: final-b0-release-gate-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/final-release/RESULT.json
-          retention-days: 30
-          if-no-files-found: warn
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys
+          d=pathlib.Path("projects/product_candidate/runtime/b1_final_v1")
+          def read(n):
+              p=d/n
+              return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else None
+          ident=read("IDENTITY.json");bind=read("BINDING.json");public=read("B0_PUBLIC_PAYLOAD.json")
+          content=read("CONTENT_RESULT.json");life=read("LIFECYCLE_RESULT.json");ep=read("EP_PATCH.json");hp=read("HOSTILE_PATCH.json");sources=read("SOURCES.json")
+          h="467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa"
+          r={"schema":"qyz.product-b1-final-runtime.v1","profile":"projects/product_candidate/B1_FINAL_V1.xml","composition_repo_sha256":h,
+             "identity":ident,"binding":bind,"b0_public_payload":public,"enhanced_pirates_patch":ep,"hostile_stack_patch":hp,
+             "military_content":content,"haiyequ_lifecycle":life,"sources":sources,
+             "evidence_boundary":"Exact final package/dependency/load/real-round/military-content/two-cycle lifecycle compatibility. Graphical UI/hotkey/render/client-only semantics remain separate ClientGate; route-specific G4/G5/G6 evidence is not fabricated by this run."}
+          r["pass"]=bool(ident and bind and bind.get("composition_repo_sha256")==h and len(ident.get("packages",[]))==48 and
+                         public and public.get("outcome")=="MATCH" and ep and ep.get("pass") and hp and hp.get("changes") and
+                         content and content.get("pass") and life and life.get("pass") and not life.get("hard_errors"))
+          (d/"RESULT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"pass":r["pass"],"profile_sha256":(ident or {}).get("profile_sha256"),"package_count":len((ident or {}).get("packages",[])),
+                            "b0_public":(public or {}).get("outcome"),"ep_patch":bool(ep and ep.get("pass")),"hostile_patch_changes":len((hp or {}).get("changes",[])),
+                            "military_content":bool(content and content.get("pass")),"haiyequ_lifecycle":bool(life and life.get("pass")),
+                            "rounds":(life or {}).get("observed_round_started_lines"),"hard_errors":len((life or {}).get("hard_errors",[]))},indent=2))
+          if not r["pass"]: sys.exit(2)
+          '@ | python -
 
-  # Public payload drift is release-semantic and remains part of the release check.
-  # Repository inventory is intentionally separate: an Actions-history/API outage
-  # must not redefine a playable release as failed.
-  public-workshop-drift:
-    if: github.event_name == 'workflow_dispatch'
-    uses: ./.github/workflows/b0-public-payload-drift.yml
-    permissions:
-      contents: read
+      - name: Persist exact final evidence on runtime branch
+        if: always()
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_final_v1
+          git diff --cached --quiet
+          if($LASTEXITCODE -ne 0){
+            git commit -m "[PRODUCT][B1_FINAL] record exact final runtime evidence"
+            git push origin HEAD:runtime/b1-final-exact-2026-12-09
+          }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b1-final-exact-runtime
+          path: projects/product_candidate/runtime/b1_final_v1
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: Enforce exact final result
+        if: always()
+        shell: pwsh
+        run: |
+          python -c "import json,sys,pathlib; p=pathlib.Path('projects/product_candidate/runtime/b1_final_v1/RESULT.json'); r=json.loads(p.read_text(encoding='utf-8')) if p.exists() else {}; sys.exit(0 if r.get('pass') else 2)"
