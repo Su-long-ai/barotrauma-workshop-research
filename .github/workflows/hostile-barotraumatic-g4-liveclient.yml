@@ -204,24 +204,41 @@ jobs:
               print("[QYZ BT] trigger species="..wanted.." failed=no-prefabs")
               return
             end
+
+            -- Do not CreateInstance() every event prefab just to inspect it.
+            -- Current BT contains old/non-representative event definitions that
+            -- can throw while being instantiated (for example legacy PositionType
+            -- values). The game normally filters prefabs before instantiation.
+            -- Mirror that behavior: use prefab metadata/XML first, then instantiate
+            -- only the one BT-authored MonsterEvent that names the requested species.
             for prefab in prefabs do
-              local ev=nil
-              local createOk=false
-              createOk,ev=pcall(function() return prefab.CreateInstance(em.RandomSeed) end)
-              if createOk and ev~=nil then
-                local sp=""
-                local typeName=""
-                pcall(function() sp=string.lower(tostring(ev.SpeciesName or "")) end)
-                pcall(function() typeName=tostring(ev.GetType().Name or "") end)
-                if sp==wanted and typeName=="MonsterEvent" then
-                  matched=ev;matchedPrefab=prefab
-                  pcall(function() packageName=tostring(prefab.ContentPackage and prefab.ContentPackage.Name or "") end)
-                  break
+              local typeName=""
+              local pkg=""
+              local xml=""
+              pcall(function()
+                if prefab.EventType~=nil then
+                  typeName=string.lower(tostring(prefab.EventType.FullName or prefab.EventType.Name or prefab.EventType))
                 end
+              end)
+              pcall(function() pkg=tostring(prefab.ContentPackage and prefab.ContentPackage.Name or "") end)
+              pcall(function() xml=string.lower(tostring(prefab.ConfigElement or "")) end)
+              local sp=string.match(xml,'characterfile%s*=%s*"([^"]+)"') or ""
+              if string.find(typeName,"monsterevent",1,true)
+                and sp==wanted
+                and string.find(string.lower(pkg),"barotraumatic",1,true) then
+                matchedPrefab=prefab
+                packageName=pkg
+                break
               end
             end
-            if matched==nil then
+            if matchedPrefab==nil then
               print("[QYZ BT] trigger species="..wanted.." failed=no-loaded-monster-event")
+              return
+            end
+
+            local createOk,createErr=pcall(function() matched=matchedPrefab.CreateInstance(em.RandomSeed) end)
+            if not createOk or matched==nil then
+              print("[QYZ BT] trigger species="..wanted.." failed=create-instance err="..tostring(createErr))
               return
             end
             local activated,err=pcall(function() em.ActivateEvent(matched) end)
