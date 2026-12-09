@@ -55,11 +55,17 @@ def main():
                        "disconnects":int(m[9]),"last_error":m[10].strip()}
         return found
     fake_proc=None;fake_log=None;samples=[];error=None
-    state={"server_started":False,"lobby_ready":False,"round_started":False,"ingame_ready":False}
+    state={"server_started":False,"selected_sub_verified":False,"lobby_ready":False,
+           "round_started":False,"active_sub_verified":False,"ingame_ready":False}
     try:
         state["server_started"]=wait(r"Server started",180)
         if not state["server_started"]:raise RuntimeError("server did not start")
-        send("enablecheats",.5);send("gamemode sandbox",.5);send(f'sub "{args.sub}"',.5);send(f'seed "{args.seed}-{args.clients}"',.5)
+        send("enablecheats",.5);send("gamemode sandbox",.5)
+        sub_mark=len(snap());send(f'sub "{args.sub}"',.8)
+        state["selected_sub_verified"]=wait(r"Selected sub:\s*"+re.escape(args.sub)+r"(?:\s|$)",12,sub_mark)
+        if not state["selected_sub_verified"]:
+            raise RuntimeError(f"requested submarine was not selected: {args.sub!r}")
+        send(f'seed "{args.seed}-{args.clients}"',.5)
         fake_log=flog.open("w",encoding="utf-8",errors="replace")
         fake_proc=subprocess.Popen(["dotnet",str(fake),"127.0.0.1","27015",str(args.clients),str(args.seconds+300),"QYZB1P","1"],
                                    cwd=str(fake.parent),env={**__import__("os").environ,"BARO_DIR":str(sv)},
@@ -75,6 +81,9 @@ def main():
         mark=len(snap());send("start",1)
         state["round_started"]=wait(r"Round started\.",240,mark)
         if not state["round_started"]:raise RuntimeError("round did not start")
+        state["active_sub_verified"]=wait(r"Submarine:\s*"+re.escape(args.sub)+r"(?:\s|$)",15,mark)
+        if not state["active_sub_verified"]:
+            raise RuntimeError(f"round started on a different submarine than requested: {args.sub!r}")
         end=time.time()+150
         while time.time()<end:
             st=latest_fake()
@@ -84,7 +93,7 @@ def main():
             time.sleep(.3)
         if not state["ingame_ready"]:raise RuntimeError(f"ingame readiness timeout: {latest_fake()}")
         send("godmode_mainsub",.4)
-        for _ in range(max(0,args.spawn_crawlers)):send("spawn crawler outside",.03)
+        for _ in range(max(0,args.spawn_crawlers)):send("spawncharacter crawler near",.03)
         start=time.monotonic()
         while time.monotonic()-start<args.seconds:
             samples.append(metrics())
@@ -121,8 +130,8 @@ def main():
     rss=[x["rss"] for x in samples if isinstance(x.get("rss"),int)]
     th=[x["threads"] for x in samples if isinstance(x.get("threads"),int)]
     last=fake_states[-1] if fake_states else {}
-    selected_sub_verified=bool(re.search(r"Selected sub:\s*"+re.escape(args.sub)+r"\s*$",server_text,re.I|re.M))
-    active_sub_verified=bool(re.search(r"Submarine:\s*"+re.escape(args.sub)+r"\s*$",server_text,re.I|re.M))
+    selected_sub_verified=bool(state.get("selected_sub_verified"))
+    active_sub_verified=bool(state.get("active_sub_verified"))
     report={"schema":"qyz.performance.b1-final-windows-protocol.v1","composition_sha256":__import__("os").environ.get("B1_FINAL_HASH"),"clients":args.clients,"requested_seconds":args.seconds,
       "submarine":args.sub,"selected_sub_verified":selected_sub_verified,"active_sub_verified":active_sub_verified,
       "spawned_crawlers":args.spawn_crawlers,"state":state,"probe_error":error,
