@@ -2,40 +2,33 @@
 
 ## Scope
 
-Single existing private Steam collection `3852311895`; release preparation for revision-13 exact `B1_FINAL` on Barotrauma `1.15.34.1`. This route does not create another collection, change visibility, mutate the live game configuration, or expose private support Workshop IDs.
+Single existing private Steam collection `3852311895`; target is **the latest Steam public Barotrauma build**, not a permanently pinned game version. The authoritative version policy is `docs/governance/GAME_VERSION_TARGET.json`.
 
 ## Current decision
 
-**BLOCKED / RUNTIME_PASS_PREPARED.** The direct-delivery final composition is SHA-256 `701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155`: 47 nodes including Vanilla, 30 active public Workshop entries and 16 active owner-support entries. Steam write authorization remains false.
+**BLOCKED / COMPOSED_LATEST_REVALIDATION.** Steam public runtime observed in Actions has advanced from the previously validated `1.15.34.1` to `1.15.38.1` (`ReleaseLinux`, branch `release/dlc-hotfix-1`, revision `3e91b3ac4d`). Previous revision-14 runtime/SP1 receipts remain historical evidence but no longer grant release credit.
 
-Revision 13 removes Enhanced Pirates and `QYZ Hostile Military Bridge V1` rather than shipping a CI-only mutation of third-party Workshop bytes. The one-click membership for this candidate is therefore 48 members: 30 active public Workshop items, 16 private owner-support items, and 2 public subscribe-only Required Items. Subscribe-only items are downloaded but not enabled.
+The current B1 composition remains SHA-256 `4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe`: 48 nodes including Vanilla, 30 active public Workshop entries and 17 active owner-support entries.
 
-## Exact evidence now bound
+## Latest-version findings
 
-- Exact no-EP Windows runtime: Actions run `48268602506`, job `148180305252`, tested head `5d4ce329d87267de11eb5a126d9425ef00fbd0ed`.
-- Exact 46-package materialization, military G3, and Haiyequ two-cycle lifecycle all passed with zero hard errors.
-- Dependency closure is a strict removal-only projection of the prior exact owner-session readback: the Enhanced Pirates / Better Submarine Upgrades cycle disappears and no new Required Item is introduced.
-- The 16 surviving private support payloads are an unchanged strict subset of the previously owner-downloaded and per-file-SHA256-verified 17-support ledger. No fresh private ID or payload is claimed.
-- The frozen 23-member B0 receipt remains the rollback anchor. The existing Private collection has now been synchronized to the exact 48-member revision-13 target: 25 additions, 0 removals, followed by two independent owner-session readbacks with 48 unique / missing=0 / extra=0 and the same member-set SHA. No game config or visibility change was made.
+- The latest Linux dedicated-server run loaded `1.15.38.1`, proving the moving Steam public runtime is newer than the prior product evidence.
+- On that latest runtime, `Enhanced Loading` currently throws API-compatibility failures including `MissingMethodException` for removed/changed Barotrauma methods. This is now treated as a real latest-version compatibility regression, not as test-environment drift.
+- The old exact runtime, SP1, G6/G8 and client evidence must be reclosed against the latest target before READY.
+- Historical evidence is preserved and should be reused where byte/game-version semantics remain valid; it is not deleted or re-run blindly.
 
-## Evidence
+## Version authority
 
-- Composition: `projects/product_candidate/B1_FINAL_V1.xml`
-- Binding: `projects/product_candidate/B1_FINAL_V1_BINDING.json`
-- Runtime: `projects/product_candidate/runtime/b1_final_no_ep_v1/RESULT.json`
-- Runtime Actions receipt: `projects/product_candidate/runtime/b1_final_no_ep_v1/ACTIONS_RECEIPT.json`
-- Public release plan: `release/b1-final/PUBLIC_RELEASE_PLAN.json`
-- Dependency closure: `release/b1-final/DEPENDENCY_CLOSURE_PUBLIC.json`
-- Owner-support public receipt: `release/b1-final/OWNER_SUPPORT_BINDING_PUBLIC.json`
-- B0 rollback receipt: `docs/preplay/collection/B0-final-owner.json`
-- Exact collection sync + double readback: `release/b1-final/PREGRAPHICAL_COLLECTION_SYNC_PUBLIC.json`
-- Preflight: `python scripts/validate_b1_release_plan.py`
+- Policy: `FOLLOW_STEAM_PUBLIC_LATEST`.
+- Current observed runtime: `1.15.38.1`.
+- Prior exact evidence version: `1.15.34.1` -> `STALE_GAME_VERSION`.
+- Any newer Steam public runtime observed by release workflows automatically invalidates older runtime/client/G8 release credit until revalidation.
 
 ## Remaining blockers
 
-1. Machine-side exact revision-13 G8 closure, including current performance/protocol/G6 evidence and remaining hostile behavior evidence.
-2. Owner Windows graphical acceptance of this same `701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155` payload.
-
-Collection membership synchronization and its double owner readback are already closed; they are not a remaining READY blocker.
+1. Reclose exact Windows runtime on the latest Steam public build and identify/fix/isolate all regressions, starting with Enhanced Loading.
+2. Reclose DTV-N SP1, canonical G6, semantic G4/G8 and latest-version support-package behavior.
+3. Reclose owner Windows graphical acceptance on the exact latest-version final payload.
+4. Only after the same latest-version identity passes all gates may the existing private collection be advanced.
 
 No graphical CLIENT_PASS is claimed by automation.
