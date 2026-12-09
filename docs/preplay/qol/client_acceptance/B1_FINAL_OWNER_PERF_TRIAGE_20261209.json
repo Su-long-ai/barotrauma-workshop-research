@@ -31,17 +31,50 @@
     "process_note": "Overall utilization was not saturated; frame-time instability is the client blocker, not average throughput."
   },
   "vessel_scale_context": {
-    "owner_runtime_boat_copy_items_range": [
+    "owner_latest_save_proof": {
+      "save": "存档 16.save",
+      "save_time_local": "2026-12-09T19:56:34",
+      "main_submarine": "海夜曲护航型无人机母舰",
+      "item_count": 3749,
+      "structure_count": 800,
+      "hull_count": 38,
+      "wire_count": 2183,
+      "decompressed_sub_xml_bytes": 6185800
+    },
+    "runtime_boat_copy_items_range": [
       3908,
       3965
     ],
-    "candidate_sub_item_counts": {
-      "Bastion F 1.06": 1491,
-      "D-15": 2562,
-      "Haiyequ escort carrier": 3749,
-      "Haiyequ expanded variant": 5275
+    "comparison": {
+      "Bastion F 1.06": {
+        "items": 1491,
+        "wires": 316,
+        "lights": 270,
+        "relays": 5,
+        "connection_panels": 512,
+        "engines": 5,
+        "sonars": 2
+      },
+      "D-15": {
+        "items": 2562,
+        "wires": 780,
+        "lights": 705,
+        "relays": 76,
+        "connection_panels": 881,
+        "engines": 17,
+        "sonars": 10
+      },
+      "海夜曲护航型无人机母舰": {
+        "items": 3749,
+        "wires": 2183,
+        "lights": 448,
+        "relays": 162,
+        "connection_panels": 1455,
+        "engines": 33,
+        "sonars": 20
+      }
     },
-    "conclusion": "The owner runtime entity count is strongly consistent with a Haiyequ-scale giant vessel plus runtime inventory/spawns. This is a primary frame-time stressor hypothesis, not a proven exact current-vessel identity."
+    "conclusion": "The latest owner save proves the active campaign main submarine is the 3749-item Haiyequ escort drone carrier. Its item/circuit scale is therefore a concrete client frame-time stressor, not an inferred vessel identity."
   },
   "performance_mod_reuse_decisions": {
     "ItemOptimizer": "BLOCKED: current 1.15.34.1 compile/load incompatibility on removed APIs.",
