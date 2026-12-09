@@ -1,0 +1,74 @@
+{
+  "schema": "qyz.product-execution-plan.v1",
+  "active_product": "B1-candidate",
+  "rollback_product": "B0",
+  "policy": {
+    "one_active_product_candidate": true,
+    "one_maintained_steam_collection": true,
+    "max_active_workstreams": 6,
+    "max_consecutive_maintenance_prs": 2,
+    "workflow_growth": "NO_NET_ADDITIONS",
+    "research_candidates_do_not_imply_release_membership": true
+  },
+  "steam_delivery": {
+    "collection_id": "3852311895",
+    "visibility": "Private",
+    "maintained_collection_count": 1,
+    "separate_optional_collection": false,
+    "delivery_status": "NOT_SYNCED",
+    "owner_receipt": null
+  },
+  "workstreams": [
+    {
+      "id": "fleet-military",
+      "batch_ids": [
+        "military-core",
+        "fleet-expansion"
+      ],
+      "next_action": "Close the high-value fleet expansion batch by validating the selected playable vessel, dependencies, weapon fit and AI repair; then bind the batch to the final B1 composition.",
+      "consumer": "B1 final composition",
+      "exit_condition": "The selected fleet batch has exact composition, runtime and applicable client evidence; preserve high-value ships through bounded compatibility fixes."
+    },
+    {
+      "id": "hostile-world",
+      "batch_ids": [
+        "hostile-counterbalance"
+      ],
+      "next_action": "Complete the hostile counterbalance batch with real mission, monster and enemy behavior evidence against the military candidate.",
+      "consumer": "B1 final composition",
+      "exit_condition": "The exact hostile batch reaches runtime and applicable client acceptance, including campaign persistence and interaction evidence."
+    },
+    {
+      "id": "qol-localization",
+      "batch_ids": [
+        "qol-client-cn",
+        "qol-utility-expansion"
+      ],
+      "next_action": "Close remaining Windows client UI, hotkey and Chinese acceptance for the composed QOL batches; only add utilities that pass the same exact-profile gates.",
+      "consumer": "B1 final composition",
+      "exit_condition": "Every selected QOL package and support layer has exact-composition client evidence, with known hotkey conflicts excluded or fixed."
+    },
+    {
+      "id": "performance-stability",
+      "batch_ids": [],
+      "next_action": "Run targeted regressions on the final B1 profile only; reuse prior lifecycle and multiplayer evidence when profile hashes and scope match.",
+      "consumer": "B1 final G7/G8 and client stability acceptance",
+      "exit_condition": "Final B1 lifecycle, multiplayer and relevant client performance blockers have exact evidence; historical freezes remain unattributed without reproduction."
+    },
+    {
+      "id": "integration-acceptance",
+      "batch_ids": [],
+      "scope": "cross-cutting",
+      "next_action": "Build one final B1 composition from all selected batches, resolve cross-route collisions, and run exact-hash G0-G8 plus Windows client acceptance.",
+      "consumer": "B1 READY and the single private Steam collection",
+      "exit_condition": "One exact final composition reaches READY; update the existing collection only after owner readback proves the exact intended membership."
+    },
+    {
+      "id": "governance-maintenance",
+      "batch_ids": [],
+      "next_action": "Only repair a demonstrated blocker in an existing gate or CI workflow; do not create parallel inventories, workflows or documentation-only branches.",
+      "consumer": "Existing product-progress and product-execution gates",
+      "exit_condition": "The demonstrated blocker is removed, existing workflows are reused, and product work can proceed without a new governance dependency."
+    }
+  ]
+}
