@@ -13,7 +13,7 @@
   "batches": [
     {
       "id": "military-core",
-      "stage": "RUNTIME_PASS",
+      "stage": "COMPOSED",
       "intent": "Keep a compact military core centered on Enhanced Armaments, AdvancedArmor and Ammo Storage; remove redundant Tidebreaker stacking and the H&H-risk S.A.F.S route before final exact acceptance.",
       "registry_ids": [
         "workshop:2764968387",
@@ -22,11 +22,7 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_MILITARY_CORE_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/BINDING.json",
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/ACTIONS_RECEIPT.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [],
@@ -48,13 +44,13 @@
       "revalidation_reset": {
         "from_stage": "RUNTIME_PASS",
         "to_stage": "COMPOSED",
-        "reason": "Military curation removed Tidebreaker redundancy and S.A.F.S after current Home & Harbor compatibility risk surfaced.",
-        "trigger": "Exact composition membership changed during revision-16 curation, so prior hash-bound runtime evidence is historical only and must not transfer."
+        "reason": "military-core is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
+        "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged."
       }
     },
     {
       "id": "hostile-counterbalance",
-      "stage": "RUNTIME_PASS",
+      "stage": "COMPOSED",
       "intent": "Raise hostile ecology with Barotraumatic + AVP alongside player military growth, while excluding Enhanced Pirates until its current-version fixes are deliverable without mutating third-party Workshop bytes.",
       "registry_ids": [
         "workshop:2518816103",
@@ -62,11 +58,7 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/BINDING.json",
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/ACTIONS_RECEIPT.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [
@@ -91,24 +83,20 @@
       "revalidation_reset": {
         "from_stage": "RUNTIME_PASS",
         "to_stage": "COMPOSED",
-        "reason": "Hostile exact composition inherits the curated military core, so its previous runtime hash no longer matches.",
-        "trigger": "Exact composition membership changed during revision-16 curation, so prior hash-bound runtime evidence is historical only and must not transfer."
+        "reason": "hostile-counterbalance is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
+        "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged."
       }
     },
     {
       "id": "fleet-expansion",
-      "stage": "RUNTIME_PASS",
+      "stage": "COMPOSED",
       "intent": "Expand beyond the two-vessel B0 baseline with DTV-N, retaining carrier/craft value while replacing the SP1-blocked Haiyequ default.",
       "registry_ids": [
         "workshop:3851090051"
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/BINDING.json",
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/ACTIONS_RECEIPT.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [
@@ -124,13 +112,13 @@
       "revalidation_reset": {
         "from_stage": "RUNTIME_PASS",
         "to_stage": "COMPOSED",
-        "reason": "Fleet exact composition inherits the curated military and hostile stack, so prior runtime evidence must be rebound.",
-        "trigger": "Exact composition membership changed during revision-16 curation, so prior hash-bound runtime evidence is historical only and must not transfer."
+        "reason": "fleet-expansion is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
+        "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged."
       }
     },
     {
       "id": "qol-client-cn",
-      "stage": "RUNTIME_PASS",
+      "stage": "COMPOSED",
       "intent": "Keep the high-value client QOL core while removing Crew Health Display because it overlaps BetterHealthUI and still carries unresolved HUD/performance/client acceptance work.",
       "registry_ids": [
         "workshop:3847124130",
@@ -139,11 +127,7 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_QOL_CLIENT_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/BINDING.json",
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/ACTIONS_RECEIPT.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [],
@@ -151,13 +135,13 @@
       "revalidation_reset": {
         "from_stage": "RUNTIME_PASS",
         "to_stage": "COMPOSED",
-        "reason": "QOL curation removed Crew Health Display and its support layer to reduce overlapping medical HUD ownership.",
-        "trigger": "Exact composition membership changed during revision-16 curation, so prior hash-bound runtime evidence is historical only and must not transfer."
+        "reason": "qol-client-cn is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
+        "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged."
       }
     },
     {
       "id": "qol-utility-expansion",
-      "stage": "RUNTIME_PASS",
+      "stage": "COMPOSED",
       "intent": "Keep More Orders as the single high-value utility expansion for the single-player AI use case; remove Medical Icons from default because its incremental value does not justify another client bridge and persistence gate.",
       "registry_ids": [
         "workshop:3574799606",
@@ -165,11 +149,7 @@
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_QOL_UTILITY_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/BINDING.json",
-          "projects/product_candidate/runtime/b1_final_r17_exact_v1/ACTIONS_RECEIPT.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [
@@ -179,15 +159,15 @@
       "revalidation_reset": {
         "from_stage": "RUNTIME_PASS",
         "to_stage": "COMPOSED",
-        "reason": "QOL utility curation removed Medical Icons and its support layer; the inherited QOL composition hash also changed.",
-        "trigger": "Exact composition membership changed during revision-16 curation, so prior hash-bound runtime evidence is historical only and must not transfer."
+        "reason": "qol-utility-expansion is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
+        "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged."
       }
     }
   ],
   "baseline_composition": "projects/product_candidate/B0_BASELINE_V1.xml",
   "final_candidate": {
     "id": "B1_FINAL",
-    "stage": "RUNTIME_PASS",
+    "stage": "COMPOSED",
     "included_batches": [
       "military-core",
       "hostile-counterbalance",
@@ -197,11 +177,7 @@
     ],
     "artifacts": {
       "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-      "runtime_evidence": [
-        "projects/product_candidate/runtime/b1_final_r17_exact_v1/RESULT.json",
-        "projects/product_candidate/runtime/b1_final_r17_exact_v1/BINDING.json",
-        "projects/product_candidate/runtime/b1_final_r17_exact_v1/ACTIONS_RECEIPT.json"
-      ],
+      "runtime_evidence": [],
       "client_evidence": [],
       "g8_evidence": []
     },
@@ -211,10 +187,10 @@
     "revalidation_reset": {
       "from_stage": "RUNTIME_PASS",
       "to_stage": "COMPOSED",
-      "reason": "Revision 16 removes four default Workshop roots and four support layers, changing the exact final composition hash.",
-      "trigger": "Exact composition membership changed during revision-16 curation, so prior hash-bound runtime evidence is historical only and must not transfer."
+      "reason": "B1_FINAL is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
+      "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged."
     }
   },
-  "game_version": "1.15.34.1",
+  "game_version": "1.15.38.1",
   "selection_policy_revision": 2
 }
