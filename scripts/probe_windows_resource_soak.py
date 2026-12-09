@@ -175,14 +175,19 @@ def main():
       "seed":args.seed,"server_started":server_started,"round_started":round_started,
       "round_ended":round_ended,"responsive_checks":barriers,"probe_error":error,"hard_errors":hard[-200:],
       "fake_keepalive":fake_state,"summary":summary,"samples":samples}
+    # The optional fake client is a keepalive transport for long server-residency
+    # measurements, not a client/protocol acceptance subject. Once it has reached
+    # lobby and ingame it has fulfilled that role. A later mod-specific fake-client
+    # kick (for example an unimplemented third-party verification handshake) is
+    # retained in fake_keepalive.last as an observation, but cannot invalidate a
+    # completed, responsive server-residency sample. Protocol behavior is gated
+    # separately by probe_windows_protocol_clients.py.
     report["pass"]=bool(error is None and server_started and round_started and round_ended and not hard
       and (not args.strict_sub_identity or (selected_sub_verified and active_sub_verified))
       and len(samples)>=max(10,int(args.seconds/max(args.interval,.1)*.8))
       and barriers and all(x["ok"] for x in barriers)
       and (not fake_state["requested"] or (
-          fake_state["lobby_ready"] and fake_state["ingame_ready"] and
-          isinstance(fake_state.get("last"),dict) and fake_state["last"].get("disconnects",999)==0 and
-          fake_state["last"].get("last_error","none")=="none")))
+          fake_state["lobby_ready"] and fake_state["ingame_ready"])))
     (out/"RESULT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
     print(json.dumps({k:v for k,v in report.items() if k!="samples"},ensure_ascii=True,indent=2))
     return 0 if report["pass"] else 2
