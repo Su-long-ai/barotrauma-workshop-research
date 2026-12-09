@@ -1,0 +1,49 @@
+name: qyz-vanilla-server-reference
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/vanilla-dlc-three-tier-fleet
+    paths:
+      - "scripts/extract_vanilla_server_reference.py"
+      - ".github/workflows/qyz-vanilla-server-reference.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install SteamCMD
+        run: |
+          mkdir -p "$RUNNER_TEMP/steamcmd"
+          curl -fsSL https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz             | tar -xz -C "$RUNNER_TEMP/steamcmd"
+
+      - name: Install current public Barotrauma Dedicated Server
+        run: |
+          "$RUNNER_TEMP/steamcmd/steamcmd.sh"             +force_install_dir "$RUNNER_TEMP/barotrauma-server"             +login anonymous             +app_update 1026340 validate             +quit
+
+      - name: Extract vanilla vessel reference
+        run: |
+          python scripts/extract_vanilla_server_reference.py             --install-dir "$RUNNER_TEMP/barotrauma-server"             --output artifacts/qyz-vanilla-server-reference/reference.json
+          python - <<'PY'
+          import json
+          p=json.load(open("artifacts/qyz-vanilla-server-reference/reference.json",encoding="utf-8"))
+          assert p["player_submarines"] > 0
+          assert p["common_system_identifiers"]
+          print("player_submarines", p["player_submarines"])
+          print("versions", p["observed_gameversions"])
+          print("top systems", p["common_system_identifiers"][:40])
+          PY
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: qyz-vanilla-server-reference
+          path: artifacts/qyz-vanilla-server-reference/reference.json
+          if-no-files-found: error
+          retention-days: 7
