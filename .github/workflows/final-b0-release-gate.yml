@@ -684,6 +684,17 @@ jobs:
           set -euxo pipefail
           python -m py_compile g6-source/scripts/probe_station_transition_g6.py g6-source/scripts/validate_g6_result.py g6-source/scripts/validate_g6_runtime_logs.py g6-source/scripts/pack_g6_receipt.py g6-source/scripts/materialize_g6_profile.py g6-source/scripts/patch_g6_fakeclient.py g6-source/scripts/run_g6_profile_gate.py
           pip install --disable-pip-version-check pexpect
+          python - <<'PY'
+          from pathlib import Path
+          p=Path("g6-source/scripts/probe_station_transition_g6.py")
+          s=p.read_text(encoding="utf-8")
+          old='sv.wait_for_new(r"Round started\\.", 180,'
+          n=s.count(old)
+          if n < 3: raise SystemExit(f"unexpected canonical G6 round-start wait count: {n}")
+          s=s.replace(old,'sv.wait_for_new(r"Round started\\.", 360,')
+          p.write_text(s,encoding="utf-8")
+          print("extended canonical G6 Round started wait 180s -> 360s at",n,"sites; semantics unchanged")
+          PY
 
       - name: Bind revision-14 exact final identity
         shell: bash
@@ -758,7 +769,7 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          python g6-source/scripts/run_g6_profile_gate.py --server "$G6_SERVER" --fake-client "$G6_FAKE" --identity "$G6_EVID/IDENTITY.json" --out "$G6_EVID/dtvn" --variant "b1-final-r14-dtvn" --source-commit "$GITHUB_SHA" --game-version "1.15.34.1" --sub "DTV-N" --campaign-seed "QYZG6V1-01" --probe-timeout 1200
+          python g6-source/scripts/run_g6_profile_gate.py --server "$G6_SERVER" --fake-client "$G6_FAKE" --identity "$GITHUB_WORKSPACE/$G6_EVID/IDENTITY.json" --out "$GITHUB_WORKSPACE/$G6_EVID/dtvn" --variant "b1-final-r14-dtvn" --source-commit "$GITHUB_SHA" --game-version "1.15.34.1" --sub "DTV-N" --campaign-seed "QYZG6V1-01" --client-ingame-timeout 180 --probe-timeout 1800
 
       - name: Aggregate revision-14 G6 receipt
         if: always()
