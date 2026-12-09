@@ -2,6 +2,7 @@ name: Product progress gate
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   workflow_dispatch:
 
 permissions:
@@ -36,21 +37,12 @@ jobs:
           fi
       - name: Validate product direction
         if: github.event_name == 'pull_request'
-        run: python scripts/validate_product_progress.py --base-ref "$PR_BASE_REF" --head-ref HEAD
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: python scripts/validate_product_progress.py --base-ref "$PR_BASE_REF" --head-ref HEAD --pr-body "$PR_BODY"
       - name: Prevent workflow sprawl
         if: github.event_name == 'pull_request'
         run: python scripts/validate_workflow_growth.py --base-ref "$PR_BASE_REF" --head-ref HEAD
-      - name: Validate canonical target
+      - name: Validate canonical product execution plan
         if: github.event_name == 'workflow_dispatch'
-        run: |
-          python - <<'PY'
-          import csv, json
-          from pathlib import Path
-          from scripts.validate_product_progress import load_registry, validate_target
-          target=json.loads(Path("docs/governance/PRODUCT_TARGET.json").read_text(encoding="utf-8"))
-          registry=load_registry(Path("docs/governance/GLOBAL_MOD_REGISTRY.csv").read_text(encoding="utf-8-sig"))
-          errors=validate_target(target, registry)
-          if errors:
-              raise SystemExit("\n".join(errors))
-          print("PASS: canonical product target")
-          PY
+        run: python scripts/validate_product_progress.py --head-ref HEAD --canonical-only
