@@ -2,6 +2,12 @@ name: B1 FINAL revision-13 machine G8 close
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - integration/b1-final-g8-r13-2026-12-09
+    paths:
+      - 'projects/product_candidate/runtime/b1_final_r13_semantic_g8_v1/RESULT.json'
+      - 'projects/performance_stability_b1_final/701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155/FINAL_RESULT.json'
 
 permissions:
   contents: write
@@ -22,11 +28,27 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Check exact semantic and performance receipts
+        id: evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          sem='projects/product_candidate/runtime/b1_final_r13_semantic_g8_v1/RESULT.json'
+          perf='projects/performance_stability_b1_final/701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155/FINAL_RESULT.json'
+          if [[ -f "$sem" && -f "$perf" ]]; then
+            echo 'ready=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            echo "Waiting for both exact receipts: semantic=$([[ -f "$sem" ]] && echo present || echo missing), performance=$([[ -f "$perf" ]] && echo present || echo missing)"
+          fi
+
       - name: Aggregate exact revision-13 machine G8
+        if: steps.evidence.outputs.ready == 'true'
         run: |
           python scripts/aggregate_b1_final_r13_g8.py
 
       - name: Promote exact G8 registry and release evidence
+        if: steps.evidence.outputs.ready == 'true'
         run: |
           python scripts/promote_registry_b1_final_r13_g8.py
           python - <<'PY'
@@ -61,6 +83,7 @@ jobs:
           python scripts/validate_b1_release_plan.py
 
       - name: Persist exact machine G8 closure
+        if: steps.evidence.outputs.ready == 'true'
         shell: bash
         run: |
           set -euo pipefail
