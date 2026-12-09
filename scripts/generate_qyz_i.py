@@ -255,6 +255,9 @@ class Builder:
         bx, by = self.room_center("bridge", 32, 0)
         human_id, human = self.add_waypoint(bx, by, "Human")
         human.attrib["linkedto0"] = str(self.room_waypoints["bridge"])
+        cx, cy = self.room_center("cargo", 0, 0)
+        cargo_id, cargo = self.add_waypoint(cx, cy, "Cargo")
+        cargo.attrib["linkedto0"] = str(self.room_waypoints["cargo"])
 
         # Link room-center waypoints when logical rectangles touch.
         for rid, room in self.rooms.items():
