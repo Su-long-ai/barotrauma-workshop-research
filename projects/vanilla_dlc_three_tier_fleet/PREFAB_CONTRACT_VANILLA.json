@@ -29,6 +29,20 @@
         "Official current turrets use power_in, position_in and trigger_in; periscope uses position_out and trigger_out.",
         "coilgunloader is observed on 19 current player submarines; coilgun is observed on 17."
       ]
+    },
+    "weapon_loader_inventory_evidence": {
+      "actions_run": 48369444371,
+      "artifact_id": 16317260784,
+      "artifact_sha256": "085224496dc9d3d18fac40cfb0d5d01beef4553549685312f1270f1988d23f95",
+      "observations": {
+        "contained_coilgun_ammo_targets": 23,
+        "contained_identifier": "coilgunammobox",
+        "relation": "coilgunloader child ItemContainer contained=<root ammo Item ID>",
+        "ammo_attributes_seen": [
+          "Scale=0.5",
+          "OnInsertedEffectsApplied=True"
+        ]
+      }
     }
   },
   "prefabs": {
@@ -207,6 +221,9 @@
     },
     "coilgun_ammo_shelf": {
       "identifier": "coilgunammoshelf"
+    },
+    "coilgun_ammo_box": {
+      "identifier": "coilgunammobox"
     }
   },
   "structures": {
