@@ -268,7 +268,7 @@ jobs:
               "    }",
               "",
               "    void SendManageRoundStart()",
-              "    {"
+              "    {",
               "        IWriteMessage req = new WriteOnlyMessage();",
               "        req.WriteByte((byte)ClientPacketHeader.SERVER_COMMAND);",
               "        req.WriteUInt16((UInt16)ClientPermissions.ManageRound);",
@@ -416,11 +416,23 @@ jobs:
           # Current 1.15.34.1 entity-event payloads can contain data the historical load
           # client does not understand. SegmentTableReader already bounds each segment, so
           # skip those payloads instead of corrupting the reader and stalling STARTGAMEFINALIZE.
-          import re
-          entity_pat=r'(?ms)([ \\t]*case ServerNetSegment\\.EntityEventInitial:[ \\t]*\\n[ \\t]*case ServerNetSegment\\.EntityEvent:[ \\t]*\\n)[ \\t]*ReadEvents\\(segment, seg\\);[ \\t]*\\n([ \\t]*break;)'
-          s,n=re.subn(entity_pat,r'\\1                    // G6 witness intentionally does not decode entity payloads.\\n\\2',s,count=1)
-          if n != 1:
-              raise SystemExit(f"fakeclient entity-event patch count={n}")
+          lines=s.splitlines()
+          patched=0
+          for idx,line in enumerate(lines):
+              if "case ServerNetSegment.EntityEventInitial:" not in line:
+                  continue
+              if idx+2 >= len(lines):
+                  continue
+              if "case ServerNetSegment.EntityEvent:" not in lines[idx+1]:
+                  continue
+              if "ReadEvents(segment, seg);" not in lines[idx+2]:
+                  continue
+              indent=lines[idx+2][:len(lines[idx+2])-len(lines[idx+2].lstrip())]
+              lines[idx+2]=indent+"// G6 witness intentionally does not decode entity payloads."
+              patched+=1
+          if patched != 1:
+              raise SystemExit(f"fakeclient entity-event patch count={patched}")
+          s="\n".join(lines)+"\n"
           tick_anchor="        if (finalized) SendIngame(); else SendLobby();"
           if s.count(tick_anchor) != 1:
               raise SystemExit(f"fakeclient tick anchor count={s.count(tick_anchor)}")
