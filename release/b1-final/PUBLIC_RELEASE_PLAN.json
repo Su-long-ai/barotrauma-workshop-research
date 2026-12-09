@@ -80,11 +80,21 @@
     "subscription_dependency_closure": {
       "status": "PENDING",
       "evidence": [],
-      "exact_collection_member_count": 41,
-      "subscription_only_ids": [
-        "2772926011",
-        "3846835191"
-      ]
+      "exact_collection_member_count": 39,
+      "subscription_only_ids": [],
+      "precheck": {
+        "status": "PASS_PROFILE",
+        "source_run_id": "48361955419",
+        "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+        "active_public_workshop_roots": 26,
+        "closure_workshop_count": 26,
+        "missing_required_dependencies": 0,
+        "excluded_b0_subscription_only_ids": [
+          "2772926011",
+          "3846835191"
+        ],
+        "rationale": "Current exact SteamCMD closure resolves all 26 active public Workshop roots without either B0-only subscription member; B1 delivery does not carry optional salvage or the historical soft-edge emergency fix."
+      }
     },
     "owner_private_support_bindings": {
       "status": "PENDING",
