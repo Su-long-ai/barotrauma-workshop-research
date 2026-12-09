@@ -10,14 +10,16 @@
     "workflow_growth": "NO_NET_ADDITIONS",
     "research_candidates_do_not_imply_release_membership": true,
     "candidate_pool": "UNRESTRICTED",
-    "curation_mode": "REPLACEMENT_FIRST",
+    "curation_mode": "REPLACEMENT_FIRST_WITH_EXCEPTIONS",
     "maintenance_mode": "LOW_CHURN",
-    "max_target_batches": 5,
-    "max_final_workshop_packages": 30,
-    "max_final_local_support_packages": 17,
-    "max_final_non_vanilla_packages": 47,
-    "net_workshop_growth_allowed": false,
-    "broad_retest_on_unrelated_drift": false
+    "broad_retest_on_unrelated_drift": false,
+    "soft_target_batch_budget": 5,
+    "soft_final_workshop_budget": 30,
+    "soft_final_local_support_budget": 17,
+    "soft_final_non_vanilla_budget": 47,
+    "net_workshop_growth_policy": "HIGH_VALUE_EXCEPTION_REQUIRED",
+    "large_mod_exception_kind": "HIGH_VALUE_LARGE_MOD",
+    "large_mod_exception_min_quality_dimensions": 5
   },
   "steam_delivery": {
     "collection_id": "3852311895",
@@ -68,7 +70,7 @@
       "id": "integration-acceptance",
       "batch_ids": [],
       "scope": "cross-cutting",
-      "next_action": "Freeze additive package growth and close revision-14 B1_FINAL runtime/G8/support-binding/collection/client blockers; future content changes are replacement-first.",
+      "next_action": "Close revision-14 B1_FINAL runtime/G8/support-binding/collection/client blockers. Keep package growth replacement-first by default; a demonstrably high-value large mod may exceed the soft budget only through the machine-checked curation exception.",
       "consumer": "B1 READY and the single private Steam collection",
       "exit_condition": "One exact final composition reaches READY; update the existing collection only after owner readback proves the exact intended membership."
     },
