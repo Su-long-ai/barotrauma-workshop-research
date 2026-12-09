@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse, hashlib, json, sys
 from pathlib import Path
 from xml.etree import ElementTree as ET
+import validate_heavy_vessel_perf_receipt as sp1
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PLAN = ROOT / "release" / "b1-final" / "PUBLIC_RELEASE_PLAN.json"
@@ -110,6 +111,20 @@ def validate(root: Path, plan_path: Path):
             chk(ra.get("enabled_packages_excluding_vanilla")==len(workshops)+len(locals_) and ra.get("workshop_packages")==len(workshops) and ra.get("local_support_packages")==len(locals_),"RUNTIME_ACTIONS_COUNT_DRIFT")
             chk(ra.get("assertions",{}).get("hard_errors")==0,"RUNTIME_ACTIONS_HARD_ERRORS")
 
+    perf_gate=gates["exact_final_server_performance"]
+    chk(perf_gate.get("required") is True,"SERVER_PERF_GATE_NOT_REQUIRED")
+    chk(perf_gate.get("gate")=="SP1","SERVER_PERF_GATE_ID")
+    chk(perf_gate.get("candidate")=="海夜曲护航型无人机母舰","SERVER_PERF_CANDIDATE_DRIFT")
+    chk(perf_gate.get("reference")=="Bastion F 1.06","SERVER_PERF_REFERENCE_DRIFT")
+    if perf_gate.get("status")=="PASS_EXACT":
+        perf_paths=perf_gate.get("evidence",[])
+        chk(isinstance(perf_paths,list) and len(perf_paths)==1,"SERVER_PERF_RECEIPT_LIST")
+        if isinstance(perf_paths,list) and len(perf_paths)==1:
+            perf_doc=load_json(root/perf_paths[0])
+            perf_result=sp1.validate_document(perf_doc,actual,perf_gate["candidate"])
+            for code in perf_result["errors"]:
+                errors.append("SERVER_PERF_"+code)
+
     support_gate=gates["owner_private_support_bindings"]
     if support_gate["status"]=="PASS_EXACT":
         support=load_json(root/support_gate["evidence"])
@@ -130,6 +145,7 @@ def validate(root: Path, plan_path: Path):
     gate_ready=(gates["subscription_dependency_closure"]["status"]=="PASS_EXACT" and
                 gates["owner_private_support_bindings"]["status"]=="PASS_EXACT" and
                 gates["exact_final_runtime"]["status"]=="PASS_EXACT" and bool(gates["exact_final_runtime"]["evidence"]) and
+                gates["exact_final_server_performance"]["status"]=="PASS_EXACT" and bool(gates["exact_final_server_performance"]["evidence"]) and
                 gates["exact_final_windows_client"]["status"]=="PASS_EXACT" and bool(gates["exact_final_windows_client"]["evidence"]) and
                 gates["exact_final_g8"]["status"]=="PASS_EXACT" and bool(gates["exact_final_g8"]["evidence"]) and
                 gates["owner_double_readback"]["status"]=="PASS_TWICE")
@@ -143,6 +159,7 @@ def validate(root: Path, plan_path: Path):
     if gates["subscription_dependency_closure"]["status"]!="PASS_EXACT": blockers.append("SUBSCRIPTION_DEPENDENCY_CLOSURE")
     if gates["owner_private_support_bindings"]["status"]!="PASS_EXACT": blockers.append("OWNER_PRIVATE_SUPPORT_BINDINGS")
     if not final["artifacts"]["runtime_evidence"] or gates["exact_final_runtime"]["status"]!="PASS_EXACT": blockers.append("EXACT_FINAL_RUNTIME")
+    if gates["exact_final_server_performance"]["status"]!="PASS_EXACT" or not gates["exact_final_server_performance"]["evidence"]: blockers.append("EXACT_FINAL_SERVER_PERFORMANCE")
     if not final["artifacts"]["client_evidence"] or gates["exact_final_windows_client"]["status"]!="PASS_EXACT": blockers.append("EXACT_FINAL_WINDOWS_CLIENT")
     if not final["artifacts"]["g8_evidence"] or gates["exact_final_g8"]["status"]!="PASS_EXACT": blockers.append("EXACT_FINAL_G8")
     if gates["owner_double_readback"]["status"]!="PASS_TWICE": blockers.append("OWNER_DOUBLE_READBACK")
