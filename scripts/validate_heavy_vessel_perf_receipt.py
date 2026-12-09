@@ -23,10 +23,16 @@ def validate_document(doc, expected_composition=None, expected_candidate=None):
     chk(doc.get("schema")==SCHEMA,"SCHEMA")
     if expected_composition is not None:
         chk(doc.get("composition_sha256")==expected_composition,"COMPOSITION_HASH")
+    ref=doc.get("reference")
+    cand=doc.get("candidate")
+    if not isinstance(ref,dict):
+        errors.append("REFERENCE_SHAPE")
+        ref={}
+    if not isinstance(cand,dict):
+        errors.append("CANDIDATE_SHAPE")
+        cand={}
     if expected_candidate is not None:
-        chk((doc.get("candidate") or {}).get("submarine")==expected_candidate,"CANDIDATE_IDENTITY")
-    ref=doc.get("reference") or {}
-    cand=doc.get("candidate") or {}
+        chk(cand.get("submarine")==expected_candidate,"CANDIDATE_IDENTITY")
     for label,case in (("REFERENCE",ref),("CANDIDATE",cand)):
         chk(case.get("server_started") is True,f"{label}_SERVER_START")
         chk(case.get("round_started") is True,f"{label}_ROUND_START")
