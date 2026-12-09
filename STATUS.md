@@ -13,13 +13,13 @@
 
 | B1 批次 | 阶段 | 当前含义 |
 |---|---|---|
-| military-core | RUNTIME_PASS | revision-17 exact final 超集实跑已绑定当前军工 hash；Tidebreaker / S.A.F.S 保持移出默认 |
-| hostile-counterbalance | RUNTIME_PASS | Barotraumatic + AVP 已随 revision-17 exact final 超集实跑重新绑定 |
-| fleet-expansion | RUNTIME_PASS | DTV-N 已在当前 39 包精确组合真实 server/round start 并确认舰体身份；SP1/G6 仍是独立 READY 门禁 |
-| qol-client-cn | RUNTIME_PASS | 当前精简 UI 组合已随 exact final 运行；Windows 图形 UI/热键/中文仍由 owner 最终验收 |
-| qol-utility-expansion | RUNTIME_PASS | More Orders 保留并随 exact final 重新绑定；Medical Icons 保持移出默认 |
+| military-core | COMPOSED | 组合不变；因目标版本升到 1.15.38.1，旧 runtime receipt 暂退为历史，等待一次 exact final 重绑定 |
+| hostile-counterbalance | COMPOSED | Barotraumatic + AVP 不变；只做 1.15.38.1 版本重绑定，不扩敌对根 |
+| fleet-expansion | COMPOSED | DTV-N 不变；1.15.38.1 的 A→B→reload→B→C 已实际跑通，待提升为当前版本正式 receipt |
+| qol-client-cn | COMPOSED | 精简 UI 组合不变；只重验当前 LuaCs/BetterHealthUI 漂移和 owner 图形客户端边界 |
+| qol-utility-expansion | COMPOSED | More Orders 保留、Medical Icons 继续移出；只做最新版精确重绑定 |
 
-**B1_FINAL revision-18 已因最新版迁移回到 COMPOSED 等待精确重绑定。** 精确组合仍为 **26 个 Workshop + 13 个本地支持（39 个非原版包，含 Vanilla 共 40 节点）**，composition SHA-256 为 `c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd`。组合仍为 **26 个 Workshop + 13 个本地支持（39 个非原版包）**，composition SHA-256 仍为 `c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd`。Steam 当前 Dedicated Server / campaign save 已实际报告 **1.15.38.1**，所以 1.15.34.1 标注的旧 runtime/SP1 receipt 不再作为 revision-18 当前证据。DTV-N exact G6 run `48370465270` 的战役本体已经完成 A→B、保存、独立进程在 B 重载、再 B→C，且 DTV-N 舰体身份与三份 save 均确认；该 run 失败只因旧 validator 仍要求 1.15.34.1。SteamCMD 必需依赖闭包仍只有 26 个公开根，未来 B1 合集目标仍为 **39 个成员**；B0 回滚与 Steam 当前状态均未改。
+**B1_FINAL revision-18 已因最新版迁移回到 COMPOSED 等待精确重绑定。** 精确组合仍为 **26 个 Workshop + 13 个本地支持（39 个非原版包，含 Vanilla 共 40 节点）**，composition SHA-256 仍为 `c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd`。Steam 当前 Dedicated Server / campaign save 已实际报告 **1.15.38.1**，所以 1.15.34.1 标注的旧 runtime/SP1 receipt 不再作为 revision-18 当前证据。DTV-N exact G6 run `48370465270` 的战役本体已经完成 A→B、保存、独立进程在 B 重载、再 B→C，且 DTV-N 舰体身份与三份 save 均确认；该 run 失败只因旧 validator 仍要求 1.15.34.1。SteamCMD 必需依赖闭包仍只有 26 个公开根，未来 B1 合集目标仍为 **39 个成员**；B0 回滚与 Steam 当前状态均未改。
 
 机器事实源：
 - [唯一 B1 批次与最终组合状态](docs/governance/PRODUCT_TARGET.json)
