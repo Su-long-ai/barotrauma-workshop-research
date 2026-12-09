@@ -36,7 +36,7 @@ def metrics():
         return {"rss":m.rss,"vms":m.vms,"cpu_time":sum(proc.cpu_times()[:2]),"threads":proc.num_threads(),"handles":proc.num_handles()}
     except Exception as e:return {"error":repr(e)}
 
-server_started=wait_for(r"Server started",50)
+server_started=wait_for(r"Server started",180)
 records=[]
 if server_started:
     send('sub "'+sub_name.replace('"','\\\"')+'"',1.2)
@@ -71,7 +71,7 @@ round_count=sum(1 for x in lines if re.search(r"Round started\.",x,re.I))
 path_assert=[x for x in lines if "[QYZ FLEET ASSERT]" in x]
 path_assert_count=sum(1 for x in path_assert if "matched=True" in x or "matched=true" in x)
 selected=[x for x in lines if "Selected sub:" in x]
-selected_exact=any(re.search(r"Selected sub:\\s*"+re.escape(sub_name)+r"\\s*$",x,re.I) for x in selected)
+selected_exact=any(re.search(r"Selected sub:\s*"+re.escape(sub_name)+r"\s*$",x,re.I) for x in selected)
 m=re.match(r"^[\\x00-\\x7f]+",sub_name)
 prefix=(m.group(0).rstrip() if m else "")
 selected_console_prefix_match=bool(prefix and any(("Selected sub: "+prefix).lower() in x.lower() for x in selected))
