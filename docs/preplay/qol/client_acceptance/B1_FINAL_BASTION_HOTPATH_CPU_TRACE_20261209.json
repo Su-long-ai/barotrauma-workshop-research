@@ -1,0 +1,87 @@
+{
+  "schema": "qyz.b1-final-bastion-hotpath-cpu-trace.v1",
+  "captured_local": "2026-12-09",
+  "game_version": "1.15.34.1",
+  "composition_context": {
+    "release_workshop_entries": 46,
+    "main_submarine": "海夜曲护航型无人机母舰",
+    "main_submarine_items": 3749,
+    "main_submarine_wires": 2183
+  },
+  "trace": {
+    "duration_seconds": 15,
+    "source": "dotnet-trace dotnet-sampled-thread-time",
+    "sampled_cpu_ms": 10774.1,
+    "main_thread_share_percent": 99,
+    "top_leaves": [
+      {
+        "frame": "LuaCsForBarotraumaPluginClient!Barotrauma.LuaCs.LuaScriptManagementService.CallFunctionSafe",
+        "cpu_ms": 2501.7,
+        "share_percent": 23.2
+      },
+      {
+        "frame": "MoonSharp TypeDescriptorRegistry.GetDescriptorForType",
+        "cpu_ms": 1276.9,
+        "share_percent": 11.9
+      },
+      {
+        "frame": "MoonSharp Processing_Loop",
+        "cpu_ms": 383.3,
+        "share_percent": 3.6
+      },
+      {
+        "frame": "MonoGame VertexBuffer PlatformSetDataInternal",
+        "cpu_ms": 320.1,
+        "share_percent": 3
+      },
+      {
+        "frame": "Barotrauma.Item.Update",
+        "cpu_ms": 147.3,
+        "share_percent": 1.4
+      },
+      {
+        "frame": "FarseerPhysics World.Solve",
+        "cpu_ms": 44.3,
+        "share_percent": 0.4
+      }
+    ],
+    "patch_attribution": [
+      {
+        "patch": "LuaCs anonymous prefix on Barotrauma.SubmarineBody.get_Borders",
+        "owner": "Bastion F 1.06 Lua/Autorun/bastion.lua",
+        "sampled_cpu_ms": 2688.4,
+        "share_percent": 25,
+        "callfunctionsafe_caller_ms": 2617.4,
+        "callfunctionsafe_share_percent": 24.3,
+        "evidence": "Active-source scan found the get_Borders Hook.Patch registration in Bastion. The callback returns immediately when Bastion state B is absent, so the dominant cost on Haiyequ is the global C#->Lua hook traversal itself."
+      },
+      {
+        "patch": "bastion.67.tactical.liveCamera / Camera.UpdateTransform",
+        "owner": "Bastion F 1.06 Lua/Autorun/bastion.lua",
+        "sampled_cpu_ms": 467.4,
+        "share_percent": 4.3
+      }
+    ],
+    "conclusion": "The primary observed client CPU bottleneck is global Bastion LuaCs hotpath interception, amplified by the giant Haiyequ scene. Shadow Culling did not resolve the hitching and vanilla Item.Update/physics were not the leading sampled costs."
+  },
+  "guard": {
+    "package": "QYZ Bastion Hotpath Guard 1.0",
+    "source_sha256": "4bc32d04f2f1732f64835ba4bab0b120b01889c58db425bdd959f70965f93133",
+    "filelist_sha256": "8c3d38eff73a4f9590e259935d7527d4eaf01afd13564c33b214fbf2e5f4f7bd",
+    "offline_compile": "PASS_0_ERRORS",
+    "behavior": "On non-Bastion main submarines, temporarily removes the Bastion-owned anonymous get_Borders/get_VisibleBorders/SubmarineBody.Update/Gap.Update Lua callbacks plus named tactical liveCamera/click/display callbacks from LuaPatcherService registeredPatches. Saved callbacks are restored when Bastion becomes the main submarine or the guard is disposed.",
+    "current_owner_activation": {
+      "config_sha256": "6d99f7fb5f4e3bc6d092292a566f869a17d8f88024bdb39aea1abc0ee4558c8a",
+      "workshop_count": 46,
+      "workshop_order_exact": true,
+      "local_guard_count": 1,
+      "shadow_diagnostic_count": 0,
+      "dlc_count": 1,
+      "vsync": false,
+      "frame_limit": 120,
+      "backup": "D:\\steam\\steamapps\\common\\Barotrauma\\_QYZ_Backup\\perfguard-activation-20261209-203434"
+    },
+    "gate": "OWNER_RUNTIME_AB_REQUIRED",
+    "release_default": false
+  }
+}
