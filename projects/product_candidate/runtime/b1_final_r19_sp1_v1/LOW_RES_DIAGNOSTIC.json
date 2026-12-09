@@ -1,0 +1,86 @@
+{
+  "schema": "qyz.performance.sp1-low-resolution-diagnostic.v1",
+  "candidate": "DTV-N",
+  "reference": "Bastion F 1.06",
+  "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "game_version": "1.15.38.1",
+  "original_sampling": {
+    "duration_s": 120,
+    "interval_s": 2,
+    "maximum_attempts": 60
+  },
+  "thresholds_unchanged": {
+    "min_duration_s": 120,
+    "max_interval_s": 2,
+    "min_attempts": 50,
+    "min_successes": 30,
+    "p95": "<=max(50ms, reference*2.0)",
+    "p99": "<=max(100ms, reference*2.5)",
+    "max_ms": 500,
+    "max_over_250ms": 1
+  },
+  "runs": [
+    {
+      "run_id": "48375514944",
+      "artifact_id": "16320712755",
+      "artifact_digest": "sha256:09673022a90fa24b1f01a697074aea47365c9b8a097a957dfef0965402b2c611",
+      "reference": {
+        "successes": 41,
+        "p95_ms": 41.8749,
+        "p99_ms": 42.88916,
+        "max_ms": 43.0598,
+        "over_250ms": 0
+      },
+      "candidate": {
+        "successes": 47,
+        "p95_ms": 61.31757,
+        "p99_ms": 108.162552,
+        "max_ms": 139.5777,
+        "over_250ms": 0
+      },
+      "blocking_errors": [
+        "CANDIDATE_P99"
+      ]
+    },
+    {
+      "run_id": "48377862610",
+      "artifact_id": "16322973583",
+      "artifact_digest": "sha256:7030f69d27ea6035af8cd84ec479edccf7842c91380262571a544feb95428744",
+      "reference": {
+        "successes": 39,
+        "p95_ms": 49.11964,
+        "p99_ms": 59.399806,
+        "max_ms": 59.8411,
+        "over_250ms": 0
+      },
+      "candidate": {
+        "successes": 45,
+        "p95_ms": 46.3683,
+        "p99_ms": 195.958676,
+        "max_ms": 305.6384,
+        "over_250ms": 1
+      },
+      "blocking_errors": [
+        "CANDIDATE_P99"
+      ]
+    }
+  ],
+  "diagnosis": {
+    "persistent_latency_regression": false,
+    "candidate_p95_passed_both_runs": true,
+    "hard_errors_zero_both_runs": true,
+    "server_and_round_start_passed_both_runs": true,
+    "observed_game_version_match_both_runs": true,
+    "issue": "With at most 60 attempts, empirical P99 is dominated by one extreme observation while the gate separately permits max<=500ms and one >250ms stall. The sampling resolution is too low for a stable P99 estimate."
+  },
+  "action": {
+    "numerical_thresholds_changed": false,
+    "semantics_changed": false,
+    "qualification_duration_s": 120,
+    "new_interval_s": 0.5,
+    "expected_attempts_about": 240,
+    "run_id": "48380536951",
+    "rationale": "Increase sample resolution so the existing P99 threshold measures a tail distribution rather than almost duplicating the maximum-value gate."
+  },
+  "status": "DIAGNOSTIC_ONLY_NOT_A_PASS_RECEIPT"
+}
