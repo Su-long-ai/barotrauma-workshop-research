@@ -1,0 +1,349 @@
+{
+  "schema": "qyz.vessel.blueprint.v1",
+  "vessel": {
+    "id": "QYZ-II",
+    "name": "乾元 II",
+    "tier": 2,
+    "class": "Attack",
+    "crew": {
+      "min": 4,
+      "max": 8
+    },
+    "intent": "strong_mid_campaign_expedition_cruiser"
+  },
+  "coordinate_model": {
+    "kind": "logical_grid",
+    "columns": 16,
+    "rows": 6,
+    "note": "Uses the same 256x256 engineering cell and official door/hatch access grammar proven by QYZ-I."
+  },
+  "rooms": [
+    {
+      "id": "fore_sensor",
+      "x": 0,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "sensor_weapon"
+    },
+    {
+      "id": "bridge",
+      "x": 3,
+      "y": 0,
+      "w": 4,
+      "h": 1,
+      "role": "navigation_command"
+    },
+    {
+      "id": "combat_info",
+      "x": 7,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "combat_control"
+    },
+    {
+      "id": "medical",
+      "x": 10,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "medical"
+    },
+    {
+      "id": "aft_airlock",
+      "x": 13,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "airlock"
+    },
+    {
+      "id": "fore_armory",
+      "x": 0,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "armory"
+    },
+    {
+      "id": "fabrication",
+      "x": 3,
+      "y": 1,
+      "w": 4,
+      "h": 1,
+      "role": "fabrication"
+    },
+    {
+      "id": "cargo_upper",
+      "x": 7,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "cargo"
+    },
+    {
+      "id": "engineering_control",
+      "x": 10,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "power_distribution"
+    },
+    {
+      "id": "reactor",
+      "x": 13,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "power_generation"
+    },
+    {
+      "id": "fore_airlock",
+      "x": 0,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "airlock"
+    },
+    {
+      "id": "crew_quarters",
+      "x": 2,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "crew_supply"
+    },
+    {
+      "id": "cargo_main",
+      "x": 5,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "cargo"
+    },
+    {
+      "id": "battery_room",
+      "x": 8,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "battery"
+    },
+    {
+      "id": "engine_control",
+      "x": 10,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "propulsion_control"
+    },
+    {
+      "id": "aft_weapon",
+      "x": 13,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "fore_damage",
+      "x": 0,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "damage_control"
+    },
+    {
+      "id": "lower_weapon_fore",
+      "x": 3,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "pump_control",
+      "x": 6,
+      "y": 3,
+      "w": 2,
+      "h": 1,
+      "role": "flood_control"
+    },
+    {
+      "id": "lower_weapon_mid",
+      "x": 8,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "service_airlock",
+      "x": 11,
+      "y": 3,
+      "w": 2,
+      "h": 1,
+      "role": "airlock"
+    },
+    {
+      "id": "lower_weapon_aft",
+      "x": 13,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "ballast_fore",
+      "x": 0,
+      "y": 4,
+      "w": 4,
+      "h": 1,
+      "role": "ballast"
+    },
+    {
+      "id": "service_fore",
+      "x": 4,
+      "y": 4,
+      "w": 3,
+      "h": 1,
+      "role": "service"
+    },
+    {
+      "id": "ballast_mid",
+      "x": 7,
+      "y": 4,
+      "w": 3,
+      "h": 1,
+      "role": "ballast"
+    },
+    {
+      "id": "service_aft",
+      "x": 10,
+      "y": 4,
+      "w": 2,
+      "h": 1,
+      "role": "service"
+    },
+    {
+      "id": "ballast_aft",
+      "x": 12,
+      "y": 4,
+      "w": 4,
+      "h": 1,
+      "role": "ballast"
+    },
+    {
+      "id": "keel_fore",
+      "x": 0,
+      "y": 5,
+      "w": 4,
+      "h": 1,
+      "role": "ballast_service"
+    },
+    {
+      "id": "keel_armory",
+      "x": 4,
+      "y": 5,
+      "w": 3,
+      "h": 1,
+      "role": "armory"
+    },
+    {
+      "id": "keel_center",
+      "x": 7,
+      "y": 5,
+      "w": 3,
+      "h": 1,
+      "role": "ballast_service"
+    },
+    {
+      "id": "keel_access",
+      "x": 10,
+      "y": 5,
+      "w": 2,
+      "h": 1,
+      "role": "airlock"
+    },
+    {
+      "id": "keel_aft",
+      "x": 12,
+      "y": 5,
+      "w": 4,
+      "h": 1,
+      "role": "ballast_service"
+    }
+  ],
+  "access": {
+    "horizontal_policy": "all_same_deck_touching_rooms_get_door",
+    "vertical_policy": "2_to_3_redundant_shafts_per_deck_transition",
+    "design_note": "Keep at least two independent vertical routes between every neighboring deck; no single hatch can split the ship."
+  },
+  "buses": {
+    "LIFE": [
+      "bridge",
+      "combat_info",
+      "medical",
+      "fore_airlock",
+      "aft_airlock",
+      "pump_control",
+      "service_airlock"
+    ],
+    "PROP": [
+      "engine_control",
+      "ballast_fore",
+      "ballast_mid",
+      "ballast_aft",
+      "keel_fore",
+      "keel_center",
+      "keel_aft"
+    ],
+    "WEAPON": [
+      "fore_armory",
+      "aft_weapon",
+      "lower_weapon_fore",
+      "lower_weapon_mid",
+      "lower_weapon_aft"
+    ],
+    "SERVICE": [
+      "fabrication",
+      "cargo_upper",
+      "cargo_main",
+      "crew_quarters"
+    ]
+  },
+  "systems": {
+    "reactor_target": 1,
+    "battery_bank_target": 4,
+    "supercapacitor_target": 5,
+    "engine_target": 3,
+    "ballast_pump_target": 5,
+    "local_sump_pump_target": 8,
+    "docking_ports": 2,
+    "airlocks": 3,
+    "weapon_stations_target": 9,
+    "fabricator": 1,
+    "deconstructor": 1,
+    "medical_fabricator": 1
+  },
+  "weapon_plan": {
+    "conventional_stations": 7,
+    "heavy_or_dlc_stations": 2,
+    "note": "Daily fighting remains possible with common ammunition; DLC/high-power weapons are burst options, not sole armament."
+  },
+  "failure_isolation": {
+    "bridge_and_reactor_same_compartment": false,
+    "medical_and_reactor_same_compartment": false,
+    "all_ballast_single_compartment": false,
+    "weapon_bus_can_blackout_life_bus": false,
+    "vertical_route_single_point_failure": false
+  },
+  "initial_gate_targets": {
+    "items_max": 1700,
+    "logic_items_max": 260,
+    "hulls_min": 28,
+    "hulls_max": 42,
+    "sp1_expected": false
+  }
+}
