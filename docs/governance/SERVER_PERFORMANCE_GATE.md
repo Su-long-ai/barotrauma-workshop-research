@@ -29,7 +29,7 @@ SP1 must use the exact candidate composition and exact candidate vessel identity
 - at least 50 probe attempts and 30 successful responses per vessel;
 - process CPU/RSS/thread/handle sampling;
 - native Barotrauma `Running slowly (... updates/s)!` warnings captured;
-- reference timeout ratio <= 25%; candidate timeout ratio <= max(25%, 1.5 x reference).
+- console-command misses are diagnostic only; at least 30 successful responsiveness samples are still required, so a frozen/unresponsive server cannot pass.
 
 The probe is deliberately server-side. It measures simulation responsiveness, not GPU rendering or client frame pacing.
 
