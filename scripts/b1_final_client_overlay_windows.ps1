@@ -363,7 +363,7 @@ if ($Action -eq "Activate") {
             Copy-Item -Force ([string]$state.ConfigBackup) $ConfigPath
         }
         if ($replacementApplied) { Restore-Replacements $state }
-        if ($state.InstallRoot -and (Test-Path ([string]$state.InstallRoot)) {
+        if ($state.InstallRoot -and (Test-Path ([string]$state.InstallRoot))) {
             Remove-Item -Recurse -Force ([string]$state.InstallRoot)
         }
         throw
@@ -381,7 +381,7 @@ if ($Action -eq "Rollback") {
         Copy-Item -Force ([string]$state.ConfigBackup) $ConfigPath
     }
     Restore-Replacements $state
-    if ($state.InstallRoot -and (Test-Path ([string]$state.InstallRoot)) {
+    if ($state.InstallRoot -and (Test-Path ([string]$state.InstallRoot))) {
         Remove-Item -Recurse -Force ([string]$state.InstallRoot)
     }
     Remove-Item -Force $StatePath
