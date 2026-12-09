@@ -73,6 +73,7 @@ def main() -> None:
         "supercapacitor": 3,
         "coilgun": 6,
         "coilgunloader": 6,
+        "coilgunammobox": 6,
         "periscope": 6,
         "doorwbuttons": 15,
         "hatchwbuttons": 6,
@@ -139,15 +140,36 @@ def main() -> None:
         if horizontal != expected:
             fail(errors, f"{ident}#{item.attrib.get('ID')} linked Gap {gap_id} horizontal={horizontal}, expected {expected}")
 
-    # Every installed coilgun must have one real loader link. Weapon controls
-    # and power wiring are separately checked by the generic wire endpoint gate.
+    # Every installed coilgun must have one real loader link. Each loader
+    # must start with one distinct real coilgun ammo box using the same root
+    # Item + ItemContainer.contained relationship observed on official boats.
     loader_ids = {int(e.attrib["ID"]) for e in items if e.attrib.get("identifier") == "coilgunloader"}
+    ammo_ids = {int(e.attrib["ID"]) for e in items if e.attrib.get("identifier") == "coilgunammobox"}
     for item in items:
         if item.attrib.get("identifier") != "coilgun":
             continue
         linked = [x.strip() for x in item.attrib.get("linked", "").split(",") if x.strip()]
         if len(linked) != 1 or not linked[0].isdigit() or int(linked[0]) not in loader_ids:
             fail(errors, f"coilgun#{item.attrib.get('ID')} must link exactly one coilgunloader, got {linked}")
+
+    contained_ammo = []
+    for loader_id in sorted(loader_ids):
+        loader = item_by_id[loader_id]
+        containers = loader.findall("ItemContainer")
+        if len(containers) != 1:
+            fail(errors, f"coilgunloader#{loader_id} must have exactly one ItemContainer override, got {len(containers)}")
+            continue
+        contained = [x.strip() for x in containers[0].attrib.get("contained", "").split(",") if x.strip()]
+        if len(contained) != 1 or not contained[0].isdigit():
+            fail(errors, f"coilgunloader#{loader_id} must contain exactly one ammo item, got {contained}")
+            continue
+        ammo_id = int(contained[0])
+        contained_ammo.append(ammo_id)
+        ammo = item_by_id.get(ammo_id)
+        if ammo_id not in ammo_ids or ammo is None or ammo.attrib.get("identifier") != "coilgunammobox":
+            fail(errors, f"coilgunloader#{loader_id} contained target {ammo_id} is not a root coilgunammobox")
+    if len(set(contained_ammo)) != len(contained_ammo):
+        fail(errors, f"coilgun loaders share ammo entity IDs: {contained_ammo}")
 
     ladder_ids = {int(e.attrib["ID"]) for e in items if e.attrib.get("identifier") == "ladder"}
     for wp in waypoints:
