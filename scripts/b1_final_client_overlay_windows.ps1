@@ -298,15 +298,25 @@ if ($Action -eq "Prepare") {
 
     $stagedAdds = @()
     $i=0
-    foreach ($a in @($Plan.additions | Where-Object { $_.kind -eq "local_support" })) {
+    $product = Get-ProductInfo
+    $finalLocalNames = @(
+        $product.Tokens |
+        Where-Object { $_.StartsWith("L:") } |
+        ForEach-Object { $_.Substring(2) }
+    )
+    if ($finalLocalNames.Count -ne 16) {
+        throw "Unexpected final Local support count: $($finalLocalNames.Count)"
+    }
+    foreach ($name in $finalLocalNames) {
         $i++
-        $src = Get-CanonicalLocalSource $a
-        $leaf = "{0:D2}_{1}" -f $i,(([string]$a.package_name) -replace '[^A-Za-z0-9_.-]','_')
+        $entry=[pscustomobject]@{ package_name=$name }
+        $src = Get-CanonicalLocalSource $entry
+        $leaf = "{0:D2}_{1}" -f $i,($name -replace '[^A-Za-z0-9_.-]','_')
         $stageDir = Join-Path $staged $leaf
         Copy-Item -Recurse -Force $src $stageDir
         $stagedAdds += [ordered]@{
-            Token="L:$([string]$a.package_name)"
-            Name=[string]$a.package_name
+            Token="L:$name"
+            Name=$name
             StagedSource=$stageDir
             DestinationDir=(Join-Path $installRoot $leaf)
             RelativeFileList=("LocalMods/_QYZ_B1_FINAL_CLIENT_$stamp/$leaf/filelist.xml")
@@ -314,25 +324,6 @@ if ($Action -eq "Prepare") {
     }
 
     $replacements=@()
-    $ri=0
-    foreach ($rep in @($Plan.canonical_replacements)) {
-        $ri++
-        $token="L:$([string]$rep.package_name)"
-        $fl=Find-LocalConfiguredPathByToken $token
-        if (-not $fl -or -not (Test-Path $fl)) { throw "Configured replacement target missing for $token" }
-        $dst=Split-Path $fl -Parent
-        $prior=Join-Path $backup ("replacement-prior-{0:D2}" -f $ri)
-        $stage=Join-Path $staged ("replacement-new-{0:D2}" -f $ri)
-        Copy-Item -Recurse -Force $dst $prior
-        Copy-Item -Recurse -Force (Get-CanonicalLocalSource $rep) $stage
-        $replacements += [ordered]@{
-            Token=$token
-            DestinationDir=$dst
-            PriorBackup=$prior
-            StagedSource=$stage
-            PriorFileListSha256=(Get-FileHash -Algorithm SHA256 $fl).Hash.ToLowerInvariant()
-        }
-    }
 
     $state=[ordered]@{
         Schema="qyz.b1-final-client-overlay-state.v1"
@@ -366,16 +357,10 @@ if ($Action -eq "Activate") {
 
     $replacementApplied=$false
     try {
-        foreach ($r in @($state.Replacements)) {
-            $fl=Join-Path ([string]$r.DestinationDir) "filelist.xml"
-            if ((Get-FileHash -Algorithm SHA256 $fl).Hash.ToLowerInvariant() -ne [string]$r.PriorFileListSha256) {
-                throw "Canonical replacement target drifted after Prepare: $($r.Token)"
-            }
-            Remove-Item -Recurse -Force ([string]$r.DestinationDir)
-            Copy-Item -Recurse -Force ([string]$r.StagedSource) ([string]$r.DestinationDir)
-        }
-        $replacementApplied=$true
-
+        # Never mutate old Local support directories in place. All final Local
+        # supports are copied from verified owner payloads into this transaction's
+        # install root and the final config points there. Rollback therefore only
+        # needs to restore config_player.xml and delete the transaction root.
         if (Test-Path ([string]$state.InstallRoot)) { Remove-Item -Recurse -Force ([string]$state.InstallRoot) }
         New-Item -ItemType Directory -Force ([string]$state.InstallRoot) | Out-Null
         foreach ($a in @($state.StagedAdditions)) {
