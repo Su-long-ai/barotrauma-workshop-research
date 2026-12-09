@@ -9,7 +9,7 @@ def case(name,p95,p99,maxv,over250=0):
     return {
         "submarine":name,"server_started":True,"round_started":True,"identity_confirmed":True,
         "warmup_seconds":15.0,"measured_seconds":120.0,"probe_interval_seconds":2.0,
-        "responsiveness":{"successful_probes":60,"timeouts":0,"p50_ms":10.0,"p95_ms":p95,
+        "responsiveness":{"successful_probes":48,"timeouts":12,"p50_ms":10.0,"p95_ms":p95,
                           "p99_ms":p99,"max_ms":maxv,"over_250ms":over250},
         "native_slow_warning_count":0,"hard_errors":[]
     }
@@ -41,6 +41,12 @@ class TestSP1Receipt(unittest.TestCase):
     def test_missing_duration_fails(self):
         d=self.good(); d["candidate"]["measured_seconds"]=60
         self.assertIn("CANDIDATE_DURATION",v.validate_document(d)["errors"])
+    def test_reference_20_percent_barrier_miss_is_valid_runner(self):
+        d=self.good()
+        self.assertNotIn("REFERENCE_TIMEOUT_RATIO",v.validate_document(d)["errors"])
+    def test_candidate_timeout_regression_fails(self):
+        d=self.good(); d["candidate"]["responsiveness"]["successful_probes"]=40; d["candidate"]["responsiveness"]["timeouts"]=20
+        self.assertIn("CANDIDATE_TIMEOUT_RATIO",v.validate_document(d)["errors"])
     def test_hash_binding_fails(self):
         d=self.good()
         self.assertIn("COMPOSITION_HASH",v.validate_document(d,"b"*64)["errors"])
