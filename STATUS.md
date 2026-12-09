@@ -9,24 +9,24 @@
 ## 当前产品主线：B0 稳定基线 + 唯一 B1 候选
 
 - **B0**：唯一私人 Steam 合集 `3852311895`，Private，23 项订阅 / 21 项启用 / 2 项仅订阅依赖。B0 是回滚基线；本次 B1 候选变更没有修改 Steam 合集。
-- **B1**：唯一开发产品候选，当前产品修订号 **15**。方向已切换为 **中文优先 + 最新支持版本 + 大型全面但少而精 + replacement-first / low-churn**。候选发现不设上限；正式 B1 默认 replacement-first，但真正高价值的大型 Mod 可通过机器化例外净增加。
+- **B1**：唯一开发产品候选，当前产品修订号 **16**。方向已切换为 **中文优先 + 最新支持版本 + 大型全面但少而精 + replacement-first / low-churn**。候选发现不设上限；正式 B1 默认 replacement-first，但真正高价值的大型 Mod 可通过机器化例外净增加。
 
 | B1 批次 | 阶段 | 当前含义 |
 |---|---|---|
-| military-core | RUNTIME_PASS | 当前军工核心已进入精确运行阶段；后续只闭合现有选择，不继续横向堆军工根 |
-| hostile-counterbalance | RUNTIME_PASS | 当前默认敌对核心为 Barotraumatic + AVP；Enhanced Pirates 已因交付等价性问题退出默认 |
-| fleet-expansion | RUNTIME_PASS | DTV-N 已替代 SP1 阻塞的海夜曲默认路线，精确 SP1 / runtime-CN 已通过 |
-| qol-client-cn | RUNTIME_PASS | 服务器侧已过，Windows 图形 UI/热键/中文仍是 owner 客户端边界 |
-| qol-utility-expansion | RUNTIME_PASS | Medical Icons + More Orders 已进入当前候选，不再默认继续加便利 Mod |
+| military-core | COMPOSED | 已收敛为 Enhanced Armaments + AdvancedArmor + Ammo Storage；移出 Tidebreaker 与 S.A.F.S，等待新精确 hash 最小重验 |
+| hostile-counterbalance | COMPOSED | 默认敌对核心仍为 Barotraumatic + AVP；仅因上游军工组合 hash 改变而重置证据 |
+| fleet-expansion | COMPOSED | DTV-N 路线保留；仅因继承组合改变而需要重新绑定精确证据 |
+| qol-client-cn | COMPOSED | 移出与 BetterHealthUI 重叠且客户端未闭合的 Crew Health Display；保留高价值、低重叠 UI |
+| qol-utility-expansion | COMPOSED | 移出 Medical Icons；保留对单人 AI 价值更高的 More Orders |
 
-**B1_FINAL 已组成并处于 RUNTIME_PASS。** 当前 revision-14 精确组合为 30 个 Workshop + 17 个本地支持（47 个非原版包）；这组规模现在是**软预算**而非硬上限。超过预算必须提交新的高价值大型 Mod 例外，不能无理由累加。DTV-N SP1 已 PASS_EXACT；revision-14 仍需重新闭合通用 exact runtime、G8、17 个支持绑定、49-member 订阅闭包/双回读，以及 owner Windows 图形客户端验收。旧 revision-13 的 exact G8/collection receipts 保留为历史证据，但不能跨 hash 直接转移 READY。
+**B1_FINAL revision-16 已组成并回到 COMPOSED 等待精确重验。** 当前精确组合为 **26 个 Workshop + 13 个本地支持（39 个非原版包，含 Vanilla 共 40 节点）**，composition SHA-256 为 `c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd`。本轮删除 Tidebreaker、S.A.F.S、Crew Health Display、Medical Icons 及各自支持层；B0 回滚清单完全未改。旧 revision-14 / revision-13 的 exact runtime、SP1、G8 和 collection receipts 只保留为历史证据，不能跨新 hash 转移。
 
 机器事实源：
 - [唯一 B1 批次与最终组合状态](docs/governance/PRODUCT_TARGET.json)
 - [六条工作线、下游消费者与唯一 Steam 交付目标](docs/governance/PRODUCT_EXECUTION_PLAN.json)
 - [产品方向与 PR 机器门禁](docs/governance/PRODUCT_PROGRESS_GATE.md)
 
-后续只推进这一个 B1：冻结当前 revision-14 B1_FINAL 组合，优先闭合 exact runtime、G8、支持绑定、合集回读与 Windows 客户端验收；新候选只作为替换比较，不自动进入合集。
+后续只推进这一个 B1：冻结 revision-16 的 26 Workshop + 13 support 精确组合，优先闭合 exact runtime、G8、13 个支持绑定、41-member 订阅闭包/回读与 Windows 客户端验收；新候选仍先作为替换比较，不自动进入合集。
 
 **探索底座历史：** [World NO_BT](docs/preplay/world-first/README.md) 是本版使用的较小世界组合，不是另一个合集。原始 5 公开/4 自制的专服与本机只读预检可追溯；11 项是当时的订阅范围（仅 9 启用）。35 与 36 项的旧大型安装包保留在历史分支，不能替代 B0。
 
@@ -86,10 +86,10 @@ Steam 所有者执行后两次回读，并由独立 Steamworks 进程再次双�
 
 ## 当前需要继续完成的工作
 
-现在只围绕 revision-14 的唯一 B1_FINAL 收尾，不再把“扩候选、补更多 Mod、重跑所有历史路线”当主线：
+现在只围绕 revision-16 的唯一 B1_FINAL 收尾，不再把“扩候选、补更多 Mod、重跑所有历史路线”当主线：
 
-1. 闭合 revision-14 exact generic runtime 与 G8，并把证据绑定到当前 composition hash。
-2. 闭合 17 个 owner/local support 的精确绑定，以及 49-member 订阅依赖闭包和 owner 双回读。
+1. 闭合 revision-16 exact generic runtime 与 G8，并把证据绑定到当前 composition hash。
+2. 闭合 13 个 owner/local support 的精确绑定，以及 41-member 订阅依赖闭包和 owner 双回读。
 3. 由用户在 Windows 图形客户端完成最终 UI、热键、中文和实战观感验收；机器不得替代视觉结论。
 4. 发现新候选时先做“是否值得替换当前项”的比较；若候选确实是高覆盖、深度高、成熟、中文条件好、依赖简单、不可替代且低维护的大型 Mod，可带例外净增加，不因 30/47 这两个数字直接淘汰。
 5. Workshop 漂移只重验受影响证据；不因无关更新触发全组合重测。
