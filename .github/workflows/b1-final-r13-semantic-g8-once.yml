@@ -247,7 +247,11 @@ jobs:
           git diff --cached --quiet
           if($LASTEXITCODE -ne 0){
             git commit -m "[G8][B1_FINAL] persist revision-13 exact semantic evidence"
-            git pull --rebase origin integration/b1-final-g8-r13-2026-12-09
+            Remove-Item -Recurse -Force preplay-source,world-source,military-source -ErrorAction SilentlyContinue
+            Remove-Item -Force b1_roots.txt -ErrorAction SilentlyContinue
+            git reset --hard HEAD
+            git fetch origin integration/b1-final-g8-r13-2026-12-09
+            git rebase origin/integration/b1-final-g8-r13-2026-12-09
             git push origin HEAD:integration/b1-final-g8-r13-2026-12-09
           }
 
