@@ -41,12 +41,18 @@ class TestSP1Receipt(unittest.TestCase):
     def test_missing_duration_fails(self):
         d=self.good(); d["candidate"]["measured_seconds"]=60
         self.assertIn("CANDIDATE_DURATION",v.validate_document(d)["errors"])
-    def test_reference_20_percent_barrier_miss_is_valid_runner(self):
+    def test_console_barrier_misses_do_not_define_simulation_failure(self):
         d=self.good()
-        self.assertNotIn("REFERENCE_TIMEOUT_RATIO",v.validate_document(d)["errors"])
-    def test_candidate_timeout_regression_fails(self):
-        d=self.good(); d["candidate"]["responsiveness"]["successful_probes"]=40; d["candidate"]["responsiveness"]["timeouts"]=20
-        self.assertIn("CANDIDATE_TIMEOUT_RATIO",v.validate_document(d)["errors"])
+        d["reference"]["responsiveness"]["successful_probes"]=42
+        d["reference"]["responsiveness"]["timeouts"]=18
+        d["candidate"]["responsiveness"]["successful_probes"]=40
+        d["candidate"]["responsiveness"]["timeouts"]=20
+        r=v.validate_document(d)
+        self.assertNotIn("REFERENCE_TIMEOUT_RATIO",r["errors"])
+        self.assertNotIn("CANDIDATE_TIMEOUT_RATIO",r["errors"])
+    def test_too_few_successful_probes_invalidates_measurement(self):
+        d=self.good(); d["reference"]["responsiveness"]["successful_probes"]=29; d["reference"]["responsiveness"]["timeouts"]=31
+        self.assertIn("REFERENCE_PROBES",v.validate_document(d)["errors"])
     def test_hash_binding_fails(self):
         d=self.good()
         self.assertIn("COMPOSITION_HASH",v.validate_document(d,"b"*64)["errors"])
