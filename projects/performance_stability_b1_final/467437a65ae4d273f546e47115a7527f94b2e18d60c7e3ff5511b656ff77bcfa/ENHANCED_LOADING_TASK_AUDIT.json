@@ -1,0 +1,116 @@
+{
+  "schema": "qyz.performance.b1-final-enhanced-loading-task-audit.v1",
+  "composition_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+  "workshop_id": "3623124595",
+  "runtime_tree_sha256": "faebd655f0e969d3e103f72f975bba79a51d87023e0432c12a6a8d0cbd7d915a",
+  "filelist_sha256": "583eb7410ca7637f5cd353dc4f9c0d48238fcab10053690f7b4ab755bc9424fa",
+  "source_files": [
+    {
+      "path": "CSharp/Client/LoadOptimizer.cs",
+      "sha256": "ae6ada179d816c578f841899dbf2cc3206b7b8dc54e4c3a7d0baa8de150b7ad3"
+    },
+    {
+      "path": "CSharp/Client/VoronoiProbe.cs",
+      "sha256": "318280263fa17b0deda9ecd467bab3b2059b07762d8fd3bc90b3f888ca96dc3e"
+    },
+    {
+      "path": "CSharp/Shared/GenerationOptimizer.cs",
+      "sha256": "f10b3d54fb26ff83762aaf8680dce4e6a190b7803d88ee937d27dd036cc0900c"
+    },
+    {
+      "path": "CSharp/Shared/MemoryManager.cs",
+      "sha256": "fa968263af85eb9d75ac7dd4d5cc1ed157e04360445168b00a42910085e19e2c"
+    },
+    {
+      "path": "CSharp/Shared/ParallelLoader.cs",
+      "sha256": "82634ee9ec93875d698b79b594a356d5beed6eb413d0a503ebeec45758d4dc51"
+    }
+  ],
+  "historical_worker_audit": {
+    "filelist_sha256": "583eb7410ca7637f5cd353dc4f9c0d48238fcab10053690f7b4ab755bc9424fa",
+    "canonical_tree_sha256": "edcce74994b7cae0614eff9c77b0b4f85b892f85f155c18cbe8e012839bdae23",
+    "run_id": 48138096423
+  },
+  "historical_exact_reuse": false,
+  "fresh_findings": {
+    "explicit_thread_creation_hits": [],
+    "task_run_or_async_worker_hits": [],
+    "hash_task_hits": [
+      [
+        "CSharp/Shared/ParallelLoader.cs",
+        24,
+        "private static AccessTools.FieldRef<SubmarineInfo, Task> hashTaskFieldRef;"
+      ],
+      [
+        "CSharp/Shared/ParallelLoader.cs",
+        47,
+        "var hashTaskField = AccessTools.Field(typeof(SubmarineInfo), \"hashTask\");"
+      ],
+      [
+        "CSharp/Shared/ParallelLoader.cs",
+        48,
+        "if (startHashMethod != null && hashField != null && hashTaskField != null)"
+      ],
+      [
+        "CSharp/Shared/ParallelLoader.cs",
+        51,
+        "hashTaskFieldRef = AccessTools.FieldRefAccess<SubmarineInfo, Task>(hashTaskField);"
+      ],
+      [
+        "CSharp/Shared/ParallelLoader.cs",
+        174,
+        "if (hashFieldRef(__instance) != null || hashTaskFieldRef(__instance) != null) return false;"
+      ],
+      [
+        "CSharp/Shared/ParallelLoader.cs",
+        185,
+        "hashTaskFieldRef(__instance) = Task.CompletedTask;"
+      ],
+      [
+        "CSharp/Shared/ParallelLoader.cs",
+        192,
+        "hashTaskFieldRef(__instance) = Task.CompletedTask;"
+      ]
+    ],
+    "campaign_cancellation_hits": [
+      [
+        "CSharp/Shared/ParallelLoader.cs",
+        230,
+        "GameMain.GameSession?.Campaign?.ThrowIfStartRoundCancellationRequested();"
+      ]
+    ],
+    "dispose_hits": [
+      [
+        "CSharp/Client/LoadOptimizer.cs",
+        187,
+        "public void Dispose()"
+      ],
+      [
+        "CSharp/Client/VoronoiProbe.cs",
+        172,
+        "public void Dispose()"
+      ],
+      [
+        "CSharp/Shared/GenerationOptimizer.cs",
+        164,
+        "public void Dispose()"
+      ],
+      [
+        "CSharp/Shared/MemoryManager.cs",
+        56,
+        "public void Dispose()"
+      ],
+      [
+        "CSharp/Shared/ParallelLoader.cs",
+        77,
+        "public void Dispose()"
+      ]
+    ]
+  },
+  "interpretation": "Exact historical worker/task evidence is reused only when both filelist and package-tree identities match. Otherwise this receipt records a fresh narrow source scan for the current B1_FINAL payload.",
+  "source_run_id": 48252857947,
+  "source_head_sha": "c6591a58b16b003fc19e9afad52350b734a8feae",
+  "source_artifact_id": 16259799409,
+  "source_artifact_digest": "sha256:166d6ce509b8746a9d95f6dd6e88010b6b9e7a861e305ec9c5cbb1d70f110e67",
+  "source_payload_sha256": "ff913497aa5ad5fb43871493230dcda8d941d7d5cf5195b7fa541540d5b91f31"
+}
