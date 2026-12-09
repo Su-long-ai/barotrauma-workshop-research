@@ -1,0 +1,39 @@
+{
+  "schema": "qyz.b1-r18-final-runtime-component-binding.v1",
+  "product_revision": 18,
+  "game_version": "1.15.38.1",
+  "final_composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "source": {
+    "workflow_run_id": "48375514944",
+    "exact_runtime_result": "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+    "exact_identity": "projects/product_candidate/runtime/b1_final_r18_exact_v1/IDENTITY.json",
+    "identity_git_blob_sha": "b31eeb657eb40223ae3764e4a908870e7c9db2d9",
+    "artifact_id": "16320712755",
+    "artifact_digest": "sha256:09673022a90fa24b1f01a697074aea47365c9b8a097a957dfef0965402b2c611",
+    "server_exe_sha256": "5931cd955a1aac310384be5f78a2c88cb57069affba9ffb91724203f3626202a"
+  },
+  "component_profile_hashes": {
+    "military-core": "98655694419af8d8760700b89e0dbfe4beef43b77cd011e59b326ac276f60344",
+    "hostile-counterbalance": "20a27d4a0edd87df0f6faa0ce653fbec1b9ce229418d57a42a727b7ff2e43cf9",
+    "fleet-expansion": "44791cb93ddf1cce8b6a2499b6575d707be81a0e5d5467ec047592d7da865f3d",
+    "qol-client-cn": "536890142e3a82cea597742788d2a722f2125f595ae18750e49124f290eb8e1b",
+    "qol-utility-expansion": "2d65ee779df1d826ccc64b60403fbdec88bc03280ebfcbb97c78e408a7c407a8"
+  },
+  "assertions": {
+    "exact_non_vanilla_packages": 39,
+    "workshop_packages": 26,
+    "local_support_packages": 13,
+    "reference_server_started": true,
+    "reference_round_started": true,
+    "candidate_server_started": true,
+    "candidate_round_started": true,
+    "reference_observed_game_version": "1.15.38.1",
+    "candidate_observed_game_version": "1.15.38.1",
+    "hard_errors": 0,
+    "runtime_pass": true,
+    "sp1_verdict_independent": true
+  },
+  "status": "PASS_EXACT",
+  "pass": true,
+  "evidence_boundary": "The exact final superset runtime run binds all five selected component compositions to the same successful 1.15.38.1 server/round-start execution. SP1, G4/G6/G7/G8 and graphical client gates remain separately scoped."
+}
