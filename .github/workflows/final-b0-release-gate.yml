@@ -9,7 +9,7 @@ on:
         default: false
         type: boolean
       sp1_target:
-        description: SP1 target (HAIYEQU or DTVN replacement)
+        description: SP1 target (HAIYEQU, DTVN generated-local, or DTVN_DIRECT publishable route)
         required: false
         default: HAIYEQU
         type: string
@@ -129,21 +129,27 @@ jobs:
           profile=base
           candidate="海夜曲护航型无人机母舰"
           source_extra=[]
-          if target=="DTVN":
+          if target in {"DTVN","DTVN_DIRECT"}:
               replaced=False
               children=list(root)
               for i,e in enumerate(children):
                   if e.tag.split("}")[-1]=="Workshop" and e.attrib.get("id")=="3330701878":
-                      local=ET.Element("Local",{"name":"QYZ DTV-N CN Local"})
-                      root.remove(e); root.insert(i,local); replaced=True; break
+                      root.remove(e)
+                      if target=="DTVN":
+                          root.insert(i,ET.Element("Local",{"name":"QYZ DTV-N CN Local"}))
+                          source_extra=["3851090051"]
+                      else:
+                          root.insert(i,ET.Element("Local",{"name":"QYZ DTV-N CN Runtime 1.0"}))
+                          root.insert(i+1,ET.Element("Workshop",{"id":"3851090051","name":"DTV-N"}))
+                      replaced=True
+                      break
               if not replaced: raise SystemExit("Haiyequ token missing from B1_FINAL")
               ET.indent(root,space="  ")
               profile=pathlib.Path("sp1_target_profile.xml")
               profile.write_bytes(ET.tostring(root,encoding="utf-8",xml_declaration=True))
-              source_extra=["3851090051"]
               candidate="DTV-N"
           elif target!="HAIYEQU":
-              raise SystemExit("SP1_TARGET must be HAIYEQU or DTVN")
+              raise SystemExit("SP1_TARGET must be HAIYEQU, DTVN or DTVN_DIRECT")
           profile_raw=profile.read_bytes().replace(b"\r\n",b"\n")
           h=hashlib.sha256(profile_raw).hexdigest()
           parsed=ET.fromstring(profile_raw)
@@ -155,6 +161,7 @@ jobs:
               f.write("SP1_COMPOSITION_HASH="+h+"\n")
               f.write("SP1_CANDIDATE="+candidate+"\n")
               f.write("SP1_TARGET="+target+"\n")
+              f.write("SP1_EXPECTED_PACKAGES="+str(len(list(parsed)))+"\n")
           print(json.dumps({"target":target,"profile":str(profile),"composition_sha256":h,"enabled_packages":len(list(parsed)),"workshop_download_roots":len(download_ids),"candidate":candidate},ensure_ascii=True))
           '@ | python -
 
@@ -238,7 +245,8 @@ jobs:
           import json,os,pathlib
           j=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1-identity.json").read_text(encoding="utf-8"))
           if j.get("profile_sha256")!=os.environ["SP1_COMPOSITION_HASH"]: raise SystemExit("materialized profile hash mismatch")
-          if len(j.get("packages",[]))!=46: raise SystemExit("materialized package count mismatch")
+          expected=int(os.environ["SP1_EXPECTED_PACKAGES"])
+          if len(j.get("packages",[]))!=expected: raise SystemExit(f"materialized package count mismatch: {len(j.get('packages',[]))} != {expected}")
           print("exact materialization",j["profile_sha256"],len(j["packages"]))
           '@ | python -
 
@@ -247,6 +255,8 @@ jobs:
         run: |
           if($env:SP1_TARGET -eq "DTVN"){
             $sub=Get-ChildItem C:\generated\QYZ-DTVN-CN -Recurse -File -Filter *.sub | Where-Object{$_.BaseName -eq "DTV-N"} | Select-Object -First 1
+          } elseif($env:SP1_TARGET -eq "DTVN_DIRECT"){
+            $sub=Get-ChildItem C:\workshop\3851090051 -Recurse -File -Filter *.sub | Where-Object{$_.BaseName -eq "DTV-N"} | Select-Object -First 1
           } else {
             $sub=Get-ChildItem C:\workshop\3330701878 -Recurse -File -Filter *.sub | Sort-Object Length -Descending | Select-Object -First 1
           }
