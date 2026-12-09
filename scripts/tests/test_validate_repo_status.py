@@ -17,13 +17,14 @@ class FixtureRepo:
         self.files = {}
         self.project = {"game_version": "fixture-only"}
         self.release = {
+            "game_version": "fixture-release",
             "zip_path": "release/fixture.zip", "summary_path": "release/summary.json",
             "exact_profiles": {}, "profile_entry_breakdown": dict(vanilla=1, workshop=1, local_support=0),
             "main_entries": 2, "fleet_ships_in_main": 1, "main_workshop_count": 1,
             "main_local_support_count": 0, "vanilla_entry_count": 1,
             "exact_zip_client_acceptance": "PENDING",
         }
-        summary = {"game_version": self.project["game_version"], "main_entries": 2}
+        summary = {"game_version": self.release["game_version"], "main_entries": 2}
         self.zipped = []
         for role, local in (("MAIN", 0), ("FLEET_8", 1)):
             body = '<mods name="' + role + '">\n  <Vanilla />\n  <Workshop id="123" />\n'
@@ -53,7 +54,7 @@ class FixtureRepo:
                 "compatibility_report_path": report_path, "profile_entries": 2 + local, "ship_count": 1 + local,
             }
             self.json(report_path, {
-                "game_version": self.project["game_version"], "source_profile": git_path,
+                "game_version": self.release["game_version"], "source_profile": git_path,
                 "profile_file_sha256": profile["file_sha256"], "profile_semantic_sha256": profile["semantic_sha256"],
                 "profile_entry_count": 2 + local, "vanilla_entry_count": 1, "workshop_count": 1,
                 "local_support_count": local, "crossroute_static_audit": {"pass": True, "errors": 0, "warnings": 3},
@@ -97,6 +98,11 @@ class FixtureRepo:
 class ExactProfileTests(unittest.TestCase):
     def test_crlf_zip_and_lf_git_with_same_semantics(self):
         FixtureRepo().validate()
+
+    def test_historical_release_version_can_differ_from_current_project(self):
+        f = FixtureRepo()
+        self.assertNotEqual(f.project["game_version"], f.release["game_version"])
+        f.validate()
 
     def test_archive_digest_drift(self):
         f = FixtureRepo()
