@@ -493,7 +493,7 @@ jobs:
           ET.indent(tree,space="  ");tree.write(cfg,encoding="utf-8",xml_declaration=True)
           (server/"serversettings.xml").write_text(
               '<?xml version="1.0" encoding="utf-8"?>\n'
-              '<serversettings name="QYZ Performance B1 FINAL G6" ServerName="QYZ Performance B1 FINAL G6" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" RequireAuthentication="False" StartWhenClientsReady="False" AllowSpectating="True" MaxPlayers="4" AutoRestart="False" />\n',
+              '<serversettings name="QYZ Performance G6" ServerName="QYZ Performance G6" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" RequireAuthentication="False" StartWhenClientsReady="False" AllowSpectating="True" MaxPlayers="4" AutoRestart="False" />\n',
               encoding="utf-8")
           '@ | python -
           $clientMods=Join-Path $clientRoot "LocalMods"
