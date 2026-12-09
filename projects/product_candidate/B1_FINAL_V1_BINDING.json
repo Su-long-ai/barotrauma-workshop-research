@@ -1,7 +1,7 @@
 {
   "schema": "qyz.product-final-binding.v1",
   "candidate": "B1_FINAL",
-  "stage": "RUNTIME_PASS",
+  "stage": "COMPOSED",
   "composition": "projects/product_candidate/B1_FINAL_V1.xml",
   "composition_sha256": "4e3fbbec4d7f9726e164896a6cea026bcc38f87da30deb0764522d38b8383bfe",
   "enabled_nodes_including_vanilla": 48,
@@ -26,8 +26,13 @@
     "preserves_b0_membership": true,
     "preserves_b0_relative_order": true,
     "union_of_selected_batch_members": true,
-    "runtime_credit": "PASS_EXACT: projects/product_candidate/runtime/b1_final_r14_runtime_v1/RESULT.json",
-    "client_credit": "NONE_YET_FOR_EXACT_FINAL_HASH",
-    "g8_credit": "NONE_YET_FOR_EXACT_FINAL_HASH"
+    "runtime_credit": "STALE_GAME_VERSION: prior exact runtime was validated on 1.15.34.1; latest observed Steam public runtime is 1.15.38.1",
+    "client_credit": "NONE_FOR_LATEST_VERSION",
+    "g8_credit": "NONE_FOR_LATEST_VERSION"
+  },
+  "game_version": {
+    "policy": "FOLLOW_STEAM_PUBLIC_LATEST",
+    "resolved_version": "1.15.38.1",
+    "prior_evidence_version": "1.15.34.1"
   }
 }
