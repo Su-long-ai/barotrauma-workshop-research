@@ -63,6 +63,24 @@ class ProductProgressGateTests(unittest.TestCase):
         }
         self.assertIn(("B1_FINAL","RUNTIME_PASS","COMPOSED"), classify(base, head))
 
+    def test_version_migration_evidence_can_justify_reset_without_composition_change(self):
+        base = self.target("RUNTIME_PASS")
+        head = self.target("COMPOSED")
+        base["game_version"] = "1.15.34.1"
+        head["game_version"] = "1.15.38.1"
+        base["batches"][0]["artifacts"] = {"composition":"same.xml","runtime_evidence":["old.json"]}
+        head["batches"][0]["artifacts"] = {"composition":"same.xml","runtime_evidence":[]}
+        head["batches"][0]["revalidation_reset"] = {
+            "from_stage":"RUNTIME_PASS",
+            "to_stage":"COMPOSED",
+            "reason":"The supported Steam runtime version changed and old receipts are version-bound.",
+            "trigger":"Observed current campaign saves report a newer runtime than the previous product target.",
+            "evidence":"version-migration.json",
+        }
+        advanced = classify(base, head)
+        self.assertEqual(advanced, [("military-core","RUNTIME_PASS","COMPOSED")])
+        self.assertEqual(validate_advanced_artifacts(base, head, advanced, ["version-migration.json"]), [])
+
     def test_final_candidate_stage_is_product_progress(self):
         base = self.target("READY")
         head = self.target("READY")
