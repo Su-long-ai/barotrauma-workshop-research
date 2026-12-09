@@ -52,6 +52,7 @@ def main() -> None:
     structures = [e for e in root if e.tag == "Structure"]
     item_by_id = {int(e.attrib["ID"]): e for e in items}
     waypoint_ids = {int(e.attrib["ID"]) for e in waypoints}
+    spawn_counts = collections.Counter(e.attrib.get("spawn", "Path") for e in waypoints)
 
     identifiers = collections.Counter(e.attrib.get("identifier", "") for e in items)
     required_counts = {
@@ -74,6 +75,10 @@ def main() -> None:
 
     if not (18 <= len(hulls) <= 28):
         fail(errors, f"hulls={len(hulls)}, expected 18..28")
+    if spawn_counts["Human"] < 1:
+        fail(errors, "missing Human spawnpoint")
+    if spawn_counts["Cargo"] < 1:
+        fail(errors, "missing Cargo spawnpoint")
     if len(items) > 1100:
         fail(errors, f"items={len(items)} exceeds QYZ-I budget 1100")
     if len(structures) < 4:
@@ -133,6 +138,7 @@ def main() -> None:
             "gaps": len(gaps),
             "waypoints": len(waypoints),
             "wires": len(wire_items),
+            "spawnpoints": dict(spawn_counts),
         },
         "core_identifiers": {k: identifiers[k] for k in required_counts},
         "errors": errors,
