@@ -1,19 +1,9 @@
 name: qyz-i-campaign-g5
 
 on:
+  # Runtime/static test workflows are manual-only until the owner accepts
+  # the current design revision.
   workflow_dispatch:
-  push:
-    branches:
-      - feature/vanilla-dlc-three-tier-fleet
-    paths:
-      - "scripts/generate_qyz_i.py"
-      - "scripts/validate_qyz_sub.py"
-      - "scripts/probe_fleet_military_campaign_create.py"
-      - "scripts/probe_fleet_military_campaign_reload.py"
-      - "scripts/inspect_barotrauma_save.py"
-      - "projects/vanilla_dlc_three_tier_fleet/blueprints/QYZ-I.json"
-      - "projects/vanilla_dlc_three_tier_fleet/PREFAB_CONTRACT_VANILLA.json"
-      - ".github/workflows/qyz-i-campaign-g5.yml"
 
 permissions:
   contents: read
