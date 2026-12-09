@@ -29,17 +29,37 @@ def wait_for(pattern,timeout=60,start_at=0):
         if rx.search(snap()[start_at:]): return True
         time.sleep(.25)
     return bool(rx.search(snap()[start_at:]))
+ansi_re=re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+def clean_text():
+    return ansi_re.sub("",snap())
+def selected_names():
+    names=[]
+    for line in clean_text().splitlines():
+        m=re.search(r"Selected sub:\s*(.+?)\s*$",line,re.I)
+        if m:names.append(m.group(1).strip())
+    return names
 def send(s,delay=1.5):
     with lock: buf.append("\n>>> "+s+"\n")
     try: p.write(s+"\r\n")
     except Exception as e:
         with lock: buf.append("\n[PTY write failed: "+repr(e)+"]\n")
     time.sleep(delay)
+def wait_selection_change(before,timeout=20):
+    end=time.time()+timeout
+    while time.time()<end and p.isalive():
+        names=selected_names()
+        if names and (before is None or names[-1]!=before):
+            return names[-1]
+        time.sleep(.2)
+    return None
 
 server_started=wait_for(r"Server started",45)
+selected_before=None;selected_after=None
 if server_started:
     send("gameversion",1.5)
-    send('sub "'+sub_name.replace('"','\\\"')+'"',2.0)
+    names=selected_names();selected_before=names[-1] if names else None
+    send('sub "'+sub_name.replace('"','\\\"')+'"',.5)
+    selected_after=wait_selection_change(selected_before,20)
     send("gamemode campaign",1.5)
     wait_for(r"Do you want to start a new campaign",10)
     send("y",1.0)
@@ -65,7 +85,7 @@ try:
 except Exception: pass
 t.join(timeout=3)
 text=snap();out.write_text(text,encoding="utf-8",errors="replace")
-clean=re.sub(r"\x1b\[[0-9;?]*[A-Za-z]","",text)
+clean=ansi_re.sub("",text)
 lines=clean.splitlines()
 hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception",x,re.I)]
 selected=[x for x in lines if "Selected sub:" in x]
@@ -77,7 +97,9 @@ report={
  "round_started":round_started,
  "submarine":sub_name,
  "selected_exact":any(re.search(r"Selected sub:\s*"+re.escape(sub_name)+r"\s*$",x,re.I) for x in selected),
- "selected_console_prefix_match":any(("Selected sub: "+re.match(r"^[\\x00-\\x7f]+",sub_name).group(0).rstrip()).lower() in x.lower() for x in selected),
+ "selected_before":selected_before,
+ "selected_after":selected_after,
+ "selected_changed":bool(selected_after is not None and (selected_before is None or selected_after!=selected_before)),
  "selected_lines":selected[-20:],
  "campaign_status":status[-100:],
  "marker_lines":marker[-50:],
@@ -85,7 +107,7 @@ report={
  "commands":[x for x in lines if x.startswith(">>> ")],
  "tail":lines[-500:]
 }
-report["selection_confirmed"]=bool(report["selected_exact"] or report["selected_console_prefix_match"])
+report["selection_confirmed"]=bool(report["selected_exact"] or report["selected_changed"])
 report["pass"]=bool(report["server_started"] and report["campaign_started"] and report["round_started"] and report["selection_confirmed"] and not report["hard_errors"])
 out.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps({k:v for k,v in report.items() if k!="tail"},ensure_ascii=True,indent=2))
