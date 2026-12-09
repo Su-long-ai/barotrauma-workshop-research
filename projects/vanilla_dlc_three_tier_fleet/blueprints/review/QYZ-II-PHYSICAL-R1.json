@@ -647,13 +647,19 @@
   "shafts": [
     {
       "id": "shaft_fore",
-      "x": 7,
+      "x": 8,
       "y": 0,
       "w": 1,
       "h": 6,
       "role": "vertical_route",
+      "embedded": true,
+      "host_rooms": [
+        "medical",
+        "fabrication_a"
+      ],
+      "clear_strip_required": true,
       "rect_units": {
-        "x": -1152,
+        "x": -896,
         "y": 1024,
         "w": 256,
         "h": 1536
@@ -661,16 +667,22 @@
     },
     {
       "id": "shaft_aft",
-      "x": 15,
+      "x": 17,
       "y": 0,
       "w": 1,
-      "h": 8,
+      "h": 6,
       "role": "vertical_route",
+      "embedded": true,
+      "host_rooms": [
+        "secondary_control",
+        "engineering_control"
+      ],
+      "clear_strip_required": true,
       "rect_units": {
-        "x": 896,
+        "x": 1408,
         "y": 1024,
         "w": 256,
-        "h": 2048
+        "h": 1536
       }
     }
   ],
@@ -769,5 +781,10 @@
   "gates": {
     "runtime_tests_allowed": false,
     "owner_acceptance_required": true
+  },
+  "access_policy": {
+    "vertical_routes": "Dedicated shaft strips where possible; embedded strips are allowed only in listed host rooms.",
+    "embedded_rule": "Host-room equipment, ULDs, cabinets and waypoints may not occupy the reserved 256-unit ladder strip.",
+    "cargo_rule": "No full-height vertical route is allowed to depend on a cargo room."
   }
 }
