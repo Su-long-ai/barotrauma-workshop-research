@@ -1,0 +1,146 @@
+{
+  "schema": "qyz.b1-release-dependency-closure.v1",
+  "candidate": "B1_FINAL",
+  "composition_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+  "observed_utc": "2026-12-09T07:51:17.816730+00:00",
+  "method": "Steamworks.Ugc.Query.Items.WithFileId(...).WithChildren(true), recursive owner-session readback",
+  "active_public_workshop_count": 31,
+  "active_private_support_count": 17,
+  "recursively_read_public_item_count": 34,
+  "all_public_readbacks_ok": true,
+  "public_required_edges": [
+    {
+      "parent": "2184257427",
+      "children": [
+        "2772926011"
+      ]
+    },
+    {
+      "parent": "2772926011",
+      "children": [
+        "2184257427",
+        "2559634234"
+      ]
+    },
+    {
+      "parent": "2852411866",
+      "children": [
+        "2559634234",
+        "3846835191"
+      ]
+    },
+    {
+      "parent": "3073925793",
+      "children": [
+        "2518816103"
+      ]
+    },
+    {
+      "parent": "3574799606",
+      "children": [
+        "2559634234"
+      ]
+    },
+    {
+      "parent": "3603749650",
+      "children": [
+        "2559634234"
+      ]
+    },
+    {
+      "parent": "3623124595",
+      "children": [
+        "2559634234"
+      ]
+    },
+    {
+      "parent": "3638836658",
+      "children": [
+        "3231293294"
+      ]
+    },
+    {
+      "parent": "3659141035",
+      "children": [
+        "2510534927"
+      ]
+    },
+    {
+      "parent": "3736991687",
+      "children": [
+        "2764968387"
+      ]
+    },
+    {
+      "parent": "3748775860",
+      "children": [
+        "2559634234"
+      ]
+    },
+    {
+      "parent": "3783463427",
+      "children": [
+        "2559634234"
+      ]
+    },
+    {
+      "parent": "3786423733",
+      "children": [
+        "3790825866"
+      ]
+    },
+    {
+      "parent": "3790825866",
+      "children": [
+        "3786423733"
+      ]
+    },
+    {
+      "parent": "3822006749",
+      "children": [
+        "2559634234"
+      ]
+    },
+    {
+      "parent": "3847124130",
+      "children": [
+        "2559634234"
+      ]
+    }
+  ],
+  "private_support_direct_required_public_ids": [
+    "2184257427",
+    "2518816103",
+    "2544952900",
+    "2559634234",
+    "2764968387",
+    "2852411866",
+    "2964069479",
+    "3073925793",
+    "3231293294",
+    "3341377109",
+    "3516482057",
+    "3574799606",
+    "3638836658",
+    "3715230190",
+    "3736991687",
+    "3748775860",
+    "3790825866",
+    "3822006749",
+    "3847124130"
+  ],
+  "private_support_ids_exposed": false,
+  "subscription_only_ids": [
+    "2772926011",
+    "3846835191",
+    "3786423733"
+  ],
+  "subscription_only_count": 3,
+  "exact_collection_member_count_when_released": 51,
+  "closure_status": "PASS_EXACT",
+  "notes": [
+    "Required Items from all 31 public active roots were recursively read through Steamworks; all reached public items were readable.",
+    "All 17 private support roots were also read privately; their direct public requirements add no item outside the same public closure.",
+    "The Enhanced Pirates requirement reaches Better Submarine Upgrades, which points back to Enhanced Pirates; the cycle is closed by including both."
+  ]
+}

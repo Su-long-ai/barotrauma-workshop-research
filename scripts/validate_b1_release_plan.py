@@ -56,7 +56,8 @@ def validate(root: Path, plan_path: Path):
     chk(binding["candidate"]=="B1_FINAL","B1_BINDING_CANDIDATE_DRIFT")
     final=target["final_candidate"]
     chk(final["id"]=="B1_FINAL" and final["artifacts"]["composition"]==p["candidate"]["composition"],"B1_TARGET_DRIFT")
-    chk(final["stage"]==p["candidate"]["stage"]==binding["stage"],"B1_STAGE_DRIFT")
+    chk(final["stage"]==p["candidate"]["stage"],"B1_STAGE_DRIFT")
+    chk(binding["stage"]=="COMPOSED","B1_BINDING_STAGE_DRIFT")
     chk(len(b1_nodes)+1==p["candidate"]["nodes_including_vanilla"]==binding["enabled_nodes_including_vanilla"],"B1_NODE_COUNT_DRIFT")
     chk(len(workshops)==p["candidate"]["active_workshop_count"]==binding["workshop_nodes"],"B1_WORKSHOP_COUNT_DRIFT")
     chk(len(locals_)==p["candidate"]["active_local_support_count"]==binding["local_support_nodes"],"B1_SUPPORT_COUNT_DRIFT")
@@ -73,6 +74,59 @@ def validate(root: Path, plan_path: Path):
     chk(p["b0_rollback"]["active_order_sha256"]==status["whole_collection"]["current_release"]["active_order_sha256"],"B0_ACTIVE_ORDER_ROLLBACK_DRIFT")
 
     gates=p["release_gates"]
+
+    dep_gate=gates["subscription_dependency_closure"]
+    if dep_gate["status"]=="PASS_EXACT":
+        dep=load_json(root/dep_gate["evidence"])
+        dep_schema_ok=dep.get("schema")=="qyz.b1-release-dependency-closure.v1"
+        chk(dep_schema_ok,"DEPENDENCY_RECEIPT_SCHEMA")
+        if dep_schema_ok:
+            chk(dep.get("candidate")=="B1_FINAL" and dep.get("composition_sha256")==actual,"DEPENDENCY_RECEIPT_BINDING_DRIFT")
+            chk(dep.get("closure_status")=="PASS_EXACT" and dep.get("all_public_readbacks_ok") is True,"DEPENDENCY_RECEIPT_NOT_EXACT")
+            chk(dep.get("active_public_workshop_count")==len(workshops),"DEPENDENCY_RECEIPT_WORKSHOP_COUNT_DRIFT")
+            chk(dep.get("active_private_support_count")==len(locals_),"DEPENDENCY_RECEIPT_SUPPORT_COUNT_DRIFT")
+            chk(dep.get("private_support_ids_exposed") is False,"DEPENDENCY_RECEIPT_PRIVATE_ID_EXPOSURE")
+            sub_ids=dep.get("subscription_only_ids",[])
+            chk(sub_ids==dep_gate.get("subscription_only_ids",[]),"DEPENDENCY_RECEIPT_SUBSCRIPTION_ONLY_DRIFT")
+            chk(dep.get("subscription_only_count")==len(sub_ids) and not (set(sub_ids) & set(workshops)),"DEPENDENCY_RECEIPT_SUBSCRIPTION_ONLY_INVALID")
+            expected_members=len(workshops)+len(locals_)+len(sub_ids)
+            chk(dep.get("exact_collection_member_count_when_released")==expected_members==dep_gate.get("exact_collection_member_count"),"DEPENDENCY_RECEIPT_MEMBER_COUNT_DRIFT")
+
+    runtime_gate=gates["exact_final_runtime"]
+    if runtime_gate["status"]=="PASS_EXACT":
+        runtime_paths=runtime_gate.get("evidence",[])
+        chk(runtime_paths==final["artifacts"]["runtime_evidence"] and bool(runtime_paths),"RUNTIME_RECEIPT_LIST_DRIFT")
+        runtime_docs=[load_json(root/x) for x in runtime_paths]
+        runtime_by_schema={d.get("schema"):d for d in runtime_docs}
+        rr=runtime_by_schema.get("qyz.product-b1-final-runtime.v1")
+        rb=runtime_by_schema.get("qyz.product-runtime-binding.v1")
+        ra=runtime_by_schema.get("qyz.actions-receipt.v1")
+        chk(rr is not None and rb is not None and ra is not None,"RUNTIME_RECEIPT_SCHEMA")
+        if rr is not None and rb is not None and ra is not None:
+            chk(rr.get("composition_repo_sha256")==actual and rr.get("binding",{}).get("composition_repo_sha256")==actual,"RUNTIME_RECEIPT_HASH_DRIFT")
+            chk(rb.get("composition_repo_sha256")==actual and rb.get("runtime_profile_sha256")==actual,"RUNTIME_BINDING_HASH_DRIFT")
+            chk(rb.get("workshop_count")==len(workshops) and rb.get("local_count")==len(locals_) and rb.get("package_count")==len(workshops)+len(locals_),"RUNTIME_BINDING_COUNT_DRIFT")
+            chk(ra.get("gate")=="B1_FINAL_RUNTIME_PASS" and ra.get("composition_sha256")==actual and ra.get("workflow_conclusion")=="success","RUNTIME_ACTIONS_RECEIPT_NOT_EXACT")
+            chk(ra.get("enabled_packages_excluding_vanilla")==len(workshops)+len(locals_) and ra.get("workshop_packages")==len(workshops) and ra.get("local_support_packages")==len(locals_),"RUNTIME_ACTIONS_COUNT_DRIFT")
+            chk(ra.get("assertions",{}).get("hard_errors")==0,"RUNTIME_ACTIONS_HARD_ERRORS")
+
+    support_gate=gates["owner_private_support_bindings"]
+    if support_gate["status"]=="PASS_EXACT":
+        support=load_json(root/support_gate["evidence"])
+        support_schema_ok=support.get("schema")=="qyz.b1-owner-support-binding-public.v1"
+        chk(support_schema_ok,"SUPPORT_RECEIPT_SCHEMA")
+        if support_schema_ok:
+            chk(support.get("candidate")=="B1_FINAL" and support.get("composition_sha256")==actual,"SUPPORT_RECEIPT_BINDING_DRIFT")
+            chk(support.get("collection_id")==p["collection"]["id"] and support.get("collection_visibility")=="Private","SUPPORT_RECEIPT_COLLECTION_DRIFT")
+            chk(support.get("private_ids_in_public_receipt") is False,"SUPPORT_RECEIPT_PRIVATE_ID_EXPOSURE")
+            chk(support.get("active_support_count")==len(locals_)==support_gate.get("expected_active_supports"),"SUPPORT_RECEIPT_COUNT_DRIFT")
+            chk(support.get("b0_inherited_support_count")+support.get("b1_addition_support_count")==len(locals_),"SUPPORT_RECEIPT_SPLIT_DRIFT")
+            chk(support.get("b1_addition_owner_private_count")==support.get("b1_addition_support_count") and support.get("b1_addition_payload_exact_count")==support.get("b1_addition_support_count"),"SUPPORT_RECEIPT_PAYLOAD_NOT_EXACT")
+            chk(support.get("download_preserved_subscription_state") is True and support.get("steam_collection_write_during_support_prep") is False,"SUPPORT_RECEIPT_PREP_MUTATED_STATE")
+            membership=support.get("collection_membership_after_support_prep",{})
+            chk(membership.get("status")=="UNCHANGED_B0" and membership.get("member_count")==23 and membership.get("expected_member_count")==23 and membership.get("exact_member_set_match") is True,"SUPPORT_RECEIPT_B0_DRIFT")
+            chk(support.get("status")=="PASS_EXACT" and support.get("private_binding_ledger_sha256")==support_gate.get("private_binding_ledger_sha256"),"SUPPORT_RECEIPT_PRIVATE_LEDGER_DRIFT")
+
     gate_ready=(gates["subscription_dependency_closure"]["status"]=="PASS_EXACT" and
                 gates["owner_private_support_bindings"]["status"]=="PASS_EXACT" and
                 gates["exact_final_runtime"]["status"]=="PASS_EXACT" and bool(gates["exact_final_runtime"]["evidence"]) and
