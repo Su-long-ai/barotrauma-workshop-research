@@ -9,7 +9,7 @@
   },
   "candidate": {
     "id": "B1_FINAL",
-    "stage": "COMPOSED",
+    "stage": "RUNTIME_PASS",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
     "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
@@ -103,8 +103,13 @@
       "private_ids_in_public_plan": false
     },
     "exact_final_runtime": {
-      "status": "PENDING",
-      "evidence": []
+      "status": "PASS_EXACT",
+      "evidence": [
+        "projects/product_candidate/runtime/b1_final_r17_exact_v1/RESULT.json",
+        "projects/product_candidate/runtime/b1_final_r17_exact_v1/BINDING.json",
+        "projects/product_candidate/runtime/b1_final_r17_exact_v1/ACTIONS_RECEIPT.json"
+      ],
+      "source_run_id": "48361955419"
     },
     "exact_final_server_performance": {
       "status": "PENDING",
@@ -130,6 +135,6 @@
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 16 curates four default Workshop roots plus four support layers out of B1. The exact candidate is now 26 Workshop + 13 local supports; old revision-14 hash-bound runtime/G8/collection receipts are historical and minimal exact revalidation is required before READY."
+    "reason": "Revision 17 exact 26-Workshop + 13-support runtime is PASS_EXACT from run 48361955419. B1 delivery is curated to 39 members. SP1 remains independently pending under the corrected liveness gate; G6 exact DTV-N, targeted G8 for current LuaCs/BetterHealthUI/DTV-N, one new DTV-N owner-support binding, collection readback and owner Windows graphical acceptance remain."
   }
 }
