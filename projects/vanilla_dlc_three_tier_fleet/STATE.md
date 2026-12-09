@@ -226,3 +226,31 @@ Current design targets:
 - QYZ-III: 288 crates / >=1600 storage / 4 cargo zones / 3 oxygen sources / 8 batteries / 4 DC stations / one small rescue-repair craft max.
 
 No new runtime validation is authorized before owner acceptance.
+
+
+## QYZ-OMEGA Ultimate Flagship
+
+Owner requested a fourth vessel that maxes normal-game capability without cheats.
+
+Status: **DESIGN_COMPLETE_OWNER_REVIEW_READY / NO_RUNTIME_TESTS**
+
+- Design review: `DESIGN_REVIEW_QYZ-OMEGA-R1.md`
+- Machine-readable review blueprint: `blueprints/review/QYZ-OMEGA-R1.json`
+- Game tier/class: Tier 3 / Attack
+- Internal role: ultimate non-cheat mobile fortress
+- Cargo: 480 crates across 5 independent cargo zones
+- Fixed storage: >=2500 slots
+- Oxygen sources: 4
+- Batteries: 12 in >=6 physical compartments
+- Power domains: 6
+- Ballast/flood zones: 8
+- Damage-control stations: 6
+- Control points: 3
+- Weapon stations: 16, including 6 heavy/special positions
+- Auxiliary craft: max 2 (rescue/repair shuttle + optional compact utility/combat drone)
+- Power architecture: conventional reactor + isolated Home & Harbor singularity reactor
+- Propulsion: dual main engines + Home & Harbor plasma emergency maneuvering
+- Performance soft budget: <=2400 items / <=450 logic; SP1 mandatory
+- Non-cheat hard constraints: no infinite power/ammo, indestructible hull, hidden invulnerability, fake cargo, zero-cost systems, or automatic god-kill network.
+
+QYZ-OMEGA is staged only under `pending_owner_review_vessels`; it is not active for implementation or runtime testing until explicit owner acceptance.
