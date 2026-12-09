@@ -80,14 +80,17 @@ function Get-ConfigPackageToken([string]$Path) {
 }
 
 function Resolve-WorkshopFileList([string]$Id) {
-    if ($WorkshopCacheRoot) {
-        $cache = Join-Path (Join-Path $WorkshopCacheRoot $Id) "filelist.xml"
-        if (Test-Path $cache) { return $cache }
-    }
+    # Runtime activation must prefer paths Barotrauma's mod discovery owns.
+    # External steamcmd/cache paths are useful as payload sources, but if they
+    # are written into config_player.xml the client can discard them on launch.
     $installed = Join-Path (Join-Path $WorkshopInstalledRoot $Id) "filelist.xml"
     if (Test-Path $installed) { return $installed }
     $steam = Join-Path (Join-Path $WorkshopSteamRoot $Id) "filelist.xml"
     if (Test-Path $steam) { return $steam }
+    if ($WorkshopCacheRoot) {
+        $cache = Join-Path (Join-Path $WorkshopCacheRoot $Id) "filelist.xml"
+        if (Test-Path $cache) { return $cache }
+    }
     return $null
 }
 
@@ -255,6 +258,16 @@ function Restore-Replacements($State) {
     }
 }
 
+function Remove-TransactionalLocalSupports($State) {
+    foreach ($a in @($State.StagedAdditions)) {
+        $dst = [string]$a.DestinationDir
+        if ($dst -and (Test-Path $dst)) { Remove-Item -Recurse -Force $dst }
+    }
+    # Backward-compatible cleanup for the superseded nested transaction layout.
+    $legacyRoot = [string]$State.InstallRoot
+    if ($legacyRoot -and (Test-Path $legacyRoot)) { Remove-Item -Recurse -Force $legacyRoot }
+}
+
 function Write-Result([hashtable]$Extra=@{}) {
     $result = [ordered]@{
         GeneratedUtc=[DateTime]::UtcNow.ToString("o")
@@ -292,7 +305,7 @@ if ($Action -eq "Prepare") {
     $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
     $backup = Join-Path $Game "_QYZ_Backup\b1-final-client-$stamp"
     $staged = Join-Path $backup "staged"
-    $installRoot = Join-Path $LocalModsRoot "_QYZ_B1_FINAL_CLIENT_$stamp"
+    $installPrefix = "_QYZ_B1_FINAL_CLIENT_$stamp"
     New-Item -ItemType Directory -Force $backup,$staged | Out-Null
     Copy-Item -Force $ConfigPath (Join-Path $backup "config_player.xml")
 
@@ -314,12 +327,13 @@ if ($Action -eq "Prepare") {
         $leaf = "{0:D2}_{1}" -f $i,($name -replace '[^A-Za-z0-9_.-]','_')
         $stageDir = Join-Path $staged $leaf
         Copy-Item -Recurse -Force $src $stageDir
+        $destLeaf = "${installPrefix}_${leaf}"
         $stagedAdds += [ordered]@{
             Token="L:$name"
             Name=$name
             StagedSource=$stageDir
-            DestinationDir=(Join-Path $installRoot $leaf)
-            RelativeFileList=("LocalMods/_QYZ_B1_FINAL_CLIENT_$stamp/$leaf/filelist.xml")
+            DestinationDir=(Join-Path $LocalModsRoot $destLeaf)
+            RelativeFileList=("LocalMods/$destLeaf/filelist.xml")
         }
     }
 
@@ -332,7 +346,8 @@ if ($Action -eq "Prepare") {
         ConfigBackup=(Join-Path $backup "config_player.xml")
         ConfigSha256=(Get-FileHash -Algorithm SHA256 $ConfigPath).Hash.ToLowerInvariant()
         ProductCompositionSha256=$base.ProductCompositionSha256
-        InstallRoot=$installRoot
+        InstallRoot=""
+        InstallPrefix=$installPrefix
         StagedAdditions=$stagedAdds
         Replacements=$replacements
         Activated=$false
@@ -357,12 +372,12 @@ if ($Action -eq "Activate") {
 
     $replacementApplied=$false
     try {
-        # Never mutate old Local support directories in place. All final Local
-        # supports are copied from verified owner payloads into this transaction's
-        # install root and the final config points there. Rollback therefore only
-        # needs to restore config_player.xml and delete the transaction root.
-        if (Test-Path ([string]$state.InstallRoot)) { Remove-Item -Recurse -Force ([string]$state.InstallRoot) }
-        New-Item -ItemType Directory -Force ([string]$state.InstallRoot) | Out-Null
+        # Never mutate old Local support directories in place. Each final Local
+        # support is installed as a direct child of LocalMods so Barotrauma's
+        # discovery layer can keep it registered after launch. The old nested
+        # transaction layout was syntactically loadable before launch but was
+        # discarded by the client when it rebuilt the mod list.
+        Remove-TransactionalLocalSupports $state
         foreach ($a in @($state.StagedAdditions)) {
             Copy-Item -Recurse -Force ([string]$a.StagedSource) ([string]$a.DestinationDir)
         }
@@ -418,9 +433,7 @@ if ($Action -eq "Activate") {
             Copy-Item -Force ([string]$state.ConfigBackup) $ConfigPath
         }
         if ($replacementApplied) { Restore-Replacements $state }
-        if ($state.InstallRoot -and (Test-Path ([string]$state.InstallRoot))) {
-            Remove-Item -Recurse -Force ([string]$state.InstallRoot)
-        }
+        Remove-TransactionalLocalSupports $state
         throw
     }
 }
@@ -436,9 +449,7 @@ if ($Action -eq "Rollback") {
         Copy-Item -Force ([string]$state.ConfigBackup) $ConfigPath
     }
     Restore-Replacements $state
-    if ($state.InstallRoot -and (Test-Path ([string]$state.InstallRoot))) {
-        Remove-Item -Recurse -Force ([string]$state.InstallRoot)
-    }
+    Remove-TransactionalLocalSupports $state
     Remove-Item -Force $StatePath
     Write-Result @{Mutated=$true;RolledBack=$true;RestoredConfig=$true}
     exit 0
