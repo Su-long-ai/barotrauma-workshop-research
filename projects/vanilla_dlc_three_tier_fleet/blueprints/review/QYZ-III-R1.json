@@ -1,0 +1,370 @@
+{
+  "schema": "qyz.vessel.review-blueprint.v1",
+  "status": "owner_review_pending",
+  "vessel": {
+    "id": "QYZ-III",
+    "tier": 3,
+    "class": "Attack",
+    "crew": [
+      6,
+      12
+    ],
+    "cargo_crates": 288,
+    "fixed_storage_min": 1600
+  },
+  "grid": {
+    "columns": 24,
+    "rows": 8,
+    "cell_note": "logical only; four functional decks with lower flood/ballast deck"
+  },
+  "rooms": [
+    {
+      "id": "fore_sensor_weapon",
+      "x": 0,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "role": "sensor_weapon"
+    },
+    {
+      "id": "bridge",
+      "x": 2,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "main_command",
+      "citadel": true
+    },
+    {
+      "id": "main_cic",
+      "x": 5,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "status_command",
+      "citadel": true
+    },
+    {
+      "id": "medbay",
+      "x": 8,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "medical",
+      "citadel": true
+    },
+    {
+      "id": "emergency_life",
+      "x": 11,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "role": "emergency_oxygen_power",
+      "citadel": true
+    },
+    {
+      "id": "secondary_cic",
+      "x": 13,
+      "y": 0,
+      "w": 3,
+      "h": 1,
+      "role": "backup_command",
+      "citadel": true
+    },
+    {
+      "id": "upper_dock",
+      "x": 16,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "role": "docking"
+    },
+    {
+      "id": "upper_eva",
+      "x": 18,
+      "y": 0,
+      "w": 2,
+      "h": 1,
+      "role": "eva"
+    },
+    {
+      "id": "aft_defense",
+      "x": 20,
+      "y": 0,
+      "w": 4,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "forward_cargo",
+      "x": 0,
+      "y": 1,
+      "w": 4,
+      "h": 1,
+      "role": "cargo",
+      "capacity_crates": 72
+    },
+    {
+      "id": "fore_armory",
+      "x": 4,
+      "y": 1,
+      "w": 2,
+      "h": 1,
+      "role": "armory"
+    },
+    {
+      "id": "fabrication_a",
+      "x": 6,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "fabrication"
+    },
+    {
+      "id": "central_logistics",
+      "x": 9,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "quick_storage"
+    },
+    {
+      "id": "fabrication_b",
+      "x": 12,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "deconstruction_materials"
+    },
+    {
+      "id": "engineering_control",
+      "x": 15,
+      "y": 1,
+      "w": 2,
+      "h": 1,
+      "role": "power_control",
+      "citadel": true
+    },
+    {
+      "id": "reactor",
+      "x": 17,
+      "y": 1,
+      "w": 3,
+      "h": 1,
+      "role": "generation_primary"
+    },
+    {
+      "id": "secure_cargo",
+      "x": 20,
+      "y": 1,
+      "w": 4,
+      "h": 1,
+      "role": "secure_cargo",
+      "capacity_crates": 72
+    },
+    {
+      "id": "forward_dc",
+      "x": 0,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "damage_control"
+    },
+    {
+      "id": "crew_supplies",
+      "x": 2,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "crew_quick_storage"
+    },
+    {
+      "id": "medical_reserve",
+      "x": 5,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "medical_reserve"
+    },
+    {
+      "id": "central_cargo",
+      "x": 7,
+      "y": 2,
+      "w": 4,
+      "h": 1,
+      "role": "cargo",
+      "capacity_crates": 72
+    },
+    {
+      "id": "aux_engineering",
+      "x": 11,
+      "y": 2,
+      "w": 3,
+      "h": 1,
+      "role": "power_auxiliary"
+    },
+    {
+      "id": "battery_bank_a",
+      "x": 14,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "battery"
+    },
+    {
+      "id": "battery_bank_b",
+      "x": 16,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "battery"
+    },
+    {
+      "id": "lower_eva",
+      "x": 18,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "eva"
+    },
+    {
+      "id": "prop_control",
+      "x": 20,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "propulsion_control"
+    },
+    {
+      "id": "aft_dc",
+      "x": 22,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "damage_control"
+    },
+    {
+      "id": "lower_weapon",
+      "x": 0,
+      "y": 3,
+      "w": 4,
+      "h": 1,
+      "role": "weapon_control"
+    },
+    {
+      "id": "heavy_magazine",
+      "x": 4,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "isolated_ammo"
+    },
+    {
+      "id": "aux_craft_interface",
+      "x": 7,
+      "y": 3,
+      "w": 4,
+      "h": 1,
+      "role": "optional_auxiliary_craft"
+    },
+    {
+      "id": "emergency_battery",
+      "x": 11,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "emergency_power"
+    },
+    {
+      "id": "aft_cargo",
+      "x": 14,
+      "y": 3,
+      "w": 4,
+      "h": 1,
+      "role": "cargo",
+      "capacity_crates": 72
+    },
+    {
+      "id": "engine_room_a",
+      "x": 18,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "propulsion"
+    },
+    {
+      "id": "engine_room_b",
+      "x": 21,
+      "y": 3,
+      "w": 3,
+      "h": 1,
+      "role": "propulsion"
+    },
+    {
+      "id": "ballast_1",
+      "x": 0,
+      "y": 4,
+      "w": 4,
+      "h": 4,
+      "role": "ballast"
+    },
+    {
+      "id": "ballast_2",
+      "x": 4,
+      "y": 4,
+      "w": 4,
+      "h": 4,
+      "role": "ballast"
+    },
+    {
+      "id": "ballast_3",
+      "x": 8,
+      "y": 4,
+      "w": 4,
+      "h": 4,
+      "role": "ballast"
+    },
+    {
+      "id": "ballast_4",
+      "x": 12,
+      "y": 4,
+      "w": 4,
+      "h": 4,
+      "role": "ballast"
+    },
+    {
+      "id": "ballast_5",
+      "x": 16,
+      "y": 4,
+      "w": 4,
+      "h": 4,
+      "role": "ballast"
+    },
+    {
+      "id": "ballast_6",
+      "x": 20,
+      "y": 4,
+      "w": 4,
+      "h": 4,
+      "role": "ballast"
+    }
+  ],
+  "survivability": {
+    "oxygen_sources": 3,
+    "batteries": 8,
+    "damage_control_stations": 4,
+    "ballast_zones": 6,
+    "backup_navigation": "secondary_cic",
+    "cargo_zones": 4,
+    "power_domains": 4,
+    "independent_vertical_paths": 2
+  },
+  "constraints": [
+    "loss_two_cargo_zones_keeps_144_crates",
+    "no_single_engine_room_failure_kills_all_propulsion",
+    "no_single_power_domain_failure_kills_emergency_life",
+    "max_one_auxiliary_craft",
+    "logic_budget_350",
+    "item_budget_1900"
+  ]
+}
