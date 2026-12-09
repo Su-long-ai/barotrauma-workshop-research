@@ -345,7 +345,7 @@ if ($Action -eq "Activate") {
             $id=[string]$a.workshop_id
             $fl=Resolve-WorkshopFileList $id
             if (-not $fl) { throw "Workshop payload disappeared before Activate: $id" }
-            $pathByToken["W:$id"]=($fl -replace "\","/")
+            $pathByToken["W:$id"]=$fl.Replace("\","/")
         }
 
         $product=Get-ProductInfo
