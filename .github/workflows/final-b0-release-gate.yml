@@ -206,7 +206,7 @@ jobs:
           import json,os,pathlib
           j=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1-static.json").read_text(encoding="utf-8"))
           if not j.get("sp1_required"): raise SystemExit("Haiyequ no longer triggers SP1; review thresholds/variant identity")
-          print(j)
+          print(json.dumps(j,ensure_ascii=True))
           '@ | python -
 
       - name: Run exact-final SP1 reference-vs-Haiyequ sustained simulation
