@@ -29,6 +29,11 @@ def main() -> None:
         fail(errors, f"tier={root.attrib.get('tier')!r}, expected 1")
     if root.attrib.get("class") != "Attack":
         fail(errors, f"class={root.attrib.get('class')!r}, expected Attack")
+    version = root.attrib.get("gameversion", "")
+    parts = version.split(".")
+    if len(parts) != 4 or any((not p.isdigit()) for p in parts):
+        fail(errors, f"gameversion={version!r} is not a pure four-part System.Version")
+
     req = [x.strip() for x in root.attrib.get("requiredcontentpackages", "").split(",") if x.strip()]
     if any(x.lower() != "vanilla" for x in req):
         fail(errors, f"non-vanilla dependency in engineering prototype: {req}")
