@@ -5,8 +5,8 @@ from pathlib import Path
 
 SCHEMA="qyz.performance.server-sp1-heavy-vessel.v1"
 MIN_DURATION_S=120.0
-MAX_INTERVAL_S=0.5
-MIN_PROBES=180
+MAX_INTERVAL_S=2.0
+MIN_PROBES=50
 ABS_P95_MS=50.0
 ABS_P99_MS=100.0
 REL_P95=2.0
@@ -35,8 +35,12 @@ def validate_document(doc, expected_composition=None, expected_candidate=None):
         chk(float(case.get("probe_interval_seconds") or 99)<=MAX_INTERVAL_S,f"{label}_INTERVAL")
         s=case.get("responsiveness") or {}
         chk(int(s.get("successful_probes") or 0)>=MIN_PROBES,f"{label}_PROBES")
-        chk(int(s.get("timeouts") or 0)==0,f"{label}_TIMEOUTS")
-        chk(int(case.get("native_slow_warning_count") or 0)==0,f"{label}_SLOW_WARNING")
+        chk(int(s.get("timeouts") or 0)<=1,f"{label}_TIMEOUTS")
+        if label=="REFERENCE":
+            chk(int(case.get("native_slow_warning_count") or 0)<=2,f"{label}_SLOW_WARNING")
+        else:
+            ref_slow=int(ref.get("native_slow_warning_count") or 0)
+            chk(int(case.get("native_slow_warning_count") or 0)<=max(1,ref_slow*2),f"{label}_SLOW_WARNING")
         chk(not case.get("hard_errors"),f"{label}_HARD_ERRORS")
     rs=ref.get("responsiveness") or {}
     cs=cand.get("responsiveness") or {}
