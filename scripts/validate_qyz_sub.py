@@ -69,7 +69,11 @@ def main() -> None:
         "pump": 3,
         "smallpump": 4,
         "waterdetector": 4,
-        "junctionbox": 3,
+        "junctionbox": 4,
+        "supercapacitor": 3,
+        "coilgun": 6,
+        "coilgunloader": 6,
+        "periscope": 6,
         "doorwbuttons": 15,
         "hatchwbuttons": 6,
         "ladder": 6,
@@ -134,6 +138,16 @@ def main() -> None:
         expected = "true" if ident == "doorwbuttons" else "false"
         if horizontal != expected:
             fail(errors, f"{ident}#{item.attrib.get('ID')} linked Gap {gap_id} horizontal={horizontal}, expected {expected}")
+
+    # Every installed coilgun must have one real loader link. Weapon controls
+    # and power wiring are separately checked by the generic wire endpoint gate.
+    loader_ids = {int(e.attrib["ID"]) for e in items if e.attrib.get("identifier") == "coilgunloader"}
+    for item in items:
+        if item.attrib.get("identifier") != "coilgun":
+            continue
+        linked = [x.strip() for x in item.attrib.get("linked", "").split(",") if x.strip()]
+        if len(linked) != 1 or not linked[0].isdigit() or int(linked[0]) not in loader_ids:
+            fail(errors, f"coilgun#{item.attrib.get('ID')} must link exactly one coilgunloader, got {linked}")
 
     ladder_ids = {int(e.attrib["ID"]) for e in items if e.attrib.get("identifier") == "ladder"}
     for wp in waypoints:
