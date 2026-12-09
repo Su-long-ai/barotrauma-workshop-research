@@ -12,6 +12,7 @@ $Plan = Get-Content -Raw -Encoding UTF8 $PlanPath | ConvertFrom-Json
 
 $Game = (Resolve-Path $BarotraumaDir).Path
 $ConfigPath = Join-Path $Game "config_player.xml"
+$CandidateConfigPath = Join-Path $Game "QYZ_B1_FINAL_config_player.xml"
 $StatePath = Join-Path $Game "QYZ_B1_FINAL_CLIENT_OVERLAY_STATE.json"
 $LocalModsRoot = Join-Path $Game "LocalMods"
 $WorkshopInstalledRoot = Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\WorkshopMods\Installed"
@@ -409,15 +410,29 @@ if ($Action -eq "Activate") {
             $null=$regular.AppendChild($pkg)
         }
 
+        # Build and validate a complete sidecar config first. Barotrauma ignores
+        # this filename; it is a deterministic, inspectable target snapshot beside
+        # config_player.xml. Only after the sidecar is exact do we replace the live
+        # config in one operation.
         $settings=[System.Xml.XmlWriterSettings]::new()
         $settings.Indent=$true
         $settings.Encoding=[System.Text.UTF8Encoding]::new($true)
-        $writer=[System.Xml.XmlWriter]::Create($ConfigPath,$settings)
+        $writer=[System.Xml.XmlWriter]::Create($CandidateConfigPath,$settings)
         try { $cfg.Save($writer) } finally { $writer.Close() }
+
+        [xml]$candidateCfg=Get-Content -Raw -Encoding UTF8 $CandidateConfigPath
+        $candidatePaths=@($candidateCfg.config.contentpackages.regularpackages.package | ForEach-Object { [string]$_.path })
+        $candidateTokens=@($candidatePaths | ForEach-Object { Get-ConfigPackageToken $_ })
+        $candidateText=[string]::Join([char]10,@($candidateTokens))
+        $expectedText=[string]::Join([char]10,@($product.Tokens))
+        if ($candidateTokens.Count -ne [int]$Plan.expected_final_regular_package_count -or $candidateText -ne $expectedText) {
+            throw "Candidate sidecar config is not the exact B1_FINAL token order."
+        }
+
+        Copy-Item -Force $CandidateConfigPath $ConfigPath
 
         $actual=@(Get-ConfigPackagePaths | ForEach-Object { Get-ConfigPackageToken $_ })
         $actualText=[string]::Join([char]10,@($actual))
-        $expectedText=[string]::Join([char]10,@($product.Tokens))
         if ($actual.Count -ne [int]$Plan.expected_final_regular_package_count -or $actualText -ne $expectedText) {
             throw "Activated config is not the exact B1_FINAL token order."
         }
@@ -426,7 +441,7 @@ if ($Action -eq "Activate") {
         $state | Add-Member -NotePropertyName ActivatedUtc -NotePropertyValue ([DateTime]::UtcNow.ToString("o")) -Force
         $state | Add-Member -NotePropertyName ActivatedConfigSha256 -NotePropertyValue ((Get-FileHash -Algorithm SHA256 $ConfigPath).Hash.ToLowerInvariant()) -Force
         $state | ConvertTo-Json -Depth 12 | Set-Content -Encoding UTF8 $StatePath
-        Write-Result @{Mutated=$true;Activated=$true;FinalPackageCount=$actual.Count;ProductCompositionSha256=$product.Sha256;ActivatedConfigSha256=$state.ActivatedConfigSha256}
+        Write-Result @{Mutated=$true;Activated=$true;FinalPackageCount=$actual.Count;ProductCompositionSha256=$product.Sha256;ActivatedConfigSha256=$state.ActivatedConfigSha256;CandidateConfigPath=$CandidateConfigPath}
         exit 0
     } catch {
         if ($state.ConfigBackup -and (Test-Path ([string]$state.ConfigBackup))) {
@@ -434,6 +449,7 @@ if ($Action -eq "Activate") {
         }
         if ($replacementApplied) { Restore-Replacements $state }
         Remove-TransactionalLocalSupports $state
+        if (Test-Path $CandidateConfigPath) { Remove-Item -Force $CandidateConfigPath }
         throw
     }
 }
@@ -450,6 +466,7 @@ if ($Action -eq "Rollback") {
     }
     Restore-Replacements $state
     Remove-TransactionalLocalSupports $state
+    if (Test-Path $CandidateConfigPath) { Remove-Item -Force $CandidateConfigPath }
     Remove-Item -Force $StatePath
     Write-Result @{Mutated=$true;RolledBack=$true;RestoredConfig=$true}
     exit 0
