@@ -1,0 +1,1040 @@
+{
+  "schema": "qyz.physical-layout.v1",
+  "status": "physical_layout_design_locked_owner_review_pending",
+  "vessel": {
+    "id": "QYZ-III",
+    "name_zh": "乾元 III",
+    "tier": 3,
+    "class": "Attack"
+  },
+  "coordinate_model": {
+    "unit_per_meter": 100,
+    "cell_w": 256,
+    "cell_h": 256,
+    "columns": 27,
+    "rows": 10,
+    "dimensions_units": {
+      "w": 6912,
+      "h": 2560
+    },
+    "dimensions_m": {
+      "w": 69.12,
+      "h": 25.6
+    },
+    "origin": "submarine center; +x aft/right, +y up"
+  },
+  "rooms": [
+    {
+      "id": "fore_sensor",
+      "role": "sensor_weapon",
+      "grid": {
+        "x": 0,
+        "y": 0,
+        "w": 3,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -3456,
+        "y": 1280,
+        "w": 768,
+        "h": 256
+      }
+    },
+    {
+      "id": "bridge",
+      "role": "main_command",
+      "grid": {
+        "x": 3,
+        "y": 0,
+        "w": 4,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -2688,
+        "y": 1280,
+        "w": 1024,
+        "h": 256
+      },
+      "citadel": true
+    },
+    {
+      "id": "main_cic",
+      "role": "status_command",
+      "grid": {
+        "x": 8,
+        "y": 0,
+        "w": 4,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -1408,
+        "y": 1280,
+        "w": 1024,
+        "h": 256
+      },
+      "citadel": true
+    },
+    {
+      "id": "medbay",
+      "role": "medical",
+      "grid": {
+        "x": 12,
+        "y": 0,
+        "w": 3,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -384,
+        "y": 1280,
+        "w": 768,
+        "h": 256
+      },
+      "citadel": true
+    },
+    {
+      "id": "emergency_life",
+      "role": "emergency_life",
+      "grid": {
+        "x": 16,
+        "y": 0,
+        "w": 2,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 640,
+        "y": 1280,
+        "w": 512,
+        "h": 256
+      },
+      "citadel": true
+    },
+    {
+      "id": "secondary_cic",
+      "role": "backup_command",
+      "grid": {
+        "x": 18,
+        "y": 0,
+        "w": 4,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 1152,
+        "y": 1280,
+        "w": 1024,
+        "h": 256
+      },
+      "citadel": true
+    },
+    {
+      "id": "upper_dock",
+      "role": "docking",
+      "grid": {
+        "x": 23,
+        "y": 0,
+        "w": 2,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 2432,
+        "y": 1280,
+        "w": 512,
+        "h": 256
+      }
+    },
+    {
+      "id": "upper_eva",
+      "role": "eva",
+      "grid": {
+        "x": 25,
+        "y": 0,
+        "w": 2,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 2944,
+        "y": 1280,
+        "w": 512,
+        "h": 256
+      }
+    },
+    {
+      "id": "corridor_d1_fore",
+      "role": "main_corridor",
+      "grid": {
+        "x": 0,
+        "y": 1,
+        "w": 8,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -3456,
+        "y": 1024,
+        "w": 2048,
+        "h": 256
+      }
+    },
+    {
+      "id": "corridor_d1_mid",
+      "role": "main_corridor",
+      "grid": {
+        "x": 9,
+        "y": 1,
+        "w": 8,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -1152,
+        "y": 1024,
+        "w": 2048,
+        "h": 256
+      }
+    },
+    {
+      "id": "corridor_d1_aft",
+      "role": "main_corridor",
+      "grid": {
+        "x": 18,
+        "y": 1,
+        "w": 5,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 1152,
+        "y": 1024,
+        "w": 1280,
+        "h": 256
+      }
+    },
+    {
+      "id": "corridor_d1_tail",
+      "role": "main_corridor",
+      "grid": {
+        "x": 24,
+        "y": 1,
+        "w": 3,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 2688,
+        "y": 1024,
+        "w": 768,
+        "h": 256
+      }
+    },
+    {
+      "id": "forward_cargo",
+      "role": "cargo",
+      "grid": {
+        "x": 0,
+        "y": 2,
+        "w": 5,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -3456,
+        "y": 768,
+        "w": 1280,
+        "h": 256
+      },
+      "capacity_crates": 72,
+      "uld_count": 6
+    },
+    {
+      "id": "fore_armory",
+      "role": "armory",
+      "grid": {
+        "x": 5,
+        "y": 2,
+        "w": 3,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -2176,
+        "y": 768,
+        "w": 768,
+        "h": 256
+      }
+    },
+    {
+      "id": "fabrication_a",
+      "role": "fabrication",
+      "grid": {
+        "x": 9,
+        "y": 2,
+        "w": 4,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -1152,
+        "y": 768,
+        "w": 1024,
+        "h": 256
+      }
+    },
+    {
+      "id": "central_logistics",
+      "role": "quick_storage",
+      "grid": {
+        "x": 13,
+        "y": 2,
+        "w": 4,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -128,
+        "y": 768,
+        "w": 1024,
+        "h": 256
+      }
+    },
+    {
+      "id": "fabrication_b",
+      "role": "fabrication_deconstruction",
+      "grid": {
+        "x": 18,
+        "y": 2,
+        "w": 4,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 1152,
+        "y": 768,
+        "w": 1024,
+        "h": 256
+      }
+    },
+    {
+      "id": "reactor",
+      "role": "reactor",
+      "grid": {
+        "x": 22,
+        "y": 2,
+        "w": 5,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 2176,
+        "y": 768,
+        "w": 1280,
+        "h": 256
+      }
+    },
+    {
+      "id": "corridor_d2_fore",
+      "role": "secondary_corridor",
+      "grid": {
+        "x": 0,
+        "y": 3,
+        "w": 8,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -3456,
+        "y": 512,
+        "w": 2048,
+        "h": 256
+      }
+    },
+    {
+      "id": "corridor_d2_mid",
+      "role": "secondary_corridor",
+      "grid": {
+        "x": 9,
+        "y": 3,
+        "w": 8,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -1152,
+        "y": 512,
+        "w": 2048,
+        "h": 256
+      }
+    },
+    {
+      "id": "corridor_d2_aft",
+      "role": "secondary_corridor",
+      "grid": {
+        "x": 18,
+        "y": 3,
+        "w": 9,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 1152,
+        "y": 512,
+        "w": 2304,
+        "h": 256
+      }
+    },
+    {
+      "id": "forward_dc",
+      "role": "damage_control",
+      "grid": {
+        "x": 0,
+        "y": 4,
+        "w": 2,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -3456,
+        "y": 256,
+        "w": 512,
+        "h": 256
+      }
+    },
+    {
+      "id": "crew_supplies",
+      "role": "crew_storage",
+      "grid": {
+        "x": 2,
+        "y": 4,
+        "w": 3,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -2944,
+        "y": 256,
+        "w": 768,
+        "h": 256
+      }
+    },
+    {
+      "id": "central_cargo",
+      "role": "cargo",
+      "grid": {
+        "x": 5,
+        "y": 4,
+        "w": 5,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -2176,
+        "y": 256,
+        "w": 1280,
+        "h": 256
+      },
+      "capacity_crates": 72,
+      "uld_count": 6
+    },
+    {
+      "id": "medical_reserve",
+      "role": "medical_reserve",
+      "grid": {
+        "x": 10,
+        "y": 4,
+        "w": 3,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -896,
+        "y": 256,
+        "w": 768,
+        "h": 256
+      }
+    },
+    {
+      "id": "engineering_control",
+      "role": "power_control",
+      "grid": {
+        "x": 14,
+        "y": 4,
+        "w": 3,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 128,
+        "y": 256,
+        "w": 768,
+        "h": 256
+      },
+      "citadel": true
+    },
+    {
+      "id": "battery_bank_a",
+      "role": "battery",
+      "grid": {
+        "x": 18,
+        "y": 4,
+        "w": 2,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 1152,
+        "y": 256,
+        "w": 512,
+        "h": 256
+      },
+      "batteries": 2
+    },
+    {
+      "id": "battery_bank_b",
+      "role": "battery",
+      "grid": {
+        "x": 20,
+        "y": 4,
+        "w": 2,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 1664,
+        "y": 256,
+        "w": 512,
+        "h": 256
+      },
+      "batteries": 2
+    },
+    {
+      "id": "prop_control",
+      "role": "propulsion_control",
+      "grid": {
+        "x": 23,
+        "y": 4,
+        "w": 2,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 2432,
+        "y": 256,
+        "w": 512,
+        "h": 256
+      }
+    },
+    {
+      "id": "aft_dc",
+      "role": "damage_control",
+      "grid": {
+        "x": 25,
+        "y": 4,
+        "w": 2,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 2944,
+        "y": 256,
+        "w": 512,
+        "h": 256
+      }
+    },
+    {
+      "id": "corridor_d3_fore",
+      "role": "main_corridor",
+      "grid": {
+        "x": 0,
+        "y": 5,
+        "w": 8,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -3456,
+        "y": 0,
+        "w": 2048,
+        "h": 256
+      }
+    },
+    {
+      "id": "corridor_d3_mid",
+      "role": "main_corridor",
+      "grid": {
+        "x": 9,
+        "y": 5,
+        "w": 8,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -1152,
+        "y": 0,
+        "w": 2048,
+        "h": 256
+      }
+    },
+    {
+      "id": "corridor_d3_aft",
+      "role": "main_corridor",
+      "grid": {
+        "x": 18,
+        "y": 5,
+        "w": 9,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 1152,
+        "y": 0,
+        "w": 2304,
+        "h": 256
+      }
+    },
+    {
+      "id": "lower_weapon",
+      "role": "weapon_control",
+      "grid": {
+        "x": 0,
+        "y": 6,
+        "w": 4,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -3456,
+        "y": -256,
+        "w": 1024,
+        "h": 256
+      }
+    },
+    {
+      "id": "heavy_magazine",
+      "role": "heavy_ammo",
+      "grid": {
+        "x": 4,
+        "y": 6,
+        "w": 3,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -2432,
+        "y": -256,
+        "w": 768,
+        "h": 256
+      }
+    },
+    {
+      "id": "aux_craft_interface",
+      "role": "rescue_craft",
+      "grid": {
+        "x": 8,
+        "y": 6,
+        "w": 4,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -1408,
+        "y": -256,
+        "w": 1024,
+        "h": 256
+      }
+    },
+    {
+      "id": "emergency_battery",
+      "role": "emergency_power",
+      "grid": {
+        "x": 12,
+        "y": 6,
+        "w": 4,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -384,
+        "y": -256,
+        "w": 1024,
+        "h": 256
+      },
+      "batteries": 4
+    },
+    {
+      "id": "secure_cargo",
+      "role": "cargo_secure",
+      "grid": {
+        "x": 17,
+        "y": 6,
+        "w": 5,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 896,
+        "y": -256,
+        "w": 1280,
+        "h": 256
+      },
+      "capacity_crates": 72,
+      "uld_count": 6
+    },
+    {
+      "id": "engine_room_a",
+      "role": "propulsion",
+      "grid": {
+        "x": 22,
+        "y": 6,
+        "w": 2,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 2176,
+        "y": -256,
+        "w": 512,
+        "h": 256
+      }
+    },
+    {
+      "id": "engine_room_b",
+      "role": "propulsion",
+      "grid": {
+        "x": 24,
+        "y": 6,
+        "w": 3,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 2688,
+        "y": -256,
+        "w": 768,
+        "h": 256
+      }
+    },
+    {
+      "id": "corridor_d4_fore",
+      "role": "secondary_corridor",
+      "grid": {
+        "x": 0,
+        "y": 7,
+        "w": 8,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -3456,
+        "y": -512,
+        "w": 2048,
+        "h": 256
+      }
+    },
+    {
+      "id": "corridor_d4_mid",
+      "role": "secondary_corridor",
+      "grid": {
+        "x": 9,
+        "y": 7,
+        "w": 8,
+        "h": 1
+      },
+      "rect_units": {
+        "x": -1152,
+        "y": -512,
+        "w": 2048,
+        "h": 256
+      }
+    },
+    {
+      "id": "aft_cargo",
+      "role": "cargo",
+      "grid": {
+        "x": 18,
+        "y": 7,
+        "w": 5,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 1152,
+        "y": -512,
+        "w": 1280,
+        "h": 256
+      },
+      "capacity_crates": 72,
+      "uld_count": 6
+    },
+    {
+      "id": "lower_eva",
+      "role": "eva",
+      "grid": {
+        "x": 23,
+        "y": 7,
+        "w": 2,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 2432,
+        "y": -512,
+        "w": 512,
+        "h": 256
+      }
+    },
+    {
+      "id": "aft_service",
+      "role": "service",
+      "grid": {
+        "x": 25,
+        "y": 7,
+        "w": 2,
+        "h": 1
+      },
+      "rect_units": {
+        "x": 2944,
+        "y": -512,
+        "w": 512,
+        "h": 256
+      }
+    },
+    {
+      "id": "ballast_1",
+      "role": "ballast",
+      "grid": {
+        "x": 0,
+        "y": 8,
+        "w": 4,
+        "h": 2
+      },
+      "rect_units": {
+        "x": -3456,
+        "y": -768,
+        "w": 1024,
+        "h": 512
+      }
+    },
+    {
+      "id": "ballast_2",
+      "role": "ballast",
+      "grid": {
+        "x": 4,
+        "y": 8,
+        "w": 4,
+        "h": 2
+      },
+      "rect_units": {
+        "x": -2432,
+        "y": -768,
+        "w": 1024,
+        "h": 512
+      }
+    },
+    {
+      "id": "ballast_3",
+      "role": "ballast",
+      "grid": {
+        "x": 9,
+        "y": 8,
+        "w": 4,
+        "h": 2
+      },
+      "rect_units": {
+        "x": -1152,
+        "y": -768,
+        "w": 1024,
+        "h": 512
+      }
+    },
+    {
+      "id": "ballast_4",
+      "role": "ballast",
+      "grid": {
+        "x": 13,
+        "y": 8,
+        "w": 4,
+        "h": 2
+      },
+      "rect_units": {
+        "x": -128,
+        "y": -768,
+        "w": 1024,
+        "h": 512
+      }
+    },
+    {
+      "id": "ballast_5",
+      "role": "ballast",
+      "grid": {
+        "x": 18,
+        "y": 8,
+        "w": 4,
+        "h": 2
+      },
+      "rect_units": {
+        "x": 1152,
+        "y": -768,
+        "w": 1024,
+        "h": 512
+      }
+    },
+    {
+      "id": "ballast_6",
+      "role": "ballast",
+      "grid": {
+        "x": 22,
+        "y": 8,
+        "w": 5,
+        "h": 2
+      },
+      "rect_units": {
+        "x": 2176,
+        "y": -768,
+        "w": 1280,
+        "h": 512
+      }
+    }
+  ],
+  "shafts": [
+    {
+      "id": "shaft_fore",
+      "x": 8,
+      "y": 0,
+      "w": 1,
+      "h": 8,
+      "role": "vertical_route",
+      "rect_units": {
+        "x": -1408,
+        "y": 1280,
+        "w": 256,
+        "h": 2048
+      }
+    },
+    {
+      "id": "shaft_mid",
+      "x": 17,
+      "y": 0,
+      "w": 1,
+      "h": 10,
+      "role": "vertical_route",
+      "rect_units": {
+        "x": 896,
+        "y": 1280,
+        "w": 256,
+        "h": 2560
+      }
+    },
+    {
+      "id": "shaft_aft",
+      "x": 23,
+      "y": 0,
+      "w": 1,
+      "h": 8,
+      "role": "vertical_route",
+      "rect_units": {
+        "x": 2432,
+        "y": 1280,
+        "w": 256,
+        "h": 2048
+      }
+    }
+  ],
+  "hardpoints": [
+    {
+      "id": "III-W1",
+      "mount": "dorsal",
+      "x": -3000,
+      "y": 1280,
+      "kind": "conventional"
+    },
+    {
+      "id": "III-W2",
+      "mount": "dorsal",
+      "x": -2200,
+      "y": 1280,
+      "kind": "conventional"
+    },
+    {
+      "id": "III-W3",
+      "mount": "dorsal",
+      "x": -1200,
+      "y": 1280,
+      "kind": "heavy_special"
+    },
+    {
+      "id": "III-W4",
+      "mount": "dorsal",
+      "x": 0,
+      "y": 1280,
+      "kind": "conventional"
+    },
+    {
+      "id": "III-W5",
+      "mount": "dorsal",
+      "x": 1300,
+      "y": 1280,
+      "kind": "heavy_special"
+    },
+    {
+      "id": "III-W6",
+      "mount": "dorsal",
+      "x": 2800,
+      "y": 1280,
+      "kind": "conventional"
+    },
+    {
+      "id": "III-W7",
+      "mount": "ventral",
+      "x": -2800,
+      "y": -1280,
+      "kind": "conventional"
+    },
+    {
+      "id": "III-W8",
+      "mount": "ventral",
+      "x": -1800,
+      "y": -1280,
+      "kind": "heavy_special"
+    },
+    {
+      "id": "III-W9",
+      "mount": "ventral",
+      "x": -600,
+      "y": -1280,
+      "kind": "conventional"
+    },
+    {
+      "id": "III-W10",
+      "mount": "ventral",
+      "x": 700,
+      "y": -1280,
+      "kind": "conventional"
+    },
+    {
+      "id": "III-W11",
+      "mount": "ventral",
+      "x": 1900,
+      "y": -1280,
+      "kind": "heavy_special"
+    },
+    {
+      "id": "III-W12",
+      "mount": "ventral",
+      "x": 3000,
+      "y": -1280,
+      "kind": "conventional"
+    }
+  ],
+  "docks": [
+    {
+      "id": "III-D1",
+      "type": "outpost",
+      "x": 2600,
+      "y": 1280,
+      "normal": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "III-D2",
+      "type": "eva",
+      "x": 2600,
+      "y": -1280,
+      "normal": [
+        0,
+        -1
+      ]
+    },
+    {
+      "id": "III-D3",
+      "type": "rescue_shuttle",
+      "x": -700,
+      "y": -1280,
+      "normal": [
+        0,
+        -1
+      ]
+    }
+  ],
+  "cargo": {
+    "target_crates": 288
+  },
+  "fixed_storage": {
+    "target_slots": 1600
+  },
+  "design_notes": [
+    "four cargo zones",
+    "three vertical routes",
+    "two full longitudinal main corridors",
+    "one rescue/repair craft interface",
+    "six ballast zones"
+  ],
+  "gates": {
+    "runtime_tests_allowed": false,
+    "owner_acceptance_required": true
+  }
+}
