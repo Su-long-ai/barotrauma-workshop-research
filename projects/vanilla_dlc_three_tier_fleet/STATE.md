@@ -80,7 +80,7 @@
 - [x] 产品边界、舰级梯度与 Gate 固化。
 - [ ] 从当前 public 内容与本机 DLC 安装读取真实 prefab/官方 DLC 舰艇作为实现参考。
 - [ ] QYZ-I 实体布局/船体/系统原型。
-- [ ] QYZ-I 真实加载与 round-start。
+- [x] QYZ-I 真实加载与 round-start（engineering v0，run 48367481146）。
 - [ ] 在 QYZ-I 成熟公共模块上派生 QYZ-II。
 - [ ] 在 T1/T2 已证模块上构建 QYZ-III。
 - [ ] 三舰战役门禁与最终客户端验收。
@@ -103,3 +103,32 @@ Local MCP 恢复后，第一动作不是打开编辑器盲画，而是：
 - 当前分发内容中的 Mule 与 Orca .sub 的保存版本标记为 1.15.35.0；因此本路线已取消手写 1.15.34.1，改为 public-build/hash 驱动。
 - 官方真实 .sub GZip/XML 序列化探针 PASS；下一层正在提取组件->prefab 与接线序列化映射。
 - 私人合集 3852311895、B1_FINAL 和本机实时配置均未修改。
+
+
+## QYZ-I Engineering Prototype Runtime Receipt
+
+Latest clean runtime gate:
+- GitHub Actions run: `48367481146`
+- Dedicated Server: `1.15.38.1` / `release/dlc-hotfix-1` / revision `3e91b3ac4d`
+- QYZ-I compressed SHA256: `571cbb5d10b18599a85388bc697a80a112cd1e381e45a64f58127eccd744dfca`
+- Dependencies: `Vanilla` only
+- Static Gate: **PASS**
+- Server startup: **PASS**
+- Submarine selection: **PASS** (ConPTY console renders Chinese as `?? I`; selection changed from Azimuth and round reports the selected submarine)
+- Round start: **PASS**
+- Round end: **PASS**
+- Runtime suspicious submarine-load lines: **none**
+- Cargo spawnpoint: present; previous bought-item fallback warnings eliminated
+
+Prototype counts:
+- 133 entities
+- 54 items
+- 4 outer structures
+- 19 Hulls
+- 35 Gaps
+- 21 WayPoints = 19 Path + 1 Human + 1 Cargo
+- 30 Wire items
+
+Interpretation:
+- QYZ-I has passed the first real G1/G2/G3 engineering milestone: current public Dedicated Server can discover, select, instantiate, start and end a round with the generated submarine.
+- This is **not** ClientGate/G5/G6/G7 and is not yet a finished playable ship. Internal physical partitions, doors/hatches, weapon systems, outfitting, AI traversal, campaign save/reload and Windows graphical-client validation remain.
