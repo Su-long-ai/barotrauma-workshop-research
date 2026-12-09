@@ -488,7 +488,8 @@ class Builder:
                 continue
             vx, vy = self.room_center(rid, 0, 72)
             outlet_role = "loose_vent" if rid == "crew_supplies" else "vent"
-            oxygen_outlet_ids.append(self.add_item(p[outlet_role]["identifier"], vx, vy))
+            outlet_attrs = {"tags": "hidden"} if outlet_role == "loose_vent" else None
+            oxygen_outlet_ids.append(self.add_item(p[outlet_role]["identifier"], vx, vy, attrs=outlet_attrs))
         self.items[oxygen].attrib["linked"] = ",".join(str(v) for v in oxygen_outlet_ids)
 
         fab = item("fabricator", "fabrication", -64)
