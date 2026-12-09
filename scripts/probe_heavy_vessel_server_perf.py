@@ -4,6 +4,10 @@ import argparse, json, os, pathlib, re, statistics, subprocess, sys, threading, 
 import psutil
 from winpty import PtyProcess
 
+ANSI_RE=re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+def strip_ansi(s:str)->str:
+    return ANSI_RE.sub("",s)
+
 def pct(vals,q):
     if not vals: return None
     s=sorted(vals); i=(len(s)-1)*q; lo=int(i); hi=min(lo+1,len(s)-1); f=i-lo
@@ -64,10 +68,10 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
     try:
         if p.isalive(): p.terminate(force=True)
     except Exception: pass
-    clean=re.sub(r"\x1b\[[0-9;?]*[A-Za-z]","",text)
-    lines=clean.splitlines()
+    clean_text=strip_ansi(text)
+    lines=clean_text.splitlines()
     hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|Compilation failed|error CS\d{4}",x,re.I)]
-    measured_text=clean(snap()[measure_mark:]) if round_started else ""
+    measured_text=strip_ansi(snap()[measure_mark:]) if round_started else ""
     slow=[x for x in measured_text.splitlines() if re.search(r"Running slowly \(\d+ updates/s\)!",x,re.I)]
     selected=[x for x in lines if "Selected sub:" in x]
     prefix=(re.match(r"^[\x00-\x7f]+",submarine).group(0).rstrip() if re.match(r"^[\x00-\x7f]+",submarine) else "")
