@@ -207,7 +207,9 @@ jobs:
           ET.SubElement(regs,"package",{"path":"LocalMods/QYZ_EP_G4_Probe/filelist.xml"})
           for w in order:ET.SubElement(regs,"package",{"path":f"LocalMods/{w}/filelist.xml"})
           ET.indent(t,space="  ");t.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
-          shutil.copy(base/"GENERATED_SERVERSETTINGS.xml",sv/"serversettings.xml")
+          st=ET.parse(base/"GENERATED_SERVERSETTINGS.xml");sr=st.getroot()
+          sr.set("RandomizeSeed","False")
+          ET.indent(st,space="  ");st.write(sv/"serversettings.xml",encoding="utf-8",xml_declaration=True)
           PY
 
       - name: Prove real pirate sub receives production EP behavior
@@ -236,12 +238,31 @@ jobs:
             try:
               pump(120,wait_server=True)
               if not started:raise RuntimeError("server did not start")
-              for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 60",1),("mission Cargo",2),("sub Dugong",2),("start",55)]:
-                commands.append(cmd);c.sendline(cmd);pump(wait,wait_round=(cmd=="start"))
-              if not round_started:raise RuntimeError("round did not start")
-              pump(8);send("ep_active",2);send("ep_exact_prefab",2);send("ep_exact_start",4)
-              for _ in range(5):
-                pump(8);send("ep_exact_state",2)
+              for cmd,wait in [("enablecheats",1),("gamemode 1",1),("difficulty 60",1),("mission Pirate",2),("sub Dugong",2)]:
+                commands.append(cmd);c.sendline(cmd);pump(wait)
+              # Stay on the game's real Mission.LoadRandom path. pirate1 and
+              # pirate1separatists both have commonness=300, so a small fixed
+              # seed set gives deterministic retries without instantiating a
+              # mission or mutating enemy/team state from the probe.
+              selected_seed=None
+              for seed in ("QYZ-EP-G4-01","QYZ-EP-G4-02","QYZ-EP-G4-03","QYZ-EP-G4-04","QYZ-EP-G4-05","QYZ-EP-G4-06"):
+                round_started=False
+                send("levelseed "+seed,1)
+                commands.append("start");c.sendline("start");pump(60,wait_round=True)
+                if not round_started:raise RuntimeError("round did not start for "+seed)
+                pump(12)
+                mark=log.stat().st_size if log.exists() else 0
+                send("ep_active",2);lf.flush()
+                delta=log.read_text(errors="ignore")
+                # The log is UTF-8 and the receipt is ASCII, so slicing by the
+                # prior file size is sufficient for this marker window.
+                delta=delta[mark:]
+                if re.search(r"\[EP_G4_ACTIVE\].*id=pirate1\b",delta):
+                  selected_seed=seed
+                  pump(12);send("ep_active",2)
+                  break
+                send("endgame",7)
+              if selected_seed is None:raise RuntimeError("pirate1 not selected by fixed production seeds")
             except Exception as e:err=repr(e)
             finally:
               try:c.sendcontrol("c");pump(2);c.close(force=True)
@@ -263,7 +284,7 @@ jobs:
           scale_applied=[x for x in lines if re.search(r"\[EP_G4_SCALE_APPLIED\].*applied=[1-9]\d*",x)]
           scaling=[x for x in lines if re.search(r"\[PirateAI\]\[EnemyScaling\].*数值加固\s+[1-9]\d*\s*项",x)]
           rec={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
-               "server_started":started,"round_started":round_started,"probe_error":err,"commands":commands,
+               "server_started":started,"round_started":round_started,"probe_error":err,"commands":commands,"selected_seed":locals().get("selected_seed"),
                "prefab_receipts":prefab[-40:],"active_missions":active[-80:],
                "exact_start":exact[-40:],"mission_states":states[-80:],
                "loaded_sub_receipts":subs[-160:],"init_trace":init_trace[-80:],
@@ -273,12 +294,10 @@ jobs:
                "scale_applied":scale_applied[-80:],"production_scaling_witness":scaling[-80:],
                "hard_errors":hard,"command_errors":cmd_err,
                "load_order":pathlib.Path("/tmp/order.txt").read_text().splitlines(),"tail":lines[-1500:]}
-          exact_started=any(re.search(r"\[EP_G4_EXACT\].*start_ok=true.*sub_loaded=true",x) for x in exact)
-          exact_state=any(re.search(r"\[EP_G4_STATE\].*id=pirate1\b",x) for x in states)
-          active_exact=exact_started and exact_state
+          active_exact=any(re.search(r"\[EP_G4_ACTIVE\].*id=pirate1\b",x) for x in active)
           rec["active_exact_pirate1"]=active_exact
-          rec["exact_start_loaded"]=exact_started
-          rec["pass"]=started and round_started and not err and not hard and not cmd_err and active_exact and bool(subs) and bool(scale_applied)
+          rec["production_selection"]=bool(active_exact and rec.get("selected_seed"))
+          rec["pass"]=started and round_started and not err and not hard and not cmd_err and rec["production_selection"] and bool(subs) and bool(scale_applied)
           d=pathlib.Path("projects/hostile_ecology_2026-12-08/ep_g4_exact");d.mkdir(parents=True,exist_ok=True)
           (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({k:v for k,v in rec.items() if k!="tail"},ensure_ascii=False,indent=2))
