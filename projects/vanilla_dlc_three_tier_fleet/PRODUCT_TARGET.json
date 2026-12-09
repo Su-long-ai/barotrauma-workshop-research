@@ -14,7 +14,9 @@
     "consistent_alarm_semantics": true,
     "consistent_power_zoning": true,
     "consistent_signage": true,
-    "no_cheat_mechanics": true
+    "no_cheat_mechanics": true,
+    "high_storage_family": true,
+    "high_survivability_family": true
   },
   "vessels": [
     {
@@ -31,10 +33,16 @@
       "systems": {
         "fabrication": "basic_complete",
         "medical": "compact",
-        "cargo": "moderate",
-        "power_redundancy": "battery_emergency",
+        "cargo": "very_large_for_tier",
+        "power_redundancy": "dual_life_4_batteries",
         "flood_control": "zoned",
-        "drone": "none"
+        "drone": "none",
+        "cargo_crates_target": 120,
+        "fixed_storage_slots_min": 650,
+        "cargo_zones": 2,
+        "life_support": "dual_oxygen",
+        "damage_control_stations": 2,
+        "backup_navigation": true
       }
     },
     {
@@ -51,10 +59,16 @@
       "systems": {
         "fabrication": "full",
         "medical": "dedicated",
-        "cargo": "large",
-        "power_redundancy": "zoned_backup",
+        "cargo": "extreme_for_tier",
+        "power_redundancy": "dual_life_emergency_6_batteries",
         "flood_control": "strong_zoned",
-        "drone": "optional_after_gate"
+        "drone": "optional_after_gate",
+        "cargo_crates_target": 192,
+        "fixed_storage_slots_min": 1050,
+        "cargo_zones": 3,
+        "life_support": "dual_independent_oxygen",
+        "damage_control_stations": 3,
+        "backup_navigation": true
       }
     },
     {
@@ -71,10 +85,16 @@
       "systems": {
         "fabrication": "full_redundant",
         "medical": "full",
-        "cargo": "very_large",
-        "power_redundancy": "strong_multi_zone",
+        "cargo": "mobile_base",
+        "power_redundancy": "four_zone_8_batteries",
         "flood_control": "strong_multi_zone",
-        "drone": "one_if_performance_and_docking_pass"
+        "drone": "one_if_performance_and_docking_pass",
+        "cargo_crates_target": 288,
+        "fixed_storage_slots_min": 1600,
+        "cargo_zones": 4,
+        "life_support": "dual_main_plus_emergency_oxygen",
+        "damage_control_stations": 4,
+        "backup_navigation": true
       }
     }
   ],
@@ -115,5 +135,10 @@
       "1.15.35.0"
     ],
     "note": "Do not treat a saved submarine gameversion alone as executable-version proof; release gates pin exact distributed content/hash."
+  },
+  "design_gate": {
+    "state": "owner_review_pending",
+    "new_runtime_tests_allowed": false,
+    "required_before_testing": "explicit owner acceptance of current three-tier design revision"
   }
 }
