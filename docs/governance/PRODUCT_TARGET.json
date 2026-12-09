@@ -13,7 +13,7 @@
   "batches": [
     {
       "id": "military-core",
-      "stage": "RUNTIME_PASS",
+      "stage": "COMPOSED",
       "intent": "Add a coherent military/equipment progression rather than leaving B0 with no dedicated arsenal stack.",
       "registry_ids": [
         "workshop:2764968387",
@@ -58,7 +58,7 @@
     },
     {
       "id": "hostile-counterbalance",
-      "stage": "RUNTIME_PASS",
+      "stage": "COMPOSED",
       "intent": "Raise hostile ecology with Barotraumatic + AVP alongside player military growth, while excluding Enhanced Pirates until its current-version fixes are deliverable without mutating third-party Workshop bytes.",
       "registry_ids": [
         "workshop:2518816103",
@@ -93,7 +93,7 @@
     },
     {
       "id": "fleet-expansion",
-      "stage": "RUNTIME_PASS",
+      "stage": "COMPOSED",
       "intent": "Expand beyond the two-vessel B0 baseline with DTV-N, retaining carrier/craft value while replacing the SP1-blocked Haiyequ default.",
       "registry_ids": [
         "workshop:3851090051"
@@ -118,7 +118,7 @@
     },
     {
       "id": "qol-client-cn",
-      "stage": "RUNTIME_PASS",
+      "stage": "COMPOSED",
       "intent": "Add a coherent client QOL + Chinese visibility batch: ConditionBars, Crew Health, their bounded CN supports, and LuaCs policy-option labels, while preserving the exact B0 rollback baseline and load order.",
       "registry_ids": [
         "workshop:3847124130",
@@ -141,7 +141,7 @@
     },
     {
       "id": "qol-utility-expansion",
-      "stage": "RUNTIME_PASS",
+      "stage": "COMPOSED",
       "intent": "Extend the runtime-proven QOL/client Chinese batch with Medical Icons and More Orders, keeping known hotkey-conflict candidates out of the default product.",
       "registry_ids": [
         "workshop:3748775860",
@@ -168,7 +168,7 @@
   "baseline_composition": "projects/product_candidate/B0_BASELINE_V1.xml",
   "final_candidate": {
     "id": "B1_FINAL",
-    "stage": "RUNTIME_PASS",
+    "stage": "COMPOSED",
     "included_batches": [
       "military-core",
       "hostile-counterbalance",
@@ -186,5 +186,12 @@
       "client_evidence": [],
       "g8_evidence": []
     }
+  },
+  "game_version_policy": {
+    "mode": "FOLLOW_STEAM_PUBLIC_LATEST",
+    "authority": "docs/governance/GAME_VERSION_TARGET.json",
+    "resolved_version": "1.15.38.1",
+    "previous_runtime_credit_version": "1.15.34.1",
+    "previous_runtime_credit_status": "STALE_GAME_VERSION"
   }
 }
