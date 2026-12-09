@@ -1,0 +1,122 @@
+{
+  "schema": "qyz.b1-final-release-plan.v1",
+  "collection": {
+    "id": "3852311895",
+    "visibility": "Private",
+    "existing_collection_only": true,
+    "create_new_collection": false,
+    "steam_write_authorized": false
+  },
+  "candidate": {
+    "id": "B1_FINAL",
+    "stage": "COMPOSED",
+    "composition": "projects/product_candidate/B1_FINAL_V1.xml",
+    "composition_sha256": "467437a65ae4d273f546e47115a7527f94b2e18d60c7e3ff5511b656ff77bcfa",
+    "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
+    "nodes_including_vanilla": 49,
+    "active_workshop_count": 31,
+    "active_local_support_count": 17,
+    "composition_hash_mode": "sha256_lf_canonical"
+  },
+  "active_order": {
+    "workshop_ids": [
+      "3745737955",
+      "2518816103",
+      "3073925793",
+      "2510534927",
+      "3659141035",
+      "2184257427",
+      "2544952900",
+      "3623124595",
+      "2559634234",
+      "2852411866",
+      "3847124130",
+      "2811300302",
+      "3783463427",
+      "3715230190",
+      "3638836658",
+      "3231293294",
+      "3822006749",
+      "3790825866",
+      "3603749650",
+      "3748775860",
+      "3574799606",
+      "2389600483",
+      "3736991687",
+      "2764968387",
+      "3516482057",
+      "3341377109",
+      "2964069479",
+      "3732248096",
+      "3850067179",
+      "3116931023",
+      "3330701878"
+    ],
+    "local_support_names": [
+      "QYZ Barotraumatic CN Delta 1.0.282",
+      "QYZ LuaCs Policy Options CN 1.0.122",
+      "QYZ LuaCs Settings CN 1.0",
+      "QYZ New Wrecks CN Runtime 1.0",
+      "QYZ ADV Beacon CN Runtime 1.0",
+      "QYZ T.S.M CN Delta 1.0",
+      "QYZ ConditionBars Fixed CN Delta 1.1",
+      "QYZ Crew Health Display CN Compat 3.1.0",
+      "QYZ BetterHealthUI CN Delta 2.3.0.2",
+      "QYZ Kubek CN Full 3.5.6",
+      "QYZ Medical Icons CN Delta 2.1.1",
+      "QYZ More Orders CN Delta 1.2.2",
+      "QYZ EA CN Delta 1.45",
+      "QYZ Tidebreaker CN Delta 1.0.59",
+      "QYZ SAFS Hide Effect Fix 1.15.34.1",
+      "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+      "QYZ Hostile Military Bridge V1"
+    ]
+  },
+  "b0_rollback": {
+    "composition": "projects/product_candidate/B0_BASELINE_V1.xml",
+    "composition_sha256": "e9b3d4bf650a95c9ac34cc627aa01c1729d60035883909ad06987f753d195b3f",
+    "owner_receipt": "docs/preplay/collection/B0-final-owner.json",
+    "public_payload_lock": "docs/preplay/collection/B0-public-payload-lock.json",
+    "desired_member_set_sha256": "0c16f9e37264bfa714b3d18cbfe44203c7f578c49f9ae4e6aba8a71bd327541f",
+    "owner_collection_order_sha256": "ff850581099c9f6575004e00549664febb7de34c8719b657a8e7144f5f8e564c",
+    "released_native_preset_sha256": "98e64388664e693599a14e1e6709f3a9d224f22997d7bb4cefd1d7e7a8b6551e",
+    "source_profile_sha256": "3e4b7e8e68cabb2f34c573dbeed74446409a51bead58d0d4ba23bcaf7371c9ad",
+    "active_order_sha256": "37dbadcccb9d31b048122a28c9c5eae4fe0ddcf11ea9fe79f045de932455dc30",
+    "relative_order_must_be_preserved": true,
+    "composition_hash_mode": "sha256_lf_canonical"
+  },
+  "release_gates": {
+    "subscription_dependency_closure": {
+      "status": "PENDING",
+      "evidence": null,
+      "exact_collection_member_count": null
+    },
+    "owner_private_support_bindings": {
+      "status": "PENDING",
+      "evidence": null,
+      "expected_active_supports": 17,
+      "private_ids_in_public_plan": false
+    },
+    "exact_final_runtime": {
+      "status": "PENDING",
+      "evidence": []
+    },
+    "exact_final_windows_client": {
+      "status": "PENDING",
+      "evidence": []
+    },
+    "exact_final_g8": {
+      "status": "PENDING",
+      "evidence": []
+    },
+    "owner_double_readback": {
+      "status": "PENDING",
+      "evidence": null
+    }
+  },
+  "decision": {
+    "ready": false,
+    "steam_update_allowed": false,
+    "reason": "B1_FINAL is COMPOSED only; exact dependency/support/runtime/client/G8/owner-readback gates are not closed."
+  }
+}
