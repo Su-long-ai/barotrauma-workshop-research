@@ -39,10 +39,10 @@
 
 - 项目目标是面向简体中文玩家、对齐最新支持游戏版本的优质大型全面合集；候选发现不设池上限。
 - **候选多不等于成品多。** 默认产品优先成熟、内容覆盖广、中文条件好、依赖简单、长期维护成本低的少量大型 Mod。
-- 当前 B1 采用 replacement-first / low-churn：不再靠净增加 Workshop 根来推进产品。想引入新默认根，优先替换或移除现有价值更低、重叠更高、维护更贵的根。
+- 当前 B1 采用 replacement-first / low-churn：默认优先替换或移除现有价值更低、重叠更高、维护更贵的根；但真正高价值的大型 Mod 可以净增加，只能通过新的 `HIGH_VALUE_LARGE_MOD` 例外进入。
 - 不为“也许以后会用”的候选新增默认包、工作流、并行事实源或长期支持层；研究可留证据，但不得自动进入 B1。
 - Mod 更新只使受影响的精确证据失效；除非组合语义确实变化，不做全栈重复验收。
-- 当前机器上限由 PRODUCT_EXECUTION_PLAN / Product Progress gate 固定：5 个批次、30 Workshop、17 本地支持、47 个非原版包。不能在普通 PR 中放宽。
+- 当前机器软预算由 PRODUCT_EXECUTION_PLAN / Product Progress gate 固定：5 个批次、30 Workshop、17 本地支持、47 个非原版包。超过预算本身不是淘汰理由，但必须提供覆盖收益、不可替代性、维护变化、整合/收敛计划和复核触发条件，并至少命中 5 个大型 Mod 质量维度。详见 docs/governance/LARGE_MOD_CURATION.md。
 
 ## 分支与改动边界
 
