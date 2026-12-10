@@ -65,6 +65,16 @@ The helper preserves the same absolute reserve and exposes only money above that
 
 The optional final acquisition replan uses the same reserve. This prevents the two planners from independently spending two copies of the Quick/Standard/Combat envelope.
 
+## Bounded station transaction state machine
+
+`StationTradeCycle` makes the intended order executable rather than relying on adapter convention:
+
+`PreShoppingSale -> ConsumablePurchase -> DurablePurchase -> PostPurchaseSale -> [FinalConsumableReplan -> FinalDurableReplan] -> Complete`
+
+The adapter advances the phase only after the game confirms the previous transaction and a fresh inventory/balance snapshot exists. Invalid skips throw immediately. The optional final acquisition pass can happen only once.
+
+At the first purchase stage, the profile reserve is converted into one absolute `CashReserveOverride`. Every later v1.6/v1.7 context inherits that same reserve.
+
 ## Sale uses two safe transaction windows
 
 The engine deliberately exposes `BuildSalePlan` separately from acquisition.
