@@ -1,4 +1,4 @@
-name: RESEARCH B1 MCFE-for-TSM release command availability
+name: RESEARCH B1 MCFE-for-TSM CN runtime
 
 on:
   workflow_dispatch:
@@ -136,41 +136,45 @@ jobs:
           print(json.dumps({"profile":j["profile_sha256"],"packages":len(j["packages"]),"mcfe_tree":rs[0].get("tree_sha256")},indent=2))
           '@ | python -
 
-      - name: Discover release-build map-test command availability
+      - name: Run real MCFE submarine Chinese runtime gate
         shell: pwsh
         run: |
-          python scripts/probe_release_command_availability.py C:\b1-rs-spike "$env:RUNNER_TEMP\COMMAND_AVAILABILITY.txt"
+          python scripts/probe_mcfe_cn_runtime.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_CN_RUNTIME.json" "R-30_Mongolian"
 
-      - name: Summarize command availability
+      - name: Summarize MCFE CN runtime gate
         shell: pwsh
         run: |
           @'
           import json,os,pathlib
           td=pathlib.Path(os.environ["RUNNER_TEMP"])
-          p=td/"COMMAND_AVAILABILITY.json"
-          r=json.loads(p.read_text(encoding="utf-8"))
+          r=json.loads((td/"MCFE_CN_RUNTIME.json").read_text(encoding="utf-8"))
           out={
             "profile_sha256":os.environ.get("SPIKE_HASH"),
-            "testmaps_expected_debug_only":r.get("testmaps_expected_debug_only"),
-            "testmapsdlc_available":r.get("testmapsdlc_available"),
-            "testmaps":{k:r.get("testmaps",{}).get(k) for k in ("usage","unknown","mentions_command")},
-            "testmapsdlc":{k:r.get("testmapsdlc",{}).get(k) for k in ("usage","unknown","mentions_command")},
-            "help_testmapsdlc":{k:r.get("help_testmapsdlc",{}).get(k) for k in ("usage","unknown","mentions_command")}
+            "package_count":int(os.environ.get("SPIKE_EXPECTED","0")),
+            "submarine":r.get("submarine"),
+            "round_started":r.get("round_started"),
+            "support_loaded":r.get("support_loaded"),
+            "patched_cumulative":r.get("patched_cumulative"),
+            "residual_targeted":r.get("residual_targeted"),
+            "hard_errors":r.get("hard_errors"),
+            "pass":r.get("pass")
           }
-          q=td/"B1_MCFE_FOR_TSM_COMMAND_AVAILABILITY_RESULT.json"
+          q=td/"B1_MCFE_FOR_TSM_CN_RUNTIME_RESULT.json"
           q.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=True,indent=2))
+          if not out.get("pass"): raise SystemExit("MCFE CN runtime gate failed")
           '@ | python -
 
-      - name: Upload command availability evidence
+      - name: Upload MCFE CN runtime evidence
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: b1-mcfe-for-tsm-command-availability-${{ github.run_id }}-${{ github.run_attempt }}
+          name: b1-mcfe-for-tsm-cn-runtime-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/identity.json
             ${{ runner.temp }}/MCFE_IDENTITY.json
-            ${{ runner.temp }}/COMMAND_AVAILABILITY.txt
-            ${{ runner.temp }}/COMMAND_AVAILABILITY.json
-            ${{ runner.temp }}/B1_MCFE_FOR_TSM_COMMAND_AVAILABILITY_RESULT.json
+            ${{ runner.temp }}/MCFE_CN_RUNTIME.json
+            ${{ runner.temp }}/MCFE_CN_RUNTIME.txt
+            ${{ runner.temp }}/B1_MCFE_FOR_TSM_CN_RUNTIME_RESULT.json
           retention-days: 14
           if-no-files-found: warn
