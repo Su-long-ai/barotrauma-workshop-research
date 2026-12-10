@@ -321,38 +321,64 @@
   },
   "route_summary_scope": "Published B0 Steam collection only. Historical route research remains under route_entries, not a statement of release membership.",
   "b1_current_candidate": {
-    "product_revision": 19,
-    "selection_policy_revision": 2,
+    "product_revision": 20,
+    "selection_policy_revision": 3,
     "stage": "RUNTIME_PASS",
     "game_version": "1.15.38.1",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-    "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
     "nodes_including_vanilla": 40,
     "workshop_packages": 26,
     "local_support_packages": 13,
     "non_vanilla_packages": 39,
     "prospective_collection_members": 39,
+    "replacement": {
+      "removed": {
+        "workshop_id": "2852411866",
+        "workshop_name": "T.S.M MISSIONS-问君此去几时还",
+        "support": "QYZ T.S.M CN Delta 1.0"
+      },
+      "added": {
+        "workshop_id": "3696204435",
+        "workshop_name": "More Content for Europa",
+        "workshop_tree_sha256": "d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949",
+        "support": "QYZ More Content for Europa CN Runtime 1.1",
+        "support_tree_sha256": "0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167"
+      },
+      "package_count_delta": 0
+    },
     "runtime": {
       "status": "PASS_EXACT",
-      "source_run_id": "48375514944",
-      "server_exe_sha256": "5931cd955a1aac310384be5f78a2c88cb57069affba9ffb91724203f3626202a",
+      "source_run_id": "48521649116",
       "reference_observed_game_version": "1.15.38.1",
       "candidate_observed_game_version": "1.15.38.1",
-      "hard_errors": 0
+      "hard_errors": 0,
+      "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RUNTIME_RESULT.json"
+    },
+    "mcfe_world": {
+      "status": "PASS_EXACT",
+      "natural_coexistence_run_id": "48499841614",
+      "scripted_g4_run_id": "48501679614",
+      "persistence_g5_run_id": "48500047087",
+      "localization_run_id": "48519745346",
+      "itemlabel_residual": 0,
+      "circuitbox_residual": 0,
+      "player_submarine_name_coverage": "33/33",
+      "player_submarine_description_coverage": "33/33"
     },
     "g6": {
       "status": "PASS_EXACT",
-      "source_run_id": "48370465270",
+      "source_run_id": "48521699003",
       "vessel": "DTV-N",
       "path": "A->B->save->independent reload at B->B->C"
     },
     "g7": {
-      "status": "PASS_EXACT_REUSE",
-      "source_run_id": "48370713491",
+      "status": "PASS_EXACT",
+      "source_run_id": "48521649116",
       "cycles": 8,
-      "exact_package_tree_matches": 39,
-      "package_tree_drift": 0,
-      "server_exe_match": true,
+      "observed_round_starts": 8,
+      "rss_strictly_monotonic_growth": false,
+      "threads_strictly_monotonic_growth": false,
       "hard_errors": 0
     },
     "dependency_closure": {
@@ -361,47 +387,61 @@
       "recursive_required_items": 26,
       "missing_required_items": 0,
       "subscription_only_ids": [],
-      "future_collection_members": 39
+      "new_required_external_ids": [],
+      "future_collection_members": 39,
+      "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RELEASE_DEPENDENCY_CLOSURE.json"
     },
     "owner_support_binding": {
-      "reusable_exact": 12,
+      "reusable_exact": 11,
       "pending_new": [
-        "QYZ DTV-N CN Runtime 1.0"
+        "QYZ DTV-N CN Runtime 1.0",
+        "QYZ More Content for Europa CN Runtime 1.1"
       ],
       "preflight_status": "PREPARED_OWNER_ACTION_PENDING",
-      "preflight_evidence": "release/b1-final/DTVN_OWNER_SUPPORT_PREFLIGHT_R19.json",
-      "pending_payload_tree_sha256": "185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64",
+      "preflight_evidence": "release/b1-final/OWNER_SUPPORT_PREFLIGHT_R20.json",
+      "pending_payload_tree_sha256": {
+        "QYZ DTV-N CN Runtime 1.0": "185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64",
+        "QYZ More Content for Europa CN Runtime 1.1": "0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167"
+      },
       "steam_collection_mutation_during_support_prep": false
     },
     "sp1": {
       "status": "PASS_EXACT",
-      "source_run_id": "48380881122",
+      "source_run_id": "48521649116",
       "sampling_interval_seconds": 0.5,
+      "warmup_seconds": 15,
+      "measured_seconds": 120,
       "numeric_thresholds_relaxed": false,
-      "reference_primary_samples": 194,
-      "candidate_primary_samples": 155,
-      "reference_p95_ms": 45.11348999996585,
-      "reference_p99_ms": 50.73148400001685,
-      "candidate_p95_ms": 53.108089999955126,
-      "candidate_p99_ms": 77.1027779999965,
-      "candidate_max_ms": 248.90160000006745,
+      "reference_primary_samples": 188,
+      "candidate_primary_samples": 173,
+      "reference_p95_ms": 95.93561000000363,
+      "reference_p99_ms": 140.63295500008732,
+      "candidate_p95_ms": 61.83736000011777,
+      "candidate_p99_ms": 68.93163200001254,
+      "candidate_max_ms": 78.46450000010918,
       "candidate_over_250ms": 0,
       "observed_game_version": "1.15.38.1",
-      "evidence": "projects/product_candidate/runtime/b1_final_r19_sp1_v1/RESULT.json"
+      "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/SP1_RESULT.json"
     },
     "targeted_g4": {
-      "status": "PASS_EXACT",
+      "status": "PASS_EXACT_UNCHANGED_TREE_REUSE",
       "avp_killxenoqueen": true,
       "advancedarmor_repair_bridge": true,
       "barotraumatic_natural_mainpath": true,
-      "bt_source_run_id": "48382056681",
-      "bt_post_witness_harness_failure_isolated": true,
-      "stability_credit_from_bt_witness": false,
-      "evidence": "projects/product_candidate/runtime/b1_final_r19_semantic_g4_v1/RESULT.json"
+      "evidence": "projects/product_candidate/runtime/b1_final_r19_semantic_g4_v1/RESULT.json",
+      "reuse_reason": "Revision 20 changes only the T.S.M/MCFE world slot and its local CN support; AVP, AdvancedArmor and Barotraumatic trees are unchanged."
+    },
+    "public_workshop_byte_lock": {
+      "status": "PENDING_REFRESH",
+      "required": true,
+      "removed_workshop_id": "2852411866",
+      "added_workshop_id": "3696204435",
+      "added_workshop_tree_sha256": "d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949"
     },
     "remaining_release_gates": [
-      "owner/private Workshop binding for QYZ DTV-N CN Runtime 1.0",
-      "owner Windows graphical client acceptance: UI, hotkeys, Chinese, DTV-N gameplay and frame pacing",
+      "refresh fail-closed public Workshop byte lock for the revision-20 26-public set",
+      "owner/private Workshop binding for QYZ DTV-N CN Runtime 1.0 and QYZ More Content for Europa CN Runtime 1.1",
+      "owner Windows graphical client acceptance: UI, hotkeys, MCFE Chinese/world content, DTV-N gameplay and frame pacing",
       "after those close and Steam write is authorized: update existing private collection 3852311895 to 39 members and complete owner double readback"
     ],
     "steam_mutated": false,
@@ -409,7 +449,7 @@
     "g8": {
       "status": "PASS_EXACT_MACHINE",
       "game_version": "1.15.38.1",
-      "evidence": "projects/product_candidate/runtime/b1_final_r19_g8_v1/RESULT.json"
+      "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/G8_RESULT.json"
     }
   }
 }
