@@ -105,6 +105,25 @@ static class T
         Assert(stressRisk.Lines.Single(x=>x.ItemId=="ammo").Target > lowRisk.Lines.Single(x=>x.ItemId=="ammo").Target, "recent operational stress raises relevant demand");
         Assert(routeRisk.ForecastRisk > missionOnly.ForecastRisk, "route signal outweighs optional mission signal");
 
+        Assert(Math.Abs(missionOnly.ForecastRisk-0.10)<1e-9, "mission-only signal is capped to 10% of forecast");
+        Assert(Math.Abs(routeRisk.ForecastRisk-0.55)<1e-9, "route-only signal carries primary 55% forecast weight");
+
+        var route25=Plan(SupplyProfile.Standard,100000,100,.25,baseSignals);
+        var route75=Plan(SupplyProfile.Standard,100000,100,.75,baseSignals);
+        Assert(route75.Lines.Single(x=>x.ItemId=="med").Target >= route25.Lines.Single(x=>x.ItemId=="med").Target, "medical target is monotonic with route risk");
+        Assert(route75.Lines.Single(x=>x.ItemId=="ammo").Target >= route25.Lines.Single(x=>x.ItemId=="ammo").Target, "ammo target is monotonic with route risk");
+
+        var safeLowBloat=Plan(SupplyProfile.Standard,100000,100,0,new[]{
+            S("critical-safe",SupplyKind.Critical,0,20),
+            S("medical-safe",SupplyKind.Medical,0,20)
+        });
+        var safeHighBloat=Plan(SupplyProfile.Standard,100000,7000,0,new[]{
+            S("critical-safe",SupplyKind.Critical,0,20),
+            S("medical-safe",SupplyKind.Medical,0,20)
+        });
+        Assert(safeHighBloat.Lines.Single(x=>x.ItemId=="critical-safe").Target == safeLowBloat.Lines.Single(x=>x.ItemId=="critical-safe").Target, "inventory bloat never cuts critical safety target");
+        Assert(safeHighBloat.Lines.Single(x=>x.ItemId=="medical-safe").Target == safeLowBloat.Lines.Single(x=>x.ItemId=="medical-safe").Target, "inventory bloat never cuts medical safety target");
+
         var learnedStress=Plan(SupplyProfile.Standard,100000,100,0,new[]{
             S("med-hot",SupplyKind.Medical,0,20,avg:12,peak:18,near:.8),
             S("ammo-hot",SupplyKind.Ammo,0,20,avg:10,peak:16,near:.7)
