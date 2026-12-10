@@ -60,6 +60,13 @@ static class T
         Assert(new SmartBuyContext{Profile=SupplyProfile.Quick,Balance=100000}.SpendableBudget==40000, "quick reserves 60%");
         Assert(new SmartBuyContext{Profile=SupplyProfile.Standard,Balance=100000}.SpendableBudget==70000, "standard reserves 30%");
         Assert(new SmartBuyContext{Profile=SupplyProfile.Combat,Balance=100000}.SpendableBudget==90000, "combat reserves 10%");
+        Assert(Math.Abs(SmartBuyPolicy.ComputeEnvironmentRisk(Array.Empty<double>()))<1e-12, "environment risk empty routes is zero");
+        Assert(Math.Abs(SmartBuyPolicy.ComputeEnvironmentRisk(new[]{0.0,0.0}))<1e-12, "environment risk zero routes is zero");
+        Assert(Math.Abs(SmartBuyPolicy.ComputeEnvironmentRisk(new[]{20.0,40.0,60.0})-0.46)<1e-12, "environment risk uses average plus worst outgoing route");
+        Assert(Math.Abs(SmartBuyPolicy.ComputeEnvironmentRisk(new[]{60.0,20.0,40.0})-0.46)<1e-12, "environment risk is route-order independent");
+        Assert(Math.Abs(SmartBuyPolicy.ComputeEnvironmentRisk(new[]{100.0})-1.0)<1e-12, "environment risk single hardest route clamps to one");
+        Assert(Math.Abs(SmartBuyPolicy.ComputeEnvironmentRisk(new[]{-50.0,150.0})-0.65)<1e-12, "environment risk clamps source difficulties");
+
 
         var noDeficit=Plan(SupplyProfile.Standard,10000,100,0,S("fuel",SupplyKind.Critical,10,10));
         Assert(noDeficit.Lines.Count==0, "repeated invocation without consumption buys nothing");
