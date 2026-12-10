@@ -259,8 +259,9 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
 
         List<ItemContainer> restrictiveContainers = Submarine.MainSub.GetItems(true)
             .Select(i => i.GetComponent<ItemContainer>())
-            .Where(c => c != null && c.ContainableItemIdentifiers.Any())
-            .ToList()!;
+            .OfType<ItemContainer>()
+            .Where(c => c.ContainableItemIdentifiers.Any())
+            .ToList();
 
         if (restrictiveContainers.Count == 0) return demand;
 
