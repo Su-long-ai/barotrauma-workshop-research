@@ -1,0 +1,28 @@
+{
+  "schema": "qyz.b1-mcfe-for-tsm-dependency-delta.v1",
+  "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+  "replacement": {
+    "removed": {
+      "workshop_id": "2852411866",
+      "name": "T.S.M",
+      "required_ids": [
+        "2559634234"
+      ]
+    },
+    "added": {
+      "workshop_id": "3696204435",
+      "name": "More Content for Europa",
+      "required_ids": []
+    }
+  },
+  "lua_cs_already_active_root": "2559634234",
+  "active_workshop_roots_before": 26,
+  "active_workshop_roots_after": 26,
+  "new_required_external_ids": [],
+  "removed_required_edge": [
+    "2852411866 -> 2559634234"
+  ],
+  "collection_member_count_impact": 0,
+  "pass": true,
+  "note": "TSM required LuaCs, but LuaCs is already an explicit active B1 root. MCFE has no Dependency elements, so the one-for-one replacement adds no subscription-only or external Required Item."
+}
