@@ -232,6 +232,22 @@ jobs:
           cp -a "$SERVER" "$DTVN"
           echo "B1SERVER_DTVN=$DTVN" >> "$GITHUB_ENV"
 
+      - name: Remove multiplayer packet-rate kick from G6 witness
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path(os.environ["B1SERVER_DTVN"])
+          p=root/"serversettings.xml"
+          if not p.is_file(): raise SystemExit("serversettings.xml missing")
+          t=ET.parse(p);r=t.getroot()
+          previous=r.attrib.get("maxpacketamount")
+          # Barotrauma PacketLimitMin=1200; <= min is the official UI "No Limit" setting.
+          r.set("maxpacketamount","1200")
+          ET.indent(t,space="  ");t.write(p,encoding="utf-8",xml_declaration=True)
+          print({"previous_maxpacketamount":previous,"g6_witness_maxpacketamount":"1200"})
+          PY
+
       - name: Make protocol client explicitly ready for round start
         shell: bash
         run: |
