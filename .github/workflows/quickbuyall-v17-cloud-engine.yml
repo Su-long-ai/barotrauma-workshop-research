@@ -14,6 +14,10 @@ on:
       - 'scripts/quickbuyall_v16_local_recon.ps1'
       - '.github/workflows/quickbuyall-v17-cloud-engine.yml'
 
+concurrency:
+  group: quickbuyall-v17-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -74,6 +78,9 @@ jobs:
           curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Items/Components/ItemContainer.cs" -o /tmp/ItemContainer.cs
           curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Map/Map/Location.cs" -o /tmp/Location.cs
           curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Map/Map/LocationConnection.cs" -o /tmp/LocationConnection.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Map/Map/Map.cs" -o /tmp/Map.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Map/Levels/LevelData.cs" -o /tmp/LevelData.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Items/Item.cs" -o /tmp/Item.cs
           python - <<'PY'
           from pathlib import Path
           store=Path("/tmp/Store.cs").read_text(encoding="utf-8-sig")
@@ -84,6 +91,9 @@ jobs:
           cont=Path("/tmp/ItemContainer.cs").read_text(encoding="utf-8-sig")
           location=Path("/tmp/Location.cs").read_text(encoding="utf-8-sig")
           connection=Path("/tmp/LocationConnection.cs").read_text(encoding="utf-8-sig")
+          map_src=Path("/tmp/Map.cs").read_text(encoding="utf-8-sig")
+          level=Path("/tmp/LevelData.cs").read_text(encoding="utf-8-sig")
+          item_src=Path("/tmp/Item.cs").read_text(encoding="utf-8-sig")
 
           required_shared=[
               "public static bool HasUnlockedStoreItem(ItemPrefab prefab)",
@@ -108,10 +118,14 @@ jobs:
           assert "SellSubItems" in mp
           assert "public bool CanBeContained(ItemPrefab itemPrefab)" in cont
           assert "public ImmutableHashSet<Identifier> ContainableItemIdentifiers" in cont
+          assert "public Location CurrentLocation" in map_src
           assert "public readonly List<LocationConnection> Connections" in location
           assert "public LevelData LevelData { get; set; }" in connection
           assert "public float Difficulty;" in connection
-          print("PASS: current Barotrauma buy/sell/native-sellability and pre-route environment integration surface")
+          assert "public float Difficulty;" in level
+          assert "public bool HasHuntingGrounds" in level
+          assert "public float ConditionPercentage { get; private set; }" in item_src
+          print("PASS: current Barotrauma buy/sell/native-sellability, durable-condition and dock-time environment integration surface")
           PY
 
       - name: Check v1.7 trade invariants encoded in source
@@ -145,8 +159,18 @@ jobs:
               "UtilityConfidence",
               "MinAutoUpgradeConfidence",
               "MinAutoSellConfidence",
-              "ComputeEnvironmentRisk",
-              "EnvironmentRisk",
+              "DepartureEnvironmentRisk",
+              "RecentOperationalStress",
+              "ForecastRisk",
+              "EstimateDepartureEnvironmentRisk",
+              "ReachableConnectionDifficulties",
+              "ReachableHuntingGroundConnections",
+              "StockBehavior",
+              "EffectiveOwned",
+              "CoverageTarget",
+              "FixedSpareTarget",
+              "DurableLossEma",
+              "EffectiveOwnedForPlanning",
               "2000",
           ]
           for token in required:
@@ -155,4 +179,6 @@ jobs:
           assert "NativeSellable" in trade
           assert "MissionRisk" not in buy
           assert "mission-risk" not in buy
-          print("PASS: v1.7 replacement/safe-sale/capability and route-independent preparedness invariants present")
+          assert "SelectedLocation" not in buy
+          assert "SelectedConnection" not in buy
+          print("PASS: mature v1.6 forecast/durable model plus v1.7 replacement/safe-sale/capability invariants present")
