@@ -1,4 +1,4 @@
-name: RESEARCH B1 MCFE-for-TSM post-CN exact runtime + G7
+name: RESEARCH B1 MCFE-for-TSM CN runtime
 
 on:
   workflow_dispatch:
@@ -136,91 +136,47 @@ jobs:
           print(json.dumps({"profile":j["profile_sha256"],"packages":len(j["packages"]),"mcfe_tree":rs[0].get("tree_sha256")},indent=2))
           '@ | python -
 
-      - name: Run exact current-profile two-vessel smoke
+      - name: Run real MCFE submarine Chinese runtime gate
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\spike" | Out-Null
-          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-rs-spike --out "$env:RUNNER_TEMP\spike\RESULT.json" --composition "$env:SPIKE_HASH" --reference "Bastion F 1.06" --candidate "DTV-N" --game-version "1.15.38.1" --warmup 10 --seconds 35 --interval 2.0
-        continue-on-error: true
+          python scripts/probe_mcfe_cn_runtime.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_CN_RUNTIME.json" "Black_Jackson_Revenge"
 
-      - name: Summarize exact runtime signal
+      - name: Summarize MCFE CN runtime gate
         shell: pwsh
         run: |
           @'
           import json,os,pathlib
           td=pathlib.Path(os.environ["RUNNER_TEMP"])
-          rp=td/"spike"/"RESULT.json"
-          out={"schema":"qyz.b1-mcfe-for-tsm.post-cn-runtime.v1","profile_sha256":os.environ.get("SPIKE_HASH"),"package_count":int(os.environ.get("SPIKE_EXPECTED","0")),"mcfe_id":"3696204435","replacement":"T.S.M -> MCFE"}
-          if not rp.exists(): raise SystemExit("runtime receipt missing")
-          r=json.loads(rp.read_text(encoding="utf-8"))
-          a=r.get("reference") or {}; b=r.get("candidate") or {}
-          out["game_version"]=r.get("game_version")
-          out["bastion_round_started"]=bool(a.get("round_started"))
-          out["dtvn_round_started"]=bool(b.get("round_started"))
-          out["bastion_identity"]=bool(a.get("identity_confirmed"))
-          out["dtvn_identity"]=bool(b.get("identity_confirmed"))
-          out["hard_errors"]=list(a.get("hard_errors") or [])+list(b.get("hard_errors") or [])
-          out["runtime_smoke_pass"]=all([out["bastion_round_started"],out["dtvn_round_started"],out["bastion_identity"],out["dtvn_identity"]]) and not out["hard_errors"]
-          q=td/"B1_MCFE_FOR_TSM_POST_CN_RUNTIME_RESULT.json"
-          q.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          print(json.dumps(out,ensure_ascii=True,indent=2))
-          if not out["runtime_smoke_pass"]: raise SystemExit("post-CN exact runtime smoke failed")
-          '@ | python -
-
-      - name: Run exact 8-cycle DTV-N lifecycle
-        shell: pwsh
-        run: |
-          python scripts/probe_fleet_military_g7_lifecycle.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_FOR_TSM_POST_CN_G7.json" 8 "DTV-N" "" "qyz-mcfe-for-tsm-post-cn-g7"
-
-      - name: Validate lifecycle trend and summarize
-        shell: pwsh
-        run: |
-          @'
-          import json,os,pathlib
-          td=pathlib.Path(os.environ["RUNNER_TEMP"])
-          p=td/"MCFE_FOR_TSM_POST_CN_G7.json"
-          r=json.loads(p.read_text(encoding="utf-8"))
-          starts=[x.get("metrics_after_start",{}) for x in r.get("records",[])]
-          rss=[x.get("rss") for x in starts if isinstance(x.get("rss"),int)]
-          threads=[x.get("threads") for x in starts if isinstance(x.get("threads"),int)]
-          monotonic_rss=len(rss)>=4 and all(b>a for a,b in zip(rss,rss[1:]))
-          monotonic_threads=len(threads)>=4 and all(b>a for a,b in zip(threads,threads[1:]))
+          r=json.loads((td/"MCFE_CN_RUNTIME.json").read_text(encoding="utf-8"))
           out={
-            "schema":"qyz.b1-mcfe-for-tsm.post-cn-g7.v1",
             "profile_sha256":os.environ.get("SPIKE_HASH"),
             "package_count":int(os.environ.get("SPIKE_EXPECTED","0")),
-            "requested_cycles":r.get("requested_cycles"),
-            "observed_round_started_lines":r.get("observed_round_started_lines"),
-            "identity_confirmed":r.get("identity_confirmed"),
+            "submarine":r.get("submarine"),
+            "round_started":r.get("round_started"),
+            "support_loaded":r.get("support_loaded"),
+            "patched_cumulative":r.get("patched_cumulative"),
+            "residual_targeted":r.get("residual_targeted"),
+            "circuit_patched_cumulative":r.get("circuit_patched_cumulative"),
+            "circuit_residual_targeted":r.get("circuit_residual_targeted"),
             "hard_errors":r.get("hard_errors"),
-            "rss_start_bytes":rss[0] if rss else None,
-            "rss_end_bytes":rss[-1] if rss else None,
-            "threads_start":threads[0] if threads else None,
-            "threads_end":threads[-1] if threads else None,
-            "rss_strictly_monotonic_growth":monotonic_rss,
-            "threads_strictly_monotonic_growth":monotonic_threads,
-            "probe_pass":bool(r.get("pass"))
+            "pass":r.get("pass")
           }
-          out["pass"]=bool(out["probe_pass"] and not out["hard_errors"] and not monotonic_rss and not monotonic_threads)
-          q=td/"B1_MCFE_FOR_TSM_POST_CN_G7_RESULT.json"
+          q=td/"B1_MCFE_FOR_TSM_CN_RUNTIME_RESULT.json"
           q.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=True,indent=2))
-          if not out["pass"]: raise SystemExit("post-CN exact G7 did not pass")
+          if not out.get("pass"): raise SystemExit("MCFE CN runtime gate failed")
           '@ | python -
 
-      - name: Upload post-CN exact evidence
+      - name: Upload MCFE CN runtime evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: b1-mcfe-for-tsm-post-cn-${{ github.run_id }}-${{ github.run_attempt }}
+          name: b1-mcfe-for-tsm-cn-runtime-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/identity.json
             ${{ runner.temp }}/MCFE_IDENTITY.json
-            ${{ runner.temp }}/spike/RESULT.json
-            ${{ runner.temp }}/B1_MCFE_FOR_TSM_POST_CN_RUNTIME_RESULT.json
-            ${{ runner.temp }}/MCFE_FOR_TSM_POST_CN_G7.json
-            ${{ runner.temp }}/MCFE_FOR_TSM_POST_CN_G7.txt
-            ${{ runner.temp }}/MCFE_FOR_TSM_POST_CN_G7_SAVE_INSPECT.json
-            ${{ runner.temp }}/B1_MCFE_FOR_TSM_POST_CN_G7_RESULT.json
+            ${{ runner.temp }}/MCFE_CN_RUNTIME.json
+            ${{ runner.temp }}/MCFE_CN_RUNTIME.txt
+            ${{ runner.temp }}/B1_MCFE_FOR_TSM_CN_RUNTIME_RESULT.json
           retention-days: 14
           if-no-files-found: warn
