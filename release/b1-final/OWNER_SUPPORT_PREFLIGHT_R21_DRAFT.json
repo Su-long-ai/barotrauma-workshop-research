@@ -1,0 +1,49 @@
+{
+  "schema": "qyz.b1-r21-owner-support-preflight-draft.v1",
+  "product_revision": 21,
+  "composition_sha256": "578a92790bf0c4cd7cffebb2e32ff0636a81e17922e0503b5816bcf091accdb2",
+  "collection_id": "3852311895",
+  "collection_must_remain_unchanged_during_support_prep": true,
+  "unchanged_exact_supports_reused": 10,
+  "pending_operations": [
+    {
+      "operation": "PUBLISH_NEW_PRIVATE_SUPPORT",
+      "name": "QYZ DTV-N CN Runtime 1.0",
+      "tree_sha256": "185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64",
+      "source": "r19/r20 frozen owner preflight"
+    },
+    {
+      "operation": "PUBLISH_NEW_PRIVATE_SUPPORT",
+      "name": "QYZ More Content for Europa CN Runtime 1.1",
+      "tree_sha256": "0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167",
+      "source": "r20 exact MCFE qualification"
+    },
+    {
+      "operation": "UPDATE_EXISTING_EA_PRIVATE_SUPPORT_IN_PLACE",
+      "from_name": "QYZ EA CN Delta 1.45",
+      "to_name": "QYZ EA CN + NTCS Compat 1.46",
+      "tree_sha256": "09a27a6ceec18f1985b76c81dcbca33bea823f6f29078f196713b05e38ed6009",
+      "purpose": [
+        "preserve EA Chinese delta",
+        "merge EA/NTCS nitroglycerin identifier conflict",
+        "merge New Wrecks/NTCS bunkwrecked conflict",
+        "supply four missing NTCS Simplified Chinese config keys"
+      ],
+      "create_new_workshop_item": false
+    }
+  ],
+  "required_owner_flow": [
+    "keep collection 3852311895 unchanged during all support preparation",
+    "publish the two new exact payloads as Private Workshop items",
+    "update the existing EA support item in place to the exact 1.46 tree",
+    "DownloadAsync each of the three resulting private payloads without changing collection membership",
+    "byte-compare every downloaded payload to its frozen tree_sha256",
+    "record private IDs/readback only in owner-private evidence",
+    "do not mutate collection 3852311895 until r21 Windows CLIENT_PASS is complete"
+  ],
+  "expected_active_supports": 13,
+  "expected_new_private_items": 2,
+  "expected_in_place_private_updates": 1,
+  "steam_write_authorized": false,
+  "status": "DRAFT_PREPARED_PENDING_R21_PROMOTION"
+}
