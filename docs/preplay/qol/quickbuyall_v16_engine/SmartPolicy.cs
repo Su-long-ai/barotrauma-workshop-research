@@ -22,6 +22,12 @@ namespace QYZ.QuickBuyAll.V16
         Other
     }
 
+    public enum StockBehavior
+    {
+        Consumable,
+        Durable
+    }
+
     public sealed class DepartureEnvironmentInput
     {
         /// <summary>
@@ -101,7 +107,31 @@ namespace QYZ.QuickBuyAll.V16
     {
         public string ItemId { get; set; } = "";
         public SupplyKind Kind { get; set; }
+        public StockBehavior Behavior { get; set; } = StockBehavior.Consumable;
         public int Owned { get; set; }
+
+        /// <summary>
+        /// Condition-weighted usable count for durable goods. Example: one healthy wrench
+        /// plus one half-broken wrench can be reported as 1.5 effective units. Negative
+        /// means "not supplied", in which case raw Owned is used.
+        /// Charge/fill level should not reduce this value for rechargeable/refillable gear.
+        /// </summary>
+        public double EffectiveOwned { get; set; } = -1.0;
+
+        /// <summary>
+        /// Required working coverage for durable goods, before spares. The local adapter
+        /// derives this from crew/roles/ship needs rather than historical consumption.
+        /// </summary>
+        public int CoverageTarget { get; set; }
+
+        /// <summary>Fixed durable spare count after required coverage.</summary>
+        public int FixedSpareTarget { get; set; }
+
+        /// <summary>
+        /// Slow EMA of confirmed whole-ship durable losses per departure cycle.
+        /// This is a loss signal, not movement between containers or charge depletion.
+        /// </summary>
+        public double DurableLossEma { get; set; }
         public int InCart { get; set; }
         public int ExistingTarget { get; set; }
         public int Available { get; set; }
@@ -223,7 +253,8 @@ namespace QYZ.QuickBuyAll.V16
             foreach (StockSignal signal in input)
             {
                 int target = ComputeTarget(signal, forecastRisk, inventoryPressure);
-                int deficit = Math.Max(0, target - signal.Owned - signal.InCart);
+                double effectiveOwned = EffectiveOwnedForPlanning(signal);
+                int deficit = Math.Max(0, (int)Math.Ceiling(target - effectiveOwned - signal.InCart));
                 deficit = Math.Min(deficit, signal.Available);
                 if (deficit <= 0 || signal.UnitPrice <= 0) { continue; }
 
@@ -310,6 +341,7 @@ namespace QYZ.QuickBuyAll.V16
             var pressures = new List<double>();
             foreach (StockSignal x in input)
             {
+                if (x.Behavior == StockBehavior.Durable) { continue; }
                 if (x.ExistingTarget <= 0) { continue; }
 
                 double history = Math.Max(x.LearnedAverageConsumption, x.RecentPeakConsumption * 0.70);
@@ -345,7 +377,12 @@ namespace QYZ.QuickBuyAll.V16
             {
                 ItemId = x.ItemId.Trim(),
                 Kind = x.Kind,
+                Behavior = x.Behavior,
                 Owned = Math.Max(0, x.Owned),
+                EffectiveOwned = x.EffectiveOwned < 0 ? -1.0 : Math.Max(0.0, x.EffectiveOwned),
+                CoverageTarget = Math.Max(0, x.CoverageTarget),
+                FixedSpareTarget = Math.Max(0, x.FixedSpareTarget),
+                DurableLossEma = Math.Max(0.0, x.DurableLossEma),
                 InCart = Math.Max(0, x.InCart),
                 ExistingTarget = Math.Max(0, x.ExistingTarget),
                 Available = Math.Max(0, x.Available),
@@ -362,6 +399,27 @@ namespace QYZ.QuickBuyAll.V16
 
         private static int ComputeTarget(StockSignal x, double forecastRisk, double inventoryPressure)
         {
+            if (x.IsManualTarget)
+            {
+                return x.ExistingTarget;
+            }
+
+            if (x.Behavior == StockBehavior.Durable)
+            {
+                int coverage = x.CoverageTarget > 0 ? x.CoverageTarget : x.ExistingTarget;
+
+                // Confirmed durable loss only adds a small bounded reserve. It is deliberately
+                // much slower than consumable learning: two expected cycles, maximum +3.
+                int lossReserve = Math.Min(3, (int)Math.Ceiling(x.DurableLossEma * 2.0));
+
+                // Inventory bloat may squeeze optional fixed spares, but never required coverage.
+                int fixedSpare = x.FixedSpareTarget;
+                if (inventoryPressure >= 0.50) fixedSpare = Math.Min(fixedSpare, 1);
+                if (inventoryPressure >= 0.60) fixedSpare = 0;
+
+                return Math.Max(0, coverage + fixedSpare + lossReserve);
+            }
+
             double riskMultiplier = 1.0;
             switch (x.Kind)
             {
@@ -386,14 +444,17 @@ namespace QYZ.QuickBuyAll.V16
                 }
             }
 
-            // Manual targets remain authoritative: mission/bloat heuristics must not silently rewrite them.
-            if (x.IsManualTarget)
-            {
-                return x.ExistingTarget;
-            }
-
             double target = x.ExistingTarget * riskMultiplier * bloatMultiplier;
             return Math.Max(0, (int)Math.Ceiling(target));
+        }
+
+        private static double EffectiveOwnedForPlanning(StockSignal x)
+        {
+            if (x.Behavior != StockBehavior.Durable)
+            {
+                return x.Owned;
+            }
+            return x.EffectiveOwned >= 0 ? x.EffectiveOwned : x.Owned;
         }
 
         private static double ComputeScore(
@@ -419,9 +480,16 @@ namespace QYZ.QuickBuyAll.V16
             double shortageRatio = target <= 0 ? 0.0 : Math.Min(1.0, deficit / (double)Math.Max(1, target));
             score += shortageRatio * 50.0;
 
-            double history = Math.Max(x.LearnedAverageConsumption, x.RecentPeakConsumption);
-            score += Math.Min(30.0, history * 4.0);
-            score += x.NearEmptyRate * 20.0;
+            if (x.Behavior == StockBehavior.Consumable)
+            {
+                double history = Math.Max(x.LearnedAverageConsumption, x.RecentPeakConsumption);
+                score += Math.Min(30.0, history * 4.0);
+                score += x.NearEmptyRate * 20.0;
+            }
+            else
+            {
+                score += Math.Min(18.0, x.DurableLossEma * 12.0);
+            }
 
             if (x.EquipmentCompatible) { score += 34.0; }
 
@@ -524,7 +592,16 @@ namespace QYZ.QuickBuyAll.V16
                 if (recentStress > 0) { reasons.Add("recent-stress=" + recentStress.ToString("0.00")); }
             }
             if (inventoryPressure > 0) { reasons.Add("inventory-pressure=" + inventoryPressure.ToString("0.00")); }
-            if (x.NearEmptyRate > 0) { reasons.Add("near-empty=" + x.NearEmptyRate.ToString("0.00")); }
+            if (x.Behavior == StockBehavior.Durable)
+            {
+                reasons.Add("durable-coverage=" + x.CoverageTarget);
+                reasons.Add("effective-owned=" + EffectiveOwnedForPlanning(x).ToString("0.00"));
+                if (x.DurableLossEma > 0) { reasons.Add("durable-loss-ema=" + x.DurableLossEma.ToString("0.00")); }
+            }
+            else if (x.NearEmptyRate > 0)
+            {
+                reasons.Add("near-empty=" + x.NearEmptyRate.ToString("0.00"));
+            }
             return string.Join(";", reasons);
         }
 
