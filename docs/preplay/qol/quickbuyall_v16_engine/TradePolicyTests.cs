@@ -81,6 +81,41 @@ static class TradePolicyTests
             };
         }
 
+        var standardSharedBuyContext=new SmartBuyContext
+        {
+            Profile=SupplyProfile.Standard,
+            Balance=1000,
+            DelegateDurableExecutionToTradePolicy=true
+        };
+        var sharedAfterConsumables=SmartTradePolicy.ContextFromSharedBudget(
+            standardSharedBuyContext,
+            currentBalance:500,
+            storeBalance:1000,
+            stationIndex:10);
+        assert(sharedAfterConsumables.CashReserve==300, "shared budget preserves standard absolute cash reserve");
+        assert(sharedAfterConsumables.SpendableBudget==200, "shared budget gives v1.7 only cash above the v1.6 reserve after consumable spending");
+
+        var sharedBelowReserve=SmartTradePolicy.ContextFromSharedBudget(
+            standardSharedBuyContext,
+            currentBalance:250,
+            storeBalance:1000,
+            stationIndex:10);
+        assert(sharedBelowReserve.SpendableBudget==0, "shared budget never lets v1.7 cross the common reserve");
+
+        var sharedAfterSale=SmartTradePolicy.ContextFromSharedBudget(
+            standardSharedBuyContext,
+            currentBalance:800,
+            storeBalance:700,
+            stationIndex:10);
+        assert(sharedAfterSale.CashReserve==300 && sharedAfterSale.SpendableBudget==500, "shared budget lets safe sale proceeds fund purchases above the same reserve");
+
+        var quickShared=SmartTradePolicy.ContextFromSharedBudget(
+            new SmartBuyContext{Profile=SupplyProfile.Quick,Balance=1000,DelegateDurableExecutionToTradePolicy=true},
+            currentBalance:700,
+            storeBalance:1000,
+            stationIndex:10);
+        assert(quickShared.CashReserve==600 && quickShared.SpendableBudget==100, "shared budget preserves quick profile reserve after earlier stages");
+
         var context=new SmartTradeContext{Balance=1000,CashReserve=200,StoreBalance=1000,StationIndex=10};
 
         var durableSignal=new StockSignal
@@ -376,6 +411,23 @@ static class TradePolicyTests
                         switchPenalty:rng.NextDouble()*25));
                 }
             }
+
+            int sharedInitialBalance=rng.Next(0,5000);
+            var sharedBuyContext=new SmartBuyContext
+            {
+                Profile=(SupplyProfile)rng.Next(0,3),
+                Balance=sharedInitialBalance,
+                DelegateDurableExecutionToTradePolicy=true
+            };
+            int sharedLiveBalance=rng.Next(0,Math.Max(1,sharedInitialBalance+1501));
+            var sharedTradeContext=SmartTradePolicy.ContextFromSharedBudget(
+                sharedBuyContext,
+                sharedLiveBalance,
+                rng.Next(0,3000),
+                20);
+            int expectedSharedReserve=sharedBuyContext.Balance-sharedBuyContext.SpendableBudget;
+            assert(sharedTradeContext.CashReserve==expectedSharedReserve, "trade fuzz "+caseNo+" shared reserve exact");
+            assert(sharedTradeContext.SpendableBudget==Math.Max(0,sharedLiveBalance-expectedSharedReserve), "trade fuzz "+caseNo+" shared spendable exact");
 
             var ctx=new SmartTradeContext
             {
