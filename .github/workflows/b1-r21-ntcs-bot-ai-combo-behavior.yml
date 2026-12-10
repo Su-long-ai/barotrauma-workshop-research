@@ -375,7 +375,7 @@ jobs:
           print("test harness appended",len(list(regs)))
           PY
 
-      - name: Run six-bot NTCS arterial-cut treatment scenario
+      - name: Run deterministic sandbox NTCS arterial-cut treatment scenario
         shell: bash
         run: |
           cat > "$RUNNER_TEMP/run_ai_behavior.py" <<'PY'
@@ -404,11 +404,10 @@ jobs:
           def send(s): p.sendline(s);buf.append("\n>>> "+s+"\n")
           started=wait(r"Server started",420)
           if started:
-              send("botcount 6");time.sleep(1)
+              send("botcount 10");time.sleep(1)
               send('sub "Dugong"');time.sleep(1)
-              send("gamemode campaign");time.sleep(.5)
-              wait(r"Do you want to start a new campaign",10);send("y");time.sleep(.3)
-              wait(r"Enter a save name",10);send("qyz-r21-ntcs-ai");time.sleep(.5)
+              send("gamemode sandbox");time.sleep(1)
+              send("start");time.sleep(.5)
               round_started=wait(r"Round started\.",120)
               if round_started:
                   wait(r"\[QYZ_NTCS_AI_TEST\] FINAL status=(?:TREATED|UNTREATED|NO_[A-Z_]+)[^\r\n]*",150)
@@ -426,7 +425,7 @@ jobs:
           markers=[x for x in text.splitlines() if "[QYZ_NTCS_AI_TEST]" in x]
           kubek=[x for x in text.splitlines() if re.search(r"Kubek|NeurotraumaTreatment|MedicRescue|KAIO|NtcsBotAi|NTCS Bot AI",x,re.I)]
           hard=[x for x in text.splitlines() if re.search(r"Unhandled Exception|Fatal Error|failed to load content|Compilation failed|error CS\d{4}|Lua error|attempt to (?:index|call|concatenate|perform)",x,re.I)]
-          m=re.search(r"\[QYZ_NTCS_AI_TEST\] BOTS count=(\d+)",text)
+          m=re.search(r"\[QYZ_NTCS_AI_TEST\] CREW_COUNT count=(\d+)",text)
           final=re.findall(r"\[QYZ_NTCS_AI_TEST\] FINAL status=([A-Z_]+)(?: arterialcut=([-0-9.]+) tourniqueted=([-0-9.]+) bloodloss=([-0-9.]+))?",text)
           result={"schema":"qyz.b1-r21-ntcs-bot-ai-exact-combo-behavior.v1","server_started":started,"round_started":round_started,
                   "process_alive_after_probe":p.isalive(),"exitstatus":p.exitstatus,"signalstatus":p.signalstatus,
@@ -449,7 +448,7 @@ jobs:
           git config user.email "41898282+Su-long-ai@users.noreply.github.com"
           git add projects/product_candidate/runtime/b1_r21_ntcs_bot_ai_behavior_v1/RESULT.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
-            git commit -m "[B1 r21] Exercise upstream NTCS Bot AI in exact compact combo"
+            git commit -m "[B1 r21] Exercise upstream NTCS Bot AI in exact compact sandbox combo"
             for i in 1 2 3 4; do
               git pull --rebase origin agent/b1-r21-ntcs-integration-2026-12-10 || exit 1
               git push origin HEAD:agent/b1-r21-ntcs-integration-2026-12-10 && exit 0
