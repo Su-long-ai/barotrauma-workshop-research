@@ -1,0 +1,68 @@
+name: B1 public Workshop byte drift
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/b1-public-payload-drift.yml'
+      - 'scripts/verify_b1_public_payload.py'
+      - 'scripts/tests/test_b1_public_payload_drift.py'
+      - 'release/b1-final/PUBLIC_WORKSHOP_LOCK_R19.json'
+
+permissions:
+  contents: read
+
+jobs:
+  public-byte-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit-test byte-lock verifier and emit download plan
+        run: |
+          python -m unittest scripts/tests/test_b1_public_payload_drift.py -v
+          python scripts/verify_b1_public_payload.py plan --out "$RUNNER_TEMP/b1-drift/ids.txt"
+      - name: Download the 26 B1 public roots into a fresh anonymous Steam library
+        shell: bash
+        run: |
+          set -euo pipefail
+          root="$RUNNER_TEMP/b1-drift"
+          mkdir -p "$root/sc" "$root/library"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lib32gcc-s1 lib32stdc++6
+          curl -fsSL --retry 3 --connect-timeout 12 --max-time 75             'https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz'             -o "$root/steamcmd.tgz"
+          tar -xzf "$root/steamcmd.tgz" -C "$root/sc"
+          cp "$root/ids.txt" "$root/missing"
+          for turn in 1 2; do
+            {
+              printf '%s\n' '@ShutdownOnFailedCommand 0' "force_install_dir \"$root/library\"" 'login anonymous'
+              while read -r id; do printf 'workshop_download_item 602960 %s validate\n' "$id"; done < "$root/missing"
+              printf 'quit\n'
+            } > "$root/commands"
+            timeout 420 "$root/sc/steamcmd.sh" +runscript "$root/commands" > "$root/downloader.log" 2>&1 || true
+            : > "$root/next-missing"
+            while read -r id; do
+              if ! test -f "$root/library/steamapps/workshop/content/602960/$id/filelist.xml" &&
+                 ! test -f "$root/sc/steamapps/workshop/content/602960/$id/filelist.xml"; then
+                printf '%s\n' "$id" >> "$root/next-missing"
+              fi
+            done < "$root/missing"
+            mv "$root/next-missing" "$root/missing"
+            if ! test -s "$root/missing"; then break; fi
+          done
+      - name: Refuse byte drift or unavailable roots
+        shell: bash
+        run: |
+          root="$RUNNER_TEMP/b1-drift"
+          python scripts/verify_b1_public_payload.py check             --content "$root/library/steamapps/workshop/content/602960"             --content "$root/sc/steamapps/workshop/content/602960"             --out "$root/RESULT.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b1-public-drift-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/b1-drift/RESULT.json
+          retention-days: 30
+          if-no-files-found: warn
