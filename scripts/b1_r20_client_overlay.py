@@ -68,16 +68,24 @@ def iter_package_roots(base:pathlib.Path):
         seen.add(key)
         yield root
 
-def resolve_support(name, expected, roots):
-    candidates=[]
+def build_package_index(roots, wanted_names):
+    index={name:[] for name in wanted_names}
     for kind,base in roots:
+        if not base.exists(): continue
         for root in iter_package_roots(base):
-            if package_name(root)!=name: continue
-            actual=treehash(root)
-            rec={"kind":kind,"path":str(root),"tree_sha256":actual,"exact":actual==expected}
-            candidates.append(rec)
-            if rec["exact"]:
-                return rec,candidates
+            name=package_name(root)
+            if name in index:
+                index[name].append((kind,root))
+    return index
+
+def resolve_support(name, expected, index):
+    candidates=[]
+    for kind,root in index.get(name,[]):
+        actual=treehash(root)
+        rec={"kind":kind,"path":str(root),"tree_sha256":actual,"exact":actual==expected}
+        candidates.append(rec)
+        if rec["exact"]:
+            return rec,candidates
     return None,candidates
 
 def resolve_runtime_workshop_filelist(wid, installed_root, raw_root):
@@ -137,6 +145,7 @@ def resolve_all(repo,game_dir,plan):
     support_roots += [("repo",x) for x in paths["repo_roots"]]
     supports=[]
     manifest={x["name"]:x["tree_sha256"] for x in plan["local_supports"]}
+    support_index=build_package_index(support_roots,set(manifest))
     for typ,key,_ in tokens:
         if typ!="Local": continue
         expected=manifest.get(key)
@@ -144,7 +153,7 @@ def resolve_all(repo,game_dir,plan):
             supports.append({"name":key,"exact":False,"error":"missing support manifest entry"})
             errors.append(f"support manifest missing {key}")
             continue
-        exact,cands=resolve_support(key,expected,support_roots)
+        exact,cands=resolve_support(key,expected,support_index)
         supports.append({
             "name":key,"expected_tree_sha256":expected,"exact":exact is not None,
             "source":exact,"candidate_count":len(cands)
