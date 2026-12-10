@@ -142,7 +142,7 @@ static class T
                 }
                 int target=rng.Next(0,121);
                 int owned=rng.Next(0,141);
-                bool manual=rng.NextDouble()<0.10;
+                bool isManual=rng.NextDouble()<0.10;
                 signals.Add(S(
                     "case"+caseNo+"-item"+i,
                     kind,
@@ -152,7 +152,7 @@ static class T
                     price:rng.Next(1,5001),
                     novel:novel,
                     compat:compat,
-                    manual:manual,
+                    manual:isManual,
                     avg:rng.NextDouble()*12,
                     peak:rng.NextDouble()*20,
                     near:rng.NextDouble(),
