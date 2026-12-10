@@ -29,7 +29,17 @@ jobs:
           mkdir -p /tmp/sc /tmp/game /tmp/lib "$HOME/.steam/sdk64"
           curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
-          /tmp/sc/steamcmd.sh +force_install_dir /tmp/game +login anonymous +app_update 1026340 validate +quit
+          ok=0
+          for attempt in 1 2 3 4; do
+            set +e
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/game +login anonymous +app_update 1026340 validate +quit 2>&1 | tee -a /tmp/server-install.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ -x /tmp/game/DedicatedServer ] || [ -f /tmp/game/DedicatedServer ]; then ok=1; break; fi
+            echo "server install attempt $attempt failed rc=$rc" >&2
+            sleep $((attempt*5))
+          done
+          test "$ok" = 1
           cat >/tmp/dl.txt <<'EOF'
           @ShutdownOnFailedCommand 0
           force_install_dir /tmp/lib
@@ -86,14 +96,16 @@ jobs:
           wrap=Path("/tmp/smoke-wrapper.log").read_text(errors="ignore") if Path("/tmp/smoke-wrapper.log").exists() else ""
           server=Path("/tmp/game/LocalMods/NtcsBotAiRepo/build/smoke/server.log")
           slog=server.read_text(errors="ignore") if server.exists() else ""
-          nt=ET.parse(Path("/tmp/lib/steamapps/workshop/content/602960/3744761298/filelist.xml")).getroot()
+          ntp=Path("/tmp/lib/steamapps/workshop/content/602960/3744761298/filelist.xml")
+          nt=ET.parse(ntp).getroot() if ntp.exists() else None
           result={
             "schema":"qyz.b1-r21-ntcs-bot-ai-upstream-current.v1",
             "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "upstream_commit":Path("/tmp/upstream-head.txt").read_text().strip() if Path("/tmp/upstream-head.txt").exists() else None,
             "game_version_seen":next((m.group(1) for m in re.finditer(r"Barotrauma Dedicated Server ([0-9.]+)",slog)),None),
-            "ntcs_modversion":nt.attrib.get("modversion"),
-            "ntcs_gameversion":nt.attrib.get("gameversion"),
+            "bootstrap_server_present":Path("/tmp/game/DedicatedServer").exists(),
+            "ntcs_modversion":nt.attrib.get("modversion") if nt is not None else None,
+            "ntcs_gameversion":nt.attrib.get("gameversion") if nt is not None else None,
             "unit_finished":bool(re.search(r"\d+ tests?,\s*0 failures",unit,re.I)),
             "installed_content_missing":re.findall(r"ID missing from the installed content: ([A-Za-z0-9_.-]+)",unit),
             "smoke_end":("smoke: end" in slog),
@@ -103,7 +115,7 @@ jobs:
           if slog:
             before=slog.split("smoke: expected exceptions",1)[0]
             result["unexpected_exception_caught_before_expected"]="exception caught" in before.lower()
-          result["pass"]=bool(result["unit_finished"] and not result["installed_content_missing"] and result["smoke_end"] and result["smoke_wrapper_ok"] and not result["unexpected_exception_caught_before_expected"])
+          result["pass"]=bool(result["bootstrap_server_present"] and result["unit_finished"] and not result["installed_content_missing"] and result["smoke_end"] and result["smoke_wrapper_ok"] and not result["unexpected_exception_caught_before_expected"])
           # Store concise machine evidence only; do not persist full third-party/game logs.
           (dst/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(result,ensure_ascii=False,indent=2))
@@ -113,7 +125,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/product_candidate/runtime/b1_r21_ntcs_bot_ai_upstream_v1/RESULT.json
+          git add projects/product_candidate/runtime/b1_r21_ntcs_bot_ai_upstream_v1/RESULT.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "[B1 r21] Qualify upstream NTCS Bot AI on current game"
             git push origin HEAD:agent/b1-r21-ntcs-integration-2026-12-10
