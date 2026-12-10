@@ -1,0 +1,105 @@
+{
+  "schema": "qyz.local-dlc-current-receipt.v1",
+  "captured_from": "owner local Steam installation",
+  "install_root": "D:\\Steam\\steamapps\\common\\Barotrauma",
+  "package": {
+    "name": "Home & Harbor Expansion",
+    "gameversion": "1.15.38.1",
+    "modversion": "1.29.3.1",
+    "steamappid": 3714450,
+    "checksteamappownership": false,
+    "requiresfreshsave": true,
+    "filelist_sha256": "5570a03e936dc29601736fe2fbddb75f2fcf9b3de40f88509a108b6a57381f2a"
+  },
+  "current_prefabs": {
+    "singularityreactor": {
+      "max_power_output": 10000,
+      "fuel_consumption_rate": 0.2,
+      "fuel_slots": 4,
+      "sha256": "f630a45e80d589554aa78493cab31bd4725d74257a1264d93b7ab33dd7c45d42"
+    },
+    "singularityreactorstabilizer1": {
+      "power_consumption": 300,
+      "max_flow": 50,
+      "min_voltage": 0.3
+    },
+    "cuttinglaserturret": {
+      "power_consumption": 400,
+      "sha256": "0dbc34cdfa170e6ad8e48ac18a6d1a92023b691737ccddf9f208daa3acf17fda"
+    },
+    "thalescannon": {
+      "power_consumption": 25000,
+      "sha256": "d3f910ceebfec7080d9d8967996e6f3d6960f70279b666c990dba93e838948cb"
+    },
+    "swarmlauncher": {
+      "power_consumption": 5000,
+      "sha256": "c81d95a8f19505d188ba87470ec5b08bec5d6a745a5eb9bb8d892c26f422eff3"
+    },
+    "torpedolauncher": {
+      "power_consumption": 1000,
+      "sha256": "ac2e04583b13ca580639a47ca0ea7c251619a4171c007e38fa5e3a94ebe5b9fc"
+    },
+    "plasmathruster": {
+      "power_consumption": 1000,
+      "max_force": 1000,
+      "allow_backwards_thrust": false,
+      "rotation_affects_thrust_direction": true,
+      "sha256": "6a1a349db60435bb2e2a759170bda7dc1801ea6b29fea1c93ba1e64a0d25656d"
+    },
+    "descendantsupercapacitor": {
+      "capacity": 30,
+      "charge": 30,
+      "recharge_speed": 1500,
+      "max_recharge_speed": 3000,
+      "max_output": 20000000,
+      "efficiency": 0.1,
+      "sha256": "dc39c3a0d387a1531adc45b4a91748df0b52830ede25d438dfd99bb776729431"
+    }
+  },
+  "current_official_subs": {
+    "DAVKnuckleduster": {
+      "sha256": "0ab6483911ba2189f856b994068060905ede8cd5dfaabdfecde9613fb568896e",
+      "saved_gameversion": "1.15.38.0",
+      "dimensions_units": [
+        4254,
+        1376
+      ],
+      "cargo_capacity": 4,
+      "wiring": {
+        "plasma_power": [
+          "descendantsupercapacitor#250.power_out",
+          "descendantsupercapacitor#1482.power_out"
+        ],
+        "plasma_force": "orcomponent.signal_out -> plasmathruster.set_force",
+        "plasma_vector": "turretcontrolpanel.rotation_out -> plasmathruster.position_in",
+        "singularity_output": "singularityreactor.power_out -> descendantjunctionbox.power",
+        "stabilizer_power": "relaycomponent#1126.power_out -> both stabilizers",
+        "thales_power": "descendantsupercapacitor#1019.power_out",
+        "swarm_power": "descendantsupercapacitor#1019.power_out",
+        "torpedo_power": "descendantsupercapacitor#1019.power_out",
+        "cutting_laser_power": "descendantsupercapacitor#652.power_out"
+      }
+    },
+    "DTVLogisticalSupremacy": {
+      "sha256": "57ea4248817b88e372174510997d0000e3acc86eba575186f129e01e319e1515",
+      "saved_gameversion": "1.15.34.0",
+      "dimensions_units": [
+        3999,
+        1419
+      ],
+      "cargo_capacity": 48,
+      "unit_load_device": {
+        "identifier": "descendantunitloaddevice",
+        "count": 4,
+        "rect_units": [
+          288,
+          224
+        ],
+        "scale": 0.5,
+        "slots_each": 12
+      }
+    }
+  },
+  "qyz_release_dependency": "Vanilla, Home & Harbor Expansion",
+  "runtime_tests_triggered": false
+}
