@@ -75,18 +75,30 @@
     {
       "gate": "kubek_ntcs_medical_behavior",
       "required": true,
-      "status": "PENDING"
+      "status": "FAIL_GENUINE_UNTREATED_ARTERIAL_CUT",
+      "source_run_id": "48569176232",
+      "evidence": "projects/product_candidate/runtime/b1_r21_ntcs_compact_kubek_behavior_v1/RESULT.json",
+      "detail": "Exact compact campaign reached 21 crew bots; arterialcut increased 60->100 and bloodloss ~99.5 over 75s with tourniquets/bandages available; no hard error and no treatment observed.",
+      "superseded_by": "single_player_ntcs_medical_ai"
     },
     {
       "gate": "real_windows_modded_client",
       "required": true,
       "status": "PENDING_OWNER_CLIENT"
+    },
+    {
+      "gate": "single_player_ntcs_medical_ai",
+      "required": true,
+      "status": "PENDING_NTCS_BOT_AI_SUPPORT_EXACT_COMBO",
+      "candidate": "NTCS Bot AI Support",
+      "workshop_id": "3853158818",
+      "rationale": "Kubek native NTCS code surface exists but did not treat the exact arterial-cut behavior scenario. Reuse a dedicated upstream bot-medical implementation before considering any custom AI support."
     }
   ],
   "evidence_boundary": {
     "server_route_g6": "PASS: exact r21 compact profile completed A->B, persisted B save, independent server-process reload at B, and B->C. Real modded-client round transition remains separate.",
     "real_windows_modded_client": "Owns real client-side NTCS DLL loading, round transition, BetterHealthUI interaction, UI/controls, and visual acceptance."
   },
-  "promotion_rule": "Promote r21 from research candidate to product target only after Kubek×NTCS medical behavior passes. Server-route G6 is already closed. It may then enter CLIENT_PASS preparation, but Steam mutation remains forbidden until real Windows modded-client acceptance and owner/private support binding/readback gates close.",
-  "fallback_rule": "If either server-route or Kubek medical behavior genuinely fails after harness issues are excluded, keep r20 as final default and retain NTCS as HOLD/optional research rather than weakening gates."
+  "promotion_rule": "Promote r21 only after an exact-combo single-player NTCS medical AI path passes (current preferred challenger: NTCS Bot AI Support 3853158818), plus the already-passed server-route G6. Then proceed to real Windows modded-client acceptance; Steam mutation remains forbidden until client and owner-binding/readback gates close.",
+  "fallback_rule": "If the dedicated upstream NTCS medical AI path also genuinely fails or conflicts after harness issues are excluded, keep r20 as the default final product and retain NTCS as HOLD rather than weakening single-player usability."
 }
