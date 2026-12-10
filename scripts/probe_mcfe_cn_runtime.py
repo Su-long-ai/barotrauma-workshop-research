@@ -52,7 +52,9 @@ clean=re.sub(r"\x1b\[[0-9;?]*[A-Za-z]","",text)
 lines=clean.splitlines()
 loaded=[x for x in lines if "[QYZ MCFE CN] runtime support loaded v1.1" in x]
 patched=[x for x in lines if "[QYZ MCFE CN] patched ItemLabels=" in x]
-residual=[x for x in lines if "[QYZ MCFE CN] residual targeted ItemLabels=" in x]\ncircuit_patched=[x for x in lines if "[QYZ MCFE CN] patched CircuitBox labels=" in x]\ncircuit_residual=[x for x in lines if "[QYZ MCFE CN] residual targeted CircuitBox labels=" in x]
+residual=[x for x in lines if "[QYZ MCFE CN] residual targeted ItemLabels=" in x]
+circuit_patched=[x for x in lines if "[QYZ MCFE CN] patched CircuitBox labels=" in x]
+circuit_residual=[x for x in lines if "[QYZ MCFE CN] residual targeted CircuitBox labels=" in x]
 selected=[x for x in lines if "Selected sub:" in x]
 hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Compilation failed|error CS\d{4}|MoonSharp.*Exception|\[Lua.*ERROR",x,re.I)]
 
