@@ -35,15 +35,23 @@ With a disposable campaign/save copy or controlled test state:
 
 1. no deficit -> repeated F8 buys nothing;
 2. real inventory decline -> adaptive demand rises;
-3. current-location outgoing-connection difficulty aggregate -> relevant medical/ammo preparedness rises modestly, with no selected mission or route required;
-4. manual target remains exact;
-5. high inventory pressure -> novel materials are blocked and novel ammo is sharply limited;
-6. installed equipment-compatible ammo outranks unrelated modded ammo;
-7. no compatible novel ammo -> at most one conservative fallback;
-8. low funds -> critical stock wins;
-9. duplicate store offers -> cheaper valid offer wins;
-10. 6500/3500/1200/2500 protections remain intact;
-11. restart -> learning state survives.
+3. before accepting any mission or selecting any route, a high-difficulty reachable outgoing-connection distribution/current local difficulty -> relevant medical/ammo target rises;
+4. with no selected route/mission, high recent real consumption/near-empty history -> forecast still rises;
+5. recent operational stress has greater forecast weight than an equivalent environment-only signal (60% vs 40%); no mission hint is required;
+6. manual target remains exact;
+7. high inventory pressure -> novel materials are blocked and novel ammo is sharply limited;
+8. durable gear at required coverage plus spare buys nothing;
+9. one missing durable unit buys exactly the missing amount;
+10. damaged durable gear uses condition-weighted effective stock, but empty/rechargeable state alone does not count as loss;
+11. environment/combat risk does not inflate durable target quantity;
+12. confirmed durable losses add only a slow capped reserve;
+13. stale v1.5 consumable targets do not cause durable purchases without explicit coverage;
+14. installed equipment-compatible ammo outranks unrelated modded ammo;
+15. no compatible novel ammo -> at most one conservative fallback;
+16. low funds -> critical stock wins;
+17. duplicate store offers -> cheaper valid offer wins;
+18. 6500/3500/1200/2500 protections remain intact;
+19. restart -> learning state survives.
 
 ## Phase E — activation
 
