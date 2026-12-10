@@ -258,7 +258,7 @@ QYZ-OMEGA is staged only under `pending_owner_review_vessels`; it is not active 
 
 ## Four-Vessel Physical Layout Closure
 
-Current state: **PHYSICAL_LAYOUT_LOCKED / DLC_EXACT_FOOTPRINT_PENDING / OWNER_NOT_ACCEPTED**
+Current state: **DESIGN_COMPLETE_OWNER_REVIEW_READY / OWNER_NOT_ACCEPTED**
 
 Physical dimensions:
 - QYZ-I: 46.08 × 15.36 m
@@ -295,7 +295,7 @@ No new runtime validation is authorized before explicit owner design acceptance.
 
 ## Electrical / Signal Wiring Closure
 
-Current state: **WIRING_ARCHITECTURE_LOCKED / DLC_GEOMETRY_AND_SERIALIZATION_RESOLVED / NO_RUNTIME_TESTS**
+Current state: **WIRING_COMPLETE_CURRENT_1_15_38_1 / NO_RUNTIME_TESTS**
 
 Design files:
 - `ELECTRICAL_WIRING_ARCHITECTURE_R1.md`
@@ -429,3 +429,27 @@ Policy:
 - do not silently copy stale 1.15.34.1 scalar values into the final .sub.
 
 Runtime testing remains locked until explicit owner design acceptance.
+
+
+## Final owner design review ready
+
+State: **DESIGN_COMPLETE / OWNER_REVIEW_READY / NO_RUNTIME_TESTS**
+
+Final review:
+- `FINAL_DESIGN_OWNER_REVIEW_R1.md`
+
+Current local DLC receipt:
+- `LOCAL_CURRENT_DLC_RECEIPT_1_15_38_1.json`
+
+All known design-time inputs are now closed:
+- four physical envelopes/layouts
+- cargo/ULD exact serialization
+- current 1.15.38.1 DLC scalar values
+- current official Knuckleduster wiring reference
+- power/signal graph
+- device anchors
+- dependency serialization
+- failure-survival targets
+
+Remaining gate is owner acceptance, not missing design data.
+No new runtime tests have been authorized or triggered.
