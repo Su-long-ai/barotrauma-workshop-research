@@ -66,6 +66,13 @@ namespace QYZ.QuickBuyAll.V16
 
         public int ManagedOwnedTotal { get; set; }
 
+        /// <summary>
+        /// v1.7 integration switch. When true, v1.6 still owns durable quantity
+        /// policy but emits no durable purchase lines; SmartTradePolicy becomes
+        /// the sole concrete durable buy/upgrade/sell executor.
+        /// </summary>
+        public bool DelegateDurableExecutionToTradePolicy { get; set; }
+
         public double InventoryPressure
         {
             get
@@ -276,6 +283,12 @@ namespace QYZ.QuickBuyAll.V16
             var candidates = new List<Candidate>();
             foreach (StockSignal signal in input)
             {
+                if (context.DelegateDurableExecutionToTradePolicy &&
+                    signal.Behavior == StockBehavior.Durable)
+                {
+                    continue;
+                }
+
                 int target = ComputeTarget(signal, forecastRisk, inventoryPressure);
                 double effectiveOwned = EffectiveOwnedForPlanning(signal);
                 int deficit = Math.Max(0, (int)Math.Ceiling(target - effectiveOwned - signal.InCart));
