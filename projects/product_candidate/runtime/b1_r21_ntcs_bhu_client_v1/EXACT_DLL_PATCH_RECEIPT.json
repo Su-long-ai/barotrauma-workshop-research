@@ -1,0 +1,27 @@
+{
+  "schema": "qyz.b1-r21-ntcs-bhu-exact-dll-patch-receipt.v1",
+  "source_run_id": "48558291488",
+  "source_job_id": "149193382544",
+  "platform": "windows-2025",
+  "ntcs": {
+    "id": "3744761298",
+    "modversion": "2.1.0h1",
+    "decompiled_harmony_targets": 17
+  },
+  "better_health_ui": {
+    "id": "3231293294",
+    "decompiled_harmony_targets": 0
+  },
+  "exact_patch_target_collisions": [],
+  "shared_health_ui_patch_types": [],
+  "classification": "NO_PATCH_TARGET_COLLISION",
+  "substantive_steps": {
+    "download_current_windows_roots": "PASS",
+    "ilspy_decompile_exact_windows_client_assemblies": "PASS",
+    "extract_patch_surface": "PASS"
+  },
+  "workflow_conclusion": "failure",
+  "workflow_failure_boundary": "Evidence commit/rebase only; audit itself completed successfully.",
+  "pass": true,
+  "client_boundary": "Static exact DLL patch audit does not replace Windows graphical/UI interaction acceptance."
+}
