@@ -26,7 +26,7 @@
 - [六条工作线、下游消费者与唯一 Steam 交付目标](docs/governance/PRODUCT_EXECUTION_PLAN.json)
 - [产品方向与 PR 机器门禁](docs/governance/PRODUCT_PROGRESS_GATE.md)
 
-后续只推进这一个 B1：冻结 revision-20 的 26 Workshop + 13 support 精确组合。**机器侧 exact runtime、MCFE world behavior/G5、dependency closure、SP1、semantic G4、DTV-N G6、8-cycle G7、中文 runtime 与 machine G8 已全部闭合。** 当前 release blocker 是：为新的 26-public 集合刷新 fail-closed Workshop byte lock；把 `QYZ DTV-N CN Runtime 1.0` 与 `QYZ More Content for Europa CN Runtime 1.1` 两份已冻结字节做 owner/private Workshop 绑定；完成 Windows 图形客户端验收；最后才允许更新现有私人合集 3852311895 到 39 项并双回读。
+后续只推进这一个 B1：冻结 revision-20 的 26 Workshop + 13 support 精确组合。**机器侧 exact runtime、MCFE world behavior/G5、dependency closure、SP1、semantic G4、DTV-N G6、8-cycle G7、中文 runtime 与 machine G8 已全部闭合。** revision-20 的 26-public fail-closed Workshop byte lock 已由 Windows run `48532756237` 重新下载并 **26/26 MATCH**。当前 release blocker 只剩：把 `QYZ DTV-N CN Runtime 1.0` 与 `QYZ More Content for Europa CN Runtime 1.1` 两份已冻结字节做 owner/private Workshop 绑定；完成 Windows 图形客户端验收；最后才允许更新现有私人合集 3852311895 到 39 项并双回读。
 
 **探索底座历史：** [World NO_BT](docs/preplay/world-first/README.md) 是本版使用的较小世界组合，不是另一个合集。原始 5 公开/4 自制的专服与本机只读预检可追溯；11 项是当时的订阅范围（仅 9 启用）。35 与 36 项的旧大型安装包保留在历史分支，不能替代 B0。
 
@@ -90,7 +90,7 @@ Steam 所有者执行后两次回读，并由独立 Steamworks 进程再次双�
 
 1. revision-20 exact runtime、MCFE 自然/G4/G5、DTV-N G6、8-cycle G7、39-member Required Items 闭包、SP1、中文 runtime 与 machine G8 均已闭合；不再做无漂移机器重测。
 2. 11 个旧 owner/local support 绑定可精确复用；两份待新增支持已冻结：`QYZ DTV-N CN Runtime 1.0` tree `185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64`，`QYZ More Content for Europa CN Runtime 1.1` tree `0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167`。owner 会话需分别发布/绑定并 DownloadAsync 精确回读；support 准备阶段不改合集。
-3. 先刷新 revision-20 的 26-public fail-closed Workshop byte lock；随后由用户在 Windows 图形客户端完成最终 UI、热键、MCFE 中文/世界内容、DTV-N 实战与帧节奏验收；这些 owner gate 闭合后才更新现有私人合集到 39 项并执行双回读。机器不得替代视觉结论。
+3. revision-20 的 26-public fail-closed Workshop byte lock 已 PASS_EXACT（run `48532756237`）；随后由用户在 Windows 图形客户端完成最终 UI、热键、MCFE 中文/世界内容、DTV-N 实战与帧节奏验收；这些 owner gate 闭合后才更新现有私人合集到 39 项并执行双回读。机器不得替代视觉结论。
 4. 发现新候选时先做“是否值得替换当前项”的比较；若候选确实是高覆盖、深度高、成熟、中文条件好、依赖简单、不可替代且低维护的大型 Mod，可带例外净增加，不因 30/47 这两个数字直接淘汰。
 5. Workshop 漂移只重验受影响证据；不因无关更新触发全组合重测。
 
