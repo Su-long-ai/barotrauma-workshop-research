@@ -1,0 +1,74 @@
+{
+  "schema": "qyz.b1-r21-kubek-ntcs-player-crew-control.v1",
+  "run_id": "48572945624",
+  "source_branch": "agent/b1-r22-ntcs-bot-ai-ab-2026-12-10",
+  "composition": "B1_R21_NTCS_COMPACT_V1 without dedicated NTCS Bot AI",
+  "scenario": {
+    "player_crew_count": 6,
+    "target": {
+      "name": "Cecille Mcdowell",
+      "job": "engineer",
+      "initial_arterialcut": 60
+    },
+    "medical_doctor_present": true,
+    "rescuer_supplies": [
+      "tourniquet",
+      "bandage"
+    ],
+    "observation_seconds": 75
+  },
+  "samples": [
+    {
+      "t": 5,
+      "arterialcut": 65.00015258789062,
+      "tourniqueted": 0,
+      "bloodloss": 6.750018119812012
+    },
+    {
+      "t": 10,
+      "arterialcut": 70.01789093017578,
+      "tourniqueted": 0,
+      "bloodloss": 13.874927520751953
+    },
+    {
+      "t": 15,
+      "arterialcut": 75.01895904541016,
+      "tourniqueted": 0,
+      "bloodloss": 20.97481346130371
+    },
+    {
+      "t": 20,
+      "arterialcut": 80.02002716064453,
+      "tourniqueted": 0,
+      "bloodloss": 28.07469940185547
+    },
+    {
+      "t": 30,
+      "arterialcut": 90.02216339111328,
+      "tourniqueted": 0,
+      "bloodloss": 41.875282287597656
+    },
+    {
+      "t": 45,
+      "arterialcut": 100,
+      "tourniqueted": 0,
+      "bloodloss": 62.776649475097656
+    },
+    {
+      "t": 60,
+      "arterialcut": 100,
+      "tourniqueted": 0,
+      "bloodloss": 84.07801818847656
+    },
+    {
+      "t": 75,
+      "arterialcut": 100,
+      "tourniqueted": 0,
+      "bloodloss": 99.5040512084961
+    }
+  ],
+  "hard_errors": [],
+  "result": "FAIL_UNTREATED_PLAYER_CREW",
+  "interpretation": "Kubek/Advanced AI loads its medical modules, but in this exact r21 player-crew scenario it does not rescue a severe NTCS arterial cut. For the single-player-with-AI product goal, r21 must not promote without a proven medical-AI companion or equivalent fix.",
+  "evidence_boundary": "The workflow evidence-push step later conflicted during rebase; the treatment scenario itself completed and the above samples are from the immutable GitHub Actions run log."
+}
