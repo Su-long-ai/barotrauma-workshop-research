@@ -509,3 +509,38 @@ Authoritative review blueprint is now:
 - `blueprints/review/QYZ-OMEGA-PHYSICAL-R3.json`
 
 The previous `DESIGN_STATIC_GATE_R1.json PASS` is superseded for physical-layout acceptance because it predated this real-item cargo-fit correction. No runtime tests were triggered.
+
+
+## QYZ-OMEGA FULL DESIGN R1
+
+State: **FULL_DESIGN_GENERATED / STATIC_PASS / OWNER_VISUAL_REVIEW_PENDING / NO_RUNTIME_TESTS**
+
+Local outputs:
+- `C:\Users\33086\Desktop\QYZ-OMEGA_FULL_DESIGN_R1.sub`
+- `D:\Steam\steamapps\common\Barotrauma\Submarines\QYZ-OMEGA_FULL_DESIGN_R1.sub`
+
+SHA256:
+- `a3b25fc5f0627143e373c9ef1c26a0d420eb40a485093226fd5df6fd6b022f2f`
+
+Static receipt:
+- `FULL_DESIGN_R1_STATIC_RECEIPT.json`
+
+Full-design counts:
+- 79 Hull
+- 96 Gap
+- 211 WayPoint
+- 519 Structure
+- 1098 Item
+- 379 Wire
+- 40 real Home & Harbor ULD = 480 cargo
+- 16 actual mounted weapons
+- 3 Singularity stabilizers
+- 12 batteries
+- 8 ballast pumps
+- 24 diving-suit lockers
+- 12 oxygen shelves
+- 24 extinguishers
+
+The former `OWNER_REVIEW_R3` blockout is superseded. The full design uses a stepped/tapered pressure hull, three physical vertical shafts, multiple longitudinal corridor layers, real doors/hatches/ladders, distributed life-support/power/flood-control systems, actual weapons/loaders/control wiring, storage, lighting, signage and DLC/Vanilla decoration.
+
+No Barotrauma runtime, Dedicated Server, campaign, Endgame, or ClientGate was executed. Owner visual review remains the next gate.
