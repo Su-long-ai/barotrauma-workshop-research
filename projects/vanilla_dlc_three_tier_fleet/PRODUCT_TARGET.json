@@ -11,10 +11,11 @@
     "home_and_harbor_package": {
       "name": "Home & Harbor Expansion",
       "steam_app_id": 3714450,
-      "observed_filelist_gameversion": "1.15.38.1",
-      "checksteamappownership": true,
+      "current_local_gameversion": "1.15.38.1",
+      "current_local_modversion": "1.29.3.1",
+      "checksteamappownership": false,
       "requiresfreshsave": true,
-      "source": "FakeFishGames/Barotrauma DLC/Home & Harbor/SharedSource/filelist.xml"
+      "local_receipt": "LOCAL_CURRENT_DLC_RECEIPT_1_15_38_1.json"
     },
     "requiredcontentpackages_sub_serialization_pending": false,
     "requiredcontentpackages_target": "Vanilla, Home & Harbor Expansion",
@@ -217,11 +218,25 @@
         "singularity_reactor_max_output_current": "READ_AT_RELEASE_GATE",
         "cutting_laser_power_current": "READ_AT_RELEASE_GATE",
         "cutting_laser_power_archive_1_15_34_1": 600
+      },
+      "systems_current_1_15_38_1": {
+        "singularity_reactor_max_output": 10000,
+        "singularity_stabilizers": 3,
+        "stabilizer_power_each": 300,
+        "thales_power": 25000,
+        "swarm_power": 5000,
+        "cutting_laser_power": 400,
+        "large_torpedo_launcher_power": 1000,
+        "plasma_thruster_power": 1000,
+        "plasma_thruster_max_force": 1000,
+        "descendant_supercapacitor_capacity": 30,
+        "descendant_supercapacitor_recharge_speed": 1500,
+        "descendant_supercapacitor_max_recharge_speed": 3000
       }
     }
   ],
   "physical_design_policy": {
-    "status": "dlc_geometry_and_uld_resolved_owner_review_pending",
+    "status": "CURRENT_DLC_DATA_COMPLETE_OWNER_REVIEW_PENDING",
     "runtime_tests_allowed": false,
     "owner_acceptance_required": true,
     "exact_dlc_footprints_pending": [],
@@ -254,9 +269,11 @@
       "evidence": "official DTVLogisticalSupremacy.sub"
     },
     "current_version_scalar_drift_gate": {
-      "required": true,
-      "known": "Sarissa Cutting Laser uses less power in 1.29.3.1 than owner archive 1.28.1.0 / game 1.15.34.1",
-      "scope": "scalar prefab values only; no physical-layout reopen unless current geometry actually differs"
+      "required": false,
+      "resolved": true,
+      "source": "owner local 1.15.38.1 installation",
+      "cutting_laser_power": 400,
+      "singularity_max_output": 10000
     }
   }
 }
