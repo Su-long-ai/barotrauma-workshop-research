@@ -1,0 +1,32 @@
+{
+  "schema": "qyz.b1-r21-ntcs-g6-recovered-receipt.v1",
+  "source_run_id": "48554509014",
+  "source_job_id": "149179980616",
+  "source_artifact_id": "16410662075",
+  "source_artifact_zip_sha256": "bfc01c5799036d169348b8588ac328d7f1d3b13cecb52e5e58ceb81b1a75df72",
+  "workflow_head": "1c415e5419e5521b0875c5069cde848352ed488b",
+  "game_version": "1.15.38.1",
+  "composition_sha256": "54236fafad74daa927c86d382a884ecf92f0545524347a415f17c7060bbbf42b",
+  "active_non_vanilla_count": 41,
+  "vessel": "DTV-N",
+  "route": "A->B->save->independent process reload at B->B->C",
+  "route_result": true,
+  "acceptance_result": true,
+  "runtime_identity_result": true,
+  "b_to_c_round_started": true,
+  "save_identity": {
+    "submarine": "DTV-N",
+    "game_version": "1.15.38.1",
+    "b_save_sha256": "dbc784a88b956e0b5d85c83e9f24dbdbe632b9bf7c45c21b9b640149ece80a06"
+  },
+  "evidence_hashes": {
+    "identity_json_sha256": "b687da8121218673bba1ec796db48134f7b5d7f7641de6e415cb22ebf4f18e04",
+    "dtvn_result_json_sha256": "bc912f667e6415fa16df8efd2bdf2c7ad9f1f38cf505ba2ce6ac9cec9f8ce1ae",
+    "dtvn_acceptance_json_sha256": "fa21289f866bc9a1cf9778ac32d7805a2062ffdc56b5a97b8714b21d4d7b3b6c",
+    "runtime_identity_json_sha256": "ede6a6328af882056555e2f3d650fc60c516c298f593a9a22424e5dd94149713"
+  },
+  "aggregator_bug": "The original aggregation step compared identity.active_count to stale r20 constant 39. Artifact identity reports 41, matching the r21 profile; the underlying G6 and acceptance steps both passed.",
+  "status": "PASS_PROFILE",
+  "pass": true,
+  "promotion_boundary": "Exact r21 profile station-transition compatibility is proven. Candidate-specific NTCS state persistence is separately proven by the NTCS semantic/G5 gate; graphical client acceptance remains separate."
+}
