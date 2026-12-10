@@ -1,4 +1,4 @@
-Barotrauma Dedicated Server 1.15.34.1 (ReleaseLinux, branch release/dlc, revision 1db88e75e2)
+Barotrauma Dedicated Server 1.15.38.1 (ReleaseLinux, branch release/dlc-hotfix-1, revision 3e91b3ac4d)
 Output redirection detected; colored text and command input will be disabled.
 Redirected input is detected but is not supported by this application. Input will be ignored.
 Loading game settings
@@ -55,25 +55,25 @@ Couldn't load xml document "serversettings.xml"! {Could not find file '/tmp/baro
    at Interop.ThrowExceptionForIoErrno(ErrorInfo errorInfo, String path, Boolean isDirError)
    at Microsoft.Win32.SafeHandles.SafeFileHandle.Open(String fullPath, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, UnixFileMode openPermissions, Int64& fileLength, UnixFileMode& filePermissions, Boolean failForSymlink, Boolean& wasSymlink, Func`4 createOpenException)
    at System.IO.Strategies.OSFileStreamStrategy..ctor(String path, FileMode mode, FileAccess access, FileShare share, FileOptions options, Int64 preallocationSize, Nullable`1 unixCreateMode)
-   at System.IO.File.Open(String path, FileMode mode, FileAccess access, FileShare share)
-   at Barotrauma.IO.File.Open(String path, FileMode mode, FileAccess access, Nullable`1 share, Boolean catchUnauthorizedAccessExceptions) in <DEV>\Barotrauma\BarotraumaShared\SharedSource\Utils\SafeIO.cs:line 556
+   at Barotrauma.IO.File.Open(String path, FileMode mode, FileAccess access, Nullable`1 share, Boolean catchUnauthorizedAccessExceptions) in <DEV>\Barotrauma\BarotraumaShared\SharedSource\Utils\SafeIO.cs:line 586
    at Barotrauma.XMLExtensions.TryLoadXml(String filePath, Exception& exception) in <DEV>\Barotrauma\BarotraumaShared\SharedSource\Serialization\XMLExtensions.cs:line 214
 WARNING: File "serversettings.xml" not found. Starting the server with default settings.
-[12/06/2026 18:55:26]
+[12/10/2026 07:34:20]
   Starting the server...
-[12/06/2026 18:55:26]
+[12/10/2026 07:34:20]
   Using Lidgren networking. Manual port forwarding may be required. If players cannot connect to the server, you may want to use the in-game hosting menu (which uses Steamworks networking and does not require port forwarding).
-[12/06/2026 18:55:27]
+[12/10/2026 07:34:20]
   Server started
 [EnLo] ParallelLoader hooked.
 [EnLo] Dynamic MemoryManager working.
 [EnLo] GenerationOptimizer hooked.
-[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=0B32046EF31ACEC76B039506349D9981E416795623892093217495A4AD3C60C8
+[ReboundGuard] Lua bridge optimization not installed: unsupported factory or competing patch; factory_sha256=A906FB1CBF377ADF688ACB1D1B9CAD69109A10E2CA58C1647EE55E7A7EF387DF
 [ReboundGuard] reference enumeration lifetime fix not installed: unknown code or competing patch
-[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post CC9B4E3E81AAD92B7351F173FEEA34148F99EAA370EC85AB549CC41D7F24B805
-[ReboundGuard] loaded; version=0.4.16; build=v115-aitargets-20261203; game=1.15.34.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/baroserver/ReboundGuardReports/20261206_185532_500_server_3226_metrics.csv; simulation monitor=True; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/baroserver/ReboundGuardReports/20261206_185532_500_server_3226.log; diagnostic_error=
+[ReboundGuard] Lua event fast paths not installed: unaudited LuaCs code HarmonyEventPatchesService.Connection_SendSignal_Post E06D3DE418032E2289E959889DA2C27C0BAEE5DAD4346E63DC1494C1C1EE0FAD
+[ReboundGuard] property change list cache not installed: unaudited WritePropertyChange (SAC33AE55DC81D6F7EBD10C500F2F0570DA1ADD80A065DED02BB9A6532E7909C8)
+[ReboundGuard] loaded; version=0.5.1; build=v115-capture-thread-compat; game=1.15.38.1; role=server; profile=optimized (defaults); metrics_csv=/tmp/baroserver/ReboundGuardReports/20261210_073425_792_server_3680_metrics.csv; simulation monitor=True; full diagnostics=False; gc pacing threshold_mib=0; client correction patch=False; experimental correction=True; diagnostic_file=/tmp/baroserver/ReboundGuardReports/20261210_073425_792_server_3680.log; diagnostic_error=
 [ReboundGuard] 控制台输入 rg 查看中文运行状态 (status report)
-[SV] LuaCs running state entered. Running under commit 1db88e75e2, CSharp is enabled, Lua sandbox is enabled
+[SV] LuaCs running state entered. Running under commit 3e91b3ac4d, CSharp is enabled, Lua sandbox is enabled
 [SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Enhanced Loading
 [SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage 显示物品属性-可显示详细信息
 [SV] Compiling assembly for InternalsAwareAssembly, in ContentPackage Improved Quick Interactions
