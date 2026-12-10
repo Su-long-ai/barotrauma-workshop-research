@@ -81,16 +81,18 @@ Validate at least:
 
 Using a disposable campaign/save copy:
 
-1. enter a station with a controlled equipment upgrade available;
-2. run F8 / smart buy;
-3. verify the new item is actually confirmed/delivered;
-4. re-snapshot inventory;
-5. preview sale plan;
-6. confirm that only the old redundant concrete instance is selected;
-7. execute sale;
-8. verify money, merchant balance, inventory and state sync;
-9. save/reload;
-10. repeat at the next station and confirm no buy/sell oscillation.
+1. enter a station with one known true-surplus item plus a controlled equipment upgrade available;
+2. preview the pre-shopping sale plan and verify only independent surplus is selected;
+3. execute that sale and verify player/merchant balances refresh;
+4. run F8 / smart buy using the refreshed balance;
+5. verify the new item is actually confirmed/delivered;
+6. re-snapshot inventory;
+7. preview the post-purchase sale plan;
+8. confirm that only the now-redundant old concrete instance is selected;
+9. execute sale and verify money, merchant balance, inventory and state sync;
+10. allow at most one final acquisition replan with the refreshed balance;
+11. save/reload;
+12. repeat at the next station and confirm no buy/sell oscillation.
 
 ## Phase F — activation
 
