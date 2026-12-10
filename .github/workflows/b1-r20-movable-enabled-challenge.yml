@@ -1,0 +1,251 @@
+name: B1 r20 Movable Wrecks enabled challenge
+
+on:
+  push:
+    branches: [agent/b1-r20-movable-enabled-challenge-2026-12-10]
+    paths: [.github/workflows/b1-r20-movable-enabled-challenge.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  challenge:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: windows-2025
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+
+      - name: Install probe dependencies
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check pywinpty psutil
+
+      - name: Emit public root list
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/product_candidate/spikes/B1_R20_MOVABLE_ENABLED_V1.xml")
+          ids=[e.attrib["id"] for e in ET.parse(p).getroot() if e.tag.split("}")[-1]=="Workshop"]
+          ids=list(dict.fromkeys(ids))
+          if len(ids)!=27: raise SystemExit(f"Workshop roots {len(ids)} != 27")
+          pathlib.Path("roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          print("Workshop roots",len(ids))
+          '@ | python -
+
+      - name: Install current server and Workshop dependency closure
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+          Copy-Item roots.txt all.txt;Copy-Item roots.txt pending.txt
+          foreach($round in 1..7){
+            $pending=@(Get-Content pending.txt|Where-Object{$_.Trim()});if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\dl.txt
+            "login anonymous"|Add-Content C:\dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\dl.txt}
+            "quit"|Add-Content C:\dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("all.txt").read_text().splitlines() if x.strip()]
+          seen=set();q=list(ids)
+          while q:
+              wid=q.pop(0)
+              if wid in seen:continue
+              seen.add(wid);fl=root/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen);missing=[x for x in allids if not(root/x/"filelist.xml").exists()]
+          pathlib.Path("all.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content pending.txt -ErrorAction SilentlyContinue|Where-Object{$_.Trim()})
+          if($left.Count){throw "unclosed package dependencies: $($left -join ',')"}
+          Get-Content all.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();Copy-Item -Recurse -Force "C:\workshoplib\steamapps\workshop\content\602960\$id" "C:\workshop\$id"
+          }
+
+      - name: Audit Movable current payload and overlap
+        shell: python
+        run: |
+          from pathlib import Path
+          import xml.etree.ElementTree as ET,json,re,hashlib,datetime
+          root=Path("C:/workshop")
+          ids={"NEW_WRECKS":"2184257427","MOVABLE":"2772926011","LUACS":"2559634234"}
+          def meta(wid):
+              r=ET.parse(root/wid/"filelist.xml").getroot()
+              deps=[]
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()=="dependency":
+                      deps.append(dict(e.attrib))
+              return {"name":r.attrib.get("name"),"modversion":r.attrib.get("modversion"),
+                      "gameversion":r.attrib.get("gameversion"),"dependencies":deps}
+          def scan(wid):
+              d=root/wid
+              out={"xml_files":0,"lua_files":0,"cs_files":0,"text_files":0,"top_identifiers":[],"file_extensions":{}}
+              for p in d.rglob("*"):
+                  if not p.is_file():continue
+                  ext=p.suffix.lower() or "<none>"
+                  out["file_extensions"][ext]=out["file_extensions"].get(ext,0)+1
+                  if ext==".lua":out["lua_files"]+=1
+                  if ext==".cs":out["cs_files"]+=1
+                  if ext in {".xml",".txt"} and ("text" in p.as_posix().lower() or "local" in p.as_posix().lower()):out["text_files"]+=1
+                  if ext==".xml":
+                      out["xml_files"]+=1
+                      try:r=ET.parse(p).getroot()
+                      except:continue
+                      for e in list(r):
+                          ident=e.attrib.get("identifier")
+                          if ident:out["top_identifiers"].append(ident.lower())
+              out["top_identifiers"]=sorted(set(out["top_identifiers"]))
+              return out
+          scans={k:scan(v) for k,v in ids.items()}
+          overlap=sorted(set(scans["NEW_WRECKS"]["top_identifiers"]) & set(scans["MOVABLE"]["top_identifiers"]))
+          mdir=root/ids["MOVABLE"]
+          code=[]
+          for p in mdir.rglob("*"):
+              if p.is_file() and p.suffix.lower() in {".lua",".cs"}:
+                  txt=p.read_text(encoding="utf-8",errors="ignore")
+                  rel=p.relative_to(mdir).as_posix()
+                  code.append({
+                    "path":rel,
+                    "sha256":hashlib.sha256(p.read_bytes()).hexdigest(),
+                    "bytes":p.stat().st_size,
+                    "signals":{
+                      "sell":bool(re.search(r"sell|sold|price|money|reward",txt,re.I)),
+                      "move":bool(re.search(r"move|velocity|position|hook|tow|lift",txt,re.I)),
+                      "client":bool(re.search(r"CLIENT|client",txt)),
+                      "server":bool(re.search(r"SERVER|server",txt)),
+                      "network":bool(re.search(r"network|netmessage|Networking",txt,re.I)),
+                    }
+                  })
+          result={
+            "schema":"qyz.b1-r20-movable-enabled-audit.v1",
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "packages":{k:meta(v) for k,v in ids.items()},
+            "scan":scans,
+            "new_wrecks_movable_top_identifier_overlap":overlap,
+            "movable_code_files":code,
+            "movable_has_client_logic":any(x["signals"]["client"] for x in code),
+            "movable_has_server_logic":any(x["signals"]["server"] for x in code),
+            "movable_has_network_logic":any(x["signals"]["network"] for x in code),
+            "movable_has_sell_logic":any(x["signals"]["sell"] for x in code),
+            "movable_has_move_logic":any(x["signals"]["move"] for x in code),
+          }
+          out=Path("projects/product_candidate/runtime/b1_r20_movable_enabled_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"STATIC_AUDIT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({
+            "meta":result["packages"]["MOVABLE"],
+            "overlap_count":len(overlap),
+            "lua_files":scans["MOVABLE"]["lua_files"],
+            "cs_files":scans["MOVABLE"]["cs_files"],
+            "client":result["movable_has_client_logic"],"server":result["movable_has_server_logic"],
+            "network":result["movable_has_network_logic"],"sell":result["movable_has_sell_logic"],"move":result["movable_has_move_logic"]
+          },ensure_ascii=False,indent=2))
+
+      - name: Materialize exact r20 plus Movable candidate
+        shell: pwsh
+        run: |
+          $roots=@(
+            "preplay-source/release/steam-ready-v1/workshop_packages",
+            "world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging",
+            "military-source/projects/latest_unrestricted_cn_2026-12-07/local_support",
+            "docs/preplay/localization/support",
+            "docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2"
+          )
+          $lr=@();foreach($r in $roots){$lr+=@("--local-root",$r)}
+          python scripts/materialize_fleet_military_profile.py --profile projects/product_candidate/spikes/B1_R20_MOVABLE_ENABLED_V1.xml --server-source C:\baroserver --workshop-root C:\workshop @lr --out-root C:\candidate --identity-out "$env:RUNNER_TEMP\identity.json" --server-name "QYZ B1 r20 Movable enabled"
+          @'
+          import xml.etree.ElementTree as ET,hashlib,pathlib,json
+          p=pathlib.Path("projects/product_candidate/spikes/B1_R20_MOVABLE_ENABLED_V1.xml")
+          rows=[]
+          for e in ET.parse(p).getroot():
+              t=e.tag.split("}")[-1]
+              if t=="Workshop": rows.append(("W",e.attrib["id"]))
+              elif t=="Local": rows.append(("L",e.attrib["name"]))
+          if len(rows)!=40: raise SystemExit(f"active count {len(rows)} != 40")
+          nw=rows.index(("W","2184257427"));mv=rows.index(("W","2772926011"));lua=rows.index(("W","2559634234"))
+          print({"active_count":len(rows),"profile_sha256":hashlib.sha256(p.read_bytes().replace(b"\r\n",b"\n")).hexdigest(),"new_wrecks":nw,"movable":mv,"luacs":lua})
+          '@ | python -
+
+      - name: Run DTV-N 60-second smoke
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,json,sys,hashlib
+          sys.path.insert(0,str(pathlib.Path("scripts").resolve()))
+          from probe_heavy_vessel_server_perf import run_case
+          p=pathlib.Path("projects/product_candidate/spikes/B1_R20_MOVABLE_ENABLED_V1.xml")
+          case=run_case(pathlib.Path("C:/candidate"),"DTV-N","r20-movable-enabled-dtvn",10,60,.5)
+          resp=case.get("responsiveness") or {}
+          out={
+            "schema":"qyz.b1-r20-movable-enabled-runtime-smoke.v1",
+            "profile_sha256":hashlib.sha256(p.read_bytes().replace(b"\r\n",b"\n")).hexdigest(),
+            "active_count":40,
+            "server_started":case.get("server_started"),"round_started":case.get("round_started"),
+            "identity_confirmed":case.get("identity_confirmed"),"hard_errors":case.get("hard_errors"),
+            "responsiveness":resp
+          }
+          out["pass"]=bool(out["server_started"] and out["round_started"] and out["identity_confirmed"] and not out["hard_errors"])
+          dst=pathlib.Path("projects/product_candidate/runtime/b1_r20_movable_enabled_v1")
+          dst.mkdir(parents=True,exist_ok=True)
+          (dst/"RUNTIME_SMOKE.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"pass":out["pass"],"p95_ms":resp.get("p95_ms"),"p99_ms":resp.get("p99_ms"),
+                            "max_ms":resp.get("max_ms"),"over250":resp.get("over_250ms"),"hard_errors":out["hard_errors"]},ensure_ascii=False,indent=2))
+          if not out["pass"]: raise SystemExit(2)
+          '@ | python -
+
+      - name: Commit evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+Su-long-ai@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_r20_movable_enabled_v1 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 value] Probe Movable Wrecks enabled against r20"
+            git push origin HEAD:agent/b1-r20-movable-enabled-challenge-2026-12-10
+          fi
