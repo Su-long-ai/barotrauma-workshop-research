@@ -172,7 +172,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
                 ItemPrefab? prefab = stock?.ItemPrefab;
                 if (prefab == null || stock.Quantity <= 0) continue;
                 if (!prefab.CanBeBoughtFrom(activeStore, out PriceInfo? priceInfo) || priceInfo == null) continue;
-                if (prefab.DefaultPrice.RequiresUnlock && !cargo.HasUnlockedStoreItem(prefab)) continue;
+                if (prefab.DefaultPrice.RequiresUnlock && !CargoManager.HasUnlockedStoreItem(prefab)) continue;
 
                 int current = owned.TryGetValue(prefab, out int c) ? c : 0;
                 int inCart = cargo.GetBuyCrateItem(activeStore, prefab)?.Quantity ?? 0;
