@@ -18,11 +18,26 @@ def send(cmd,delay):
     try: p.write(cmd+"\r\n")
     except Exception: return False
     time.sleep(delay); return p.isalive()
+def wait_for(rx,timeout=90,start=0):
+    end=time.time()+timeout; pat=re.compile(rx,re.I)
+    while time.time()<end and p.isalive():
+        with lock: s="".join(buf)[start:]
+        if pat.search(s): return True
+        time.sleep(.25)
+    with lock: return bool(pat.search("".join(buf)[start:]))
+
 time.sleep(10)
 send("sub Azimuth",1)
-send("startgame",35)
-send("triggerevent "+event_id,12)
-send("debugevent "+event_id,6)
+send("gamemode campaign",1)
+wait_for(r"Do you want to start a new campaign",15)
+send("y",0.5)
+wait_for(r"Enter a save name",15)
+send("qyz-mcfe-g4",1)
+round_pos=len("".join(buf))
+round_ok=wait_for(r"Round started\.",120,round_pos)
+if round_ok:
+    send("triggerevent "+event_id,12)
+    send("debugevent "+event_id,6)
 if p.isalive(): send("exit",2)
 stop=True
 try:
@@ -38,7 +53,7 @@ hard=[x for x in lines if re.search(r"unhandled exception|fatal|error in content
 report={
   "schema":"qyz.mcfe-g4-event.v1",
   "event_id":event_id,
-  "round_started":any("Round started." in x for x in lines),
+  "round_started":bool(round_ok and any("Round started." in x for x in lines)),
   "initialized":bool(init),
   "initialized_lines":init[-20:],
   "debug_mentions":debug[-100:],
