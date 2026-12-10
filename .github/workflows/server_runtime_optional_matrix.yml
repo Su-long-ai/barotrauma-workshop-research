@@ -1,4 +1,4 @@
-name: RESEARCH B1 MCFE-for-TSM exact smoke
+name: RESEARCH B1 MCFE-for-TSM native testmaps
 
 on:
   workflow_dispatch:
@@ -136,46 +136,40 @@ jobs:
           print(json.dumps({"profile":j["profile_sha256"],"packages":len(j["packages"]),"mcfe_tree":rs[0].get("tree_sha256")},indent=2))
           '@ | python -
 
-      - name: Run exact current-profile two-vessel smoke
+      - name: Run native 30-map campaign generator stress
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\spike" | Out-Null
-          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-rs-spike --out "$env:RUNNER_TEMP\spike\RESULT.json" --composition "$env:SPIKE_HASH" --reference "Bastion F 1.06" --candidate "DTV-N" --game-version "1.15.38.1" --warmup 10 --seconds 35 --interval 2.0
-        continue-on-error: true
+          python scripts/probe_native_testmaps.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_FOR_TSM_TESTMAPS.txt" 30 300
 
-      - name: Summarize MCFE-for-TSM runtime signal
+      - name: Summarize native map stress
+        if: always()
         shell: pwsh
         run: |
           @'
           import json,os,pathlib
           td=pathlib.Path(os.environ["RUNNER_TEMP"])
-          rp=td/"spike"/"RESULT.json"
+          p=td/"MCFE_FOR_TSM_TESTMAPS.json"
           out={"profile_sha256":os.environ.get("SPIKE_HASH"),"mcfe_id":"3696204435","replacement":"T.S.M -> MCFE"}
-          if not rp.exists(): raise SystemExit("runtime receipt missing")
-          r=json.loads(rp.read_text(encoding="utf-8"))
-          a=r.get("reference") or {}; b=r.get("candidate") or {}
-          out["game_version"]=r.get("game_version")
-          out["bastion_round_started"]=bool(a.get("round_started"))
-          out["dtvn_round_started"]=bool(b.get("round_started"))
-          out["bastion_identity"]=bool(a.get("identity_confirmed"))
-          out["dtvn_identity"]=bool(b.get("identity_confirmed"))
-          out["hard_errors"]=list(a.get("hard_errors") or [])+list(b.get("hard_errors") or [])
-          out["runtime_smoke_pass"]=all([out["bastion_round_started"],out["dtvn_round_started"],out["bastion_identity"],out["dtvn_identity"]]) and not out["hard_errors"]
-          q=td/"B1_MCFE_FOR_TSM_RUNTIME_RESULT.json"
+          if p.exists():
+              r=json.loads(p.read_text(encoding="utf-8"))
+              for k in ("pass","requested_maps","ok_map_count","finished_marker","map_errors","severe"):
+                  out[k]=r.get(k)
+          q=td/"B1_MCFE_FOR_TSM_TESTMAPS_RESULT.json"
           q.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=True,indent=2))
-          if not out["runtime_smoke_pass"]: raise SystemExit("MCFE-for-TSM runtime smoke failed")
+          if not out.get("pass",False): raise SystemExit("native testmaps gate failed")
           '@ | python -
 
-      - name: Upload MCFE-for-TSM evidence
+      - name: Upload MCFE-for-TSM native-map evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: b1-mcfe-for-tsm-${{ github.run_id }}-${{ github.run_attempt }}
+          name: b1-mcfe-for-tsm-testmaps-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/identity.json
             ${{ runner.temp }}/MCFE_IDENTITY.json
-            ${{ runner.temp }}/spike/RESULT.json
-            ${{ runner.temp }}/B1_MCFE_FOR_TSM_RUNTIME_RESULT.json
+            ${{ runner.temp }}/MCFE_FOR_TSM_TESTMAPS.txt
+            ${{ runner.temp }}/MCFE_FOR_TSM_TESTMAPS.json
+            ${{ runner.temp }}/B1_MCFE_FOR_TSM_TESTMAPS_RESULT.json
           retention-days: 14
           if-no-files-found: warn
