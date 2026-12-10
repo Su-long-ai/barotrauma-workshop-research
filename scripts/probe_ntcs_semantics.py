@@ -57,7 +57,7 @@ try:
 except Exception:pass
 text=snap();out.write_text(text,encoding="utf-8",errors="replace")
 clean=re.sub(r"\x1b\[[0-9;?]*[A-Za-z]","",text); lines=clean.splitlines()
-hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception",x,re.I)]
+hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception|Trying to set an unknown (?:double|float|stat)|speedmultiplier",x,re.I)]
 report={
  "server_started":server_started,"campaign_started":campaign_started,"round_started":round_started,
  "nt_humans_header":bool(re.search(r"Printing all NTHumans",clean,re.I)),
