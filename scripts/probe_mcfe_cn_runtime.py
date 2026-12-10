@@ -67,6 +67,15 @@ for x in residual:
     m=re.search(r"residual targeted ItemLabels=(\d+)",x)
     if m:residual_count=int(m.group(1))
 
+circuit_patched_total=0
+for x in circuit_patched:
+    m=re.search(r"cumulative=(\d+)",x)
+    if m:circuit_patched_total=max(circuit_patched_total,int(m.group(1)))
+circuit_residual_count=None
+for x in circuit_residual:
+    m=re.search(r"residual targeted CircuitBox labels=(\d+)",x)
+    if m:circuit_residual_count=int(m.group(1))
+
 report={
  "schema":"qyz.mcfe-cn-runtime.v1",
  "submarine":sub_name,
