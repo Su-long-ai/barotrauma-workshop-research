@@ -99,6 +99,17 @@ static class TradePolicyTests
         assert(preSale.Diagnostics.Any(x=>x.Code=="KEEP_ACTIVE"), "trade preview labels active coverage");
         assert(preSale.Diagnostics.Any(x=>x.Code=="KEEP_RESERVE"), "trade preview labels reserve coverage");
 
+        var independentPreSale=SmartTradePolicy.BuildSalePlan(
+            new SmartTradeContext{StoreBalance=1000,StationIndex=20},
+            new[]{
+                A("main","weapon",80,acquired:1),
+                A("reserve","weapon",60,acquired:1),
+                A("true-surplus","weapon",20,sell:300,acquired:1)
+            },
+            new[]{R("weapon",1,1)});
+        assert(independentPreSale.Lines.Count==1 && independentPreSale.Lines[0].InstanceKey=="true-surplus", "trade can pre-sell independent true surplus before shopping");
+        assert(independentPreSale.Diagnostics.Any(x=>x.Code=="SELL_REDUNDANT" && x.InstanceKey=="true-surplus"), "trade pre-sale surplus remains explainable");
+
         var postSale=SmartTradePolicy.BuildSalePlan(
             new SmartTradeContext{StoreBalance=1000,StationIndex=13},
             new[]{
