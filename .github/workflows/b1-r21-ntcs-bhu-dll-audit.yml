@@ -1,0 +1,126 @@
+name: B1 r21 NTCS BetterHealthUI exact DLL patch audit
+
+on:
+  push:
+    branches:
+      - agent/b1-r21-ntcs-integration-2026-12-10
+    paths:
+      - .github/workflows/b1-r21-ntcs-bhu-dll-audit.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: windows-2025
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '9.0.x' }
+      - name: Download current Windows roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Force C:\sc,C:\lib | Out-Null
+          Invoke-WebRequest -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile C:\sc.zip
+          Expand-Archive C:\sc.zip C:\sc -Force
+          foreach($attempt in 1..4){
+            @'
+          @ShutdownOnFailedCommand 0
+          force_install_dir C:\lib
+          login anonymous
+          workshop_download_item 602960 3744761298 validate
+          workshop_download_item 602960 3231293294 validate
+          quit
+          '@ | Set-Content -Encoding ASCII C:\dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference='Continue'
+            & C:\sc\steamcmd.exe +runscript C:\dl.txt
+            $ErrorActionPreference='Stop';$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if((Test-Path C:\lib\steamapps\workshop\content\602960\3744761298\filelist.xml) -and (Test-Path C:\lib\steamapps\workshop\content\602960\3231293294\filelist.xml)){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\lib\steamapps\workshop\content\602960\3744761298\filelist.xml)){throw 'NTCS missing'}
+          if(-not(Test-Path C:\lib\steamapps\workshop\content\602960\3231293294\filelist.xml)){throw 'BHU missing'}
+      - name: Install ILSpy and decompile exact Windows client assemblies
+        shell: pwsh
+        run: |
+          dotnet tool install --global ilspycmd
+          $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+          New-Item -ItemType Directory -Force C:\decomp\ntcs,C:\decomp\bhu | Out-Null
+          ilspycmd -p -o C:\decomp\ntcs C:\lib\steamapps\workshop\content\602960\3744761298\bin\Client\Windows\Neurotrauma.dll
+          ilspycmd -p -o C:\decomp\bhu C:\lib\steamapps\workshop\content\602960\3231293294\Windows\Client\BetterHealthUI.dll
+      - name: Extract exact Harmony targets and UI ownership
+        shell: python
+        run: |
+          from pathlib import Path
+          import re,json,hashlib,datetime,xml.etree.ElementTree as ET
+          roots={"NTCS":Path("C:/decomp/ntcs"),"BHU":Path("C:/decomp/bhu")}
+          pkg={"NTCS":Path("C:/lib/steamapps/workshop/content/602960/3744761298"),
+               "BHU":Path("C:/lib/steamapps/workshop/content/602960/3231293294")}
+          def scan(label):
+              rec={"targets":[],"ui_symbols":{},"files":0}
+              for p in roots[label].rglob("*.cs"):
+                  rec["files"]+=1
+                  txt=p.read_text(encoding="utf-8",errors="ignore")
+                  rel=p.relative_to(roots[label]).as_posix()
+                  # ILSpy normalizes attributes into readable C#.
+                  attrs=re.findall(r'\[(?:HarmonyLib\.)?HarmonyPatch\((.*?)\)\]',txt,re.S)
+                  for a in attrs:
+                      typ=None;method=None
+                      m=re.search(r'typeof\(([^)]+)\)',a)
+                      if m: typ=m.group(1).strip()
+                      mm=re.search(r'(?:nameof\([^)]*\.([A-Za-z0-9_]+)\)|"([^"]+)")',a)
+                      if mm: method=mm.group(1) or mm.group(2)
+                      rec["targets"].append({"type":typ,"method":method,"file":rel})
+                  for sym in ["CharacterHealth","HealthWindow","GUIFrame","GUIButton","GUIComponent","Item","CharacterHealthPresentation"]:
+                      if re.search(r'\b'+re.escape(sym)+r'\b',txt):
+                          rec["ui_symbols"].setdefault(sym,[]).append(rel)
+              # unique target surface, retaining only machine locators
+              uniq={}
+              for x in rec["targets"]: uniq[(x["type"],x["method"])]=x
+              rec["targets"]=sorted(uniq.values(),key=lambda x:(str(x["type"]),str(x["method"])))
+              rec["ui_symbols"]={k:sorted(set(v)) for k,v in rec["ui_symbols"].items()}
+              fl=ET.parse(pkg[label]/"filelist.xml").getroot()
+              rec["package"]={"name":fl.attrib.get("name"),"modversion":fl.attrib.get("modversion"),"gameversion":fl.attrib.get("gameversion")}
+              return rec
+          d={k:scan(k) for k in roots}
+          nt={(x["type"],x["method"]) for x in d["NTCS"]["targets"]}
+          bh={(x["type"],x["method"]) for x in d["BHU"]["targets"]}
+          exact=sorted(nt&bh,key=lambda x:(str(x[0]),str(x[1])))
+          shared_types=sorted({x[0] for x in nt if x[0]} & {x[0] for x in bh if x[0]})
+          health_shared=sorted(x for x in shared_types if re.search(r'Health|GUI|Item',x,re.I))
+          out={
+            "schema":"qyz.b1-r21-ntcs-bhu-exact-dll-patch-audit.v1",
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "mods":d,
+            "exact_patch_target_collisions":[{"type":a,"method":b} for a,b in exact],
+            "shared_patch_types":shared_types,
+            "shared_health_ui_patch_types":health_shared,
+          }
+          out["classification"]="EXACT_PATCH_COLLISION" if exact else ("SHARED_PATCH_TYPE_NO_EXACT_METHOD_COLLISION" if shared_types else "NO_PATCH_TARGET_COLLISION")
+          dst=Path("projects/product_candidate/runtime/b1_r21_ntcs_bhu_client_v1");dst.mkdir(parents=True,exist_ok=True)
+          (dst/"EXACT_DLL_PATCH_AUDIT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({
+            "classification":out["classification"],
+            "ntcs_targets":len(d["NTCS"]["targets"]),"bhu_targets":len(d["BHU"]["targets"]),
+            "exact_collisions":out["exact_patch_target_collisions"],
+            "shared_health_ui_types":health_shared
+          },ensure_ascii=False,indent=2))
+      - name: Commit exact client evidence
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+Su-long-ai@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_r21_ntcs_bhu_client_v1/EXACT_DLL_PATCH_AUDIT.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 r21] Decompile exact NTCS and BetterHealthUI client patch surfaces"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/b1-r21-ntcs-integration-2026-12-10 || exit 1
+              git push origin HEAD:agent/b1-r21-ntcs-integration-2026-12-10 && exit 0
+              sleep $((i*2))
+            done
+            exit 1
+          fi
