@@ -40,12 +40,18 @@ With a disposable campaign/save copy or controlled test state:
 5. mission hint, when available, changes risk less than an equivalent route signal;
 6. manual target remains exact;
 7. high inventory pressure -> novel materials are blocked and novel ammo is sharply limited;
-8. installed equipment-compatible ammo outranks unrelated modded ammo;
-9. no compatible novel ammo -> at most one conservative fallback;
-10. low funds -> critical stock wins;
-11. duplicate store offers -> cheaper valid offer wins;
-12. 6500/3500/1200/2500 protections remain intact;
-13. restart -> learning state survives.
+8. durable gear at required coverage plus spare buys nothing;
+9. one missing durable unit buys exactly the missing amount;
+10. damaged durable gear uses condition-weighted effective stock, but empty/rechargeable state alone does not count as loss;
+11. environment/combat risk does not inflate durable target quantity;
+12. confirmed durable losses add only a slow capped reserve;
+13. stale v1.5 consumable targets do not cause durable purchases without explicit coverage;
+14. installed equipment-compatible ammo outranks unrelated modded ammo;
+15. no compatible novel ammo -> at most one conservative fallback;
+16. low funds -> critical stock wins;
+17. duplicate store offers -> cheaper valid offer wins;
+18. 6500/3500/1200/2500 protections remain intact;
+19. restart -> learning state survives.
 
 ## Phase E — activation
 
