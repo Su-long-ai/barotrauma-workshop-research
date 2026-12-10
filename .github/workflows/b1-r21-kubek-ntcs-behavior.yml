@@ -324,14 +324,14 @@ jobs:
               end=time.monotonic()+t
               while time.monotonic()<end and p.isalive():
                   try:
-                      i=p.expect([rx,r"\\x1b\\[6n",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,end-time.monotonic())))
+                      i=p.expect([rx,r"\x1b\[6n",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,end-time.monotonic())))
                       buf.append(p.before or "")
                       if i==0:
                           buf.append(p.after or "")
                           return True
                       if i==1:
                           buf.append(p.after or "")
-                          p.send("\\x1b[1;1R")
+                          p.send("\x1b[1;1R")
                           continue
                       if i==2:
                           return False
