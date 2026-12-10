@@ -3,7 +3,7 @@
   "candidate": "B1_FINAL",
   "stage": "RUNTIME_PASS",
   "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-  "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
   "enabled_nodes_including_vanilla": 40,
   "workshop_nodes": 26,
   "local_support_nodes": 13,
@@ -23,22 +23,42 @@
     "B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml": "5b59d1ef341babd451accddf497b4b229090b408"
   },
   "invariants": {
-    "preserves_b0_membership": true,
-    "preserves_b0_relative_order": true,
-    "union_of_selected_batch_members": true,
-    "runtime_credit": "PASS_EXACT_REVISION_18_1_15_38_1_RUN_48375514944",
-    "client_credit": "NONE_YET_FOR_REVISION_18_GAME_VERSION",
-    "g8_credit": "PASS_EXACT_MACHINE_REVISION_19_1_15_38_1",
-    "server_performance_credit": "PASS_EXACT_SP1_RUN_48380881122"
+    "preserves_b0_membership": false,
+    "preserves_surviving_b0_relative_order": true,
+    "package_count_unchanged": true,
+    "replacement_first": true,
+    "runtime_credit": "PASS_EXACT_REVISION_20_RUN_48521649116",
+    "client_credit": "PENDING_OWNER_WINDOWS_GRAPHICAL_REVISION_20",
+    "g8_credit": "PASS_EXACT_MACHINE_REVISION_20",
+    "server_performance_credit": "PASS_EXACT_SP1_RUN_48521649116"
   },
   "previous_revision": {
-    "product_revision": 17,
+    "product_revision": 19,
     "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
     "workshop_nodes": 26,
     "local_support_nodes": 13,
-    "game_version": "1.15.34.1",
+    "game_version": "1.15.38.1",
     "stage": "RUNTIME_PASS"
   },
-  "revalidation_reason": "Revision 18 keeps the exact package composition unchanged but retargets from 1.15.34.1 to current Steam runtime 1.15.38.1; version-bound evidence must be rebound.",
-  "game_version": "1.15.38.1"
+  "revalidation_reason": "Revision 20 performs one replacement-first world-content swap: T.S.M + its CN delta -> More Content for Europa + QYZ MCFE CN Runtime 1.1. Exact runtime, G6, 8-cycle G7, SP1 and MCFE-specific natural/G4/G5/localization evidence are rebound on 1.15.38.1.",
+  "game_version": "1.15.38.1",
+  "product_revision": 20,
+  "replacement_delta": {
+    "removed_workshop": {
+      "id": "2852411866",
+      "name": "T.S.M MISSIONS-问君此去几时还"
+    },
+    "removed_support": "QYZ T.S.M CN Delta 1.0",
+    "added_workshop": {
+      "id": "3696204435",
+      "name": "More Content for Europa",
+      "tree_sha256": "d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949"
+    },
+    "added_support": {
+      "name": "QYZ More Content for Europa CN Runtime 1.1",
+      "tree_sha256": "0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167"
+    },
+    "workshop_count_delta": 0,
+    "local_support_count_delta": 0
+  }
 }
