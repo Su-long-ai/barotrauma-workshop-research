@@ -1,0 +1,53 @@
+{
+  "schema": "qyz.b1-r21-ntcs-server-route-g6-recovered.v1",
+  "candidate_profile": "projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml",
+  "composition_sha256": "578a92790bf0c4cd7cffebb2e32ff0636a81e17922e0503b5816bcf091accdb2",
+  "game_version": "1.15.38.1",
+  "active_non_vanilla_count": 40,
+  "vessel": "DTV-N",
+  "source_run_id": "48566367840",
+  "source_job_id": "149222137627",
+  "source_artifact_id": "16415202664",
+  "source_artifact_digest": "sha256:5ac5b824ec40720726261b3873c8bd541066b73b7ed5d6c642c5e4b7c15405aa",
+  "workflow_head": "76dab0b7b015679ead74a8a29fac6a6ee77f5741",
+  "evidence": {
+    "identity": {
+      "sha256": "04c35b061112ad757d6982a91f5a5a4ab9dba6439d54b5997f8626b47180952e",
+      "active_count": 40,
+      "profile_match": true
+    },
+    "route_result": {
+      "sha256": "ef3c85d6e0d95fb266d664ffe65da087c0b7680a7d7c124bd63f3e07227d5412",
+      "pass": true
+    },
+    "runtime_identity": {
+      "sha256": "a3c4dd7b127628042277f43cb7ec112ae3b120d10f12384a8929c96bb02aa002",
+      "pass": true,
+      "errors": []
+    },
+    "phase1": {
+      "sha256": "cd3fd589f53c1c3143d08e974d55d714b193e182290a860ee5cf1fdf00202faf",
+      "pass": true,
+      "a_to_b_round_started": true,
+      "b_outpost_round_started": true,
+      "location_progressed": true,
+      "hard_errors": []
+    },
+    "phase2": {
+      "sha256": "2c0de9e63dde04eede3523aeed59501d8afbfabfa9377e967f24a2e8d22216ad",
+      "pass": true,
+      "independent_reload": true,
+      "reload_location_matches": true,
+      "b_to_c_round_started": true,
+      "hard_errors": []
+    },
+    "save_receipt": {
+      "sha256": "9d914a757a6f0226b41a994001461b7607803cc60ff4ae8f0ea67b745e59929a"
+    }
+  },
+  "route": "A outpost -> real A-B travel -> B outpost -> save -> independent server-process reload at B -> real B-C travel round",
+  "status": "PASS_SERVER_ROUTE_EXACT_PROFILE",
+  "pass": true,
+  "top_level_workflow_red_reason": "The split server-route workflow inherited an obsolete aggregate dependency on the old client ACCEPTANCE.json. The authoritative station-transition result, both phases, profile identity and runtime-log identity all pass.",
+  "boundary": "This proves the exact r21 compact server campaign route/save/reload path. It deliberately does not claim real NTCS modded-client STARTGAME/round-transition acceptance; that remains in the Windows client gate."
+}
