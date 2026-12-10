@@ -1,0 +1,111 @@
+name: B1 r21 NTCS current Simplified Chinese closure
+
+on:
+  push:
+    branches:
+      - agent/b1-r21-ntcs-integration-2026-12-10
+    paths:
+      - .github/workflows/b1-r21-ntcs-cn-closure.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Download current NTCS
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3744761298 validate +quit || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/3744761298/filelist.xml && break
+            sleep $((i*3))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3744761298/filelist.xml
+      - name: Compare English and Simplified Chinese key/value surface
+        shell: python
+        run: |
+          from pathlib import Path
+          import xml.etree.ElementTree as ET,json,re,datetime,hashlib
+          root=Path("/tmp/lib/steamapps/workshop/content/602960/3744761298")
+          fl=ET.parse(root/"filelist.xml").getroot()
+          en=root/"Localization/English/English.xml"
+          zh=root/"Localization/SimplifiedChinese/SimplifiedChinese.xml"
+          if not en.is_file() or not zh.is_file(): raise SystemExit("missing localization files")
+          def parse(p):
+              r=ET.parse(p).getroot()
+              d={}
+              dup=[]
+              for e in r.iter():
+                  tag=e.tag.split("}")[-1]
+                  if tag.lower() in {"infotexts","infotext"}: continue
+                  key=e.attrib.get("identifier") or e.attrib.get("tag") or tag
+                  # Barotrauma text packs commonly use element tag itself as key.
+                  if len(list(e))==0 and (e.text is not None):
+                      val=e.text or ""
+                      if key in d: dup.append(key)
+                      d[key]=val
+              return d,dup
+          ed,edup=parse(en); zd,zdup=parse(zh)
+          missing=sorted(set(ed)-set(zd)); extra=sorted(set(zd)-set(ed))
+          placeholder=re.compile(r"\[(?:[A-Za-z0-9_.:-]+)\]|\{[A-Za-z0-9_.:-]+\}|%[A-Za-z0-9_.:-]+%")
+          mism=[]
+          identical=[]
+          empty=[]
+          for k in sorted(set(ed)&set(zd)):
+              ev=ed[k];zv=zd[k]
+              ep=sorted(placeholder.findall(ev));zp=sorted(placeholder.findall(zv))
+              if ep!=zp:mism.append({"key":k,"en":ep,"zh":zp})
+              if not zv.strip():empty.append(k)
+              # identical Latin-heavy prose is a useful untranslated signal, but exclude identifiers/numbers/very short strings.
+              if ev.strip()==zv.strip() and len(ev.strip())>=12 and re.search(r"[A-Za-z]{4}",ev):
+                  identical.append(k)
+          result={
+            "schema":"qyz.b1-r21-ntcs-cn-closure.v1",
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "package":{"id":"3744761298","name":fl.attrib.get("name"),"modversion":fl.attrib.get("modversion"),"gameversion":fl.attrib.get("gameversion")},
+            "english_keys":len(ed),"simplified_chinese_keys":len(zd),
+            "missing_keys":missing,"extra_keys":extra,
+            "placeholder_mismatches":mism,
+            "empty_zh_keys":empty,
+            "identical_latin_heavy_keys":identical,
+            "duplicate_en_keys":sorted(set(edup)),"duplicate_zh_keys":sorted(set(zdup)),
+            "english_sha256":hashlib.sha256(en.read_bytes()).hexdigest(),
+            "simplified_chinese_sha256":hashlib.sha256(zh.read_bytes()).hexdigest(),
+          }
+          result["pass_key_closure"]=not missing and not mism and not empty
+          # Identical Latin-heavy values need review, but don't manufacture a blocker if they are proper nouns/technical labels.
+          result["review_identical_latin_heavy_count"]=len(identical)
+          out=Path("projects/product_candidate/runtime/b1_r21_ntcs_cn_v1");out.mkdir(parents=True,exist_ok=True)
+          (out/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({
+            "package":result["package"],"english_keys":len(ed),"zh_keys":len(zd),
+            "missing":len(missing),"placeholder_mismatch":len(mism),"empty":len(empty),
+            "latin_review":len(identical),"pass_key_closure":result["pass_key_closure"]
+          },ensure_ascii=False,indent=2))
+          if not result["pass_key_closure"]: raise SystemExit(2)
+      - name: Commit localization evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+Su-long-ai@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_r21_ntcs_cn_v1/RESULT.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 r21] Audit current NTCS built-in Simplified Chinese closure"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/b1-r21-ntcs-integration-2026-12-10 || exit 1
+              git push origin HEAD:agent/b1-r21-ntcs-integration-2026-12-10 && exit 0
+              sleep $((i*2))
+            done
+            exit 1
+          fi
