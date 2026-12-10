@@ -1,0 +1,84 @@
+name: B1 r21 NTCS full-root collision audit
+
+on:
+  push:
+    branches: [agent/b1-r21-ntcs-challenge-2026-12-10]
+    paths: [.github/workflows/b1-r21-ntcs-full-root-collision.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: windows-2025
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Build root list
+        shell: pwsh
+        run: |
+          @'
+          import xml.etree.ElementTree as ET,pathlib
+          ids=[e.attrib["id"] for e in ET.parse("projects/product_candidate/B1_FINAL_V1.xml").getroot() if e.tag.split("}")[-1]=="Workshop"]
+          if "3744761298" not in ids:ids.append("3744761298")
+          pathlib.Path("ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          '@ | python -
+      - name: Download current roots
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\lib | Out-Null
+          Invoke-WebRequest "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+          "force_install_dir C:\lib"|Add-Content C:\dl.txt
+          "login anonymous"|Add-Content C:\dl.txt
+          Get-Content ids.txt|Where-Object{$_.Trim()}|ForEach-Object{"workshop_download_item 602960 $($_.Trim()) validate"|Add-Content C:\dl.txt}
+          "quit"|Add-Content C:\dl.txt
+          $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          foreach($id in Get-Content ids.txt){if($id.Trim() -and -not(Test-Path "C:\lib\steamapps\workshop\content\602960\$($id.Trim())\filelist.xml")){throw "missing $id"}}
+      - name: Compare NTCS definitions against every r20 root
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json
+          root=pathlib.Path("C:/lib/steamapps/workshop/content/602960");ntid="3744761298"
+          def defs(d):
+              out={}
+              for p in d.rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except:continue
+                  stack=[(r,0)]
+                  while stack:
+                      e,depth=stack.pop();ident=e.attrib.get("identifier")
+                      if ident and depth<=2:out.setdefault(ident.lower(),[]).append({"file":p.relative_to(d).as_posix(),"tag":e.tag,"depth":depth})
+                      if depth<2:
+                          for c in list(e):stack.append((c,depth+1))
+              return out
+          nt=defs(root/ntid);rows=[]
+          for wid in [x.strip() for x in pathlib.Path("ids.txt").read_text().splitlines() if x.strip() and x.strip()!=ntid]:
+              d=root/wid;fl=ET.parse(d/"filelist.xml").getroot();dd=defs(d);ov=sorted(set(nt)&set(dd))
+              rows.append({"workshop_id":wid,"name":fl.attrib.get("name"),"modversion":fl.attrib.get("modversion"),"gameversion":fl.attrib.get("gameversion"),
+                           "overlap_count":len(ov),"overlaps":[{"identifier":x,"ntcs":nt[x],"other":dd[x]} for x in ov]})
+          rows.sort(key=lambda x:(-x["overlap_count"],x["name"] or ""))
+          out={"schema":"qyz.b1-r21-ntcs-full-root-collision.v1","ntcs_definition_count":len(nt),"roots":rows,"total_overlap_identifiers":sorted(set(x["identifier"] for r in rows for x in r["overlaps"]))}
+          p=pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2/FULL_ROOT_COLLISIONS.json")
+          p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps([{"id":r["workshop_id"],"name":r["name"],"overlap":r["overlap_count"]} for r in rows if r["overlap_count"]],ensure_ascii=True,indent=2))
+          '@ | python -
+      - name: Commit evidence
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2/FULL_ROOT_COLLISIONS.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 r21] Audit NTCS against every r20 Workshop root"
+            git push origin HEAD:agent/b1-r21-ntcs-challenge-2026-12-10
+          fi
