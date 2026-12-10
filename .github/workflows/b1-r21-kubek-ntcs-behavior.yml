@@ -263,19 +263,33 @@ jobs:
           end
           Hook.Add("roundStart","QYZ.NTCS.AI.Behavior",function()
             Timer.Wait(function()
-              local bots={}
-              for _,c in pairs(Character.CharacterList) do
-                if c~=nil and c.AIController~=nil and not c.IsDead then table.insert(bots,c) end
+              local crew={}
+              local function jobid(c)
+                local ok,v=pcall(function() return tostring(c.Info.Job.Prefab.Identifier) end)
+                if ok and v~=nil then return string.lower(v) end
+                return ""
               end
-              log("BOTS count="..tostring(#bots))
-              if #bots<2 then log("FINAL status=NO_BOTS"); return end
-              local target=bots[#bots]
-              for i=1,#bots-1 do
-                local c=bots[i]
-                for _,id in ipairs({"tourniquet","bandage","saline","bloodpack","morphine"}) do
-                  spawnmed(c,id)
+              for _,c in pairs(Character.CharacterList) do
+                if c~=nil and c.AIController~=nil and not c.IsDead and not c.SpawnedByOutpostGenerator and tostring(c.TeamID)=="Team1" then
+                  table.insert(crew,c)
+                  log("CREW name="..tostring(c.Name).." job="..jobid(c).." sub="..tostring(c.Submarine~=nil and c.Submarine.Info.Name or "none"))
                 end
               end
+              log("CREW_COUNT count="..tostring(#crew))
+              if #crew<2 then log("FINAL status=NO_CREW_BOTS"); return end
+              local target=nil
+              for _,c in ipairs(crew) do
+                if jobid(c)~="medicaldoctor" then target=c break end
+              end
+              target=target or crew[#crew]
+              for _,c in ipairs(crew) do
+                if c~=target then
+                  for _,id in ipairs({"tourniquet","bandage"}) do
+                    spawnmed(c,id)
+                  end
+                end
+              end
+              log("TARGET_PICK name="..tostring(target.Name).." job="..jobid(target))
               Timer.Wait(function()
                 local limb=target.AnimController.GetLimb(LimbType.RightArm)
                 local prefab=AfflictionPrefab.Prefabs["arterialcut"]
