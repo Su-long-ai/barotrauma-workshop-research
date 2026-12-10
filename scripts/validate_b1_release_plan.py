@@ -147,6 +147,31 @@ def validate(root: Path, plan_path: Path):
             expected_members=len(workshops)+len(locals_)+len(sub_ids)
             chk(dep.get("exact_collection_member_count_when_released")==expected_members==dep_gate.get("exact_collection_member_count"),"DEPENDENCY_RECEIPT_MEMBER_COUNT_DRIFT")
 
+    live_required_gate=gates.get("live_steam_required_items")
+    live_required_ready=False
+    if live_required_gate is None:
+        errors.append("LIVE_STEAM_REQUIRED_ITEMS_GATE_MISSING")
+    else:
+        receipt_path=live_required_gate.get("evidence")
+        chk(bool(receipt_path),"LIVE_STEAM_REQUIRED_ITEMS_RECEIPT_MISSING")
+        if receipt_path:
+            live=load_json(root/receipt_path)
+            schema_ok=live.get("schema")=="qyz.steam-required-items-cm-audit.v1"
+            chk(schema_ok,"LIVE_STEAM_REQUIRED_ITEMS_RECEIPT_SCHEMA")
+            if schema_ok:
+                chk(live.get("transport")=="anonymous Steam CM PublishedFile.GetDetails#1 includechildren=true","LIVE_STEAM_REQUIRED_ITEMS_TRANSPORT")
+                chk(live.get("profile")==p["candidate"]["composition"],"LIVE_STEAM_REQUIRED_ITEMS_PROFILE_DRIFT")
+                chk(live.get("explicit_workshop_ids")==workshops,"LIVE_STEAM_REQUIRED_ITEMS_ROOT_DRIFT")
+                chk(live.get("explicit_workshop_count")==len(workshops),"LIVE_STEAM_REQUIRED_ITEMS_COUNT_DRIFT")
+                chk(live.get("errors")==[],"LIVE_STEAM_REQUIRED_ITEMS_TRANSPORT_ERRORS")
+                receipt_missing=live.get("missing_required_items") or []
+                gate_missing=live_required_gate.get("missing_required_items") or []
+                chk(receipt_missing==gate_missing,"LIVE_STEAM_REQUIRED_ITEMS_MISSING_DRIFT")
+                chk(live.get("missing_required_count")==len(receipt_missing),"LIVE_STEAM_REQUIRED_ITEMS_MISSING_COUNT_DRIFT")
+                live_required_ready=(live_required_gate.get("status")=="PASS_EXACT" and live.get("pass") is True and not receipt_missing)
+                if live_required_gate.get("status")=="PASS_EXACT":
+                    chk(live.get("pass") is True and not receipt_missing,"LIVE_STEAM_REQUIRED_ITEMS_NOT_CLOSED")
+
     runtime_gate=gates["exact_final_runtime"]
     if runtime_gate["status"]=="PASS_EXACT":
         runtime_paths=runtime_gate.get("evidence",[])
@@ -210,7 +235,7 @@ def validate(root: Path, plan_path: Path):
     if public_lock is not None:
         chk(public_lock.get("required") is True,"PUBLIC_WORKSHOP_BYTE_LOCK_NOT_REQUIRED")
 
-    gate_ready=(public_lock_ready and gates["subscription_dependency_closure"]["status"]=="PASS_EXACT" and
+    gate_ready=(public_lock_ready and live_required_ready and gates["subscription_dependency_closure"]["status"]=="PASS_EXACT" and
                 gates["owner_private_support_bindings"]["status"]=="PASS_EXACT" and
                 gates["exact_final_runtime"]["status"]=="PASS_EXACT" and bool(gates["exact_final_runtime"]["evidence"]) and
                 gates["exact_final_server_performance"]["status"]=="PASS_EXACT" and bool(gates["exact_final_server_performance"]["evidence"]) and
@@ -225,6 +250,7 @@ def validate(root: Path, plan_path: Path):
     if final["stage"]!="READY" and p["collection"]["steam_write_authorized"] is True: errors.append("STEAM_WRITE_BEFORE_READY")
     blockers=[]
     if not public_lock_ready: blockers.append("PUBLIC_WORKSHOP_BYTE_LOCK")
+    if not live_required_ready: blockers.append("LIVE_STEAM_REQUIRED_ITEMS")
     if gates["subscription_dependency_closure"]["status"]!="PASS_EXACT": blockers.append("SUBSCRIPTION_DEPENDENCY_CLOSURE")
     if gates["owner_private_support_bindings"]["status"]!="PASS_EXACT": blockers.append("OWNER_PRIVATE_SUPPORT_BINDINGS")
     if not final["artifacts"]["runtime_evidence"] or gates["exact_final_runtime"]["status"]!="PASS_EXACT": blockers.append("EXACT_FINAL_RUNTIME")
