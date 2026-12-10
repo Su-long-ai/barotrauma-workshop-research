@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using QYZ.QuickBuyAll.V16;
 
 namespace QYZ.QuickBuyAll.V17
 {
@@ -123,6 +124,50 @@ namespace QYZ.QuickBuyAll.V17
 
     public static class SmartTradePolicy
     {
+        /// <summary>
+        /// Bridge the mature v1.6 durable coverage model into the v1.7 portfolio.
+        /// In production, durable families must be executed by v1.7 only: v1.6
+        /// supplies quantity policy, while v1.7 chooses which concrete item to
+        /// buy/upgrade/keep/sell. This prevents duplicate durable purchases.
+        /// </summary>
+        public static EquipmentRequirement RequirementFromDurableSignal(
+            string family,
+            StockSignal signal,
+            double inventoryPressure,
+            double minUpgradeRatio = 0.15)
+        {
+            if (signal == null) { throw new ArgumentNullException(nameof(signal)); }
+            if (signal.Behavior != StockBehavior.Durable)
+            {
+                throw new ArgumentException("signal must use StockBehavior.Durable", nameof(signal));
+            }
+
+            string normalizedFamily = (family ?? "").Trim();
+            if (normalizedFamily.Length == 0)
+            {
+                throw new ArgumentException("family is required", nameof(family));
+            }
+
+            int totalTarget = signal.IsManualTarget
+                ? Math.Max(0, signal.ExistingTarget)
+                : SmartBuyPolicy.ComputeDurableTarget(
+                    signal.CoverageTarget,
+                    signal.FixedSpareTarget,
+                    signal.DurableLossEma,
+                    inventoryPressure);
+
+            int active = Math.Min(Math.Max(0, signal.CoverageTarget), totalTarget);
+            int reserve = Math.Max(0, totalTarget - active);
+
+            return new EquipmentRequirement
+            {
+                Family = normalizedFamily,
+                Active = active,
+                Reserve = reserve,
+                MinUpgradeRatio = Math.Max(0.0, minUpgradeRatio)
+            };
+        }
+
         public static EquipmentAcquisitionPlan BuildAcquisitionPlan(
             SmartTradeContext context,
             IEnumerable<EquipmentAsset> ownedSource,
