@@ -1,0 +1,123 @@
+name: B1 r21 Windows Workshop byte snapshot
+
+on:
+  push:
+    branches:
+      - agent/b1-r21-ntcs-integration-2026-12-10
+    paths:
+      - .github/workflows/b1-r21-windows-byte-snapshot.yml
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Emit active plus subscription-only roots
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json,hashlib
+          p=pathlib.Path("projects/product_candidate/spikes/B1_R21_NTCS_BRIDGED_V1.xml")
+          raw=p.read_bytes().replace(b"\r\n",b"\n")
+          root=ET.parse(p).getroot()
+          active=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
+          sub=["2772926011"]
+          ids=list(dict.fromkeys(active+sub))
+          meta={"profile_sha256":hashlib.sha256(raw).hexdigest(),"active_ids":active,"subscription_only_ids":sub,"all_ids":ids}
+          pathlib.Path("r21-byte-plan.json").write_text(json.dumps(meta,indent=2),encoding="utf-8")
+          pathlib.Path("r21-byte-ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          print(json.dumps({"profile_sha256":meta["profile_sha256"],"active":len(active),"subscription_only":len(sub),"total":len(ids)},indent=2))
+          if len(active)!=27 or len(ids)!=28: raise SystemExit("unexpected root count")
+          '@ | python -
+      - name: Fresh-download all roots with Windows SteamCMD
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $root=Join-Path $env:RUNNER_TEMP 'r21-byte'
+          $sc=Join-Path $root 'steamcmd'
+          $lib=Join-Path $root 'library'
+          New-Item -ItemType Directory -Force $sc,$lib | Out-Null
+          Invoke-WebRequest -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile "$root\steamcmd.zip"
+          Expand-Archive "$root\steamcmd.zip" $sc -Force
+          $ids=@(Get-Content r21-byte-ids.txt | Where-Object {$_.Trim()})
+          $missing=@($ids)
+          for($turn=1;$turn -le 3 -and $missing.Count -gt 0;$turn++){
+            $cmds=@('@ShutdownOnFailedCommand 0',"force_install_dir `"$lib`"",'login anonymous')
+            foreach($id in $missing){$cmds+="workshop_download_item 602960 $id validate"}
+            $cmds+='quit'
+            $script=Join-Path $root "dl-$turn.txt"
+            $cmds | Set-Content -Encoding ASCII $script
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference='Continue'
+            & "$sc\steamcmd.exe" +runscript $script
+            $ErrorActionPreference='Stop';$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            $next=@()
+            foreach($id in $missing){
+              if(-not(Test-Path "$lib\steamapps\workshop\content\602960\$id\filelist.xml") -and -not(Test-Path "$sc\steamapps\workshop\content\602960\$id\filelist.xml")){$next+=$id}
+            }
+            $missing=@($next)
+          }
+          if($missing.Count){throw "missing roots: $($missing -join ',')"}
+          "LIB=$lib" | Out-File $env:GITHUB_ENV -Append
+          "SC=$sc" | Out-File $env:GITHUB_ENV -Append
+      - name: Hash exact Windows payload trees
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,json,hashlib,xml.etree.ElementTree as ET,datetime,os
+          plan=json.loads(pathlib.Path("r21-byte-plan.json").read_text())
+          roots=[pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960",pathlib.Path(os.environ["SC"])/"steamapps/workshop/content/602960"]
+          def treehash(root):
+              h=hashlib.sha256()
+              for p in sorted(x for x in root.rglob("*") if x.is_file()):
+                  h.update(p.relative_to(root).as_posix().encode());h.update(b"\0")
+                  with p.open("rb") as f:
+                      for chunk in iter(lambda:f.read(1024*1024),b""):h.update(chunk)
+              return h.hexdigest()
+          rows=[]
+          for wid in plan["all_ids"]:
+              pkg=next((r/wid for r in roots if (r/wid/"filelist.xml").is_file()),None)
+              if pkg is None: raise SystemExit("missing "+wid)
+              fl=ET.parse(pkg/"filelist.xml").getroot()
+              rows.append({
+                "id":wid,"name":fl.attrib.get("name"),"modversion":fl.attrib.get("modversion"),
+                "gameversion":fl.attrib.get("gameversion"),"tree_sha256":treehash(pkg),
+                "role":"ACTIVE" if wid in plan["active_ids"] else "SUBSCRIPTION_ONLY"
+              })
+          result={
+            "schema":"qyz.b1-r21-windows-byte-snapshot.v1",
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "platform":"windows-2025",
+            "profile_sha256":plan["profile_sha256"],
+            "active_count":len(plan["active_ids"]),"subscription_only_count":len(plan["subscription_only_ids"]),
+            "rows":rows
+          }
+          nt=next(x for x in rows if x["id"]=="3744761298")
+          result["ntcs_tree_sha256"]=nt["tree_sha256"]
+          result["ntcs_modversion"]=nt["modversion"]
+          result["linux_g6_ntcs_tree_sha256"]="87dedf5f084d6149560a014fabc9131357600c7988517806845257e4bc13209b"
+          result["ntcs_matches_linux_g6"]=(result["ntcs_tree_sha256"]==result["linux_g6_ntcs_tree_sha256"])
+          out=pathlib.Path("projects/product_candidate/runtime/b1_r21_windows_byte_snapshot_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"profile":result["profile_sha256"],"active":result["active_count"],"sub":result["subscription_only_count"],"ntcs":nt,"ntcs_matches_linux_g6":result["ntcs_matches_linux_g6"]},ensure_ascii=False,indent=2))
+          '@ | python -
+      - name: Commit snapshot
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_r21_windows_byte_snapshot_v1/RESULT.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 r21] Freeze current Windows Workshop byte snapshot"
+            git push origin HEAD:agent/b1-r21-ntcs-integration-2026-12-10
+          fi
