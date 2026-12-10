@@ -1,4 +1,4 @@
-name: RESEARCH B1 MCFE consolidation exact spike
+name: RESEARCH B1 MCFE H&H natural generation
 
 on:
   workflow_dispatch:
@@ -139,51 +139,94 @@ jobs:
           print(json.dumps({"profile":j["profile_sha256"],"packages":len(j["packages"]),"mcfe_tree":rs[0].get("tree_sha256")},indent=2))
           '@ | python -
 
-      - name: Run exact current-profile two-vessel smoke
+      - name: Build MCFE target map and inject CI-only natural-generation probe
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\spike" | Out-Null
-          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-rs-spike --out "$env:RUNNER_TEMP\spike\RESULT.json" --composition "$env:SPIKE_HASH" --reference "Bastion F 1.06" --candidate "DTV-N" --game-version "1.15.38.1" --warmup 10 --seconds 35 --interval 2.0
+          @'
+          import pathlib,gzip,xml.etree.ElementTree as ET,json,re,os
+          root=pathlib.Path("C:/b1-rs-spike")
+          md=root/"LocalMods"/"3696204435"
+          fl=ET.parse(md/"filelist.xml").getroot()
+          targets={}
+          for e in fl.iter():
+              fp=e.attrib.get("file")
+              if not fp or not fp.lower().endswith(".sub"): continue
+              rel=re.sub(r"^%ModDir%[\\/]?","",fp,flags=re.I).replace("\\","/")
+              p=md/pathlib.PurePosixPath(rel)
+              if not p.exists(): continue
+              b=p.read_bytes()
+              if b[:2]==b"\x1f\x8b":
+                  try: b=gzip.decompress(b)
+                  except Exception: pass
+              try: r=ET.fromstring(b)
+              except Exception: continue
+              n=r.attrib.get("name")
+              if n: targets[n]=e.tag.split("}")[-1]
+          if not targets: raise SystemExit("no MCFE .sub targets discovered")
+          probe=root/"LocalMods"/"QYZ_MC_HH_Natural_Probe_1.0"
+          (probe/"Lua/Autorun").mkdir(parents=True,exist_ok=True)
+          table=",\n".join('    ["'+k.replace("\\","\\\\").replace('"','\\"')+'"] = "'+v+'"' for k,v in targets.items())
+          (probe/"filelist.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<contentpackage name="QYZ MC H&amp;H Natural Probe 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.38.1">\n'
+              '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n'
+              '</contentpackage>\n',encoding="utf-8")
+          (probe/"Lua/Autorun/probe.lua").write_text(
+              'local TARGETS={\n'+table+'\n}\n'
+              'local function inspect() local count=0 local names={}\n'
+              ' for _,sub in pairs(Submarine.Loaded) do if sub~=nil and sub.Info~=nil then local n=tostring(sub.Info.Name) local cat=TARGETS[n] if cat then count=count+1 table.insert(names,n) print("[QYZ MC Probe] target="..n.." category="..cat) end end end\n'
+              ' print("[QYZ MC Probe] summary count="..tostring(count).." names="..table.concat(names,",")) end\n'
+              'print("[QYZ MC Probe] loaded")\n'
+              'Hook.Add("roundStart","qyz.mc.hh.generation",function() Timer.Wait(inspect,1800) end)\n',
+              encoding="utf-8")
+          cfg=root/"config_player.xml"
+          tree=ET.parse(cfg); cr=tree.getroot()
+          regular=cr.find("./contentpackages/regularpackages")
+          if regular is None: raise SystemExit("regularpackages missing")
+          regular.insert(0,ET.Element("package",{"path":"LocalMods/QYZ_MC_HH_Natural_Probe_1.0/filelist.xml","enabled":"true"}))
+          tree.write(cfg,encoding="utf-8",xml_declaration=True)
+          out=pathlib.Path(os.environ["RUNNER_TEMP"])/"MCFE_TARGETS.json"
+          out.write_text(json.dumps(targets,ensure_ascii=False,indent=2),encoding="utf-8")
+          cats={}
+          for v in targets.values(): cats[v]=cats.get(v,0)+1
+          print(json.dumps({"target_count":len(targets),"categories":cats},ensure_ascii=True,indent=2))
+          '@ | python -
 
-      - name: Summarize MCFE consolidation compatibility signal
+      - name: Run 12 deterministic current-version real rounds
+        shell: pwsh
+        run: |
+          python scripts/probe_mcfe_hh_natural.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_HH_NATURAL.txt"
+
+      - name: Summarize current H&H MCFE replacement signal
         if: always()
         shell: pwsh
         run: |
           @'
           import json,os,pathlib
           td=pathlib.Path(os.environ["RUNNER_TEMP"])
-          result_path=td/"spike"/"RESULT.json"
-          identity_path=td/"identity.json"
+          p=td/"MCFE_HH_NATURAL.json"
           out={"profile_sha256":os.environ.get("SPIKE_HASH"),"mcfe_id":"3696204435"}
-          if identity_path.exists():
-              ident=json.loads(identity_path.read_text(encoding="utf-8"))
-              rs=[x for x in ident.get("packages",[]) if str(x.get("id"))=="3696204435"]
-              out["mcfe_identity"]=rs[0] if rs else None
-          if result_path.exists():
-              r=json.loads(result_path.read_text(encoding="utf-8"))
-              ref=r.get("reference") or {}; cand=r.get("candidate") or {}
-              out["game_version"]=r.get("game_version")
-              out["bastion_server_started"]=bool(ref.get("server_started"))
-              out["bastion_round_started"]=bool(ref.get("round_started"))
-              out["dtvn_server_started"]=bool(cand.get("server_started"))
-              out["dtvn_round_started"]=bool(cand.get("round_started"))
-              out["hard_errors"]=list(ref.get("hard_errors") or [])+list(cand.get("hard_errors") or [])
-              out["runtime_smoke_pass"]=out["bastion_server_started"] and out["bastion_round_started"] and out["dtvn_server_started"] and out["dtvn_round_started"] and not out["hard_errors"]
-          p=td/"B1_MCFE_CONSOLIDATION_SPIKE_RESULT.json"
-          p.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if p.exists():
+              r=json.loads(p.read_text(encoding="utf-8"))
+              for k in ("pass","rounds_started","mcfe_loaded","natural_mcfe_seen","replacement_roots_absent","category_hit_counts","severe"):
+                  out[k]=r.get(k)
+          q=td/"B1_MCFE_HH_NATURAL_RESULT.json"
+          q.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=True,indent=2))
-          if not out.get("runtime_smoke_pass",False): raise SystemExit("MCFE consolidation B1 exact smoke did not pass")
+          if not out.get("pass",False): raise SystemExit("MCFE H&H natural-generation gate did not pass")
           '@ | python -
 
-      - name: Upload spike evidence
+      - name: Upload MCFE H&H evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: b1-mcfe-consolidation-spike-${{ github.run_id }}-${{ github.run_attempt }}
+          name: b1-mcfe-hh-natural-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/identity.json
             ${{ runner.temp }}/MCFE_IDENTITY.json
-            ${{ runner.temp }}/spike/RESULT.json
-            ${{ runner.temp }}/B1_MCFE_CONSOLIDATION_SPIKE_RESULT.json
+            ${{ runner.temp }}/MCFE_TARGETS.json
+            ${{ runner.temp }}/MCFE_HH_NATURAL.txt
+            ${{ runner.temp }}/MCFE_HH_NATURAL.json
+            ${{ runner.temp }}/B1_MCFE_HH_NATURAL_RESULT.json
           retention-days: 14
           if-no-files-found: warn
