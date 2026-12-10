@@ -1,0 +1,38 @@
+{
+  "schema": "qyz.b1-movable-default-decision.v1",
+  "generated_date": "2026-12-10",
+  "workshop_id": "2772926011",
+  "candidate": "Movable and Sellable Wrecks",
+  "machine_evidence": {
+    "profile": "projects/product_candidate/spikes/B1_R20_MOVABLE_ENABLED_V1.xml",
+    "profile_sha256": "8104a00bc82c8508ea38e4b45d5e24e1525eb2337858b05c1d9113c03ce8fcb6",
+    "active_count": 40,
+    "runtime_smoke": "PASS",
+    "dtvn_p95_ms": 44.47598999993829,
+    "dtvn_p99_ms": 47.69164399994111,
+    "over_250ms": 0,
+    "hard_errors": []
+  },
+  "value": {
+    "adds": [
+      "wreck relocation",
+      "wreck sale/rewards",
+      "heavy industrial lifting hook",
+      "salvage/rescue mission logic"
+    ],
+    "overlaps_with_new_wrecks_top_identifiers": [],
+    "new_wrecks_author_position": "Not required but strongly recommended."
+  },
+  "risk": {
+    "client_logic": true,
+    "server_logic": true,
+    "network_logic": true,
+    "client_side_lua_required_for_singleplayer": true,
+    "multiplayer_client_side_lua_required": true,
+    "live_upstream_state": "ACTIVE_HOTFIX / fresh exact-version bug reports observed on Steam on 2026-12-10",
+    "source": "https://steamcommunity.com/sharedfiles/filedetails/?id=2772926011"
+  },
+  "decision": "KEEP_SUBSCRIPTION_ONLY",
+  "rationale": "The mod is machine-compatible and valuable, but its current client/network gameplay layer is actively being hotfixed and has fresh 1.15.38.1 crash/movement/sale reports. For a Chinese-first one-click low-maintenance default collection, current global value is higher when the Steam Required Item remains subscribed but disabled. Reconsider after upstream stabilizes; no re-test is needed unless payload drifts or the reported client issues are fixed.",
+  "runtime_composition_change": false
+}
