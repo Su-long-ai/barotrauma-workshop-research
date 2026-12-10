@@ -150,20 +150,22 @@
       "evidence": []
     },
     "public_workshop_byte_lock": {
-      "status": "PENDING_REFRESH",
+      "status": "PASS_EXACT",
       "required": true,
-      "reason": "Revision 20 replaces Workshop 2852411866 with 3696204435. Frozen runtime identity proves the tested bytes, but the release fail-closed public Workshop lock/readback must be regenerated for the new 26-member public set before Steam mutation.",
-      "changed_workshop": {
-        "removed": "2852411866",
-        "added": "3696204435",
-        "added_tree_sha256": "d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949"
-      },
-      "steam_write_allowed_while_pending": false
+      "lock": "release/b1-final/PUBLIC_WORKSHOP_LOCK_R20.json",
+      "evidence": "projects/product_candidate/runtime/b1_final_r20_public_byte_v1/RESULT.json",
+      "source_run_id": "48532756237",
+      "source_job_id": "149104114262",
+      "workshop_count": 26,
+      "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+      "drift_ids": [],
+      "unavailable_ids": [],
+      "steam_write_allowed_while_other_gates_pending": false
     }
   },
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 20 replaces T.S.M with More Content for Europa without increasing the 26 Workshop + 13 support package count. Exact runtime, MCFE natural/G4/G5 behavior, CN runtime, dependency closure, DTV-N G6, 8-cycle G7, SP1 and machine G8 are closed on 1.15.38.1. Remaining blockers are the refreshed fail-closed public Workshop byte lock for the new 26-public set, two owner/private support bindings, owner Windows graphical-client acceptance, then authorized update/readback of existing private collection 3852311895."
+    "reason": "Revision 20 exact runtime, MCFE natural/G4/G5 behavior, CN runtime, dependency closure, current 26/26 public Workshop byte lock, DTV-N G6, 8-cycle G7, SP1 and machine G8 are closed on 1.15.38.1. Remaining blockers are two owner/private support bindings, owner Windows graphical-client acceptance, then authorized update/readback of existing private collection 3852311895."
   }
 }
