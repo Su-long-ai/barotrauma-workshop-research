@@ -535,7 +535,8 @@ namespace QYZ.QuickBuyAll.V16
                 !c.Signal.IsNovelType ||
                 c.Signal.Kind == SupplyKind.Critical ||
                 c.Signal.Kind == SupplyKind.Medical ||
-                c.Signal.Kind == SupplyKind.Tool))
+                c.Signal.Kind == SupplyKind.Tool ||
+                (c.Signal.Behavior == StockBehavior.Durable && c.Signal.CoverageTarget > 0)))
             {
                 keep.Add(c);
             }
