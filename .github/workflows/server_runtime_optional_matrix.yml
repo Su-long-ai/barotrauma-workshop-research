@@ -1,4 +1,4 @@
-name: RESEARCH B1 MCFE-for-TSM exact SP1
+name: RESEARCH B1 MCFE-for-TSM FROZEN runtime + G7 + SP1
 
 on:
   workflow_dispatch:
@@ -136,6 +136,102 @@ jobs:
           print(json.dumps({"profile":j["profile_sha256"],"packages":len(j["packages"]),"mcfe_tree":rs[0].get("tree_sha256")},indent=2))
           '@ | python -
 
+      - name: Bind frozen changed-package tree identities
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"identity.json"
+          j=json.loads(p.read_text(encoding="utf-8"))
+          by_local={x.get("name"):x for x in j.get("packages",[]) if x.get("type")=="Local"}
+          by_ws={str(x.get("id")):x for x in j.get("packages",[]) if x.get("type")=="Workshop"}
+          out={
+            "schema":"qyz.b1-mcfe-for-tsm.frozen-identity.v1",
+            "profile_sha256":j.get("profile_sha256"),
+            "package_count":len(j.get("packages",[])),
+            "mcfe_tree_sha256":(by_ws.get("3696204435") or {}).get("tree_sha256"),
+            "mcfe_cn_runtime_tree_sha256":(by_local.get("QYZ More Content for Europa CN Runtime 1.1") or {}).get("tree_sha256"),
+            "dtvn_tree_sha256":(by_ws.get("3851090051") or {}).get("tree_sha256"),
+            "dtvn_cn_runtime_tree_sha256":(by_local.get("QYZ DTV-N CN Runtime 1.0") or {}).get("tree_sha256")
+          }
+          if out["profile_sha256"]!="12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d": raise SystemExit("frozen profile hash mismatch")
+          if out["package_count"]!=39: raise SystemExit("frozen package count mismatch")
+          if not all(out[k] for k in ("mcfe_tree_sha256","mcfe_cn_runtime_tree_sha256","dtvn_tree_sha256","dtvn_cn_runtime_tree_sha256")):
+              raise SystemExit("changed-package tree identity missing")
+          q=pathlib.Path(os.environ["RUNNER_TEMP"])/"FROZEN_IDENTITY.json"
+          q.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Run frozen exact Bastion and DTV-N runtime smoke
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\runtime" | Out-Null
+          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-rs-spike --out "$env:RUNNER_TEMP\runtime\RESULT.json" --composition "$env:SPIKE_HASH" --reference "Bastion F 1.06" --candidate "DTV-N" --game-version "1.15.38.1" --warmup 10 --seconds 35 --interval 2.0
+        continue-on-error: true
+
+      - name: Validate frozen exact runtime smoke
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib
+          td=pathlib.Path(os.environ["RUNNER_TEMP"])
+          r=json.loads((td/"runtime"/"RESULT.json").read_text(encoding="utf-8"))
+          a=r.get("reference") or {}; b=r.get("candidate") or {}
+          out={
+            "schema":"qyz.b1-mcfe-for-tsm.frozen-runtime.v1",
+            "profile_sha256":os.environ["SPIKE_HASH"],
+            "game_version":r.get("game_version"),
+            "bastion_round_started":bool(a.get("round_started")),
+            "dtvn_round_started":bool(b.get("round_started")),
+            "bastion_identity":bool(a.get("identity_confirmed")),
+            "dtvn_identity":bool(b.get("identity_confirmed")),
+            "hard_errors":list(a.get("hard_errors") or [])+list(b.get("hard_errors") or [])
+          }
+          out["pass"]=all([out["bastion_round_started"],out["dtvn_round_started"],out["bastion_identity"],out["dtvn_identity"]]) and not out["hard_errors"]
+          (td/"FROZEN_RUNTIME_RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          if not out["pass"]: raise SystemExit("frozen exact runtime failed")
+          '@ | python -
+
+      - name: Run frozen exact 8-cycle DTV-N lifecycle
+        shell: pwsh
+        run: |
+          python scripts/probe_fleet_military_g7_lifecycle.py C:\b1-rs-spike "$env:RUNNER_TEMP\FROZEN_G7.json" 8 "DTV-N" "" "qyz-mcfe-for-tsm-frozen-g7"
+
+      - name: Validate frozen lifecycle trend
+        shell: pwsh
+        run: |
+          @'
+          import json,os,pathlib
+          td=pathlib.Path(os.environ["RUNNER_TEMP"])
+          r=json.loads((td/"FROZEN_G7.json").read_text(encoding="utf-8"))
+          starts=[x.get("metrics_after_start",{}) for x in r.get("records",[])]
+          rss=[x.get("rss") for x in starts if isinstance(x.get("rss"),int)]
+          threads=[x.get("threads") for x in starts if isinstance(x.get("threads"),int)]
+          monotonic_rss=len(rss)>=4 and all(b>a for a,b in zip(rss,rss[1:]))
+          monotonic_threads=len(threads)>=4 and all(b>a for a,b in zip(threads,threads[1:]))
+          out={
+            "schema":"qyz.b1-mcfe-for-tsm.frozen-g7.v1",
+            "profile_sha256":os.environ["SPIKE_HASH"],
+            "requested_cycles":r.get("requested_cycles"),
+            "observed_round_started_lines":r.get("observed_round_started_lines"),
+            "identity_confirmed":r.get("identity_confirmed"),
+            "hard_errors":r.get("hard_errors"),
+            "rss_start_bytes":rss[0] if rss else None,
+            "rss_end_bytes":rss[-1] if rss else None,
+            "threads_start":threads[0] if threads else None,
+            "threads_end":threads[-1] if threads else None,
+            "rss_strictly_monotonic_growth":monotonic_rss,
+            "threads_strictly_monotonic_growth":monotonic_threads,
+            "probe_pass":bool(r.get("pass"))
+          }
+          out["pass"]=bool(out["probe_pass"] and not out["hard_errors"] and not monotonic_rss and not monotonic_threads)
+          (td/"FROZEN_G7_RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          if not out["pass"]: raise SystemExit("frozen exact G7 failed")
+          '@ | python -
+
       - name: Static-classify DTV-N SP1 target
         shell: pwsh
         run: |
@@ -211,6 +307,13 @@ jobs:
           path: |
             ${{ runner.temp }}/identity.json
             ${{ runner.temp }}/MCFE_IDENTITY.json
+            ${{ runner.temp }}/FROZEN_IDENTITY.json
+            ${{ runner.temp }}/runtime/RESULT.json
+            ${{ runner.temp }}/FROZEN_RUNTIME_RESULT.json
+            ${{ runner.temp }}/FROZEN_G7.json
+            ${{ runner.temp }}/FROZEN_G7.txt
+            ${{ runner.temp }}/FROZEN_G7_SAVE_INSPECT.json
+            ${{ runner.temp }}/FROZEN_G7_RESULT.json
             ${{ runner.temp }}/sp1-static.json
             ${{ runner.temp }}/sp1/RESULT.json
             ${{ runner.temp }}/B1_MCFE_FOR_TSM_SP1_RESULT.json
