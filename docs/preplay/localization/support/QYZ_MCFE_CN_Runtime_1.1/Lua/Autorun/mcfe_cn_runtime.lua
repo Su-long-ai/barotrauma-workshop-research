@@ -29,6 +29,7 @@ local EXACT = {
     ["Reactor Condition"] = "反应堆状态",
     ["Cell Control"] = "牢房控制",
     ["Admin"] = "管理区",
+    ["Research"] = "研究",
     ["Monster Detector"] = "怪物探测器",
     ["Diving Suits"] = "潜水服",
     ["Condition :"] = "状态：",
