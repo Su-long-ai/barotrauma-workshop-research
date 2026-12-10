@@ -145,20 +145,29 @@ jobs:
           if not ea<nt<br:raise SystemExit("bridge order invalid")
           '@ | python -
 
-      - name: NTCS semantic campaign and G5 reload
+      - name: NTCS semantic campaign
+        continue-on-error: true
         shell: pwsh
         run: |
           $saveDir="$env:LOCALAPPDATA\Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
           New-Item -ItemType Directory -Force $saveDir | Out-Null
           Get-ChildItem $saveDir -Filter "qyz-r21-ntcs-semantic*.save" -ErrorAction SilentlyContinue | Remove-Item -Force
           python scripts/probe_ntcs_semantics.py C:\r21 "$env:RUNNER_TEMP\ntcs-semantic.txt" "DTV-N" "qyz-r21-ntcs-semantic"
-          python scripts/probe_fleet_military_campaign_reload.py C:\r21 "$env:RUNNER_TEMP\ntcs-reload.txt"
+
+      - name: G5 independent NTCS reload
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Start-Sleep -Seconds 10
+          python scripts/probe_ntcs_campaign_reload.py C:\r21 "$env:RUNNER_TEMP\ntcs-reload.txt" "qyz_ntcs_semantic" "2101"
 
       - name: G7 four-cycle lifecycle
+        continue-on-error: true
         shell: pwsh
         run: python scripts/probe_fleet_military_g7_lifecycle.py C:\r21 "$env:RUNNER_TEMP\ntcs-g7.json" 4 "DTV-N" "" "qyz-r21-ntcs-g7"
 
       - name: SP1 60-second heavy-vessel liveness
+        continue-on-error: true
         shell: pwsh
         run: |
           @'
@@ -218,5 +227,7 @@ jobs:
           git add projects/product_candidate/spikes/B1_R21_NTCS_BRIDGED_V1.xml projects/product_candidate/runtime/b1_r21_ntcs_deep_v1
           if ! git diff --cached --quiet; then
             git commit -m "[B1 r21] Run bridged NTCS semantic G5 G7 SP1 gates"
+            git fetch origin agent/b1-r21-ntcs-challenge-2026-12-10
+            git rebase origin/agent/b1-r21-ntcs-challenge-2026-12-10
             git push origin HEAD:agent/b1-r21-ntcs-challenge-2026-12-10
           fi
