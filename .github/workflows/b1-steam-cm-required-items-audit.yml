@@ -1,0 +1,58 @@
+name: B1 Steam CM Required Items audit
+
+on:
+  push:
+    branches: [fix/b1-steam-required-items-gate-2026-12-10]
+    paths:
+      - scripts/audit_steam_required_items_cm.py
+      - .github/workflows/b1-steam-cm-required-items-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install Steam client protocol
+        run: python -m pip install --disable-pip-version-check "steam[client]"
+      - name: Audit live Steam Required Items over anonymous CM
+        run: |
+          set +e
+          python scripts/audit_steam_required_items_cm.py             --profile projects/product_candidate/B1_FINAL_V1.xml             --out release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json             --allow-missing
+          rc=$?
+          echo "AUDIT_RC=$rc" >> "$GITHUB_ENV"
+          exit 0
+      - name: Summarize
+        run: |
+          python - <<'PY'
+          import json
+          p="release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json"
+          j=json.load(open(p,encoding="utf-8"))
+          print("explicit",j["explicit_workshop_count"],"recursive",j["recursive_workshop_count"])
+          print("missing",j["missing_required_items"])
+          print("errors",j["errors"])
+          print("edges",j["required_item_edges"])
+          PY
+      - name: Commit receipt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 release] Capture anonymous Steam CM dependency closure"
+            git push origin HEAD:fix/b1-steam-required-items-gate-2026-12-10
+          fi
+      - name: Enforce transport success
+        run: |
+          if [ "$AUDIT_RC" = "3" ]; then
+            echo "Steam CM audit transport failed" >&2
+            exit 3
+          fi
