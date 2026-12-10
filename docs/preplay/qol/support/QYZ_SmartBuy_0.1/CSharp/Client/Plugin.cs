@@ -152,7 +152,10 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
 
             int crew = Math.Max(1, GameMain.GameSession?.CrewManager?.GetCharacters()?.Count() ?? 1);
             int subItems = Submarine.MainSub?.GetItems(true)?.Count ?? 0;
+            int ownedTotal = owned.Values.Sum();
             double shipScale = Math.Min(2.75, Math.Max(1.0, 1.0 + Math.Sqrt(Math.Max(0, subItems - 450)) / 80.0));
+            double missionRisk = ComputeMissionRisk();
+            double inventoryPressure = ownedTotal <= 700 ? 0.0 : Math.Min(0.60, (ownedTotal - 700) / 1800.0);
             int balance = (int)(BalanceProperty?.GetValue(store) ?? 0);
             double reserveFraction = profile switch
             {
@@ -174,7 +177,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
                 int current = owned.TryGetValue(prefab, out int c) ? c : 0;
                 int inCart = cargo.GetBuyCrateItem(activeStore, prefab)?.Quantity ?? 0;
                 Kind kind = Classify(prefab);
-                int target = ComputeTarget(prefab, kind, crew, shipScale, profile, current);
+                int target = ComputeTarget(prefab, kind, crew, shipScale, profile, current, missionRisk, inventoryPressure);
                 int need = Math.Max(0, target - current - inCart);
                 if (need <= 0) continue;
 
@@ -187,7 +190,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
                 int price = activeStore.GetAdjustedItemBuyPrice(prefab, priceInfo);
                 if (price <= 0) continue;
 
-                double score = Priority(kind, profile);
+                double score = Priority(kind, profile, missionRisk, inventoryPressure);
                 if (current > 0) score += 24.0;
                 score += Math.Min(35.0, Pressure(prefab) * 35.0);
                 score += Math.Min(20.0, need * 2.0);
@@ -201,7 +204,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
             }
 
             // Avoid buying every exotic modded ammo/material type. Prefer items already used on the ship.
-            lines = PruneNovelVariety(lines, profile);
+            lines = PruneNovelVariety(lines, profile, inventoryPressure);
 
             int totalCost = 0;
             int addedLines = 0;
@@ -224,7 +227,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
             RefreshBuyingMethod?.Invoke(store, new object[] { false });
             LastPlanCount = addedLines;
             LastPlanCost = totalCost;
-            LastStatus = $"ok:{profile};lines={addedLines};cost={totalCost};crew={crew};shipItems={subItems}";
+            LastStatus = $"ok:{profile};lines={addedLines};cost={totalCost};crew={crew};shipItems={subItems};owned={ownedTotal};missionRisk={missionRisk:0.00};pressure={inventoryPressure:0.00}";
         }
         catch (Exception ex)
         {
@@ -271,10 +274,15 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
     private static double Pressure(ItemPrefab prefab) =>
         UsagePressure.TryGetValue(prefab.Identifier.ToString(), out double p) ? p : 0.0;
 
-    private static List<PlanLine> PruneNovelVariety(List<PlanLine> lines, Profile profile)
+    private static List<PlanLine> PruneNovelVariety(List<PlanLine> lines, Profile profile, double inventoryPressure)
     {
         int novelAmmoLimit = profile switch { Profile.Quick => 0, Profile.Standard => 3, Profile.Combat => 6, _ => 3 };
         int novelMaterialLimit = profile switch { Profile.Quick => 0, Profile.Standard => 4, Profile.Combat => 6, _ => 4 };
+        if (inventoryPressure >= 0.25)
+        {
+            novelAmmoLimit = Math.Min(novelAmmoLimit, 1);
+            novelMaterialLimit = 0;
+        }
 
         HashSet<ItemPrefab> keep = new(lines.Where(l => l.Owned > 0 || l.Kind is Kind.Critical or Kind.Medical or Kind.Tool or Kind.Utility)
             .Select(l => l.Prefab));
@@ -287,7 +295,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
         return lines.Where(l => keep.Contains(l.Prefab)).ToList();
     }
 
-    private static int ComputeTarget(ItemPrefab prefab, Kind kind, int crew, double shipScale, Profile profile, int current)
+    private static int ComputeTarget(ItemPrefab prefab, Kind kind, int crew, double shipScale, Profile profile, int current, double missionRisk, double inventoryPressure)
     {
         string token = Token(prefab);
         double mode = profile switch { Profile.Quick => 0.65, Profile.Standard => 1.0, Profile.Combat => 1.55, _ => 1.0 };
@@ -309,7 +317,17 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
             };
 
         double pressureBoost = 1.0 + Pressure(prefab) * 0.8;
-        int target = (int)Math.Ceiling(raw * shipScale * mode * pressureBoost);
+        double missionBoost = kind switch
+        {
+            Kind.Medical => 1.0 + missionRisk * 0.55,
+            Kind.Ammo => 1.0 + missionRisk * 0.75,
+            Kind.Critical => 1.0 + missionRisk * 0.20,
+            _ => 1.0
+        };
+        double bloatMultiplier = kind is Kind.Critical or Kind.Medical
+            ? 1.0
+            : Math.Max(0.35, 1.0 - inventoryPressure);
+        int target = (int)Math.Ceiling(raw * shipScale * mode * pressureBoost * missionBoost * bloatMultiplier);
         return Math.Min(target, PerItemHardCap(kind, profile) + current);
     }
 
@@ -328,7 +346,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
         };
     }
 
-    private static double Priority(Kind kind, Profile profile)
+    private static double Priority(Kind kind, Profile profile, double missionRisk, double inventoryPressure)
     {
         double baseScore = kind switch
         {
@@ -342,7 +360,25 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
         };
         if (profile == Profile.Quick && kind is Kind.Ammo or Kind.Material or Kind.Other) baseScore -= 80;
         if (profile == Profile.Combat && kind is Kind.Ammo or Kind.Medical) baseScore += 35;
+        if (kind == Kind.Ammo) baseScore += missionRisk * 30.0;
+        if (kind == Kind.Medical) baseScore += missionRisk * 24.0;
+        if (kind is Kind.Material or Kind.Utility or Kind.Other) baseScore -= inventoryPressure * 60.0;
         return baseScore;
+    }
+
+    private static double ComputeMissionRisk()
+    {
+        if (GameMain.GameSession == null) return 0.0;
+
+        double risk = 0.0;
+        foreach (Mission mission in GameMain.GameSession.Missions)
+        {
+            string token = (mission.GetType().Name + " " + mission.Prefab.Identifier.ToString()).ToLowerInvariant();
+            if (HasAny(token, "combat", "monster", "kill", "pirate", "xeno", "alien", "nest", "boss")) risk = Math.Max(risk, 1.0);
+            else if (HasAny(token, "ruin", "salvage", "wreck", "beacon", "escort")) risk = Math.Max(risk, 0.55);
+            else risk = Math.Max(risk, 0.20);
+        }
+        return risk;
     }
 
     private static Kind Classify(ItemPrefab prefab)
