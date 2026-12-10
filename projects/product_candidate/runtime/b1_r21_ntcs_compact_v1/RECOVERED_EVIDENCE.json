@@ -73,6 +73,13 @@
       "remediation_present": true
     }
   },
-  "promotion_status": "PENDING_G6_AB_AND_KUBEK_BEHAVIOR",
-  "note": "Do not infer failure from workflow-level red status where the named test step above succeeded; the cited workflow failures occurred after the test step while persisting evidence."
+  "promotion_status": "PENDING_KUBEK_NTCS_MEDICAL_BEHAVIOR_ONLY",
+  "note": "Server-route G6 is now closed from the exact run artifact. Do not re-run G6 unless payload/profile drifts; remaining machine promotion blocker is Kubek×NTCS medical behavior.",
+  "server_route_g6": {
+    "run_id": "48566367840",
+    "artifact_id": "16415202664",
+    "artifact_digest": "sha256:5ac5b824ec40720726261b3873c8bd541066b73b7ed5d6c642c5e4b7c15405aa",
+    "result": "PASS_SERVER_ROUTE_EXACT_PROFILE",
+    "evidence": "projects/product_candidate/runtime/b1_r21_ntcs_server_route_g6_v1/SERVER_ROUTE_ACCEPTANCE.json"
+  }
 }
