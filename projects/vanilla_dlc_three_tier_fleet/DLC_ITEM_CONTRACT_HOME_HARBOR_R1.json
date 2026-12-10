@@ -16,6 +16,11 @@
       "gameversion": "1.15.38.1",
       "modversion": "1.29.3.1",
       "note": "Current public hotfix changes singularity behavior and reduces Sarissa Cutting Laser power; archive scalar values must be treated as versioned evidence."
+    },
+    "current_local": {
+      "gameversion": "1.15.38.1",
+      "modversion": "1.29.3.1",
+      "filelist_sha256": "5570a03e936dc29601736fe2fbddb75f2fcf9b3de40f88509a108b6a57381f2a"
     }
   },
   "items": {
@@ -63,7 +68,9 @@
       },
       "max_power_output_archive_prefab_1_15_34_1": 10000,
       "official_saved_sub_examples_max_power_output": 7000,
-      "note": "Official saved DLC subs contain 7000 on older serialized components, while archive prefab default is 10000. QYZ release generation must pin the current loaded prefab value rather than copy stale saved-sub component values."
+      "note": "Official saved DLC subs contain 7000 on older serialized components, while archive prefab default is 10000. QYZ release generation must pin the current loaded prefab value rather than copy stale saved-sub component values.",
+      "max_power_output_current_1_15_38_1": 10000,
+      "current_prefab_sha256": "f630a45e80d589554aa78493cab31bd4725d74257a1264d93b7ab33dd7c45d42"
     },
     "singularityreactorstabilizer1": {
       "identifier": "singularityreactorstabilizer1",
@@ -139,7 +146,9 @@
           "condition_out",
           "position_out"
         ]
-      }
+      },
+      "power_consumption_current_1_15_38_1": 1000,
+      "max_force_current_1_15_38_1": 1000
     },
     "thalescannon": {
       "identifier": "thalescannon",
@@ -180,7 +189,8 @@
           "toggle_auto_operate"
         ],
         "outputs": []
-      }
+      },
+      "power_consumption_current_1_15_38_1": 25000
     },
     "thalescannonloader": {
       "identifier": "thalescannonloader",
@@ -242,7 +252,9 @@
       },
       "power_consumption_archive_1_15_34_1": 600,
       "current_1_15_38_1_power_consumption": "CURRENT_VALUE_PENDING",
-      "current_change_evidence": "v1.29.3.1 changelog: Sarissa Cutting Laser uses less power"
+      "current_change_evidence": "v1.29.3.1 changelog: Sarissa Cutting Laser uses less power",
+      "power_consumption_current_1_15_38_1": 400,
+      "current_prefab_sha256": "0dbc34cdfa170e6ad8e48ac18a6d1a92023b691737ccddf9f208daa3acf17fda"
     },
     "cuttinglaserloader": {
       "identifier": "cuttinglaserloader",
@@ -306,7 +318,8 @@
           "toggle_auto_operate"
         ],
         "outputs": []
-      }
+      },
+      "power_consumption_current_1_15_38_1": 5000
     },
     "swarmlauncherloader": {
       "identifier": "swarmlauncherloader",
@@ -372,7 +385,8 @@
         "outputs": [
           "condition_out"
         ]
-      }
+      },
+      "power_consumption_current_1_15_38_1": 1000
     },
     "torpedotube": {
       "identifier": "torpedotube",
@@ -482,5 +496,7 @@
       "requires_rotation_signal": true,
       "note": "position_in must be wired in addition to set_force and power_in"
     }
-  }
+  },
+  "status": "CURRENT_LOCAL_1_15_38_1_RESOLVED",
+  "current_local_receipt": "LOCAL_CURRENT_DLC_RECEIPT_1_15_38_1.json"
 }
