@@ -1,0 +1,28 @@
+{
+  "schema": "qyz.b1-r21-ntcs-server-route-g6-acceptance.v1",
+  "candidate": "B1_R21_NTCS_COMPACT_V1",
+  "composition_sha256": "578a92790bf0c4cd7cffebb2e32ff0636a81e17922e0503b5816bcf091accdb2",
+  "run_id": "48566367840",
+  "artifact_id": "16415202664",
+  "artifact_digest": "sha256:5ac5b824ec40720726261b3873c8bd541066b73b7ed5d6c642c5e4b7c15405aa",
+  "vessel": "DTV-N",
+  "result": "PASS_SERVER_ROUTE_ONLY",
+  "exact_result_summary": {
+    "overall_probe_pass": true,
+    "phase1_pass": true,
+    "phase1_a_to_b_location_progressed": true,
+    "phase1_selected_destination_reached": true,
+    "phase1_b_outpost_round_started": true,
+    "phase1_saved_current_index": 20,
+    "phase1_destination_ab_index": 20,
+    "phase1_client_transport_ingame": true,
+    "phase1_hard_errors": [],
+    "phase2_pass": true,
+    "phase2_bc_round_started": true,
+    "phase2_destination_bc_index": 24,
+    "phase2_client_transport_ingame": true,
+    "phase2_hard_errors": []
+  },
+  "boundary": "This proves the server-authoritative campaign route/save/reload path for the exact r21 compact composition. It does not substitute for a real Windows modded-client round-transition/UI acceptance.",
+  "workflow_level_failure_reason": "The workflow aggregate still expected an old ACCEPTANCE.json/receipt shape after the server-route evidence split; the authoritative dtvn/RESULT.json in the uploaded artifact is pass=true."
+}
