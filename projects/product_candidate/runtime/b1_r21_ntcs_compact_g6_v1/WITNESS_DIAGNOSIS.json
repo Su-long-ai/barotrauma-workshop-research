@@ -1,0 +1,24 @@
+{
+  "schema": "qyz.b1-r21-ntcs-g6-witness-diagnosis.v1",
+  "failed_exact_run_id": "48562933526",
+  "r20_same_harness_control_run_id": "48562551650",
+  "r20_same_harness_control": "PASS",
+  "r21_compact_exact_client_witness": "FAIL",
+  "observed_server_sequence": [
+    "production ManageCampaign selection accepted",
+    "production ManageRound leave-A accepted",
+    "server entered LeaveLocation transition",
+    "old round ended",
+    "new A->B travel round started"
+  ],
+  "witness_failure": {
+    "connected": true,
+    "disconnected": false,
+    "last_error": "none",
+    "ingame_after_new_round": false,
+    "symptom": "stripped protocol witness remained in loading/non-ingame state after the server started the new travel round"
+  },
+  "official_server_logic_observation": "GameServer handles REQUEST_STARTGAMEFINALIZE by sending STARTGAMEFINALIZE once GameStarted is true; the failed run contains two early REQUEST_STARTGAMEFINALIZE warnings before the new Round started marker.",
+  "interpretation": "Do not classify this as a proven server campaign-route failure. The witness is a stripped protocol load client that does not load NTCS client DLLs and intentionally skips entity-event payloads. Keep real modded-client round-transition compatibility in the Windows CLIENT_PASS gate.",
+  "next_gate": "B1 r21 NTCS compact server-route G6 with a test-only transport witness; this proves only server route/save/reload, not client acceptance."
+}
