@@ -11,7 +11,7 @@
 
 ### Current decision
 
-**CLOUD_ENGINE_PENDING / LOCAL_INTEGRATION_PENDING**
+**CLOUD_ENGINE_PASS / LOCAL_INTEGRATION_PENDING**
 
 v1.6 remains the supply-demand authority for learned targets, inventory pressure, budget profile and installed-equipment-compatible consumables. v1.7 adds a durable-equipment portfolio layer for coverage, upgrades and safe selling.
 
@@ -32,7 +32,15 @@ v1.6 remains the supply-demand authority for learned targets, inventory pressure
 
 ### Evidence
 
-Pending the v1.7 cloud workflow on this branch. No runtime/client PASS is claimed until the workflow and later local acceptance close.
+- Workflow: `QuickBuyAll v1.7 cloud engine`
+- Run: `48617900793`
+- Head: `441dab0a5863922f4eb3b086e1baf2fdb5338eb9`
+- Result: **PASS**
+- v1.6 purchase-policy fixed cases + 2000 seeded randomized invariant states: PASS.
+- v1.7 replacement/sale fixed cases + 2000 seeded randomized trade states: PASS.
+- Current Barotrauma buy/sell/native-sellability API contract at `FakeFishGames/Barotrauma@7a1781da463d2cb955f56aa212e5ae047459745f`: PASS.
+- Local recon parsing / no-parallel-package checks: PASS.
+- This is a cloud decision-engine/API-contract PASS only; no Barotrauma runtime/client PASS is claimed.
 
 ### Blockers
 
