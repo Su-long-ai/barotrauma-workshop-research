@@ -75,7 +75,7 @@
     {
       "gate": "kubek_ntcs_medical_behavior",
       "required": true,
-      "status": "FAIL_GENUINE_UNTREATED_ARTERIAL_CUT",
+      "status": "FAIL_UNTREATED_PLAYER_CREW",
       "source_run_id": "48569176232",
       "evidence": "projects/product_candidate/runtime/b1_r21_ntcs_compact_kubek_behavior_v1/RESULT.json",
       "detail": "Exact compact campaign reached 21 crew bots; arterialcut increased 60->100 and bloodloss ~99.5 over 75s with tourniquets/bandages available; no hard error and no treatment observed.",
@@ -99,6 +99,8 @@
     "server_route_g6": "PASS: exact r21 compact profile completed A->B, persisted B save, independent server-process reload at B, and B->C. Real modded-client round transition remains separate.",
     "real_windows_modded_client": "Owns real client-side NTCS DLL loading, round transition, BetterHealthUI interaction, UI/controls, and visual acceptance."
   },
-  "promotion_rule": "Promote r21 only after an exact-combo single-player NTCS medical AI path passes (current preferred challenger: NTCS Bot AI Support 3853158818), plus the already-passed server-route G6. Then proceed to real Windows modded-client acceptance; Steam mutation remains forbidden until client and owner-binding/readback gates close.",
-  "fallback_rule": "If the dedicated upstream NTCS medical AI path also genuinely fails or conflicts after harness issues are excluded, keep r20 as the default final product and retain NTCS as HOLD rather than weakening single-player usability."
+  "promotion_rule": "r21 by itself is no longer promotable for the single-player-with-AI default product because the exact player-crew arterial-cut control remained untreated. Promotion can resume only through a successor composition that closes the medical-AI behavior gap without unacceptable regressions.",
+  "fallback_rule": "If the dedicated upstream NTCS medical AI path also genuinely fails or conflicts after harness issues are excluded, keep r20 as the default final product and retain NTCS as HOLD rather than weakening single-player usability.",
+  "r21_decision": "HOLD_NOT_PROMOTABLE_AS_DEFAULT",
+  "successor_candidate": "r22: r21 compact + dedicated NTCS Bot AI Support (Workshop 3853158818), pending exact main-sub behavior challenge"
 }
