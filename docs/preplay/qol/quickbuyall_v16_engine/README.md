@@ -16,15 +16,42 @@ QuickBuyAll v1.5 remains the authority for:
 
 For each item v1.5 passes the already-computed target as `ExistingTarget`. v1.6 then adds only:
 
-- route-independent current-environment preparedness adjustment;
+- **recent operational stress**: explicit local telemetry when available, with a fallback derived from v1.5's existing average/peak consumption and near-empty history;
+- **dock-time departure-environment baseline**: a 75th-percentile estimate from reachable outgoing connections blended with current level difficulty;
 - inventory-bloat pressure;
 - installed-equipment compatibility preference for novel ammo/consumables;
 - budget reserve profile;
 - deterministic priority ranking.
 
+The forecast weights are recent operational stress 60% + dock-time departure environment 40%. Shopping therefore does not depend on either route-selection order or mission-acceptance order.
+
 Manual targets are never rewritten by v1.6.
 
-The environment signal is deliberately available **before** a mission or route is selected. The local adapter should pass all outgoing connection difficulties from the current campaign location into `SmartBuyPolicy.ComputeEnvironmentRisk`. The pure engine uses a bounded `70% average + 30% maximum` aggregate. v1.5's learned `ExistingTarget` remains the primary demand signal; environment risk is only a secondary preparedness modifier.
+## Durable-goods adapter contract
+
+The existing v1.5 consumable learner must not be reused for tools, suits, weapons or other durable physical gear.
+
+For durable signals the local adapter supplies:
+
+- `Behavior = Durable`;
+- `CoverageTarget`: working units required by crew/role/ship-safety policy;
+- `FixedSpareTarget`: small fixed redundancy;
+- `EffectiveOwned`: condition-weighted physical units;
+- `DurableLossEma`: slow EMA of confirmed whole-ship disappearance only.
+
+Important boundaries:
+
+- `Item.ConditionPercentage` is a valid current upstream source for physical condition weighting.
+- Battery charge, oxygen content, fuel fill and similar refillable resource levels must **not** reduce the physical durable count. An empty rechargeable/refillable container is still owned.
+- Moving an item between a character, cabinet or submarine container is not a loss.
+- If whole-ship readback confirms a durable item disappeared between stable snapshots, that may feed the slow loss EMA.
+- If no explicit coverage target can be established, automatic durable target is zero. Manual target is the only override.
+- Environment/combat forecast does not multiply durable quantity.
+- Inventory pressure can remove optional spares, but never required coverage.
+- Confirmed-loss reserve is capped at +3 units.
+- Required modded durable gear may bypass novelty suppression; unrelated collectible gear may not.
+
+This keeps durable purchasing bounded even in very long campaigns.
 
 ## Current upstream API anchor
 
@@ -33,9 +60,9 @@ Verified against FakeFishGames/Barotrauma master commit
 
 The later local adapter may use:
 
-- `GameMain.GameSession.Map.CurrentLocation`
 - `GameMain.GameSession.Map.CurrentLocation.Connections`
-- each outgoing `LocationConnection.LevelData.Difficulty`
+- `LocationConnection.Difficulty`
+- `LocationConnection.LevelData.HasHuntingGrounds`
 - `Submarine.MainSub.GetItems(true)`
 - `Item.GetComponent<ItemContainer>()`
 - `ItemContainer.ContainableItemIdentifiers`
