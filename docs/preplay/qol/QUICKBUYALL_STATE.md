@@ -53,7 +53,9 @@ Execution ownership is now explicit:
 - Two safe sale windows:
   1. independent true surplus may be sold before shopping;
   2. replacement-dependent old gear may be sold only after the new item is game-confirmed.
-- The trade cycle allows at most one final acquisition replan after sales.
+- v1.6 consumables and v1.7 durables share one absolute Quick/Standard/Combat cash reserve; sale proceeds only increase money above that fixed safety line.
+- `StationTradeCycle` enforces the confirmed order: pre-sale -> consumables -> durables -> post-purchase sale -> optional one final consumable+durable replan -> complete.
+- Invalid phase skips are rejected and the final acquisition replan can be used only once.
 
 ### Durable single-owner bridge
 
@@ -70,12 +72,14 @@ Then v1.6 emits no durable purchase lines while consumable purchasing remains ac
 ### Evidence
 
 - Workflow: `QuickBuyAll v1.7 cloud engine`
-- Run: `48621592931`
-- Validated head: `7dc765c868ea87e1b87d942af7e670cef8a78e24`
+- Run: `48622730347`
+- Validated head: `bd7c65df78c49bf88cf60f95d5e6bbabf8ac1386`
 - Result: **PASS**
 - mature v1.6 fixed regressions + 2000 seeded randomized purchase/inventory/store/risk/budget states: PASS.
 - v1.7 fixed regressions + 2000 seeded randomized replacement/sale states: PASS.
 - Shared durable quantity bridge and enforced v1.7 durable execution delegation: PASS.
+- Shared absolute cash reserve across v1.6/v1.7 and fixed-reserve final replan: PASS.
+- Bounded `StationTradeCycle` phase ordering and one-final-replan invariant: PASS.
 - Route/mission-independent 60/40 forecast, inventory-bloat control, installed-equipment compatibility and durable coverage model: PASS.
 - Specialty capability preservation, confidence gating, explainable decisions and two-window safe sale invariants: PASS.
 - Current Barotrauma buy/sell/native-sellability, Item.ConditionPercentage, Map/LocationConnection/LevelData/Hunting Grounds API contract at `FakeFishGames/Barotrauma@7a1781da463d2cb955f56aa212e5ae047459745f`: PASS.
@@ -102,9 +106,10 @@ The mature cloud policy/test lineage was recovered, but the actual configured v1
 3. Merge mature v1.6 `SmartPolicy.cs` + v1.7 `SmartTradePolicy.cs` into the existing package.
 4. Set `DelegateDurableExecutionToTradePolicy = true` on the integrated v1.7 F8 path.
 5. Build the real Barotrauma adapter, including utility-confidence and specialty-capability extraction.
-6. Wire native CargoManager sellability/adjusted prices and exact Character/Submarine sale origin.
-7. Run dry-run diagnostics, then disposable-save two-window transaction acceptance.
-8. After Windows client PASS, enable the bounded automatic trade cycle.
+6. Drive it through `StationTradeCycle`, using the shared absolute reserve helpers for every refreshed balance.
+7. Wire native CargoManager sellability/adjusted prices and exact Character/Submarine sale origin.
+8. Run dry-run diagnostics, then disposable-save two-window transaction acceptance.
+9. After Windows client PASS, enable the bounded automatic trade cycle.
 
 ### Changed files
 
@@ -112,6 +117,7 @@ The mature cloud policy/test lineage was recovered, but the actual configured v1
 - `docs/preplay/qol/quickbuyall_v16_engine/SmartTradePolicy.cs`
 - `docs/preplay/qol/quickbuyall_v16_engine/PolicyTests.cs`
 - `docs/preplay/qol/quickbuyall_v16_engine/TradePolicyTests.cs`
+- `docs/preplay/qol/quickbuyall_v16_engine/StationTradeCycle.cs`
 - `docs/preplay/qol/quickbuyall_v16_engine/README.md`
 - `docs/preplay/qol/QUICKBUYALL_V16_SMART_DELTA.md`
 - `docs/preplay/qol/QUICKBUYALL_V16_LOCAL_ACCEPTANCE.md`
