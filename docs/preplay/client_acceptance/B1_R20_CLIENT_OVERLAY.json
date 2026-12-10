@@ -1,0 +1,126 @@
+{
+  "schema": "qyz.b1-r20-client-overlay.v1",
+  "product_revision": 20,
+  "game_version": "1.15.38.1",
+  "product_composition": "projects/product_candidate/B1_FINAL_V1.xml",
+  "product_composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+  "public_workshop_lock": "release/b1-final/PUBLIC_WORKSHOP_LOCK_R20.json",
+  "expected_workshop_count": 26,
+  "expected_local_support_count": 13,
+  "expected_final_regular_package_count": 39,
+  "local_supports": [
+    {
+      "name": "QYZ Barotraumatic CN Delta 1.0.282",
+      "tree_sha256": "c6add53a06c7a5f0d639bad2536764ef178ad2fd8151eba119187032e7abf533"
+    },
+    {
+      "name": "QYZ LuaCs Policy Options CN 1.0.122",
+      "tree_sha256": "2714555f9c0253d28eb5e57ccdd42755a34b3b1833947e7d25f3f02ffa7d1b0a"
+    },
+    {
+      "name": "QYZ LuaCs Settings CN 1.0",
+      "tree_sha256": "0620c08d59208a22126778b7caa7ca01b124f1437443f44cf7bfaa2635a7b15a"
+    },
+    {
+      "name": "QYZ New Wrecks CN Runtime 1.0",
+      "tree_sha256": "dcaf81b60247c6b7ca59e3515921530054451c4ff5710c5f76069a6b016032ca"
+    },
+    {
+      "name": "QYZ ADV Beacon CN Runtime 1.0",
+      "tree_sha256": "0981c3cca30bc813907bfd889136cdfc0b4d5345151bdcf443a6623043a26751"
+    },
+    {
+      "name": "QYZ More Content for Europa CN Runtime 1.1",
+      "tree_sha256": "0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167"
+    },
+    {
+      "name": "QYZ ConditionBars Fixed CN Delta 1.1",
+      "tree_sha256": "b87c3fe798b3fda26f6c34818817535cfd17e677b93660a7ee2dd3265f6544ae"
+    },
+    {
+      "name": "QYZ BetterHealthUI CN Delta 2.3.0.2",
+      "tree_sha256": "af05744c6fe4e1870ae814536fe060516bb58d7b47e74b35de223dfd79d8dcbe"
+    },
+    {
+      "name": "QYZ Kubek CN Full 3.5.6",
+      "tree_sha256": "8aefdf4a46f22882ee89076eec736bd9cd4ab7ecdcdfc823e66dd7223bb9c539"
+    },
+    {
+      "name": "QYZ More Orders CN Delta 1.2.2",
+      "tree_sha256": "d500349013f6aa16ffe946ef7ded1bd51bf32e7e2f4f23142aa3c6a7e32787f4"
+    },
+    {
+      "name": "QYZ EA CN Delta 1.45",
+      "tree_sha256": "3c869b2d2eeef60572b10385dad1e2b159c62d4e8ed20c87faa2dc8cad111933"
+    },
+    {
+      "name": "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+      "tree_sha256": "ebe1a4435dfca3ee8168aecc9ca8f4978fd89e1ea0cdde466bfc877cd4f7d86b"
+    },
+    {
+      "name": "QYZ DTV-N CN Runtime 1.0",
+      "tree_sha256": "185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64"
+    }
+  ],
+  "repo_source_roots": [
+    "docs/preplay/localization/support",
+    "docs/preplay/localization/upgrade-current"
+  ],
+  "source_policy": [
+    "Prefer exact raw Steam workshop cache payloads for already-published owner supports.",
+    "Accept exact LocalMods sources only when the canonical tree hash matches.",
+    "Use exact repository canonical sources for not-yet-published supports such as DTV-N CN Runtime and MCFE CN Runtime.",
+    "Never stage from Barotrauma WorkshopMods/Installed merely because the package name matches; Installed may rewrite filelist metadata or line endings."
+  ],
+  "mutation_policy": {
+    "status": "READ_ONLY",
+    "prepare": "BACKUP_CONFIG_AND_STAGE_EXACT_LOCAL_SUPPORTS_ONLY",
+    "activate": "REWRITE_ONLY_CONFIG_PLAYER_REGULARPACKAGE_ORDER",
+    "rollback": "RESTORE_CONFIG_AND_REMOVE_TRANSACTION_STAGING",
+    "require_game_stopped_for_mutation": true,
+    "mutate_subscriptions": false,
+    "mutate_collection": false,
+    "mutate_workshop_payloads": false,
+    "launch_game": false
+  },
+  "visual_acceptance_checklist": [
+    {
+      "id": "LOAD_ORDER",
+      "text": "模组列表为 exact r20 39 包，顺序与 B1_FINAL_V1.xml 一致，无缺包/重复包。"
+    },
+    {
+      "id": "MAIN_UI",
+      "text": "主菜单、设置、模组菜单无明显错位、空白、乱码或异常报错。"
+    },
+    {
+      "id": "QOL_UI",
+      "text": "BetterHealthUI、ConditionBars、BetterFabricatorUI、物品属性显示正常，中文可读且不遮挡关键 UI。"
+    },
+    {
+      "id": "HOTKEYS",
+      "text": "QuickInventoryKeys、More Orders 相关热键/菜单可用，无明显冲突。"
+    },
+    {
+      "id": "MCFE_CN",
+      "text": "进入至少一艘 MCFE 玩家潜艇（建议 Black_Jackson_Revenge 或 R-30_Mongolian），ItemLabel 与 CircuitBox 可见文本中文正常，无残余西语/英语目标文本。"
+    },
+    {
+      "id": "MCFE_WORLD",
+      "text": "战役世界中 MCFE 的任务/前哨/信标/残骸/敌艇内容视觉与交互无明显异常。"
+    },
+    {
+      "id": "DTVN",
+      "text": "DTV-N 舰船名称/说明/内部标签中文正常，可进入并操控，关键设备与武器交互正常。"
+    },
+    {
+      "id": "PERFORMANCE",
+      "text": "实际游玩时帧率/帧时间体感稳定，无此前那种全局周期性卡顿或画面完全定格。"
+    },
+    {
+      "id": "SAVE_RELOAD",
+      "text": "创建/载入战役并完成至少一次 round start / 返回站点或保存重载，客户端未崩溃。"
+    }
+  ],
+  "graphical_result": "OWNER_PENDING",
+  "steam_write_authorized": false
+}
