@@ -2,10 +2,11 @@ name: B1 Steam CM Required Items audit
 
 on:
   push:
-    branches: [fix/b1-steam-required-items-gate-2026-12-10]
+    branches: [fix/b1-required-item-subonly-2026-12-10]
     paths:
       - scripts/audit_steam_required_items_cm.py
       - .github/workflows/b1-steam-cm-required-items-audit.yml
+      - release/b1-final/PUBLIC_RELEASE_PLAN.json
   workflow_dispatch:
 
 permissions:
@@ -26,7 +27,7 @@ jobs:
       - name: Audit live Steam Required Items over anonymous CM
         run: |
           set +e
-          python scripts/audit_steam_required_items_cm.py             --profile projects/product_candidate/B1_FINAL_V1.xml             --out release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json             --allow-missing
+          python scripts/audit_steam_required_items_cm.py             --profile projects/product_candidate/B1_FINAL_V1.xml             --release-plan release/b1-final/PUBLIC_RELEASE_PLAN.json             --out release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json             --allow-missing
           rc=$?
           echo "AUDIT_RC=$rc" >> "$GITHUB_ENV"
           exit 0
@@ -36,7 +37,7 @@ jobs:
           import json
           p="release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json"
           j=json.load(open(p,encoding="utf-8"))
-          print("explicit",j["explicit_workshop_count"],"recursive",j["recursive_workshop_count"])
+          print("active",j.get("active_workshop_count"),"subscription_only",j.get("subscription_only_count"),"explicit",j["explicit_workshop_count"],"recursive",j["recursive_workshop_count"])
           print("missing",j["missing_required_items"])
           print("errors",j["errors"])
           print("edges",j["required_item_edges"])
@@ -48,7 +49,7 @@ jobs:
           git add release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json
           if ! git diff --cached --quiet; then
             git commit -m "[B1 release] Capture anonymous Steam CM dependency closure"
-            git push origin HEAD:fix/b1-steam-required-items-gate-2026-12-10
+            git push origin HEAD:fix/b1-required-item-subonly-2026-12-10
           fi
       - name: Enforce transport success
         run: |
