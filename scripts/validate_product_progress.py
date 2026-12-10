@@ -155,6 +155,80 @@ def support_token(spec):
         return "L:" + name
     raise ValueError(f"unsupported support_additions kind: {spec.get('kind')}")
 
+def direct_baseline_replacements(obj):
+    specs = obj.get("baseline_replacements") or []
+    if not isinstance(specs, list):
+        raise ValueError("baseline_replacements must be a list")
+    out = {}
+    used_add = set()
+    for spec in specs:
+        if not isinstance(spec, dict):
+            raise ValueError("baseline_replacements entries must be objects")
+        remove = str(spec.get("remove") or "").strip()
+        add = str(spec.get("add") or "").strip()
+        if not (remove.startswith(("W:","L:")) and add.startswith(("W:","L:"))):
+            raise ValueError(f"baseline replacement tokens must use W:/L: prefixes: {spec!r}")
+        if remove == add:
+            raise ValueError(f"baseline replacement must change identity: {remove}")
+        if remove in out and out[remove] != add:
+            raise ValueError(f"baseline replacement remove token reused: {remove}")
+        if add in used_add and out.get(remove) != add:
+            raise ValueError(f"baseline replacement add token reused: {add}")
+        out[remove] = add
+        used_add.add(add)
+    return out
+
+def merge_replacements(dst, src):
+    for remove, add in src.items():
+        if remove in dst and dst[remove] != add:
+            raise ValueError(f"conflicting inherited baseline replacement for {remove}: {dst[remove]} vs {add}")
+        if add in dst.values() and dst.get(remove) != add:
+            raise ValueError(f"baseline replacement target reused by multiple removals: {add}")
+        dst[remove] = add
+    return dst
+
+def cumulative_baseline_replacements(bid, batches, visiting=None):
+    visiting = set() if visiting is None else visiting
+    if bid in visiting:
+        raise ValueError(f"batch inheritance cycle at {bid}")
+    visiting.add(bid)
+    out = {}
+    b = batches[bid]
+    for parent in b.get("inherits_batches") or []:
+        if parent not in batches:
+            raise ValueError(f"{bid}: unknown inherited batch {parent}")
+        merge_replacements(out, cumulative_baseline_replacements(parent, batches, visiting))
+    merge_replacements(out, direct_baseline_replacements(b))
+    visiting.remove(bid)
+    return out
+
+def validate_replaced_baseline(baseline, candidate, replacements, allowed_delta, label):
+    errors = []
+    baseline_set = set(baseline)
+    for remove, add in replacements.items():
+        if remove not in baseline_set:
+            errors.append(f"{label}: replacement remove token is not in B0 baseline: {remove}")
+        if add not in allowed_delta:
+            errors.append(f"{label}: replacement add token is not a declared product addition: {add}")
+        if add in baseline_set and add != remove:
+            errors.append(f"{label}: replacement add token already exists in B0 baseline: {add}")
+    expected = [replacements.get(tok, tok) for tok in baseline]
+    if len(expected) != len(set(expected)):
+        errors.append(f"{label}: replacement mapping creates duplicate baseline identities")
+        return errors, expected
+    expected_set = set(expected)
+    candidate_set = set(candidate)
+    missing = sorted(expected_set - candidate_set)
+    if missing:
+        errors.append(f"{label}: candidate removed B0/replacement members: {missing}")
+    retained = [x for x in candidate if x in expected_set]
+    if retained != expected:
+        errors.append(f"{label}: candidate changed B0/replacement relative load order")
+    stale = sorted(set(replacements) & candidate_set)
+    if stale:
+        errors.append(f"{label}: candidate still contains replaced B0 members: {stale}")
+    return errors, expected
+
 def cumulative_delta_tokens(bid, batches, registry, visiting=None):
     visiting = set() if visiting is None else visiting
     if bid in visiting:
@@ -213,22 +287,18 @@ def validate_composition_scope(target, bid, b, batches, registry):
     if len(candidate) != len(set(candidate)):
         errors.append(f"{bid}: candidate composition contains duplicate package entries")
 
-    baseline_set = set(baseline)
     candidate_set = set(candidate)
-    missing_baseline = sorted(baseline_set - candidate_set)
-    if missing_baseline:
-        errors.append(f"{bid}: candidate removed B0 baseline members: {missing_baseline}")
-
-    # New packages may be inserted, but the proven B0 relative order must stay unchanged.
-    retained = [x for x in candidate if x in baseline_set]
-    if retained != baseline:
-        errors.append(f"{bid}: candidate changed B0 relative load order")
+    replacements = cumulative_baseline_replacements(bid, batches)
+    replacement_errors, expected_baseline = validate_replaced_baseline(
+        baseline, candidate, replacements, allowed_delta, bid)
+    errors.extend(replacement_errors)
+    expected_baseline_set = set(expected_baseline)
 
     missing_delta = sorted(allowed_delta - candidate_set)
     if missing_delta:
         errors.append(f"{bid}: composition missing declared batch/support additions: {missing_delta}")
 
-    unexpected = sorted(candidate_set - baseline_set - allowed_delta)
+    unexpected = sorted(candidate_set - expected_baseline_set - allowed_delta)
     if unexpected:
         errors.append(f"{bid}: composition contains undeclared product delta: {unexpected}")
     return errors
@@ -293,16 +363,19 @@ def validate_final_candidate(target, registry, batches):
 
     if len(candidate) != len(set(candidate)):
         errors.append("B1_FINAL composition contains duplicate package entries")
-    baseline_set, candidate_set = set(baseline), set(candidate)
-    missing_baseline = sorted(baseline_set - candidate_set)
-    if missing_baseline:
-        errors.append(f"B1_FINAL removed B0 baseline members: {missing_baseline}")
-    if [x for x in candidate if x in baseline_set] != baseline:
-        errors.append("B1_FINAL changed B0 relative load order")
+    candidate_set = set(candidate)
+    replacements = {}
+    for bid in included:
+        if bid in batches:
+            merge_replacements(replacements, cumulative_baseline_replacements(bid, batches))
+    replacement_errors, expected_baseline = validate_replaced_baseline(
+        baseline, candidate, replacements, allowed, "B1_FINAL")
+    errors.extend(replacement_errors)
+    expected_baseline_set = set(expected_baseline)
     missing = sorted(allowed - candidate_set)
     if missing:
         errors.append(f"B1_FINAL missing selected batch/support packages: {missing}")
-    unexpected = sorted(candidate_set - baseline_set - allowed)
+    unexpected = sorted(candidate_set - expected_baseline_set - allowed)
     if unexpected:
         errors.append(f"B1_FINAL contains undeclared packages: {unexpected}")
 
