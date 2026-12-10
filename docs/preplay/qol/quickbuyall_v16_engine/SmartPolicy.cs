@@ -134,6 +134,11 @@ namespace QYZ.QuickBuyAll.V16
             int novelMaterialLimit = context.Profile == SupplyProfile.Quick ? 0 :
                                      context.Profile == SupplyProfile.Standard ? 4 : 6;
 
+            if (!compatibleNovelAmmoExists)
+            {
+                novelAmmoLimit = Math.Min(novelAmmoLimit, 1);
+            }
+
             if (inventoryPressure >= 0.25)
             {
                 novelAmmoLimit = Math.Min(novelAmmoLimit, 1);
