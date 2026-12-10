@@ -1,0 +1,86 @@
+# QuickBuyAll v1.7 local acceptance
+
+This extends the existing v1.6 acceptance. It does not replace v1.5 rollback assets or state.
+
+## Phase A — exact local recovery
+
+1. Run `scripts/quickbuyall_v16_local_recon.ps1`.
+2. Confirm the configured v1.5 DLL SHA-256 and assembly reference.
+3. Recover the exact source/project/build path if present.
+4. Preserve v1.5 DLL, config and `smart_stock_state.json` before changes.
+5. Do not hot-replace a loaded DLL.
+
+## Phase B — merge
+
+Merge, in place:
+
+- v1.6 `SmartPolicy.cs`;
+- v1.7 `SmartTradePolicy.cs`.
+
+Keep F8 and all existing commands/profile/state compatibility.
+
+## Phase C — adapter contract
+
+For every owned equipment instance provide:
+
+- exact instance identity;
+- prefab/item id;
+- equipment family;
+- utility score;
+- condition;
+- adjusted current sell value;
+- ammo/ecosystem family;
+- recent-use signal;
+- native sellability;
+- protection/manual-lock state;
+- acquisition station marker if known;
+- Character vs Submarine sale origin.
+
+For offers provide adjusted buy price, available quantity and the same family/utility/ammo classification.
+
+Native Barotrauma sellability is evaluated before the smart policy.
+
+## Phase D — dry-run behavior
+
+Before enabling sale writes, expose diagnostic decisions:
+
+- KEEP_PROTECTED
+- KEEP_ACTIVE
+- KEEP_RESERVE
+- BUY_COVERAGE
+- BUY_UPGRADE
+- HOLD_SIDEGRADE
+- HOLD_COOLDOWN
+- SELL_REDUNDANT
+
+Validate at least:
+
+1. better weapon over threshold is proposed as upgrade;
+2. marginal sidegrade is rejected;
+3. ammo-family switch cost can reject an otherwise small upgrade;
+4. protected/mission/unique/manual-lock item never sells;
+5. unsellable/inaccessible/native-blocked item never sells;
+6. recently used item stays;
+7. recently acquired item stays through cooldown;
+8. active + reserve coverage survives every sale;
+9. merchant balance caps the sale set;
+10. character/submarine origin is preserved.
+
+## Phase E — transaction round-trip
+
+Using a disposable campaign/save copy:
+
+1. enter a station with a controlled equipment upgrade available;
+2. run F8 / smart buy;
+3. verify the new item is actually confirmed/delivered;
+4. re-snapshot inventory;
+5. preview sale plan;
+6. confirm that only the old redundant concrete instance is selected;
+7. execute sale;
+8. verify money, merchant balance, inventory and state sync;
+9. save/reload;
+10. repeat at the next station and confirm no buy/sell oscillation.
+
+## Phase F — activation
+
+Automatic selling stays preview/confirm until Phase E passes on Windows client. After PASS, automatic post-purchase selling may be enabled as the default smart mode. Rollback remains the preserved v1.5 assembly/config/state snapshot.
