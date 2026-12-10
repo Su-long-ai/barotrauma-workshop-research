@@ -22,10 +22,18 @@ threading.Thread(target=reader,daemon=True).start()
 def snapshot():
     with lock: return "".join(buf)
 
-time.sleep(10)
+def wait_for(rx,timeout=60,start=0):
+    pat=re.compile(rx,re.I); end=time.time()+timeout
+    while time.time()<end and p.isalive():
+        if pat.search(snapshot()[start:]): return True
+        time.sleep(.25)
+    return bool(pat.search(snapshot()[start:]))
+
+server_started=wait_for(r"Server started",60)
 cmd=f"testmaps {amount}"
-with lock: buf.append("\n>>> "+cmd+"\n")
-p.write(cmd+"\r\n")
+if server_started:
+    with lock: buf.append("\n>>> "+cmd+"\n")
+    p.write(cmd+"\r\n")
 deadline=time.time()+timeout
 finished=False
 while time.time()<deadline and p.isalive():
@@ -51,11 +59,12 @@ report={
   "schema":"qyz.native-testmaps.v1",
   "game_version":"1.15.38.1",
   "requested_maps":amount,
+  "server_started":server_started,
   "finished_marker":finished,
   "ok_map_count":len(ok_lines),
   "map_errors":map_errors[-200:],
   "severe":severe[-300:],
-  "pass":finished and len(ok_lines)>=amount and not map_errors and not severe,
+  "pass":server_started and finished and len(ok_lines)>=amount and not map_errors and not severe,
   "tail":lines[-220:]
 }
 out.with_suffix(".json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
