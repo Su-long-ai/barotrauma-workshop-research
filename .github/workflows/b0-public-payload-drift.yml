@@ -181,6 +181,8 @@ jobs:
             $missing = @($next)
           }
           if ($missing.Count -gt 0) { throw "Unavailable B1 Workshop roots: $($missing -join ',')" }
+          $global:LASTEXITCODE = 0
+          exit 0
       - name: Refuse B1 byte drift or unavailable content; never rewrite the lock
         shell: pwsh
         run: |
