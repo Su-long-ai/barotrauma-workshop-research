@@ -5,16 +5,16 @@ Status: **CLOUD_FORECAST_V2_PASS / LOCAL_INTEGRATION_PENDING**
 Branch: `agent/quickbuy-smart-v1-2026-12-11`
 
 Validated cloud gates:
-- route/history forecast behavior + 2000 seeded randomized invariants:
-  - run: `48600939841`
+- full forecast-v2 policy, monotonicity/safety floors, 2000 seeded randomized invariants, local-recon policy, and API contract:
+  - run: `48601313997`
   - result: PASS
-  - head: `a90c5ef135de48767cd9537bf6deeb13e920f0e7`
-- current Barotrauma route/store/equipment API contract:
+  - head: `467eef07a4698ceb5c85a05297c14c7f3601cd0c`
+- earlier route-estimator/API-specific confirmation:
   - run: `48600974029`
   - result: PASS
   - head: `84b16ce1333992819420761ec0a682a6b1b70bda`
 
-Latest branch head additionally contains monotonicity/safety-floor tests, updated documentation, and a pinned `CurrentLocation.Connections` contract. Its newest full workflow may remain queued behind the repository Actions backlog; do not treat queue state as a product failure or as a PASS until the run finishes.
+Latest branch head additionally pins `Location.Connections` explicitly in the upstream API gate. That last narrow gate is run `48601843494`; if it is still queued, do not treat queue state as either product failure or PASS.
 
 ## Cloud-complete product behavior
 
