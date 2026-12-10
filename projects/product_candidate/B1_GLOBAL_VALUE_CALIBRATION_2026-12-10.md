@@ -22,7 +22,7 @@ No current challenger has yet demonstrated a decisive net-product win over the e
 | Performance Fix | Historically important performance mod | REJECT_DEFAULT | Upstream itself calls it old/experimental and documents item-behavior side effects; current DLC-era reports include construction/behavior complaints. |
 | Baroverhaul | **High-value challenger**: talents, items, weapons, factions, events, missions; Chinese exists | TARGETED_COMPARE | Updated 2026-12-06 and broad, but current post-DLC comments include outpost/mission errors and DLC compatibility uncertainty. It also overlaps B1 military/content domains, so it must beat existing roots rather than merely coexist. |
 | Neurotrauma CS | **High-depth challenger**: complete medical overhaul | TARGETED_COMPARE / HOLD | Updated 2026-12-09 and actively maintained, but the new CS line is young and current comments still show DLC/API/multiplayer regressions. Complexity and client/C# maintenance are materially higher than vanilla medical + B1 UI. |
-| Real Sonar | **Strongest clean challenger**: mature sonar gameplay overhaul, bot support, Chinese, broad compatibility | TARGETED_COMPARE | Updated 2026-12-03 and technically attractive. It does not replace a whole B1 domain, so a net add must prove that the gameplay gain justifies another client/Lua surface. |
+| Real Sonar | **Clean net-add challenger, identity corrected** | TARGETED_COMPARE | The original `2936760984` is stale for 1.15.x (last Workshop update 2025-11-10; old Lua hooks can silently stop working). The current compatibility target is `Real Sonar (Community Update)` `3846673823`, which rebinds the same gameplay to the 1.15.x API and already passes the refreshed isolated optional-matrix server-start gate. It still must prove exact-B1 round behavior, custom-sub terminal coverage, Chinese/client UI and maintenance value before any +1 exception. |
 | Hungry Europans | Mature food/chef/hunger system | HOLD | Active and compatible through patches, but its core value is narrower / RP-oriented and does not replace an existing B1 root. |
 | More Biodiversity | New creature/ecosystem pack | REJECT_WITH_CURRENT_B1 | Author explicitly lists Barotraumatic as incompatible because Biodiversity creatures do not naturally spawn with it. |
 | Outpost & Campaign Fixes | Very relevant Home & Harbor QoL/fixes | WATCH | Excellent fit to the new DLC, but only published 2026-12-07 and still changing rapidly as upstream fixes land. Too young to anchor low-churn B1 today. |
@@ -57,3 +57,29 @@ This isolated matrix is only a first filter. A PASS does not authorize B1 member
 ## Release consequence
 
 Until a challenger beats an existing B1 choice on **coverage/depth + current-version reliability + Chinese + compatibility + maintenance**, the correct product action is to preserve B1 revision-19 and finish its release gates. This calibration is not a reason to reopen broad candidate search.
+
+
+## Calibration addendum — current H&H identity corrections
+
+### More Content for Europa as a replacement-style challenger
+
+MCFE `3696204435` is materially different from an ordinary +1 candidate. Its published scope spans outpost modules, conflict-zone variants, faction submarines, new factions, beacon stations, wrecks, NPCs, events and missions, with Simplified Chinese support. That means it can plausibly consolidate several B1 world roots rather than stack on top of them.
+
+The current research consolidation removes New Wrecks, ADV Beacon Stations, Beacons Extended and T.S.M plus their private CN layers where applicable, then adds MCFE + the already-authored QYZ MCFE Chinese delta. This changes the research profile from 39 non-Vanilla packages to 34 (23 Workshop + 11 support).
+
+Current delivery facts are stronger than the Steam web banner suggests: fresh SteamCMD acquisition of the MCFE root/dependency closure succeeded on run `48497181404`, and exact materialization of the 34-package spike also succeeded. Therefore the crawler's generic removed/incompatible banner is not used as a delivery verdict. The remaining question is actual 1.15.38.1 round/world behavior.
+
+Historical proof is reusable only as background: the old 1.15.34.1 route observed four authored MCFE wrecks through natural generation, but Home & Harbor changed outpost/campaign systems and requires a fresh current-version content-generation/persistence check before MCFE can challenge B1.
+
+### Real Sonar identity correction
+
+The former optional matrix profile used Community Update `3846673823`. That was not a mistake for the 1.15 line: the community update explicitly exists to repair the original `2936760984` Lua/API hooks on 1.15.x. A first exact-B1 spike accidentally targeted the original and was cancelled after identity review. The corrected current-version exact spike is run `48497814868` and uses `3846673823`.
+
+No Real Sonar result may be promoted merely from server-start. The exact comparison must also verify that B1's custom vessels receive the intended sonar behavior; custom navigation-terminal IDs are a known functional boundary.
+
+### Other large-root challengers
+
+- Baroverhaul and NTCS both passed the refreshed isolated server-start matrix on run `48496231150`, so they are not dismissed as unloadable. They remain HOLD because current H&H gameplay regressions / invasive override surface / maintenance cost are not beaten by a demonstrated B1-level net-value gain.
+- EK Mods Definitive remains a poor current replacement for Enhanced Armaments: upstream explicitly warns EA and EK do not play well together, and post-H&H comments still show DLC-era issues.
+- Artifacts and Ruins Enhanced and S.A.F.S remain high-value research roots, but both have current H&H regression evidence and therefore cannot displace the more stable B1 roots today.
+
