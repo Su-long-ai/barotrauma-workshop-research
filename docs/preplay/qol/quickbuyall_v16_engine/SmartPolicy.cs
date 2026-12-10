@@ -407,7 +407,10 @@ namespace QYZ.QuickBuyAll.V16
 
             if (x.Behavior == StockBehavior.Durable)
             {
-                int coverage = x.CoverageTarget > 0 ? x.CoverageTarget : x.ExistingTarget;
+                // No inferred consumption target is allowed for durable goods. If the adapter
+                // cannot establish an explicit coverage requirement, do not auto-buy it.
+                if (x.CoverageTarget <= 0) { return 0; }
+                int coverage = x.CoverageTarget;
 
                 // Confirmed durable loss only adds a small bounded reserve. It is deliberately
                 // much slower than consumable learning: two expected cycles, maximum +3.
