@@ -1,0 +1,172 @@
+name: B1 r21 adjunct deep matrix
+
+on:
+  push:
+    branches: [agent/b1-global-value-challenge-2026-12-10]
+    paths: [.github/workflows/b1-r21-adjunct-deep.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deep:
+    if: github.actor != 'github-actions[bot]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - key: soundproof
+            id: "3153737715"
+            name: "Soundproof Walls 2.0"
+          - key: outpost_fixes
+            id: "3852535391"
+            name: "Outpost & Campaign Fixes"
+    runs-on: windows-2025
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Install probe deps
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check pywinpty psutil
+
+      - name: Build exact challenger profile
+        shell: pwsh
+        env:
+          CANDIDATE_ID: \${{ matrix.id }}
+          CANDIDATE_NAME: \${{ matrix.name }}
+          CANDIDATE_KEY: \${{ matrix.key }}
+        run: |
+          @'
+          import os,pathlib,xml.etree.ElementTree as ET,hashlib,json
+          root=ET.parse("projects/product_candidate/B1_FINAL_V1.xml").getroot()
+          cid=os.environ["CANDIDATE_ID"];name=os.environ["CANDIDATE_NAME"];key=os.environ["CANDIDATE_KEY"]
+          if key=="soundproof":
+              elems=list(root);idx=next(i+1 for i,e in enumerate(elems) if e.tag.split("}")[-1]=="Workshop" and e.attrib.get("id")=="2559634234")
+              root.insert(idx,ET.Element("Workshop",{"name":name,"id":cid}))
+          else:
+              root.append(ET.Element("Workshop",{"name":name,"id":cid}))
+          p=pathlib.Path(f"candidate-{key}.xml")
+          ET.indent(root,space="  ");ET.ElementTree(root).write(p,encoding="utf-8",xml_declaration=True)
+          raw=p.read_bytes().replace(b"\r\n",b"\n")
+          ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
+          pathlib.Path("roots.txt").write_text("\n".join(dict.fromkeys(ids))+"\n",encoding="utf-8")
+          pathlib.Path("profile-meta.json").write_text(json.dumps({"key":key,"candidate_id":cid,"candidate_name":name,"profile_sha256":hashlib.sha256(raw).hexdigest(),"workshop_count":len(ids)},indent=2),encoding="utf-8")
+          '@ | python -
+
+      - name: Install current server and roots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\lib,C:\workshop | Out-Null
+          Invoke-WebRequest "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+          "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+          "force_install_dir C:\lib"|Add-Content C:\dl.txt
+          "login anonymous"|Add-Content C:\dl.txt
+          Get-Content roots.txt|Where-Object{$_.Trim()}|ForEach-Object{"workshop_download_item 602960 $($_.Trim()) validate"|Add-Content C:\dl.txt}
+          "quit"|Add-Content C:\dl.txt
+          $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          Get-Content roots.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\lib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "missing Workshop $id"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+      - name: Materialize exact profile
+        shell: pwsh
+        run: |
+          $roots=@(
+            "preplay-source/release/steam-ready-v1/workshop_packages",
+            "world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging",
+            "military-source/projects/latest_unrestricted_cn_2026-12-07/local_support",
+            "docs/preplay/localization/support",
+            "docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2"
+          )
+          $lr=@();foreach($r in $roots){$lr+=@("--local-root",$r)}
+          python scripts/materialize_fleet_military_profile.py --profile "candidate-\${{ matrix.key }}.xml" --server-source C:\baroserver --workshop-root C:\workshop @lr --out-root C:\candidate --identity-out "$env:RUNNER_TEMP\identity.json" --server-name "QYZ \${{ matrix.key }} deep"
+
+      - name: Four-cycle lifecycle
+        continue-on-error: true
+        shell: pwsh
+        run: python scripts/probe_fleet_military_g7_lifecycle.py C:\candidate "$env:RUNNER_TEMP\g7.json" 4 "DTV-N" "" "qyz-\${{ matrix.key }}-g7"
+
+      - name: 60-second heavy-vessel SP1
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys,os
+          sys.path.insert(0,str(pathlib.Path("scripts").resolve()))
+          from probe_heavy_vessel_server_perf import run_case
+          root=pathlib.Path("C:/candidate")
+          ref=run_case(root,"Bastion F 1.06","adj-bastion",10,60,.5)
+          cand=run_case(root,"DTV-N","adj-dtvn",10,60,.5)
+          def ok(x):
+              rr=x.get("responsiveness") or {}
+              return bool(x.get("server_started") and x.get("round_started") and x.get("identity_confirmed") and not x.get("hard_errors") and rr.get("over_250ms",999)==0)
+          out={"reference":ref,"candidate":cand,"reference_pass":ok(ref),"candidate_pass":ok(cand)}
+          out["pass"]=out["reference_pass"] and out["candidate_pass"]
+          pathlib.Path(os.environ["RUNNER_TEMP"],"sp1.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"ref_p95":ref.get("responsiveness",{}).get("p95_ms"),"dtvn_p95":cand.get("responsiveness",{}).get("p95_ms"),"dtvn_p99":cand.get("responsiveness",{}).get("p99_ms"),"dtvn_max":cand.get("responsiveness",{}).get("max_ms"),"over250":cand.get("responsiveness",{}).get("over_250ms"),"pass":out["pass"]},indent=2))
+          if not out["pass"]:raise SystemExit(2)
+          '@ | python -
+
+      - name: Summarize
+        if: always()
+        shell: pwsh
+        env:
+          CANDIDATE_KEY: \${{ matrix.key }}
+        run: |
+          @'
+          import json,pathlib,os
+          tmp=pathlib.Path(os.environ["RUNNER_TEMP"])
+          def load(p):
+              return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+          g7=load(tmp/"g7.json");sp1=load(tmp/"sp1.json");meta=load(pathlib.Path("profile-meta.json"))
+          out={"schema":"qyz.b1-r21-adjunct-deep.v1","candidate":meta,"g7_pass":g7.get("pass"),"sp1_pass":sp1.get("pass")}
+          out["pass"]=out["g7_pass"] is True and out["sp1_pass"] is True
+          d=pathlib.Path("evidence");d.mkdir(exist_ok=True)
+          (d/(os.environ["CANDIDATE_KEY"]+".json")).write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,indent=2))
+          '@ | python -
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b1-r21-adjunct-\${{ matrix.key }}-\${{ github.run_id }}
+          path: |
+            evidence/\${{ matrix.key }}.json
+            \${{ runner.temp }}\g7.json
+            \${{ runner.temp }}\sp1.json
+            \${{ runner.temp }}\identity.json
+            candidate-\${{ matrix.key }}.xml
+          retention-days: 30
