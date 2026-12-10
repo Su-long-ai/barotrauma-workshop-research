@@ -139,13 +139,38 @@ namespace QYZ.QuickBuyAll.V17
         {
             if (buyContext == null) { throw new ArgumentNullException(nameof(buyContext)); }
 
-            int fixedCashReserve = Math.Max(0, buyContext.Balance - buyContext.SpendableBudget);
+            int fixedCashReserve = Math.Max(0, buyContext.CashReserveAmount);
             return new SmartTradeContext
             {
                 Balance = Math.Max(0, currentBalance),
                 CashReserve = fixedCashReserve,
                 StoreBalance = Math.Max(0, storeBalance),
                 StationIndex = stationIndex
+            };
+        }
+
+        /// <summary>
+        /// Rebuild a v1.6 context at a refreshed live balance while pinning the
+        /// same absolute cash reserve. Use this for the single optional final
+        /// consumable replan after sales.
+        /// </summary>
+        public static SmartBuyContext BuyContextFromSharedBudget(
+            SmartBuyContext buyContext,
+            int currentBalance)
+        {
+            if (buyContext == null) { throw new ArgumentNullException(nameof(buyContext)); }
+
+            return new SmartBuyContext
+            {
+                Profile = buyContext.Profile,
+                Balance = Math.Max(0, currentBalance),
+                CrewCount = buyContext.CrewCount,
+                ShipScale = buyContext.ShipScale,
+                DepartureEnvironmentRisk = buyContext.DepartureEnvironmentRisk,
+                RecentOperationalStress = buyContext.RecentOperationalStress,
+                ManagedOwnedTotal = buyContext.ManagedOwnedTotal,
+                DelegateDurableExecutionToTradePolicy = true,
+                CashReserveOverride = buyContext.CashReserveAmount
             };
         }
 
