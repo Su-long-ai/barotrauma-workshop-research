@@ -4,17 +4,13 @@ Status: **CLOUD_FORECAST_V2_PASS / LOCAL_INTEGRATION_PENDING**
 
 Branch: `agent/quickbuy-smart-v1-2026-12-11`
 
-Validated cloud gates:
-- full forecast-v2 policy, monotonicity/safety floors, 2000 seeded randomized invariants, local-recon policy, and API contract:
-  - run: `48601313997`
+Validated cloud gate:
+- full forecast-v2 policy, monotonicity/safety floors, 2000 seeded randomized invariants, local-recon policy, and complete current route/store/equipment API contract including `Location.Connections`:
+  - run: `48601843494`
   - result: PASS
-  - head: `467eef07a4698ceb5c85a05297c14c7f3601cd0c`
-- earlier route-estimator/API-specific confirmation:
-  - run: `48600974029`
-  - result: PASS
-  - head: `84b16ce1333992819420761ec0a682a6b1b70bda`
+  - validated head: `0d4fd75dc485a575aa48517e851ccf5a659c3e0f`
 
-Latest branch head additionally pins `Location.Connections` explicitly in the upstream API gate. That last narrow gate is run `48601843494`; if it is still queued, do not treat queue state as either product failure or PASS.
+State-only commits after that gate do not change engine/runtime behavior.
 
 ## Cloud-complete product behavior
 
