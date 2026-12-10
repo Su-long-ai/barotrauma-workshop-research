@@ -205,7 +205,12 @@ def validate(root: Path, plan_path: Path):
             chk(membership.get("status")=="UNCHANGED_B0" and membership.get("member_count")==23 and membership.get("expected_member_count")==23 and membership.get("exact_member_set_match") is True,"SUPPORT_RECEIPT_B0_DRIFT")
             chk(support.get("status")=="PASS_EXACT" and support.get("private_binding_ledger_sha256")==support_gate.get("private_binding_ledger_sha256"),"SUPPORT_RECEIPT_PRIVATE_LEDGER_DRIFT")
 
-    gate_ready=(gates["subscription_dependency_closure"]["status"]=="PASS_EXACT" and
+    public_lock=gates.get("public_workshop_byte_lock")
+    public_lock_ready=(public_lock is None or public_lock.get("required") is not True or public_lock.get("status")=="PASS_EXACT")
+    if public_lock is not None:
+        chk(public_lock.get("required") is True,"PUBLIC_WORKSHOP_BYTE_LOCK_NOT_REQUIRED")
+
+    gate_ready=(public_lock_ready and gates["subscription_dependency_closure"]["status"]=="PASS_EXACT" and
                 gates["owner_private_support_bindings"]["status"]=="PASS_EXACT" and
                 gates["exact_final_runtime"]["status"]=="PASS_EXACT" and bool(gates["exact_final_runtime"]["evidence"]) and
                 gates["exact_final_server_performance"]["status"]=="PASS_EXACT" and bool(gates["exact_final_server_performance"]["evidence"]) and
@@ -219,6 +224,7 @@ def validate(root: Path, plan_path: Path):
     if claims_ready and not ready: errors.append("PREMATURE_READY_CLAIM")
     if final["stage"]!="READY" and p["collection"]["steam_write_authorized"] is True: errors.append("STEAM_WRITE_BEFORE_READY")
     blockers=[]
+    if not public_lock_ready: blockers.append("PUBLIC_WORKSHOP_BYTE_LOCK")
     if gates["subscription_dependency_closure"]["status"]!="PASS_EXACT": blockers.append("SUBSCRIPTION_DEPENDENCY_CLOSURE")
     if gates["owner_private_support_bindings"]["status"]!="PASS_EXACT": blockers.append("OWNER_PRIVATE_SUPPORT_BINDINGS")
     if not final["artifacts"]["runtime_evidence"] or gates["exact_final_runtime"]["status"]!="PASS_EXACT": blockers.append("EXACT_FINAL_RUNTIME")
