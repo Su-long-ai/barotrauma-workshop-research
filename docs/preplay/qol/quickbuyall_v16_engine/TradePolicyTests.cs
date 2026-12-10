@@ -17,6 +17,7 @@ static class TradePolicyTests
             bool used=false,
             bool sellable=true,
             bool protect=false,
+            string caps="",
             EquipmentOrigin origin=EquipmentOrigin.Submarine)
         {
             return new EquipmentAsset
@@ -28,6 +29,9 @@ static class TradePolicyTests
                 SellValue=sell,
                 AcquiredStation=acquired,
                 AmmoFamily=ammo,
+                CapabilityTags=new HashSet<string>(
+                    (caps??"").Split(new[]{','},StringSplitOptions.RemoveEmptyEntries).Select(x=>x.Trim()),
+                    StringComparer.Ordinal),
                 UsedRecently=used,
                 NativeSellable=sellable,
                 Protected=protect,
@@ -42,6 +46,7 @@ static class TradePolicyTests
             int price=100,
             int available=1,
             string ammo="",
+            string caps="",
             double switchPenalty=0)
         {
             return new EquipmentOffer
@@ -53,6 +58,9 @@ static class TradePolicyTests
                 UnitPrice=price,
                 Available=available,
                 AmmoFamily=ammo,
+                CapabilityTags=new HashSet<string>(
+                    (caps??"").Split(new[]{','},StringSplitOptions.RemoveEmptyEntries).Select(x=>x.Trim()),
+                    StringComparer.Ordinal),
                 SwitchPenalty=switchPenalty
             };
         }
@@ -139,6 +147,45 @@ static class TradePolicyTests
             new[]{R("junk",0)});
         assert(nativeBlock.Lines.Count==0, "trade native-unsellable item is never proposed");
 
+        var specialtySale=SmartTradePolicy.BuildSalePlan(
+            new SmartTradeContext{StoreBalance=1000,StationIndex=20},
+            new[]{
+                A("stunner","weapon",20,acquired:1,caps:"stun"),
+                A("rifle-main","weapon",100,acquired:1,caps:"lethal")
+            },
+            new[]{R("weapon",1)});
+        assert(!specialtySale.Lines.Any(x=>x.InstanceKey=="stunner"), "trade keeps last provider of a unique capability");
+        assert(specialtySale.Diagnostics.Any(x=>x.Code=="KEEP_SPECIALTY" && x.InstanceKey=="stunner"), "trade preview explains unique capability keep");
+
+        var duplicateSpecialty=SmartTradePolicy.BuildSalePlan(
+            new SmartTradeContext{StoreBalance=1000,StationIndex=20},
+            new[]{
+                A("stun-low","weapon",10,acquired:1,caps:"stun"),
+                A("stun-high","weapon",20,acquired:1,caps:"stun"),
+                A("rifle-main","weapon",100,acquired:1,caps:"lethal")
+            },
+            new[]{R("weapon",1)});
+        assert(duplicateSpecialty.Lines.Count(x=>x.ItemId.StartsWith("stun",StringComparison.Ordinal))==1, "trade can sell duplicate specialty but preserves one provider");
+        assert(duplicateSpecialty.Diagnostics.Any(x=>x.Code=="KEEP_SPECIALTY" && x.InstanceKey.StartsWith("stun",StringComparison.Ordinal)), "trade preserves final specialty provider after duplicate sale");
+
+        var specialtyUpgrade=SmartTradePolicy.BuildAcquisitionPlan(
+            new SmartTradeContext{Balance=1000,CashReserve=0,StationIndex=20},
+            new[]{A("only-stunner","weapon",30,acquired:1,caps:"stun")},
+            new[]{O("strong-rifle","weapon",100,price:100,caps:"lethal")},
+            new[]{R("weapon",1,0,0.05)});
+        assert(specialtyUpgrade.Lines.Count==0, "trade does not replace the only specialty provider with a stronger generic item");
+        assert(specialtyUpgrade.Diagnostics.Any(x=>x.Code=="HOLD_SPECIALTY" && x.OfferKey=="strong-rifle"), "trade preview explains capability-loss upgrade hold");
+
+        var specialtyCoveredUpgrade=SmartTradePolicy.BuildAcquisitionPlan(
+            new SmartTradeContext{Balance=1000,CashReserve=0,StationIndex=20},
+            new[]{
+                A("active-stunner","weapon",30,acquired:1,caps:"stun"),
+                A("reserve-stunner","weapon",25,acquired:1,caps:"stun")
+            },
+            new[]{O("strong-rifle","weapon",100,price:100,caps:"lethal")},
+            new[]{R("weapon",1,1,0.05)});
+        assert(specialtyCoveredUpgrade.Lines.Any(x=>x.Reason=="upgrade"), "trade allows upgrade when specialty capability remains covered elsewhere");
+
         var ammoSwitch=SmartTradePolicy.BuildAcquisitionPlan(
             new SmartTradeContext{Balance=1000,CashReserve=0,StationIndex=10},
             new[]{A("smg","weapon",50,acquired:1,ammo:"smg")},
@@ -214,6 +261,7 @@ static class TradePolicyTests
                         used:rng.NextDouble()<0.10,
                         sellable:rng.NextDouble()>=0.08,
                         protect:rng.NextDouble()<0.06,
+                        caps:rng.NextDouble()<0.35 ? "cap"+rng.Next(0,5) : "",
                         origin:rng.Next(0,2)==0 ? EquipmentOrigin.Character : EquipmentOrigin.Submarine));
                 }
 
@@ -227,6 +275,7 @@ static class TradePolicyTests
                         price:rng.Next(1,1000),
                         available:rng.Next(1,5),
                         ammo:rng.NextDouble()<0.45 ? "ammo"+rng.Next(0,4) : "",
+                        caps:rng.NextDouble()<0.35 ? "cap"+rng.Next(0,5) : "",
                         switchPenalty:rng.NextDouble()*25));
                 }
             }
@@ -273,6 +322,13 @@ static class TradePolicyTests
                 return a.NativeSellable && !a.Protected && !a.UsedRecently && ctx.StationIndex-a.AcquiredStation>=ctx.SellCooldownStations && a.SellValue>0;
             }), "trade fuzz "+caseNo+" protected and cooldown invariants");
 
+            var soldKeys=new HashSet<string>(sale.Lines.Select(x=>x.InstanceKey),StringComparer.Ordinal);
+            var capabilityBefore=new HashSet<string>(owned.SelectMany(x=>x.CapabilityTags),StringComparer.Ordinal);
+            var capabilityAfter=new HashSet<string>(
+                owned.Where(x=>!soldKeys.Contains(x.InstanceKey)).SelectMany(x=>x.CapabilityTags),
+                StringComparer.Ordinal);
+            assert(capabilityBefore.SetEquals(capabilityAfter), "trade fuzz "+caseNo+" unique capability coverage preserved");
+
             string a1=Sig(acquisition);
             string a2=Sig(SmartTradePolicy.BuildAcquisitionPlan(ctx,owned,offers,reqs));
             assert(a1==a2, "trade fuzz "+caseNo+" acquisition deterministic");
@@ -285,13 +341,19 @@ static class TradePolicyTests
 
     static string Sig(EquipmentAcquisitionPlan plan)
     {
-        return string.Join("|",plan.Lines.Select(x=>
+        string lines=string.Join("|",plan.Lines.Select(x=>
             x.OfferKey+":"+x.Quantity+":"+x.Reason+":"+x.ReplacesInstanceKey+":"+x.TotalCost+":"+x.GainRatio.ToString("R")));
+        string diagnostics=string.Join("|",plan.Diagnostics.Select(x=>
+            x.Code+":"+x.Family+":"+x.InstanceKey+":"+x.OfferKey+":"+x.Reason+":"+x.GainRatio.ToString("R")));
+        return lines+"||"+diagnostics;
     }
 
     static string SaleSig(EquipmentSalePlan plan)
     {
-        return string.Join("|",plan.Lines.Select(x=>
+        string lines=string.Join("|",plan.Lines.Select(x=>
             x.InstanceKey+":"+x.Origin+":"+x.Value));
+        string diagnostics=string.Join("|",plan.Diagnostics.Select(x=>
+            x.Code+":"+x.Family+":"+x.InstanceKey+":"+x.Reason));
+        return lines+"||"+diagnostics;
     }
 }
