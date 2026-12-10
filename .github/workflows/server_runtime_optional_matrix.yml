@@ -49,7 +49,9 @@ jobs:
           ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
           locals_=[e.attrib["name"] for e in root if e.tag.split("}")[-1]=="Local"]
           if "3696204435" not in ids: raise SystemExit("MCFE root missing")
-          for removed in ("2184257427","2544952900","2852411866","2389600483"):\n              if removed in ids: raise SystemExit("consolidation spike still contains replaced world root "+removed)
+          for removed in ("2184257427","2544952900","2852411866","2389600483"):
+              if removed in ids:
+                  raise SystemExit("consolidation spike still contains replaced world root "+removed)
           pathlib.Path("spike_roots.txt").write_text("\n".join(dict.fromkeys(ids))+"\n",encoding="utf-8")
           with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
               f.write("SPIKE_PROFILE="+str(p)+"\n")
