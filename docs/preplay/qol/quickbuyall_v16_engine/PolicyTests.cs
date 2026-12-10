@@ -116,6 +116,90 @@ static class T
             S("a",SupplyKind.Tool,0,2,price:100));
         Assert(string.Join(",",deterministicA.Lines.Select(x=>x.ItemId))==string.Join(",",deterministicB.Lines.Select(x=>x.ItemId)), "plan ordering is deterministic");
 
+
+        // Seeded randomized invariant pass: exercises thousands of mixed inventory/store states.
+        var rng=new Random(1606);
+        for(int caseNo=0;caseNo<2000;caseNo++)
+        {
+            var profile=(SupplyProfile)rng.Next(0,3);
+            int balance=rng.Next(0,250000);
+            int ownedTotal=rng.Next(0,7000);
+            double risk=rng.NextDouble();
+            var signals=new List<StockSignal>();
+            int n=rng.Next(1,36);
+            bool forceCompatNovelAmmo=(caseNo%7)==0;
+
+            for(int i=0;i<n;i++)
+            {
+                var kind=(SupplyKind)rng.Next(0,7);
+                bool novel=rng.NextDouble()<0.35;
+                bool compat=rng.NextDouble()<0.20;
+                if(forceCompatNovelAmmo && i==0)
+                {
+                    kind=SupplyKind.Ammo;
+                    novel=true;
+                    compat=true;
+                }
+                int target=rng.Next(0,121);
+                int owned=rng.Next(0,141);
+                bool manual=rng.NextDouble()<0.10;
+                signals.Add(S(
+                    "case"+caseNo+"-item"+i,
+                    kind,
+                    owned,
+                    target,
+                    available:rng.Next(0,121),
+                    price:rng.Next(1,5001),
+                    novel:novel,
+                    compat:compat,
+                    manual:manual,
+                    avg:rng.NextDouble()*12,
+                    peak:rng.NextDouble()*20,
+                    near:rng.NextDouble(),
+                    regular:rng.Next(1,6001)));
+            }
+
+            var ctx=new SmartBuyContext{
+                Profile=profile,
+                Balance=balance,
+                ManagedOwnedTotal=ownedTotal,
+                MissionRisk=risk
+            };
+            var p=SmartBuyPolicy.BuildPlan(ctx,signals);
+            Assert(p.TotalCost<=ctx.SpendableBudget,"fuzz "+caseNo+" budget never exceeded");
+            Assert(p.RemainingSpendableBudget==ctx.SpendableBudget-p.TotalCost,"fuzz "+caseNo+" budget accounting exact");
+            Assert(p.Lines.All(x=>x.Quantity>0 && x.TotalCost==x.Quantity*x.UnitPrice),"fuzz "+caseNo+" positive/exact line costs");
+            Assert(p.Lines.Select(x=>x.ItemId).Distinct(StringComparer.Ordinal).Count()==p.Lines.Count,"fuzz "+caseNo+" no duplicate purchase lines");
+
+            var byId=signals.ToDictionary(x=>x.ItemId,StringComparer.Ordinal);
+            Assert(p.Lines.All(x=>byId.ContainsKey(x.ItemId) && x.Quantity<=byId[x.ItemId].Available),"fuzz "+caseNo+" stock availability respected");
+            Assert(p.Lines.Where(x=>byId[x.ItemId].IsManualTarget).All(x=>x.Target==byId[x.ItemId].ExistingTarget),"fuzz "+caseNo+" manual targets preserved");
+
+            if(profile==SupplyProfile.Quick)
+            {
+                Assert(p.Lines.All(x=>{
+                    var z=byId[x.ItemId];
+                    return !z.IsNovelType || z.Kind==SupplyKind.Critical || z.Kind==SupplyKind.Medical || z.Kind==SupplyKind.Tool;
+                }),"fuzz "+caseNo+" quick mode blocks novel discretionary types");
+            }
+
+            if(ctx.InventoryPressure>=0.25)
+            {
+                Assert(!p.Lines.Any(x=>byId[x.ItemId].IsNovelType && byId[x.ItemId].Kind==SupplyKind.Material),"fuzz "+caseNo+" bloat blocks novel materials");
+            }
+
+            bool anyCompatNovelAmmo=signals.Any(x=>x.IsNovelType && x.Kind==SupplyKind.Ammo && x.EquipmentCompatible && x.Available>0);
+            if(anyCompatNovelAmmo)
+            {
+                Assert(!p.Lines.Any(x=>byId[x.ItemId].IsNovelType && byId[x.ItemId].Kind==SupplyKind.Ammo && !byId[x.ItemId].EquipmentCompatible),"fuzz "+caseNo+" compatible ammo excludes unrelated novel ammo");
+            }
+
+            var p2=SmartBuyPolicy.BuildPlan(ctx,signals);
+            string sig1=string.Join("|",p.Lines.Select(x=>x.ItemId+":"+x.Quantity+":"+x.Target+":"+x.TotalCost));
+            string sig2=string.Join("|",p2.Lines.Select(x=>x.ItemId+":"+x.Quantity+":"+x.Target+":"+x.TotalCost));
+            Assert(sig1==sig2,"fuzz "+caseNo+" deterministic");
+        }
+
         if (failures>0) Environment.Exit(1);
     }
 }
