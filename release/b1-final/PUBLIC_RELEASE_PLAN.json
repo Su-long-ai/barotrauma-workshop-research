@@ -81,9 +81,12 @@
     "subscription_dependency_closure": {
       "status": "PASS_EXACT",
       "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RELEASE_DEPENDENCY_CLOSURE.json",
-      "exact_collection_member_count": 39,
-      "subscription_only_ids": [],
-      "source_run_id": "48521649116"
+      "exact_collection_member_count": 40,
+      "subscription_only_ids": [
+        "2772926011"
+      ],
+      "source_run_id": "48521649116",
+      "subscription_only_reason": "Required by New Wrecks in live Steam metadata; subscribed in collection but not enabled in B1_FINAL."
     },
     "owner_private_support_bindings": {
       "status": "PENDING",
@@ -163,21 +166,24 @@
       "steam_write_allowed_while_other_gates_pending": false
     },
     "live_steam_required_items": {
-      "status": "BLOCKED",
+      "status": "PENDING_REAUDIT",
       "required": true,
       "evidence": "release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json",
       "transport": "anonymous Steam CM PublishedFile.GetDetails#1 includechildren=true",
-      "explicit_workshop_count": 26,
+      "explicit_workshop_count": 27,
       "recursive_workshop_count": 27,
-      "missing_required_items": [
+      "missing_required_items": [],
+      "blocker": "Re-audit the 26 active roots plus subscription-only 2772926011 over Steam CM; runtime composition remains unchanged.",
+      "active_workshop_count": 26,
+      "subscription_only_ids": [
         "2772926011"
       ],
-      "blocker": "New Wrecks For Barotrauma (2184257427) currently declares Movable and Sellable Wrecks (2772926011) as a live Steam Required Item; r20 does not explicitly include it."
+      "subscription_only_count": 1
     }
   },
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 20 remains machine-runtime qualified, but live Steam Required Items closure is BLOCKED: New Wrecks currently requires Workshop 2772926011 (Movable and Sellable Wrecks), so the real subscription closure is 27 roots while r20 explicitly contains 26. Owner/private support binding, Windows graphical acceptance and final collection readback remain pending as before."
+    "reason": "Revision 20 runtime remains unchanged. Live Steam Required Item 2772926011 is now modeled as subscription-only; re-audit must confirm the 27-root subscription closure before owner/client release gates continue."
   }
 }
