@@ -19,7 +19,31 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
     private enum Profile { Quick, Standard, Combat }
     private enum Kind { Critical, Medical, Ammo, Tool, Material, Utility, Other }
 
-    private sealed record PlanLine(ItemPrefab Prefab, PurchasedItem Stock, int Owned, int InCart, int Target, int Need, int UnitPrice, double Score, Kind Kind);
+    private sealed class PlanLine
+    {
+        public readonly ItemPrefab Prefab;
+        public readonly PurchasedItem Stock;
+        public readonly int Owned;
+        public readonly int InCart;
+        public readonly int Target;
+        public readonly int Need;
+        public readonly int UnitPrice;
+        public readonly double Score;
+        public readonly Kind Kind;
+
+        public PlanLine(ItemPrefab prefab, PurchasedItem stock, int owned, int inCart, int target, int need, int unitPrice, double score, Kind kind)
+        {
+            Prefab = prefab;
+            Stock = stock;
+            Owned = owned;
+            InCart = inCart;
+            Target = target;
+            Need = need;
+            UnitPrice = unitPrice;
+            Score = score;
+            Kind = kind;
+        }
+    }
 
     private Harmony? harmony;
 
@@ -89,8 +113,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
     private static void AddButton(Store store, RectTransform parent, string text, Profile profile, string tooltip)
     {
         string key = "qyz-smartbuy-" + profile.ToString().ToLowerInvariant();
-        GUIComponent? existing = parent.GUIComponent?.FindChild(c => Equals(c.UserData, key), recursive: false);
-        if (existing != null) return;
+        if (parent.Children.Any(c => string.Equals(c.GUIComponent?.UserData as string, key, StringComparison.Ordinal))) return;
 
         var button = new GUIButton(new RectTransform(new Vector2(0.095f, 1.0f), parent), text, style: "GUIButtonSmall")
         {
@@ -129,7 +152,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
 
             int crew = Math.Max(1, GameMain.GameSession?.CrewManager?.GetCharacters()?.Count() ?? 1);
             int subItems = Submarine.MainSub?.GetItems(true)?.Count ?? 0;
-            double shipScale = Math.Clamp(1.0 + Math.Sqrt(Math.Max(0, subItems - 450)) / 80.0, 1.0, 2.75);
+            double shipScale = Math.Min(2.75, Math.Max(1.0, 1.0 + Math.Sqrt(Math.Max(0, subItems - 450)) / 80.0));
             int balance = (int)(BalanceProperty?.GetValue(store) ?? 0);
             double reserveFraction = profile switch
             {
@@ -168,7 +191,8 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
                 if (current > 0) score += 24.0;
                 score += Math.Min(35.0, Pressure(prefab) * 35.0);
                 score += Math.Min(20.0, need * 2.0);
-                if (activeStore.GetAdjustedItemBuyPrice(prefab, priceInfo, considerDailySpecials: false) is int regular && regular > price)
+                int regular = activeStore.GetAdjustedItemBuyPrice(prefab, priceInfo, considerDailySpecials: false);
+                if (regular > price)
                 {
                     score += Math.Min(18.0, 18.0 * (regular - price) / Math.Max(1.0, regular));
                 }
@@ -188,8 +212,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
                 int qty = Math.Min(line.Need, affordable);
                 if (qty <= 0) continue;
 
-                var pi = new PurchasedItem(line.Prefab, line.Stock.Quantity);
-                bool ok = (bool)(ModifyBuyQuantityMethod?.Invoke(store, new object[] { pi, qty }) ?? false);
+                bool ok = (bool)(ModifyBuyQuantityMethod?.Invoke(store, new object[] { line.Stock, qty }) ?? false);
                 if (!ok) continue;
 
                 int cost = qty * line.UnitPrice;
@@ -228,7 +251,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
         HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
         foreach ((ItemPrefab prefab, int current) in owned)
         {
-            string id = prefab.Identifier.Value;
+            string id = prefab.Identifier.ToString();
             seen.Add(id);
             int previous = LastOwned.TryGetValue(id, out int p) ? p : current;
             double old = UsagePressure.TryGetValue(id, out double u) ? u : 0.0;
@@ -246,7 +269,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
     }
 
     private static double Pressure(ItemPrefab prefab) =>
-        UsagePressure.TryGetValue(prefab.Identifier.Value, out double p) ? p : 0.0;
+        UsagePressure.TryGetValue(prefab.Identifier.ToString(), out double p) ? p : 0.0;
 
     private static List<PlanLine> PruneNovelVariety(List<PlanLine> lines, Profile profile)
     {
@@ -337,7 +360,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
     private static string Token(ItemPrefab prefab)
     {
         string tags = string.Join(" ", prefab.Tags.Select(t => t.Value));
-        return (prefab.Identifier.Value + " " + prefab.Name.Value + " " + tags + " " + prefab.Category).ToLowerInvariant();
+        return (prefab.Identifier.ToString() + " " + prefab.Name.Value + " " + tags + " " + prefab.Category).ToLowerInvariant();
     }
 
     private static bool HasAny(string token, params string[] needles) => needles.Any(token.Contains);
