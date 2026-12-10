@@ -1,0 +1,35 @@
+{
+  "schema": "qyz.b1-r20-component-binding.v1",
+  "product_revision": 20,
+  "final_composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+  "game_version": "1.15.38.1",
+  "components": {
+    "hostile-counterbalance": {
+      "composition": "projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml",
+      "composition_sha256": "1286402b03039b7ac025055e5219c989b9d0e7991537b725a8b6976b126f2b33",
+      "replacement": [
+        "W:2852411866 -> W:3696204435",
+        "L:QYZ T.S.M CN Delta 1.0 -> L:QYZ More Content for Europa CN Runtime 1.1"
+      ],
+      "exact_supercomposition_run": "48521649116",
+      "mcfe_semantic_runs": [
+        "48499841614",
+        "48501679614",
+        "48500047087",
+        "48519745346"
+      ],
+      "pass": true
+    },
+    "fleet-expansion": {
+      "composition": "projects/product_candidate/B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml",
+      "composition_sha256": "dc509a200a797300e71626caf37a9e38c65a5e7d209c38efe950336c869c02ba",
+      "inherits_world_replacement_from": "hostile-counterbalance",
+      "exact_supercomposition_run": "48521649116",
+      "exact_g6_run": "48521699003",
+      "exact_sp1_run": "48521649116",
+      "pass": true
+    }
+  },
+  "evidence_boundary": "The exact revision-20 final supercomposition contains these component compositions plus downstream selected packages. This binding preserves batch-level RUNTIME_PASS credit only for unchanged or directly requalified component surfaces.",
+  "pass": true
+}
