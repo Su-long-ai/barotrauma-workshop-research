@@ -1,0 +1,98 @@
+name: B1 r21 Kubek NTCS ownership audit
+
+on:
+  push:
+    branches:
+      - agent/b1-r21-ntcs-integration-2026-12-10
+    paths:
+      - .github/workflows/b1-r21-kubek-ntcs-ownership-audit.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download current Kubek
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          /tmp/sc/steamcmd.sh +force_install_dir /tmp/lib +login anonymous +workshop_download_item 602960 3822006749 validate +quit
+          test -f /tmp/lib/steamapps/workshop/content/602960/3822006749/filelist.xml
+      - name: Summarize ownership and conflict behavior
+        shell: python
+        run: |
+          from pathlib import Path
+          import json,re,hashlib,xml.etree.ElementTree as ET,datetime
+          root=Path("/tmp/lib/steamapps/workshop/content/602960/3822006749")
+          manifest=ET.parse(root/"filelist.xml").getroot()
+          targets=[
+            "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+            "Lua/SBAI/Server/Modules/NeurotraumaTreatment.lua",
+            "Lua/SBAI/Shared/neuroCompat.lua",
+            "CSharp/Shared/KAIONeuro.cs",
+            "CSharp/Shared/KAIOCrewHeal.cs",
+            "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+          ]
+          texts={}
+          for rel in targets:
+            p=root/rel
+            texts[rel]=p.read_text(encoding="utf-8",errors="ignore") if p.exists() else ""
+          blob="\n".join(texts.values())
+          checks={
+            "mentions_ntcs_bot_ai_support_name":bool(re.search(r"NTCS\s*Bot\s*AI|NtcsBotAi",blob,re.I)),
+            "mentions_ntcs_bot_ai_workshop_id":("3853158818" in blob),
+            "mentions_neurotrauma":bool(re.search(r"neurotrauma",blob,re.I)),
+            "mentions_aiobjective_rescue":bool(re.search(r"AIObjectiveRescue",blob,re.I)),
+            "mentions_aiobjective_rescue_all":bool(re.search(r"AIObjectiveRescueAll",blob,re.I)),
+            "mentions_human_ai_controller":bool(re.search(r"HumanAIController",blob,re.I)),
+            "mentions_treatment_suitability":bool(re.search(r"suitable|treatment|treat",blob,re.I)),
+            "mentions_conflict_disable_or_skip":bool(re.search(r"disable|conflict|skip|incompat|yield|defer",texts.get("Lua/SBAI/Server/Modules/ConflictGuard.lua",""),re.I)),
+            "has_neuro_treatment_module":bool(texts.get("Lua/SBAI/Server/Modules/NeurotraumaTreatment.lua")),
+            "has_neuro_compat_module":bool(texts.get("Lua/SBAI/Shared/neuroCompat.lua")),
+            "has_csharp_neuro_module":bool(texts.get("CSharp/Shared/KAIONeuro.cs")),
+            "has_csharp_crew_heal":bool(texts.get("CSharp/Shared/KAIOCrewHeal.cs")),
+          }
+          affs=["arterialcut","internalbleeding","pneumothorax","tamponade","cardiacarrest","respiratoryarrest","hypoxemia","aorticrupture","carotidarterialcut"]
+          items=["tourniquet","suture","bloodpack","saline","bandage","morphine","antibiotics","aed","defibrillator"]
+          checks["critical_afflictions"]={x:bool(re.search(r"(?<![A-Za-z0-9_])"+re.escape(x)+r"(?![A-Za-z0-9_])",blob,re.I)) for x in affs}
+          checks["treatment_items"]={x:bool(re.search(r"(?<![A-Za-z0-9_])"+re.escape(x)+r"(?![A-Za-z0-9_])",blob,re.I)) for x in items}
+          files=[]
+          for rel,txt in texts.items():
+            if txt:
+              files.append({"path":rel,"sha256":hashlib.sha256(txt.encode()).hexdigest(),"bytes":len(txt.encode())})
+          result={
+            "schema":"qyz.b1-r21-kubek-ntcs-ownership-audit.v1",
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "kubek":{"id":"3822006749","modversion":manifest.attrib.get("modversion"),"gameversion":manifest.attrib.get("gameversion")},
+            "files":files,"checks":checks
+          }
+          if checks["mentions_ntcs_bot_ai_support_name"] or checks["mentions_ntcs_bot_ai_workshop_id"]:
+            result["external_ntcs_bot_layer_relation"]="EXPLICITLY_AWARE"
+          elif checks["has_neuro_treatment_module"] and checks["mentions_aiobjective_rescue"]:
+            result["external_ntcs_bot_layer_relation"]="NO_EXPLICIT_EXTERNAL_GUARD_NATIVE_MEDICAL_OWNERSHIP_PRESENT"
+          else:
+            result["external_ntcs_bot_layer_relation"]="NO_EXPLICIT_EXTERNAL_GUARD_INCONCLUSIVE"
+          out=Path("projects/product_candidate/runtime/b1_r21_ntcs_kubek_medical_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"OWNERSHIP_AUDIT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"relation":result["external_ntcs_bot_layer_relation"],"checks":checks},ensure_ascii=False,indent=2))
+      - name: Commit evidence
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_r21_ntcs_kubek_medical_v1/OWNERSHIP_AUDIT.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 r21] Audit Kubek NTCS treatment ownership"
+            git push origin HEAD:agent/b1-r21-ntcs-integration-2026-12-10
+          fi
