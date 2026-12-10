@@ -27,6 +27,7 @@ For every owned equipment instance provide:
 - prefab/item id;
 - equipment family;
 - utility score;
+- utility-confidence score (how reliably the adapter can compare this item's role/value);
 - condition;
 - adjusted current sell value;
 - ammo/ecosystem family;
@@ -52,6 +53,10 @@ Before enabling sale writes, expose diagnostic decisions:
 - BUY_UPGRADE
 - HOLD_SIDEGRADE
 - HOLD_COOLDOWN
+- HOLD_UNCERTAIN
+- HOLD_SPECIALTY
+- KEEP_SPECIALTY
+- KEEP_UNCERTAIN
 - SELL_REDUNDANT
 
 Validate at least:
@@ -68,7 +73,9 @@ Validate at least:
 10. character/submarine origin is preserved;
 11. the last provider of a specialty capability is never sold;
 12. a stronger generic item cannot replace the sole provider of a specialty capability;
-13. environment preparedness is derived from all outgoing connection difficulties and does not require a selected mission or route.
+13. environment preparedness is derived from all outgoing connection difficulties and does not require a selected mission or route;
+14. low-confidence apparent upgrades are held rather than auto-replaced;
+15. low-confidence surplus equipment is kept rather than auto-sold until its comparison evidence is reliable.
 
 ## Phase E — transaction round-trip
 
