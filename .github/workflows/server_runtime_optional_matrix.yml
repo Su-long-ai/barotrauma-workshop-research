@@ -1,4 +1,4 @@
-name: RESEARCH B1 MCFE H&H G5 persistence
+name: RESEARCH B1 MCFE-for-TSM exact smoke
 
 on:
   workflow_dispatch:
@@ -42,16 +42,13 @@ jobs:
         run: |
           @'
           import hashlib,json,pathlib,xml.etree.ElementTree as ET,os
-          p=pathlib.Path("projects/product_candidate/spikes/B1_FINAL_MCFE_CONSOLIDATION_V1.xml")
+          p=pathlib.Path("projects/product_candidate/spikes/B1_FINAL_MCFE_FOR_TSM_V1.xml")
           raw=p.read_bytes().replace(b"\r\n",b"\n")
           h=hashlib.sha256(raw).hexdigest()
           root=ET.fromstring(raw)
           ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
           locals_=[e.attrib["name"] for e in root if e.tag.split("}")[-1]=="Local"]
           if "3696204435" not in ids: raise SystemExit("MCFE root missing")
-          for removed in ("2184257427","2544952900","2852411866","2389600483"):
-              if removed in ids:
-                  raise SystemExit("consolidation spike still contains replaced world root "+removed)
           pathlib.Path("spike_roots.txt").write_text("\n".join(dict.fromkeys(ids))+"\n",encoding="utf-8")
           with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
               f.write("SPIKE_PROFILE="+str(p)+"\n")
@@ -139,57 +136,46 @@ jobs:
           print(json.dumps({"profile":j["profile_sha256"],"packages":len(j["packages"]),"mcfe_tree":rs[0].get("tree_sha256")},indent=2))
           '@ | python -
 
-      - name: Create exact MCFE campaign and persist marker
+      - name: Run exact current-profile two-vessel smoke
         shell: pwsh
         run: |
-          python scripts/probe_fleet_military_campaign_create.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_G5_CREATE.txt" "Bastion F 1.06" "qyz-mcfe-hh-g5"
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\spike" | Out-Null
+          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-rs-spike --out "$env:RUNNER_TEMP\spike\RESULT.json" --composition "$env:SPIKE_HASH" --reference "Bastion F 1.06" --candidate "DTV-N" --game-version "1.15.38.1" --warmup 10 --seconds 35 --interval 2.0
+        continue-on-error: true
 
-      - name: Reload exact MCFE campaign in independent server process
-        shell: pwsh
-        run: |
-          python scripts/probe_fleet_military_campaign_reload.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_G5_RELOAD.txt"
-
-      - name: Summarize MCFE current-version G5 persistence
-        if: always()
+      - name: Summarize MCFE-for-TSM runtime signal
         shell: pwsh
         run: |
           @'
           import json,os,pathlib
           td=pathlib.Path(os.environ["RUNNER_TEMP"])
-          cp=td/"MCFE_G5_CREATE.json"; rp=td/"MCFE_G5_RELOAD.json"
-          out={"profile_sha256":os.environ.get("SPIKE_HASH"),"mcfe_id":"3696204435"}
-          if cp.exists():
-              a=json.loads(cp.read_text(encoding="utf-8"))
-              out["create_pass"]=a.get("pass")
-              out["create_hard_errors"]=a.get("hard_errors")
-              out["create_marker_lines"]=a.get("marker_lines")
-              out["create_campaign_status"]=a.get("campaign_status")
-          if rp.exists():
-              b=json.loads(rp.read_text(encoding="utf-8"))
-              out["reload_pass"]=b.get("pass")
-              out["reload_hard_errors"]=b.get("hard_errors")
-              out["reload_marker_lines"]=b.get("marker_lines")
-              out["reload_location"]=b.get("current_location")
-              out["reload_campaign_status"]=b.get("campaign_status")
-          out["pass"]=bool(out.get("create_pass") and out.get("reload_pass") and not out.get("create_hard_errors") and not out.get("reload_hard_errors"))
-          q=td/"B1_MCFE_HH_G5_RESULT.json"
+          rp=td/"spike"/"RESULT.json"
+          out={"profile_sha256":os.environ.get("SPIKE_HASH"),"mcfe_id":"3696204435","replacement":"T.S.M -> MCFE"}
+          if not rp.exists(): raise SystemExit("runtime receipt missing")
+          r=json.loads(rp.read_text(encoding="utf-8"))
+          a=r.get("reference") or {}; b=r.get("candidate") or {}
+          out["game_version"]=r.get("game_version")
+          out["bastion_round_started"]=bool(a.get("round_started"))
+          out["dtvn_round_started"]=bool(b.get("round_started"))
+          out["bastion_identity"]=bool(a.get("identity_confirmed"))
+          out["dtvn_identity"]=bool(b.get("identity_confirmed"))
+          out["hard_errors"]=list(a.get("hard_errors") or [])+list(b.get("hard_errors") or [])
+          out["runtime_smoke_pass"]=all([out["bastion_round_started"],out["dtvn_round_started"],out["bastion_identity"],out["dtvn_identity"]]) and not out["hard_errors"]
+          q=td/"B1_MCFE_FOR_TSM_RUNTIME_RESULT.json"
           q.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=True,indent=2))
-          if not out["pass"]: raise SystemExit("MCFE exact current-version G5 did not pass")
+          if not out["runtime_smoke_pass"]: raise SystemExit("MCFE-for-TSM runtime smoke failed")
           '@ | python -
 
-      - name: Upload MCFE G5 evidence
+      - name: Upload MCFE-for-TSM evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: b1-mcfe-hh-g5-${{ github.run_id }}-${{ github.run_attempt }}
+          name: b1-mcfe-for-tsm-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/identity.json
             ${{ runner.temp }}/MCFE_IDENTITY.json
-            ${{ runner.temp }}/MCFE_G5_CREATE.txt
-            ${{ runner.temp }}/MCFE_G5_CREATE.json
-            ${{ runner.temp }}/MCFE_G5_RELOAD.txt
-            ${{ runner.temp }}/MCFE_G5_RELOAD.json
-            ${{ runner.temp }}/B1_MCFE_HH_G5_RESULT.json
+            ${{ runner.temp }}/spike/RESULT.json
+            ${{ runner.temp }}/B1_MCFE_FOR_TSM_RUNTIME_RESULT.json
           retention-days: 14
           if-no-files-found: warn
