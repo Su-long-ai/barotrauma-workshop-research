@@ -591,3 +591,40 @@ New mandatory gate:
 6. only after explicit owner acceptance may runtime/campaign testing begin
 
 No R1–R4 artifact is an accepted final design.
+
+
+## External visual acceptance tooling
+
+State: **QYZ_RENDERER_V0_3_WORKING / VIEWER_WORKING**
+
+Repository:
+- `tools/qyz_renderer/qyz_render.py`
+- `tools/qyz_renderer/qyz_viewer.py`
+- `tools/qyz_renderer/README.md`
+
+The renderer now reads real Vanilla + Home & Harbor sprite atlases and has been calibrated against current official `DAVKnuckleduster.sub`.
+
+New gate:
+- static XML consistency alone can never mark a ship design complete.
+- generated `.sub` must first pass external real-sprite render review.
+- only a visually accepted candidate proceeds to in-game editor/client/runtime acceptance.
+
+### QYZ-OMEGA visual iterations
+
+R1 through R8 were generated and visually reviewed externally.
+- R1: rejected — long rectangular warehouse / repeated floor bands.
+- R2: rejected — floating-room / disconnected-shell appearance.
+- R3: rejected — physically coherent but still rectangular.
+- R4: rejected — improved taper, still box-first silhouette.
+- R5: rejected — decoration layered on a rectangular pressure body.
+- R6: rejected — tapered pressure body improved, still insufficient outer-hull dominance.
+- R7: **best current WIP**, but still rejected as final — armor envelope reads better, repetition remains too regular.
+- R8: rejected — official bow/stern shell-module transplant did not integrate cleanly at 112 m scale.
+
+Desktop now contains only:
+- `QYZ-OMEGA_WIP_VISUAL_R7.sub`
+- `QYZ Viewer.bat`
+
+Rejected generated versions are archived under local development storage instead of being presented as finished ships.
+
+No runtime test was performed during these visual iterations.
