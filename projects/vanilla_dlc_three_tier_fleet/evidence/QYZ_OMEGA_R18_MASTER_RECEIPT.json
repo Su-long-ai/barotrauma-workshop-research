@@ -1,0 +1,70 @@
+{
+  "schema": "qyz.omega.owner-review.master-gate.scoped.v2",
+  "status": "PASS",
+  "runtime_test": false,
+  "owner_acceptance_required_before_runtime": true,
+  "physical_dimensions_m": [
+    103.69,
+    16.8
+  ],
+  "endgame_fit_warning_expected": true,
+  "endgame_fit_not_tested": true,
+  "counts": {
+    "items_recursive": 1093,
+    "hulls_main": 55,
+    "gaps_main": 55,
+    "waypoints_main": 310,
+    "uld": 40,
+    "storage_known": 2556,
+    "weapons": 16,
+    "cargo_spawns": 6,
+    "human_spawns": 10
+  },
+  "checks": {
+    "scoped_entity_reference_integrity": true,
+    "root_metadata": true,
+    "name_exact_unicode": true,
+    "physical_dimensions_match": true,
+    "cargo_40_uld": true,
+    "known_fixed_storage_ge_2556": true,
+    "reactor_architecture": true,
+    "battery_12": true,
+    "oxygen_4": true,
+    "propulsion_2_plus_1": true,
+    "ballast_and_sumps": true,
+    "eva_survival": true,
+    "weapons_16": true,
+    "docks_4": true,
+    "nav_2_with_manual_failover": true,
+    "cargo_spawns_ge_6": true,
+    "central_ai_path_connected": true,
+    "no_custom_core_invulnerability": true
+  },
+  "scope_reports": {
+    "Submarine:乾元·极 [OWNER REVIEW R18]": {
+      "entity_ids": 2052,
+      "duplicate_ids": [],
+      "missing_refs": [],
+      "wire_count": 390,
+      "wire_endpoint_distribution": {
+        "2": 390
+      },
+      "nonstandard_wires": [],
+      "pass": true
+    },
+    "LinkedSubmarine:DAVEscalation_Turret": {
+      "entity_ids": 12,
+      "duplicate_ids": [],
+      "missing_refs": [],
+      "wire_count": 5,
+      "wire_endpoint_distribution": {
+        "2": 5
+      },
+      "nonstandard_wires": [],
+      "pass": true
+    }
+  },
+  "forbidden_custom_core": [],
+  "sha256": "82314f301a8479587f9768d70993b751ebb9c58458c48750e1667abe76cbee9d",
+  "output": "C:\\Users\\33086\\Desktop\\QYZ-OMEGA_OWNER_REVIEW_R18.sub"
+}
