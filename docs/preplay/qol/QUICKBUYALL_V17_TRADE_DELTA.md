@@ -31,6 +31,12 @@ Effective utility can include:
 
 Price constrains the decision but does not define quality.
 
+### Comparison confidence
+
+The adapter also supplies a bounded utility-confidence value. Automatic replacement is allowed only when both the incumbent and candidate are sufficiently well understood. A high apparent score with weak evidence becomes `HOLD_UNCERTAIN`, not an automatic upgrade.
+
+This matters for large mod packs where a price or partial XML parse can make an unfamiliar specialist item look much worse or better than it really is.
+
 ## Hysteresis
 
 A recently sold equipment family gets an extra upgrade threshold for a short period. This prevents:
@@ -61,7 +67,9 @@ The adapter must pass Barotrauma-native sellability first. v1.7 then conservativ
 - protected/manual-lock items;
 - native-unsellable items;
 - recently used items;
-- recently acquired items still in sale cooldown.
+- recently acquired items still in sale cooldown;
+- low-confidence equipment whose value/role cannot yet be compared reliably;
+- the final remaining provider of a specialty capability.
 
 These forced-kept items do not consume the normal active+reserve coverage quota. That intentionally allows temporary overstock instead of selling a useful normal item merely because a unique/unsellable object happens to share the family.
 
@@ -88,3 +96,8 @@ The production adapter must use Barotrauma's own current sellability and store s
 - ownership/outpost constraints;
 - already sold/pending sold items;
 - multiplayer sale-origin/permission handling.
+
+
+## Route-independent preparedness
+
+Supply buying does not depend on an accepted mission or a selected route. v1.6 computes a secondary environment signal from all outgoing connection difficulties at the current location using a bounded 70% average + 30% maximum aggregate. The learned v1.5 target remains the primary signal.
