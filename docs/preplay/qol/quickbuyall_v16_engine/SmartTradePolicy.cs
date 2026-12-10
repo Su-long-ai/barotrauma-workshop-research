@@ -125,6 +125,31 @@ namespace QYZ.QuickBuyAll.V17
     public static class SmartTradePolicy
     {
         /// <summary>
+        /// Create the v1.7 trade budget from the same absolute cash reserve used
+        /// by the v1.6 profile. Call this with a v1.6 context created after the
+        /// pre-shopping sale window. Later stages pass the refreshed live balance,
+        /// so v1.6 consumables and v1.7 durable purchases cannot each spend the
+        /// full profile envelope independently.
+        /// </summary>
+        public static SmartTradeContext ContextFromSharedBudget(
+            SmartBuyContext buyContext,
+            int currentBalance,
+            int storeBalance,
+            int stationIndex)
+        {
+            if (buyContext == null) { throw new ArgumentNullException(nameof(buyContext)); }
+
+            int fixedCashReserve = Math.Max(0, buyContext.Balance - buyContext.SpendableBudget);
+            return new SmartTradeContext
+            {
+                Balance = Math.Max(0, currentBalance),
+                CashReserve = fixedCashReserve,
+                StoreBalance = Math.Max(0, storeBalance),
+                StationIndex = stationIndex
+            };
+        }
+
+        /// <summary>
         /// Bridge the mature v1.6 durable coverage model into the v1.7 portfolio.
         /// In production, durable families must be executed by v1.7 only: v1.6
         /// supplies quantity policy, while v1.7 chooses which concrete item to
