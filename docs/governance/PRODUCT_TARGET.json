@@ -198,27 +198,38 @@
     "artifacts": {
       "composition": "projects/product_candidate/B1_FINAL_V1.xml",
       "runtime_evidence": [
-        "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
-        "projects/product_candidate/runtime/b1_final_r18_exact_v1/BINDING.json",
-        "projects/product_candidate/runtime/b1_final_r18_exact_v1/ACTIONS_RECEIPT.json",
-        "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json",
+        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/DEPENDENCY_CLOSURE.json"
       ],
       "client_evidence": [],
       "g8_evidence": [
-        "projects/product_candidate/runtime/b1_final_r19_g8_v1/RESULT.json"
+        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/G8_RESULT.json"
       ]
     },
     "curation_exception": {
-      "status": "NONE"
+      "status": "APPROVED_REPLACEMENT",
+      "type": "ONE_FOR_ONE_NO_PACKAGE_GROWTH",
+      "removed": [
+        "workshop:2852411866",
+        "support:QYZ T.S.M CN Delta 1.0"
+      ],
+      "added": [
+        "workshop:3696204435",
+        "support:QYZ More Content for Europa CN Runtime 1.1"
+      ],
+      "rationale": "MCFE provides broader world/outpost/beacon/wreck/enemy-sub/faction/mission/player-sub content while preserving the 26 Workshop + 13 support package budget and adding no new required external Workshop dependency."
     },
     "revalidation_reset": {
       "from_stage": "RUNTIME_PASS",
       "to_stage": "COMPOSED",
-      "reason": "B1_FINAL is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
-      "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged.",
-      "evidence": "docs/governance/B1_R18_GAME_VERSION_MIGRATION.json"
-    }
+      "reason": "Revision 20 replaces the baseline T.S.M world slot with More Content for Europa and replaces its CN support one-for-one.",
+      "trigger": "A shipped package identity changed, so exact runtime, G6, G7, SP1, world behavior/persistence, localization and dependency closure were rebound.",
+      "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json",
+      "achieved_stage": "RUNTIME_PASS"
+    },
+    "product_revision": 20,
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d"
   },
   "game_version": "1.15.38.1",
-  "selection_policy_revision": 2
+  "selection_policy_revision": 3
 }
