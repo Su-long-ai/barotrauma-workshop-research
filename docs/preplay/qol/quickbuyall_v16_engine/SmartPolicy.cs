@@ -109,6 +109,33 @@ namespace QYZ.QuickBuyAll.V16
 
     public static class SmartBuyPolicy
     {
+        /// <summary>
+        /// Compute a bounded preparedness signal before any route is selected.
+        /// The caller should pass all currently reachable outgoing connection
+        /// difficulties from the current campaign location (normally 0..100).
+        /// Historical consumption remains authoritative through ExistingTarget;
+        /// this signal is only a secondary preparedness modifier.
+        /// </summary>
+        public static double ComputeEnvironmentRisk(IEnumerable<double> outgoingDifficulties)
+        {
+            if (outgoingDifficulties == null) { return 0.0; }
+
+            double[] values = outgoingDifficulties
+                .Where(x => !double.IsNaN(x) && !double.IsInfinity(x))
+                .Select(x => Math.Max(0.0, Math.Min(100.0, x)))
+                .ToArray();
+
+            if (values.Length == 0) { return 0.0; }
+
+            double average = values.Average();
+            double maximum = values.Max();
+
+            // Average difficulty represents the normal neighborhood;
+            // maximum difficulty keeps one dangerous available route visible
+            // without pretending that route has already been selected.
+            return Clamp01((average * 0.70 + maximum * 0.30) / 100.0);
+        }
+
         public static PurchasePlan BuildPlan(SmartBuyContext context, IEnumerable<StockSignal> source)
         {
             if (context == null) { throw new ArgumentNullException(nameof(context)); }
