@@ -30,6 +30,7 @@ For every owned equipment instance provide:
 - condition;
 - adjusted current sell value;
 - ammo/ecosystem family;
+- capability tags for specialty functions whose last provider must be preserved;
 - recent-use signal;
 - native sellability;
 - protection/manual-lock state;
@@ -64,7 +65,10 @@ Validate at least:
 7. recently acquired item stays through cooldown;
 8. active + reserve coverage survives every sale;
 9. merchant balance caps the sale set;
-10. character/submarine origin is preserved.
+10. character/submarine origin is preserved;
+11. the last provider of a specialty capability is never sold;
+12. a stronger generic item cannot replace the sole provider of a specialty capability;
+13. environment preparedness is derived from all outgoing connection difficulties and does not require a selected mission or route.
 
 ## Phase E — transaction round-trip
 
