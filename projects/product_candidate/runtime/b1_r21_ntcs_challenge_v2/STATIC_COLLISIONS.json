@@ -1,0 +1,38 @@
+{
+  "schema": "qyz.b1-r21-ntcs-static.v2",
+  "ntcs": {
+    "name": "Neurotrauma CS",
+    "modversion": "2.1.0h1",
+    "gameversion": "1.15.38.1",
+    "steamworkshopid": "3744761298",
+    "tree_sha256": "d63fde19cb5634cbf37ed1d3ca2e30d05b143d9560c4912e2f81e254a6d573eb"
+  },
+  "ea": {
+    "name": "Enhanced Armaments",
+    "modversion": "1.46",
+    "gameversion": "1.15.34.1",
+    "steamworkshopid": "2764968387",
+    "tree_sha256": "e24653a0db0f4743bbdbbd21607c9f8ae3973a854d86def8d21f8ef05c23b3ef"
+  },
+  "definition_overlap_count": 1,
+  "definition_overlaps": [
+    {
+      "identifier": "nitroglycerin",
+      "ntcs": [
+        {
+          "file": "XML/Items/Override.xml",
+          "tag": "Item",
+          "depth": 2
+        }
+      ],
+      "ea": [
+        {
+          "file": "Weapons/overrides.xml",
+          "tag": "Item",
+          "depth": 2
+        }
+      ]
+    }
+  ],
+  "nitroglycerin_overlap": true
+}

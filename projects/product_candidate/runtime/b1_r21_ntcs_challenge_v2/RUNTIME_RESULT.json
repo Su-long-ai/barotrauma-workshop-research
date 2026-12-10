@@ -1,0 +1,278 @@
+{
+  "schema": "qyz.b1-r21-ntcs-runtime.v2",
+  "cases": {
+    "NTCS_BEFORE_EA": {
+      "submarine": "DTV-N",
+      "server_started": true,
+      "round_started": true,
+      "identity_confirmed": true,
+      "observed_game_version": "1.15.38.1",
+      "warmup_seconds": 5,
+      "measured_seconds": 16.00348600000001,
+      "probe_interval_seconds": 2,
+      "responsiveness": {
+        "successful_probes": 8,
+        "timeouts": 0,
+        "p50_ms": 30.296249999992142,
+        "p95_ms": 40.22085499998411,
+        "p99_ms": 41.920090999988126,
+        "max_ms": 42.34489999998914,
+        "over_50ms": 0,
+        "over_100ms": 0,
+        "over_250ms": 0
+      },
+      "liveness": {
+        "successful_probes": 8,
+        "primary_successes": 8,
+        "fallback_successes": 0,
+        "double_timeouts": 0,
+        "p50_ms": 30.296249999992142,
+        "p95_ms": 40.22085499998411,
+        "p99_ms": 41.920090999988126,
+        "max_ms": 42.34489999998914,
+        "over_250ms": 0
+      },
+      "native_slow_warning_count": 1,
+      "native_slow_warnings": [
+        "                                                                                           WARNING: Running slowly (58 updates/s)!                                                  "
+      ],
+      "hard_errors": [],
+      "dtvn_cn_markers": [
+        "[SV] [Lua] [QYZ DTVN CN] runtime support loaded v1.0                                     ",
+        "[SV] [Lua] [QYZ DTVN CN] pass descriptions=4 labels=0                                    ",
+        "[SV] [Lua] [QYZ DTVN CN] pass descriptions=0 labels=0                                    ",
+        "[SV] [Lua] [QYZ DTVN CN] pass descriptions=0 labels=0                                    ",
+        "                                                                                           [SV] [Lua] [QYZ DTVN CN] pass descriptions=0 labels=0                                    ",
+        "[SV] [Lua] [QYZ DTVN CN] audit unresolved_labels=0 unresolved_descriptions=0 patched_labels=9 patched_descriptions=4                                                               "
+      ],
+      "samples": [
+        {
+          "elapsed_s": 0.03691919999999982,
+          "rtt_ms": 36.27619999997478,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2394087424,
+          "vms": 2244116480,
+          "threads": 30,
+          "handles": 844,
+          "cpu_time": 109.15625
+        },
+        {
+          "elapsed_s": 2.043883899999969,
+          "rtt_ms": 42.34489999998914,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2398322688,
+          "vms": 2248384512,
+          "threads": 30,
+          "handles": 844,
+          "cpu_time": 110.390625
+        },
+        {
+          "elapsed_s": 4.025489300000004,
+          "rtt_ms": 24.00710000000572,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2357485568,
+          "vms": 2199289856,
+          "threads": 31,
+          "handles": 809,
+          "cpu_time": 112.796875
+        },
+        {
+          "elapsed_s": 6.03229859999999,
+          "rtt_ms": 30.052699999998822,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2357518336,
+          "vms": 2199322624,
+          "threads": 31,
+          "handles": 809,
+          "cpu_time": 113.984375
+        },
+        {
+          "elapsed_s": 8.033493700000008,
+          "rtt_ms": 30.774100000030558,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2357547008,
+          "vms": 2199351296,
+          "threads": 31,
+          "handles": 809,
+          "cpu_time": 115.203125
+        },
+        {
+          "elapsed_s": 10.0334426,
+          "rtt_ms": 30.28430000000526,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2357571584,
+          "vms": 2199384064,
+          "threads": 31,
+          "handles": 809,
+          "cpu_time": 116.578125
+        },
+        {
+          "elapsed_s": 12.0338347,
+          "rtt_ms": 30.308199999979024,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2357616640,
+          "vms": 2199412736,
+          "threads": 31,
+          "handles": 809,
+          "cpu_time": 117.671875
+        },
+        {
+          "elapsed_s": 14.02827880000001,
+          "rtt_ms": 24.265799999966475,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2357649408,
+          "vms": 2199441408,
+          "threads": 31,
+          "handles": 809,
+          "cpu_time": 118.890625
+        }
+      ]
+    },
+    "NTCS_AFTER_EA": {
+      "submarine": "DTV-N",
+      "server_started": true,
+      "round_started": true,
+      "identity_confirmed": true,
+      "observed_game_version": "1.15.38.1",
+      "warmup_seconds": 5,
+      "measured_seconds": 16.00258150000002,
+      "probe_interval_seconds": 2,
+      "responsiveness": {
+        "successful_probes": 8,
+        "timeouts": 0,
+        "p50_ms": 33.831099999986236,
+        "p95_ms": 41.19357000007539,
+        "p99_ms": 44.22199400008821,
+        "max_ms": 44.97910000009142,
+        "over_50ms": 0,
+        "over_100ms": 0,
+        "over_250ms": 0
+      },
+      "liveness": {
+        "successful_probes": 8,
+        "primary_successes": 8,
+        "fallback_successes": 0,
+        "double_timeouts": 0,
+        "p50_ms": 33.831099999986236,
+        "p95_ms": 41.19357000007539,
+        "p99_ms": 44.22199400008821,
+        "max_ms": 44.97910000009142,
+        "over_250ms": 0
+      },
+      "native_slow_warning_count": 0,
+      "native_slow_warnings": [],
+      "hard_errors": [],
+      "dtvn_cn_markers": [
+        "[SV] [Lua] [QYZ DTVN CN] runtime support loaded v1.0                                     ",
+        "[SV] [Lua] [QYZ DTVN CN] pass descriptions=4 labels=0                                    ",
+        "[SV] [Lua] [QYZ DTVN CN] pass descriptions=0 labels=0                                    ",
+        "[SV] [Lua] [QYZ DTVN CN] pass descriptions=0 labels=0                                    ",
+        "                                                                                           [SV] [Lua] [QYZ DTVN CN] pass descriptions=0 labels=0                                    ",
+        "[SV] [Lua] [QYZ DTVN CN] audit unresolved_labels=0 unresolved_descriptions=0 patched_labels=9 patched_descriptions=4                                                               "
+      ],
+      "samples": [
+        {
+          "elapsed_s": 0.03427970000007008,
+          "rtt_ms": 33.90079999996942,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2384355328,
+          "vms": 2208272384,
+          "threads": 29,
+          "handles": 810,
+          "cpu_time": 100.921875
+        },
+        {
+          "elapsed_s": 2.034667200000058,
+          "rtt_ms": 33.76140000000305,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2384560128,
+          "vms": 2208497664,
+          "threads": 29,
+          "handles": 810,
+          "cpu_time": 102.265625
+        },
+        {
+          "elapsed_s": 4.034957800000029,
+          "rtt_ms": 34.13839999996071,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2384805888,
+          "vms": 2208989184,
+          "threads": 29,
+          "handles": 810,
+          "cpu_time": 103.46875
+        },
+        {
+          "elapsed_s": 6.045985500000029,
+          "rtt_ms": 44.97910000009142,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2385092608,
+          "vms": 2209357824,
+          "threads": 29,
+          "handles": 812,
+          "cpu_time": 104.6875
+        },
+        {
+          "elapsed_s": 8.035707500000058,
+          "rtt_ms": 34.16330000004564,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2385133568,
+          "vms": 2209386496,
+          "threads": 29,
+          "handles": 812,
+          "cpu_time": 105.84375
+        },
+        {
+          "elapsed_s": 10.034237600000097,
+          "rtt_ms": 32.16469999995297,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2389487616,
+          "vms": 2213720064,
+          "threads": 29,
+          "handles": 812,
+          "cpu_time": 107.03125
+        },
+        {
+          "elapsed_s": 12.035374300000058,
+          "rtt_ms": 32.77720000005502,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2389266432,
+          "vms": 2213748736,
+          "threads": 29,
+          "handles": 812,
+          "cpu_time": 108.296875
+        },
+        {
+          "elapsed_s": 14.031400400000052,
+          "rtt_ms": 28.649200000018027,
+          "fallback_campaigninfo_ok": false,
+          "fallback_campaigninfo_rtt_ms": null,
+          "rss": 2393509888,
+          "vms": 2218024960,
+          "threads": 29,
+          "handles": 812,
+          "cpu_time": 109.5
+        }
+      ]
+    }
+  },
+  "pass_orders": [
+    "NTCS_BEFORE_EA",
+    "NTCS_AFTER_EA"
+  ],
+  "pass": true
+}
