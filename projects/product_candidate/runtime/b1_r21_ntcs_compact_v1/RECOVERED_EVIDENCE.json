@@ -1,0 +1,78 @@
+{
+  "schema": "qyz.b1-r21-ntcs-recovered-evidence.v1",
+  "candidate": "B1_R21_NTCS_COMPACT_V1",
+  "profile_sha256": "578a92790bf0c4cd7cffebb2e32ff0636a81e17922e0503b5816bcf091accdb2",
+  "active_non_vanilla_count": 40,
+  "recovered_from_actions": [
+    {
+      "gate": "COMPACT_RUNTIME_SMOKE",
+      "run_id": "48560060063",
+      "test_step": "Run compact DTV-N round smoke",
+      "test_step_conclusion": "success",
+      "workflow_conclusion": "failure_after_test_due_git_worktree_push_cleanup",
+      "result": {
+        "pass": true,
+        "p95_ms": 58.25843999998595,
+        "max_ms": 308.3660999999438,
+        "over_250ms": 1,
+        "hard_errors": []
+      }
+    },
+    {
+      "gate": "SP1_DELTA",
+      "run_id": "48555931855",
+      "test_step": "Repeated r20 versus r21 DTV-N SP1 delta",
+      "test_step_conclusion": "success",
+      "workflow_conclusion": "failure_after_test_due_non_fast_forward_evidence_push",
+      "result": {
+        "r20_total_over_250ms": 7,
+        "r21_total_over_250ms": 1,
+        "r20_median_p95_ms": 55.78266999989408,
+        "r21_median_p95_ms": 56.547224999997056,
+        "r21_bastion_over_250ms": 0,
+        "strict_repeat_pass": false,
+        "delta_noninferior": true
+      }
+    },
+    {
+      "gate": "NTCS_BETTERHEALTHUI_DLL_PATCH_SURFACE",
+      "run_id": "48558291488",
+      "test_step": "Extract exact Harmony targets and UI ownership",
+      "test_step_conclusion": "success",
+      "workflow_conclusion": "failure_after_test_due_unstaged_ilspy_outputs_before_git_rebase",
+      "result": {
+        "classification": "NO_PATCH_TARGET_COLLISION",
+        "ntcs_harmony_target_count": 17,
+        "bhu_detected_harmony_target_count": 0,
+        "exact_collisions": [],
+        "shared_health_ui_types": []
+      }
+    }
+  ],
+  "localization": {
+    "source_run_id": "48558381101",
+    "ntcs_version": "2.1.0h1",
+    "english_keys": 803,
+    "builtin_simplified_chinese_keys": 799,
+    "original_missing_keys": [
+      "ntconfig.entrydescription.enableneurotrauma32xstackscompatibility",
+      "ntconfig.entrydescription.healthscannerradiationmultiplier",
+      "ntconfig.entryname.enableneurotrauma32xstackscompatibility",
+      "ntconfig.entryname.healthscannerradiationmultiplier"
+    ],
+    "placeholder_mismatches": 0,
+    "empty_zh_keys": 0,
+    "remediation": "All four missing keys are now supplied by QYZ EA CN + NTCS Compat 1.46."
+  },
+  "bounded_bridges": {
+    "nitroglycerin": "EA/NTCS identifier bridge is merged into QYZ EA CN + NTCS Compat 1.46.",
+    "bunkwrecked": {
+      "source_run_id": "48559749635",
+      "classification": "MERGE_BRIDGE_REQUIRED",
+      "reason": "New Wrecks and NTCS both define bunkwrecked; compact support merges New Wrecks visual/variant identity with NTCS Controller behavior.",
+      "remediation_present": true
+    }
+  },
+  "promotion_status": "PENDING_G6_AB_AND_KUBEK_BEHAVIOR",
+  "note": "Do not infer failure from workflow-level red status where the named test step above succeeded; the cited workflow failures occurred after the test step while persisting evidence."
+}
