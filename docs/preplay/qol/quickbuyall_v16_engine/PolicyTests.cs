@@ -186,6 +186,11 @@ static class T
         });
         Assert(novelUnneededDurable.Lines.Count==0, "novel durable without coverage need is not collected");
 
+        var staleLegacyDurable=Plan(SupplyProfile.Standard,100000,100,0,new[]{
+            S("legacy-tool",SupplyKind.Tool,0,99,behavior:StockBehavior.Durable,coverage:0,spare:0,avg:50,peak:80,near:1)
+        });
+        Assert(staleLegacyDurable.Lines.Count==0, "durable goods ignore stale consumable targets when no explicit coverage exists");
+
         var bloat=Plan(SupplyProfile.Standard,100000,2500,0,new[]{
             S("novel-mat-a",SupplyKind.Material,0,20,novel:true),
             S("novel-mat-b",SupplyKind.Material,0,20,novel:true),
