@@ -19,8 +19,16 @@ class TestB1ReleasePlan(unittest.TestCase):
         self.assertFalse(r["ready"]); self.assertFalse(r["errors"])
         for closed in ("SUBSCRIPTION_DEPENDENCY_CLOSURE","EXACT_FINAL_RUNTIME","EXACT_FINAL_SERVER_PERFORMANCE","EXACT_FINAL_G8"):
             self.assertNotIn(closed,r["blockers"])
-        for blocker in ("OWNER_PRIVATE_SUPPORT_BINDINGS","EXACT_FINAL_WINDOWS_CLIENT","OWNER_DOUBLE_READBACK"):
+        for blocker in ("LIVE_STEAM_REQUIRED_ITEMS","OWNER_PRIVATE_SUPPORT_BINDINGS","EXACT_FINAL_WINDOWS_CLIENT","OWNER_DOUBLE_READBACK"):
             self.assertIn(blocker,r["blockers"])
+
+    def test_live_steam_required_items_gap_is_fail_closed(self):
+        p=self.base()
+        g=p["release_gates"]["live_steam_required_items"]
+        g["status"]="PASS_EXACT"
+        r=self.run_plan(p)
+        self.assertIn("LIVE_STEAM_REQUIRED_ITEMS_NOT_CLOSED",r["errors"])
+
     def test_hash_drift_fails(self):
         p=self.base(); p["candidate"]["composition_sha256"]="0"*64; self.assertIn("B1_HASH_DRIFT",self.run_plan(p)["errors"])
     def test_order_drift_fails(self):

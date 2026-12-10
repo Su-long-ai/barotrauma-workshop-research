@@ -161,11 +161,23 @@
       "drift_ids": [],
       "unavailable_ids": [],
       "steam_write_allowed_while_other_gates_pending": false
+    },
+    "live_steam_required_items": {
+      "status": "BLOCKED",
+      "required": true,
+      "evidence": "release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json",
+      "transport": "anonymous Steam CM PublishedFile.GetDetails#1 includechildren=true",
+      "explicit_workshop_count": 26,
+      "recursive_workshop_count": 27,
+      "missing_required_items": [
+        "2772926011"
+      ],
+      "blocker": "New Wrecks For Barotrauma (2184257427) currently declares Movable and Sellable Wrecks (2772926011) as a live Steam Required Item; r20 does not explicitly include it."
     }
   },
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 20 exact runtime, MCFE natural/G4/G5 behavior, CN runtime, dependency closure, current 26/26 public Workshop byte lock, DTV-N G6, 8-cycle G7, SP1 and machine G8 are closed on 1.15.38.1. Remaining blockers are two owner/private support bindings, owner Windows graphical-client acceptance, then authorized update/readback of existing private collection 3852311895."
+    "reason": "Revision 20 remains machine-runtime qualified, but live Steam Required Items closure is BLOCKED: New Wrecks currently requires Workshop 2772926011 (Movable and Sellable Wrecks), so the real subscription closure is 27 roots while r20 explicitly contains 26. Owner/private support binding, Windows graphical acceptance and final collection readback remain pending as before."
   }
 }

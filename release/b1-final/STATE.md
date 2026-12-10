@@ -29,11 +29,14 @@ Frozen changed payload trees:
 
 ## Remaining release blockers
 
-The fail-closed public Workshop byte lock is now **PASS_EXACT**: Windows run `48532756237` freshly downloaded all 26 public roots and reported 26/26 MATCH, drift=[], unavailable=[].
+The fail-closed public Workshop byte lock is **PASS_EXACT**: Windows run `48532756237` freshly downloaded all 26 explicit public roots and reported 26/26 MATCH, drift=[], unavailable=[].
 
-1. Owner/private bind the exact DTV-N CN Runtime 1.0 and MCFE CN Runtime 1.1 payloads; verify both by DownloadAsync exact tree comparison without changing the collection.
-2. Owner Windows graphical-client acceptance for the same exact revision-20 composition.
-3. Only then authorize mutation of existing private collection `3852311895` to the 39-member target and perform double owner readback.
+However, the separate **live Steam Required Items** layer is now **BLOCKED**. Anonymous Steam CM audit run `48545957399` queried `PublishedFile.GetDetails#1(includechildren=true)` for the full current set and found that New Wrecks (`2184257427`) currently requires Movable and Sellable Wrecks (`2772926011`). The recursive subscription closure is therefore 27 roots, not the 26 explicit roots in revision 20. The previous filelist-only dependency receipt did not cover this Steam metadata edge.
+
+1. Resolve the live Required Item gap: qualify and explicitly include `2772926011`, or remove/replace the parent that requires it; then rerun the live Steam CM closure until missing_required_items=[].
+2. Owner/private bind the exact DTV-N CN Runtime 1.0 and MCFE CN Runtime 1.1 payloads; verify both by DownloadAsync exact tree comparison without changing the collection.
+3. Owner Windows graphical-client acceptance for the resulting exact composition.
+4. Only then authorize mutation of existing private collection `3852311895` and perform double owner readback.
 
 Steam write authorization is **false** until these gates close. No new collection is allowed.
 
