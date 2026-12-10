@@ -49,20 +49,6 @@ namespace QYZ.QuickBuyAll.V16
 
         public int ManagedOwnedTotal { get; set; }
 
-        public double ForecastRisk
-        {
-            get
-            {
-                double route = Clamp01(RouteRisk);
-                double history = Clamp01(RecentOperationalStress);
-                double mission = Clamp01(MissionRisk);
-
-                // The next route is the primary predictor. Real recent stress is second.
-                // Mission is deliberately capped to a small optional contribution.
-                return Clamp01(route * 0.55 + history * 0.35 + mission * 0.10);
-            }
-        }
-
         public double InventoryPressure
         {
             get
@@ -155,9 +141,10 @@ namespace QYZ.QuickBuyAll.V16
                 .ToList();
 
             double routeRisk = Clamp01(context.RouteRisk);
-            double recentStress = Clamp01(context.RecentOperationalStress);
+            double learnedStress = EstimateOperationalStress(input);
+            double recentStress = Math.Max(Clamp01(context.RecentOperationalStress), learnedStress);
             double missionRisk = Clamp01(context.MissionRisk);
-            double forecastRisk = context.ForecastRisk;
+            double forecastRisk = ComposeForecastRisk(routeRisk, recentStress, missionRisk);
             double inventoryPressure = context.InventoryPressure;
             int spendable = context.SpendableBudget;
 
@@ -251,6 +238,58 @@ namespace QYZ.QuickBuyAll.V16
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Compose the pre-purchase forecast. Route is primary, real recent stress is
+        /// secondary, and mission is only a small optional hint because missions may
+        /// not have been accepted yet at shopping time.
+        /// </summary>
+        private static double ComposeForecastRisk(double routeRisk, double recentStress, double missionRisk)
+        {
+            return Clamp01(
+                Clamp01(routeRisk) * 0.55 +
+                Clamp01(recentStress) * 0.35 +
+                Clamp01(missionRisk) * 0.10);
+        }
+
+        /// <summary>
+        /// Fallback recent-stress estimator built entirely from signals v1.5 already owns.
+        /// It deliberately emphasizes critical/medical/ammo use and uses a top-pressure
+        /// average so one unused commodity does not dilute a genuinely hard recent round.
+        /// </summary>
+        private static double EstimateOperationalStress(List<StockSignal> input)
+        {
+            var pressures = new List<double>();
+            foreach (StockSignal x in input)
+            {
+                if (x.ExistingTarget <= 0) { continue; }
+
+                double history = Math.Max(x.LearnedAverageConsumption, x.RecentPeakConsumption * 0.70);
+                double consumptionRatio = Math.Min(1.0, history / Math.Max(1.0, x.ExistingTarget));
+                double pressure = consumptionRatio * 0.65 + x.NearEmptyRate * 0.35;
+
+                double kindWeight;
+                switch (x.Kind)
+                {
+                    case SupplyKind.Critical: kindWeight = 1.00; break;
+                    case SupplyKind.Medical: kindWeight = 1.00; break;
+                    case SupplyKind.Ammo: kindWeight = 0.95; break;
+                    case SupplyKind.Tool: kindWeight = 0.55; break;
+                    default: kindWeight = 0.25; break;
+                }
+
+                pressures.Add(Clamp01(pressure * kindWeight));
+            }
+
+            if (pressures.Count == 0) { return 0.0; }
+
+            double[] top = pressures
+                .OrderByDescending(x => x)
+                .Take(Math.Min(5, pressures.Count))
+                .ToArray();
+
+            return Clamp01(top.Average());
         }
 
         private static StockSignal CloneAndNormalize(StockSignal x)
