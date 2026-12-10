@@ -319,7 +319,7 @@ jobs:
                 return ""
               end
               for _,c in pairs(Character.CharacterList) do
-                if c~=nil and c.AIController~=nil and not c.IsDead and not c.SpawnedByOutpostGenerator and tostring(c.TeamID)=="Team1" then
+                if c~=nil and c.AIController~=nil and c.Info~=nil and c.Info.Job~=nil and not c.IsDead and not c.SpawnedByOutpostGenerator then
                   table.insert(crew,c)
                   log("CREW name="..tostring(c.Name).." job="..jobid(c).." sub="..tostring(c.Submarine~=nil and c.Submarine.Info.Name or "none"))
                 end
