@@ -1,0 +1,147 @@
+name: B1 r21 Kubek NTCS medical integration audit
+
+on:
+  push:
+    branches:
+      - agent/b1-r21-ntcs-integration-2026-12-10
+    paths:
+      - .github/workflows/b1-r21-kubek-ntcs-medical-audit.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download exact current roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          cat >/tmp/dl.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/lib
+          login anonymous
+          workshop_download_item 602960 3822006749 validate
+          workshop_download_item 602960 3744761298 validate
+          quit
+          EOF
+          /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt
+          test -f /tmp/lib/steamapps/workshop/content/602960/3822006749/filelist.xml
+          test -f /tmp/lib/steamapps/workshop/content/602960/3744761298/filelist.xml
+
+      - name: Audit explicit Neurotrauma awareness and treatment vocabulary
+        shell: python
+        run: |
+          from pathlib import Path
+          import json, hashlib, re, xml.etree.ElementTree as ET, datetime
+          base=Path("/tmp/lib/steamapps/workshop/content/602960")
+          kr=base/"3822006749"; nr=base/"3744761298"
+          km=ET.parse(kr/"filelist.xml").getroot()
+          nm=ET.parse(nr/"filelist.xml").getroot()
+
+          code=[p for p in kr.rglob("*") if p.is_file() and p.suffix.lower() in {".lua",".cs"}]
+          tokens={
+            "neurotrauma":[r"neurotrauma",r"ntcs",r"nt\s*c#"],
+            "medical_ai":[r"medic",r"medical",r"treat",r"first.?aid",r"health"],
+            "nt_critical_afflictions":[
+              r"arterialbleed",r"internalbleed",r"pneumothorax",r"tamponade",
+              r"cardiacarrest",r"respiratoryarrest",r"fracture",r"dislocation",
+              r"neurotrauma",r"hypoxemia",r"bloodpressure",r"sepsis",r"gangrene"
+            ],
+            "nt_treatments":[
+              r"tourniquet",r"suture",r"scalpel",r"hemostat",r"drainage",
+              r"bloodpack",r"defibrillator",r"defib",r"saline",r"morphine",
+              r"antibiotic",r"bandage",r"plasma"
+            ]
+          }
+          findings={}
+          for cat,pats in tokens.items():
+            files=[]; counts={}
+            for p in code:
+              txt=p.read_text(encoding="utf-8",errors="ignore")
+              rel=p.relative_to(kr).as_posix()
+              hit={}
+              for pat in pats:
+                n=len(re.findall(pat,txt,re.I))
+                if n: hit[pat]=n
+              if hit:
+                files.append(rel)
+                for k,v in hit.items():counts[k]=counts.get(k,0)+v
+            findings[cat]={"file_count":len(files),"files":sorted(files),"pattern_counts":counts}
+
+          # Fingerprint all Kubek code files that explicitly mention Neurotrauma so future drift is detectable.
+          nt_files=[]
+          for p in code:
+            data=p.read_bytes()
+            txt=data.decode("utf-8",errors="ignore")
+            if re.search(r"neurotrauma|ntcs|nt\s*c#",txt,re.I):
+              nt_files.append({
+                "path":p.relative_to(kr).as_posix(),
+                "sha256":hashlib.sha256(data).hexdigest(),
+                "bytes":len(data)
+              })
+
+          # Extract current NTCS affliction identifiers to measure how many appear anywhere in Kubek code.
+          nt_ids=set()
+          for p in nr.rglob("*.xml"):
+            try:r=ET.parse(p).getroot()
+            except:continue
+            for e in r.iter():
+              ident=e.attrib.get("identifier")
+              if ident and len(ident)>=3:nt_ids.add(ident.lower())
+          kubek_blob="\n".join(p.read_text(encoding="utf-8",errors="ignore").lower() for p in code)
+          matched=sorted(x for x in nt_ids if re.search(r"(?<![a-z0-9_])"+re.escape(x)+r"(?![a-z0-9_])",kubek_blob))
+          # Do not dump all upstream strings; identifiers are machine-readable integration surface.
+          result={
+            "schema":"qyz.b1-r21-kubek-ntcs-medical-audit.v1",
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "kubek":{"id":"3822006749","name":km.attrib.get("name"),"modversion":km.attrib.get("modversion"),"gameversion":km.attrib.get("gameversion"),"code_files":len(code)},
+            "ntcs":{"id":"3744761298","name":nm.attrib.get("name"),"modversion":nm.attrib.get("modversion"),"gameversion":nm.attrib.get("gameversion"),"affliction_identifier_count":len(nt_ids)},
+            "findings":findings,
+            "explicit_nt_files":nt_files,
+            "ntcs_identifiers_referenced_by_kubek_count":len(matched),
+            "ntcs_identifiers_referenced_by_kubek":matched,
+          }
+          explicit=findings["neurotrauma"]["file_count"]>0
+          critical=findings["nt_critical_afflictions"]["file_count"]>0
+          treatment=findings["nt_treatments"]["file_count"]>0
+          result["classification"] = (
+            "EXPLICIT_NT_MEDICAL_INTEGRATION_PRESENT" if explicit and critical and treatment
+            else "PARTIAL_NT_AWARENESS" if explicit or critical or treatment
+            else "NO_EXPLICIT_NT_INTEGRATION_FOUND"
+          )
+          out=Path("projects/product_candidate/runtime/b1_r21_ntcs_kubek_medical_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"STATIC_AUDIT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({
+            "kubek":result["kubek"],"ntcs":result["ntcs"],
+            "classification":result["classification"],
+            "explicit_nt_files":len(nt_files),
+            "ntcs_identifiers_referenced":len(matched),
+            "medical_ai_files":findings["medical_ai"]["file_count"],
+            "critical_affliction_files":findings["nt_critical_afflictions"]["file_count"],
+            "treatment_files":findings["nt_treatments"]["file_count"]
+          },ensure_ascii=False,indent=2))
+
+      - name: Commit evidence
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_r21_ntcs_kubek_medical_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 r21] Audit Kubek native NTCS medical integration"
+            git push origin HEAD:agent/b1-r21-ntcs-integration-2026-12-10
+          fi
