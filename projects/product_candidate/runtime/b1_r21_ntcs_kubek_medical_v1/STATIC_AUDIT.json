@@ -1,0 +1,249 @@
+{
+  "schema": "qyz.b1-r21-kubek-ntcs-medical-audit.v1",
+  "generated_utc": "2026-12-10T13:20:48.951676+00:00",
+  "kubek": {
+    "id": "3822006749",
+    "name": "Advanced AI - Smarter Bots (Medic AI Rework)",
+    "modversion": "3.5.6",
+    "gameversion": "1.15.34.1",
+    "code_files": 171
+  },
+  "ntcs": {
+    "id": "3744761298",
+    "name": "Neurotrauma CS",
+    "modversion": "2.1.0h1",
+    "gameversion": "1.15.38.1",
+    "affliction_identifier_count": 413
+  },
+  "findings": {
+    "neurotrauma": {
+      "file_count": 8,
+      "files": [
+        "CSharp/Shared/KAIOCrewHeal.cs",
+        "CSharp/Shared/KAIONeuro.cs",
+        "Lua/SBAI/Client/configGui.lua",
+        "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+        "Lua/SBAI/Server/Modules/CrewKit.lua",
+        "Lua/SBAI/Server/Modules/UseFurniture.lua",
+        "Lua/SBAI/Shared/config.lua",
+        "Lua/SBAI/Shared/neuroCompat.lua"
+      ],
+      "pattern_counts": {
+        "neurotrauma": 68
+      }
+    },
+    "medical_ai": {
+      "file_count": 53,
+      "files": [
+        "CSharp/Shared/KAIOAutoTask.cs",
+        "CSharp/Shared/KAIOBallastGear.cs",
+        "CSharp/Shared/KAIOCrewFrame.cs",
+        "CSharp/Shared/KAIOCrewHeal.cs",
+        "CSharp/Shared/KAIOFightGate.cs",
+        "CSharp/Shared/KAIOGates.cs",
+        "CSharp/Shared/KAIOMining.cs",
+        "CSharp/Shared/KAIONeuro.cs",
+        "CSharp/Shared/KAIOOreRun.cs",
+        "CSharp/Shared/KAIOProsthFit.cs",
+        "Lua/SBAI/Client/configGui.lua",
+        "Lua/SBAI/Client/guide.lua",
+        "Lua/SBAI/Server/Modules/AutoTask.lua",
+        "Lua/SBAI/Server/Modules/CombatTweaks.lua",
+        "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+        "Lua/SBAI/Server/Modules/CrewKit.lua",
+        "Lua/SBAI/Server/Modules/CrewMemory.lua",
+        "Lua/SBAI/Server/Modules/CrewRadio.lua",
+        "Lua/SBAI/Server/Modules/EquipItems.lua",
+        "Lua/SBAI/Server/Modules/GearRecovery.lua",
+        "Lua/SBAI/Server/Modules/HealingRoles.lua",
+        "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+        "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+        "Lua/SBAI/Server/Modules/NeurotraumaTreatment.lua",
+        "Lua/SBAI/Server/Modules/OreRun.lua",
+        "Lua/SBAI/Server/Modules/ProsthFit.lua",
+        "Lua/SBAI/Server/Modules/UseFurniture.lua",
+        "Lua/SBAI/Server/Modules/UseTalents.lua",
+        "Lua/SBAI/Server/Modules/WeaponAsk.lua",
+        "Lua/SBAI/Server/Modules/WetRepairFix.lua",
+        "Lua/SBAI/Shared/autoDecide.lua",
+        "Lua/SBAI/Shared/backupNeed.lua",
+        "Lua/SBAI/Shared/carriers.lua",
+        "Lua/SBAI/Shared/combatRisk.lua",
+        "Lua/SBAI/Shared/combatTarget.lua",
+        "Lua/SBAI/Shared/config.lua",
+        "Lua/SBAI/Shared/consciousHeal.lua",
+        "Lua/SBAI/Shared/crewFlags.lua",
+        "Lua/SBAI/Shared/crewKitPlan.lua",
+        "Lua/SBAI/Shared/crewMemory.lua",
+        "Lua/SBAI/Shared/crewTaskText.lua",
+        "Lua/SBAI/Shared/defendOnly.lua",
+        "Lua/SBAI/Shared/gearPutBack.lua",
+        "Lua/SBAI/Shared/healRoles.lua",
+        "Lua/SBAI/Shared/jobScale.lua",
+        "Lua/SBAI/Shared/miningPlan.lua",
+        "Lua/SBAI/Shared/morale.lua",
+        "Lua/SBAI/Shared/nativeOreRun.lua",
+        "Lua/SBAI/Shared/neuroCompat.lua",
+        "Lua/SBAI/Shared/oreRunRules.lua",
+        "Lua/SBAI/Shared/prosthetic.lua",
+        "Lua/SBAI/Shared/suitSafety.lua",
+        "Lua/SBAI/Shared/weaponChoice.lua"
+      ],
+      "pattern_counts": {
+        "medic": 210,
+        "medical": 49,
+        "health": 186,
+        "treat": 189,
+        "first.?aid": 1
+      }
+    },
+    "nt_critical_afflictions": {
+      "file_count": 10,
+      "files": [
+        "CSharp/Shared/KAIOCrewHeal.cs",
+        "CSharp/Shared/KAIONeuro.cs",
+        "Lua/SBAI/Client/configGui.lua",
+        "Lua/SBAI/Server/Modules/AutoTask.lua",
+        "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+        "Lua/SBAI/Server/Modules/CrewKit.lua",
+        "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+        "Lua/SBAI/Server/Modules/UseFurniture.lua",
+        "Lua/SBAI/Shared/config.lua",
+        "Lua/SBAI/Shared/neuroCompat.lua"
+      ],
+      "pattern_counts": {
+        "internalbleed": 2,
+        "pneumothorax": 2,
+        "tamponade": 2,
+        "cardiacarrest": 9,
+        "respiratoryarrest": 4,
+        "neurotrauma": 68,
+        "hypoxemia": 2
+      }
+    },
+    "nt_treatments": {
+      "file_count": 12,
+      "files": [
+        "Lua/SBAI/Client/configGui.lua",
+        "Lua/SBAI/Client/guide.lua",
+        "Lua/SBAI/Server/Modules/AutoTask.lua",
+        "Lua/SBAI/Server/Modules/CrewRadio.lua",
+        "Lua/SBAI/Server/Modules/MarketAmmo.lua",
+        "Lua/SBAI/Server/Modules/MiningCrew.lua",
+        "Lua/SBAI/Shared/carriers.lua",
+        "Lua/SBAI/Shared/config.lua",
+        "Lua/SBAI/Shared/crewKitPlan.lua",
+        "Lua/SBAI/Shared/miningPlan.lua",
+        "Lua/SBAI/Shared/storageAccess.lua",
+        "Lua/SBAI/Shared/weaponChoice.lua"
+      ],
+      "pattern_counts": {
+        "tourniquet": 4,
+        "suture": 3,
+        "bloodpack": 6,
+        "saline": 10,
+        "morphine": 7,
+        "bandage": 27,
+        "plasma": 23,
+        "antibiotic": 1
+      }
+    }
+  },
+  "explicit_nt_files": [
+    {
+      "path": "CSharp/Shared/KAIOCrewHeal.cs",
+      "sha256": "7ebbba749362439d57a0248ffa82f902bb4cc4573d2e91e7d5e48cc12a1e6cbd",
+      "bytes": 15801
+    },
+    {
+      "path": "CSharp/Shared/KAIONeuro.cs",
+      "sha256": "10ca81bbefce33b9b66dbe1f1726e47c15eceff9698a2595dd641742d18d8d40",
+      "bytes": 3775
+    },
+    {
+      "path": "Lua/SBAI/Shared/config.lua",
+      "sha256": "d076e648d3227fe89456975981559f23c9c67ecbc67bbce8cce18192c3c03b1f",
+      "bytes": 15751
+    },
+    {
+      "path": "Lua/SBAI/Shared/neuroCompat.lua",
+      "sha256": "225b13ab0342dc0d9c62ca515bfb048682c3853fb2d402d5a0eb3d2484bf7c6b",
+      "bytes": 9860
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/UseFurniture.lua",
+      "sha256": "d7ff89d368055d94b2faf7e34d1a76753314638b4604f90723a0d4ce6310097c",
+      "bytes": 11009
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/CrewKit.lua",
+      "sha256": "bdecc299b2a70698df7eefd8eccba86d73716a7116a05552c1828569a860e1d0",
+      "bytes": 23554
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "sha256": "432c9f54439675a181f9d0831d877f250a6b2e442ce1859f5725f1beab8896a8",
+      "bytes": 6197
+    },
+    {
+      "path": "Lua/SBAI/Client/configGui.lua",
+      "sha256": "635c6973425473cfbfb66fd8c7265a052e82a12b327842286e2ca0c8df5b3bc6",
+      "bytes": 129067
+    }
+  ],
+  "ntcs_identifiers_referenced_by_kubek_count": 51,
+  "ntcs_identifiers_referenced_by_kubek": [
+    "aed",
+    "antibiotics",
+    "antibleeding1",
+    "antibleeding2",
+    "antibleeding3",
+    "antibloodloss1",
+    "antibloodloss2",
+    "antidama1",
+    "antidama2",
+    "antinarc",
+    "aorticrupture",
+    "arterialcut",
+    "bleeding",
+    "bloodloss",
+    "burning",
+    "cardiacarrest",
+    "carotidarterialcut",
+    "damage",
+    "deusizine",
+    "electrical",
+    "ethanol",
+    "fibrillation",
+    "fulgurium",
+    "gelipack",
+    "givein",
+    "handcuffs",
+    "hypoxemia",
+    "idcard",
+    "internalbleeding",
+    "iron",
+    "mechanical",
+    "medical",
+    "medtoolbox",
+    "mobilebattery",
+    "neurotrauma",
+    "opium",
+    "organcrate",
+    "organtoolbox",
+    "oxygenlow",
+    "paralysis",
+    "pneumothorax",
+    "psychosis",
+    "respiratoryarrest",
+    "stabilozine",
+    "stun",
+    "surgery",
+    "suture",
+    "tamponade",
+    "tourniquet",
+    "weapons",
+    "wrench"
+  ],
+  "classification": "EXPLICIT_NT_MEDICAL_INTEGRATION_PRESENT"
+}
