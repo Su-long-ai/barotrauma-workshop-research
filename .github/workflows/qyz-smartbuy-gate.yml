@@ -53,6 +53,7 @@ jobs:
               'reserveFraction',
               'PruneNovelVariety',
               'PerItemHardCap',
+              'CargoManager.HasUnlockedStoreItem(prefab)',
           ]:
               assert required in src, required
 
@@ -227,7 +228,7 @@ jobs:
               }
               public class CargoManager
               {
-                  public bool HasUnlockedStoreItem(ItemPrefab p)=>true;
+                  public static bool HasUnlockedStoreItem(ItemPrefab p)=>true;
                   public PurchasedItem? GetBuyCrateItem(Location.StoreInfo s,ItemPrefab p)=>null;
                   public int GetPurchasedItemCount(Location.StoreInfo s,ItemPrefab p)=>0;
               }
