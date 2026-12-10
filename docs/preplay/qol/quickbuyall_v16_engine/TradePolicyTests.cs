@@ -76,6 +76,7 @@ static class TradePolicyTests
             new[]{O("rifle","weapon",75,price:500,ammo:"rifle",switchPenalty:3)},
             new[]{R("weapon",1,1)});
         assert(upgrade.Lines.Any(x=>x.Reason=="upgrade" && x.ItemId=="rifle"), "trade upgrade buys meaningful improvement");
+        assert(upgrade.Diagnostics.Any(x=>x.Code=="BUY_UPGRADE" && x.OfferKey=="rifle"), "trade upgrade emits explainable BUY_UPGRADE");
         assert(upgrade.TotalCost<=context.SpendableBudget, "trade upgrade respects cash reserve");
 
         var preSale=SmartTradePolicy.BuildSalePlan(
@@ -83,6 +84,8 @@ static class TradePolicyTests
             new[]{A("smg1","weapon",50,acquired:1),A("smg2","weapon",52,acquired:1)},
             new[]{R("weapon",1,1)});
         assert(preSale.Lines.Count==0, "trade no pre-sale before replacement exists");
+        assert(preSale.Diagnostics.Any(x=>x.Code=="KEEP_ACTIVE"), "trade preview labels active coverage");
+        assert(preSale.Diagnostics.Any(x=>x.Code=="KEEP_RESERVE"), "trade preview labels reserve coverage");
 
         var postSale=SmartTradePolicy.BuildSalePlan(
             new SmartTradeContext{StoreBalance=1000,StationIndex=13},
@@ -93,6 +96,7 @@ static class TradePolicyTests
             },
             new[]{R("weapon",1,1)});
         assert(postSale.Lines.Count==1 && postSale.Lines[0].InstanceKey=="smg1", "trade confirmed replacement sells weakest true excess");
+        assert(postSale.Diagnostics.Any(x=>x.Code=="SELL_REDUNDANT" && x.InstanceKey=="smg1"), "trade sale emits explainable SELL_REDUNDANT");
 
         var protectedPlan=SmartTradePolicy.BuildSalePlan(
             new SmartTradeContext{StoreBalance=1000,StationIndex=20},
@@ -103,7 +107,9 @@ static class TradePolicyTests
             },
             new[]{R("weapon",1)});
         assert(!protectedPlan.Lines.Any(x=>x.InstanceKey=="unique"), "trade protected asset never auto-sells");
+        assert(protectedPlan.Diagnostics.Any(x=>x.Code=="KEEP_PROTECTED" && x.InstanceKey=="unique"), "trade preview explains protected keep");
         assert(!protectedPlan.Lines.Any(x=>x.InstanceKey=="best"), "trade protected extra does not consume normal coverage slot");
+        assert(protectedPlan.Diagnostics.Any(x=>x.Code=="KEEP_ACTIVE" && x.InstanceKey=="best"), "trade preview preserves best normal active slot");
         assert(protectedPlan.Lines.Any(x=>x.InstanceKey=="junk"), "trade worst true excess sells first");
 
         var cooldownPlan=SmartTradePolicy.BuildSalePlan(
@@ -111,6 +117,7 @@ static class TradePolicyTests
             new[]{A("recent","tool",10,acquired:9),A("old","tool",30,acquired:1)},
             new[]{R("tool",0)});
         assert(!cooldownPlan.Lines.Any(x=>x.InstanceKey=="recent"), "trade acquisition cooldown blocks immediate resale");
+        assert(cooldownPlan.Diagnostics.Any(x=>x.Code=="HOLD_COOLDOWN" && x.InstanceKey=="recent"), "trade preview explains acquisition cooldown");
 
         var budgetPlan=SmartTradePolicy.BuildAcquisitionPlan(
             new SmartTradeContext{Balance=700,CashReserve=200,StationIndex=1},
@@ -138,6 +145,7 @@ static class TradePolicyTests
             new[]{O("odd","weapon",58,price:100,ammo:"odd",switchPenalty:10)},
             new[]{R("weapon",1,0,0.10)});
         assert(ammoSwitch.Lines.Count==0, "trade ammo ecosystem switch cost blocks marginal sidegrade");
+        assert(ammoSwitch.Diagnostics.Any(x=>x.Code=="HOLD_SIDEGRADE" && x.OfferKey=="odd"), "trade preview explains rejected sidegrade");
 
         var shortage=SmartTradePolicy.BuildAcquisitionPlan(
             new SmartTradeContext{Balance=1000,CashReserve=0,StationIndex=1},
@@ -145,6 +153,7 @@ static class TradePolicyTests
             new[]{O("wrench","tool",20,price:30,available:2)},
             new[]{R("tool",1,1)});
         assert(shortage.Lines.Sum(x=>x.Quantity)==2 && shortage.Lines.All(x=>x.Reason=="coverage-shortage"), "trade coverage shortage fills active plus reserve");
+        assert(shortage.Diagnostics.Any(x=>x.Code=="BUY_COVERAGE" && x.OfferKey=="wrench"), "trade shortage emits explainable BUY_COVERAGE");
 
         var hysteresis=SmartTradePolicy.BuildAcquisitionPlan(
             new SmartTradeContext{
@@ -157,6 +166,7 @@ static class TradePolicyTests
             new[]{O("slightly","weapon",118,price:10,ammo:"x")},
             new[]{R("weapon",1,0,0.10)});
         assert(hysteresis.Lines.Count==0, "trade recent sale raises repurchase threshold");
+        assert(hysteresis.Diagnostics.Any(x=>x.Code=="HOLD_COOLDOWN" && x.OfferKey=="slightly"), "trade preview explains repurchase hysteresis");
 
         var originPlan=SmartTradePolicy.BuildSalePlan(
             new SmartTradeContext{StoreBalance=1000,StationIndex=20},
@@ -235,6 +245,9 @@ static class TradePolicyTests
             assert(acquisition.TotalCost<=ctx.SpendableBudget, "trade fuzz "+caseNo+" acquisition budget");
             assert(acquisition.RemainingSpendableBudget==ctx.SpendableBudget-acquisition.TotalCost, "trade fuzz "+caseNo+" acquisition accounting");
             assert(acquisition.Lines.All(x=>x.Quantity>0 && x.TotalCost==x.Quantity*x.UnitPrice), "trade fuzz "+caseNo+" positive exact buy lines");
+            assert(acquisition.Diagnostics.All(x=>!string.IsNullOrWhiteSpace(x.Code)), "trade fuzz "+caseNo+" acquisition diagnostics have codes");
+            assert(acquisition.Lines.Where(x=>x.Reason=="coverage-shortage").All(x=>acquisition.Diagnostics.Any(d=>d.Code=="BUY_COVERAGE" && d.OfferKey==x.OfferKey)), "trade fuzz "+caseNo+" coverage buys are explained");
+            assert(acquisition.Lines.Where(x=>x.Reason=="upgrade").All(x=>acquisition.Diagnostics.Any(d=>d.Code=="BUY_UPGRADE" && d.OfferKey==x.OfferKey)), "trade fuzz "+caseNo+" upgrades are explained");
 
             var offeredByKey=offers.ToDictionary(x=>x.OfferKey,StringComparer.Ordinal);
             foreach(var g in acquisition.Lines.GroupBy(x=>x.OfferKey,StringComparer.Ordinal))
@@ -250,6 +263,8 @@ static class TradePolicyTests
             assert(sale.TotalValue<=ctx.StoreBalance, "trade fuzz "+caseNo+" merchant balance");
             assert(sale.RemainingStoreBalance==ctx.StoreBalance-sale.TotalValue, "trade fuzz "+caseNo+" sale accounting");
             assert(sale.Lines.Select(x=>x.InstanceKey).Distinct(StringComparer.Ordinal).Count()==sale.Lines.Count, "trade fuzz "+caseNo+" no duplicate sale instances");
+            assert(sale.Diagnostics.All(x=>!string.IsNullOrWhiteSpace(x.Code)), "trade fuzz "+caseNo+" sale diagnostics have codes");
+            assert(sale.Lines.All(x=>sale.Diagnostics.Any(d=>d.Code=="SELL_REDUNDANT" && d.InstanceKey==x.InstanceKey)), "trade fuzz "+caseNo+" every sale is explained");
 
             var ownedByKey=owned.ToDictionary(x=>x.InstanceKey,StringComparer.Ordinal);
             assert(sale.Lines.All(x=>ownedByKey.ContainsKey(x.InstanceKey)), "trade fuzz "+caseNo+" sale references real instance");
