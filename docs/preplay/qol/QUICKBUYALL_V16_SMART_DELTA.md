@@ -89,7 +89,32 @@ Rules:
 - if no compatible novel ammo exists, allow at most one conservative fallback in Standard/Combat
 - never buy every new modded ammo/material type merely because it exists in the store
 
-### 4. Profiles remain one-click
+### 4. Durable / non-consumable coverage model
+
+Non-consumables do **not** use the consumable EMA/peak/near-empty target model.
+
+For durable goods the adapter provides:
+- `CoverageTarget`: required working coverage from crew/roles/ship safety needs;
+- `FixedSpareTarget`: small fixed redundancy;
+- `EffectiveOwned`: condition-weighted usable count; raw count is the fallback;
+- `DurableLossEma`: slow EMA of confirmed whole-ship losses only.
+
+Target:
+`durableTarget = coverage + boundedFixedSpare + min(3, ceil(lossEma*2))`
+
+Rules:
+- if no explicit coverage exists, auto target is **0**; stale consumable-learning targets are ignored;
+- manual target remains authoritative;
+- environment/combat forecast does not inflate durable quantities;
+- extreme inventory bloat may remove optional fixed spares but never required coverage;
+- moving an item between crew/cabinets is not a loss;
+- empty batteries/oxygen tanks/refillable gear remain durable physical items: charge/fill depletion must not reduce `EffectiveOwned`;
+- new/modded durable gear may bypass novelty suppression only when it has an explicit coverage need;
+- confirmed durable loss reserve is slow and capped, preventing repeated disappearance from creating runaway stock.
+
+The local adapter can compute `EffectiveOwned` from the game's `Item.ConditionPercentage`; exact condition weighting is a client-integration detail and must be regression-tested before activation.
+
+### 5. Profiles remain one-click
 
 Map the existing profile mechanism to three intent levels rather than adding another UI package:
 
@@ -99,7 +124,7 @@ Map the existing profile mechanism to three intent levels rather than adding ano
 
 Keep F8 one-click behavior. Do not force a preview/confirmation step unless the existing QuickBuyAll already exposes one.
 
-### 5. Price and scarcity ranking
+### 6. Price and scarcity ranking
 
 Keep the existing cheapest-offer cross-store behavior.
 
@@ -113,7 +138,7 @@ Within the same deficit class, rank by:
 7. sale/price advantage
 8. low novelty / low inventory-bloat cost
 
-### 6. Fail-closed behavior
+### 7. Fail-closed behavior
 
 On API drift or ambiguous classification:
 - preserve the existing v1.5 purchase path
@@ -130,8 +155,10 @@ Before making v1.6 active:
 4. current-stock deficits are bought, surplus items are not;
 5. high local departure-environment risk or recent operational stress increases relevant medical/ammo demand while still docked, without requiring route or mission selection;
 6. bloated inventory suppresses novel/low-priority purchases;
-7. installed ship ammo loaders cause compatible ammunition to outrank unrelated modded ammo;
-8. insufficient funds still purchase the highest-priority subset;
-9. state file survives restart;
-10. keep v1.5 DLL/config available for rollback.
+7. durable tools/suits/gear use explicit coverage + condition-weighted effective count rather than consumable history;
+8. durable stock at coverage does not rebuy, confirmed losses add only a bounded reserve, and stale learned consumable targets cannot resurrect durable purchases;
+9. installed ship ammo loaders cause compatible ammunition to outrank unrelated modded ammo;
+10. insufficient funds still purchase the highest-priority subset;
+11. state file survives restart;
+12. keep v1.5 DLL/config available for rollback.
 
