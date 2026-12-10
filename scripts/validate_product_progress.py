@@ -155,6 +155,47 @@ def support_token(spec):
         return "L:" + name
     raise ValueError(f"unsupported support_additions kind: {spec.get('kind')}")
 
+def baseline_replacement_maps(final, baseline):
+    """Validate explicit one-for-one B0 -> B1 substitutions and return old/new maps."""
+    errors = []
+    old_to_new = {}
+    new_to_old = {}
+    baseline_set = set(baseline)
+    for i, spec in enumerate(final.get("baseline_replacements") or []):
+        if not isinstance(spec, dict):
+            errors.append(f"B1_FINAL baseline_replacements[{i}] must be an object")
+            continue
+        old = str(spec.get("remove") or "").strip()
+        new = str(spec.get("add") or "").strip()
+        reason = str(spec.get("reason") or "").strip()
+        evidence = str(spec.get("evidence") or "").strip()
+        if not (old.startswith("W:") or old.startswith("L:")):
+            errors.append(f"B1_FINAL baseline replacement remove token is invalid: {old!r}")
+            continue
+        if not (new.startswith("W:") or new.startswith("L:")):
+            errors.append(f"B1_FINAL baseline replacement add token is invalid: {new!r}")
+            continue
+        if old.split(":", 1)[0] != new.split(":", 1)[0]:
+            errors.append(f"B1_FINAL baseline replacement must preserve package kind: {old} -> {new}")
+        if old not in baseline_set:
+            errors.append(f"B1_FINAL baseline replacement remove token is not in B0: {old}")
+        if new in baseline_set:
+            errors.append(f"B1_FINAL baseline replacement add token is already in B0: {new}")
+        if old in old_to_new:
+            errors.append(f"B1_FINAL baseline replacement removes the same token twice: {old}")
+        if new in new_to_old:
+            errors.append(f"B1_FINAL baseline replacement adds the same token twice: {new}")
+        if len(reason) < 20:
+            errors.append(f"B1_FINAL baseline replacement {old} -> {new} requires a concrete reason")
+        if not evidence:
+            errors.append(f"B1_FINAL baseline replacement {old} -> {new} requires evidence")
+        elif not path_exists_in_head(evidence):
+            errors.append(f"B1_FINAL baseline replacement evidence is missing: {evidence}")
+        old_to_new[old] = new
+        new_to_old[new] = old
+    return old_to_new, new_to_old, errors
+
+
 def cumulative_delta_tokens(bid, batches, registry, visiting=None):
     visiting = set() if visiting is None else visiting
     if bid in visiting:
@@ -294,15 +335,36 @@ def validate_final_candidate(target, registry, batches):
     if len(candidate) != len(set(candidate)):
         errors.append("B1_FINAL composition contains duplicate package entries")
     baseline_set, candidate_set = set(baseline), set(candidate)
-    missing_baseline = sorted(baseline_set - candidate_set)
+    old_to_new, new_to_old, replacement_errors = baseline_replacement_maps(final, baseline)
+    errors.extend(replacement_errors)
+    removed = set(old_to_new)
+    replacement_adds = set(new_to_old)
+
+    missing_baseline = sorted((baseline_set - removed) - candidate_set)
     if missing_baseline:
-        errors.append(f"B1_FINAL removed B0 baseline members: {missing_baseline}")
-    if [x for x in candidate if x in baseline_set] != baseline:
-        errors.append("B1_FINAL changed B0 relative load order")
+        errors.append(f"B1_FINAL removed undeclared B0 baseline members: {missing_baseline}")
+    still_present = sorted(removed & candidate_set)
+    if still_present:
+        errors.append(f"B1_FINAL baseline replacement did not remove declared old members: {still_present}")
+    missing_replacements = sorted(replacement_adds - candidate_set)
+    if missing_replacements:
+        errors.append(f"B1_FINAL missing declared baseline replacement packages: {missing_replacements}")
+
+    # Preserve the proven B0 load-order skeleton. A declared replacement must occupy
+    # the old member's slot; normalize each replacement add back to its B0 token.
+    normalized_retained = []
+    for token in candidate:
+        if token in baseline_set:
+            normalized_retained.append(token)
+        elif token in new_to_old:
+            normalized_retained.append(new_to_old[token])
+    if normalized_retained != baseline:
+        errors.append("B1_FINAL changed B0 relative load order or replacement position")
+
     missing = sorted(allowed - candidate_set)
     if missing:
         errors.append(f"B1_FINAL missing selected batch/support packages: {missing}")
-    unexpected = sorted(candidate_set - baseline_set - allowed)
+    unexpected = sorted(candidate_set - baseline_set - allowed - replacement_adds)
     if unexpected:
         errors.append(f"B1_FINAL contains undeclared packages: {unexpected}")
 
@@ -679,6 +741,7 @@ def classify(base_target, head_target):
         if old_stage not in FINAL_RANK or new_stage not in FINAL_RANK:
             raise ValueError("B1_FINAL has an invalid stage")
         final_reset_changed = (old_final or {}).get("revalidation_reset") != new_final.get("revalidation_reset")
+        final_replacements_changed = (old_final or {}).get("baseline_replacements") != new_final.get("baseline_replacements")
         if FINAL_RANK[new_stage] < FINAL_RANK[old_stage]:
             if not final_reset_changed or not valid_revalidation_reset(new_final, old_stage, new_stage):
                 raise ValueError(
@@ -687,7 +750,7 @@ def classify(base_target, head_target):
                 )
         final_stage_advanced = FINAL_RANK[new_stage] > FINAL_RANK[old_stage]
         selection_policy_changed = base_target.get("selection_policy_revision") != head_target.get("selection_policy_revision")
-        if final_stage_advanced or selection_policy_changed or final_reset_changed:
+        if final_stage_advanced or selection_policy_changed or final_reset_changed or final_replacements_changed:
             advanced.append(("B1_FINAL", old_stage, new_stage))
     return advanced
 
