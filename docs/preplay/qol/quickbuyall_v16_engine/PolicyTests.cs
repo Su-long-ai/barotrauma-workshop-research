@@ -14,7 +14,7 @@ static class T
             failures++;
             Console.Error.WriteLine("FAIL " + name);
         }
-        else
+        else if (!name.StartsWith("fuzz ", StringComparison.Ordinal))
         {
             Console.WriteLine("PASS " + name);
         }
