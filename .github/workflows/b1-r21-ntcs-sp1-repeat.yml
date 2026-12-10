@@ -1,0 +1,222 @@
+name: B1 r21 NTCS repeated SP1 delta
+
+on:
+  push:
+    branches: [agent/b1-r21-ntcs-integration-2026-12-10]
+    paths: [.github/workflows/b1-r21-ntcs-sp1-repeat.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deep:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: windows-2025
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+
+      - name: Install probe dependencies
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check pywinpty psutil
+
+      - name: Generate bridged r21 candidate
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,hashlib,json
+          root=ET.parse("projects/product_candidate/B1_FINAL_V1.xml").getroot()
+          elems=list(root);idx=None
+          for i,e in enumerate(elems):
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib.get("id")=="2764968387":
+                  idx=i+1;break
+          if idx is None:raise SystemExit("EA anchor missing")
+          root.insert(idx,ET.Element("Workshop",{"name":"Neurotrauma CS","id":"3744761298"}))
+          root.insert(idx+1,ET.Element("Local",{"name":"QYZ EA NTCS Nitroglycerin Bridge 1.0"}))
+          p=pathlib.Path("projects/product_candidate/spikes/B1_R21_NTCS_BRIDGED_V1.xml")
+          p.parent.mkdir(parents=True,exist_ok=True)
+          ET.indent(root,space="  ");ET.ElementTree(root).write(p,encoding="utf-8",xml_declaration=True)
+          raw=p.read_bytes().replace(b"\r\n",b"\n")
+          ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
+          loc=[e.attrib["name"] for e in root if e.tag.split("}")[-1]=="Local"]
+          meta={"profile":str(p),"sha256":hashlib.sha256(raw).hexdigest(),"workshop_count":len(ids),"local_count":len(loc),"non_vanilla_count":len(ids)+len(loc)}
+          pathlib.Path("r21_meta.json").write_text(json.dumps(meta,indent=2),encoding="utf-8")
+          pathlib.Path("r21_roots.txt").write_text("\n".join(dict.fromkeys(ids))+"\n",encoding="utf-8")
+          if meta["workshop_count"]!=27 or meta["local_count"]!=14:raise SystemExit(meta)
+          print(json.dumps(meta,indent=2))
+          '@ | python -
+
+      - name: Install current server and Workshop dependency closure
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+          Copy-Item r21_roots.txt r21_all.txt;Copy-Item r21_roots.txt r21_pending.txt
+          foreach($round in 1..7){
+            $pending=@(Get-Content r21_pending.txt|Where-Object{$_.Trim()});if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\r21-dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\r21-dl.txt
+            "login anonymous"|Add-Content C:\r21-dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\r21-dl.txt}
+            "quit"|Add-Content C:\r21-dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\r21-dl.txt
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("r21_all.txt").read_text().splitlines() if x.strip()]
+          seen=set();q=list(ids)
+          while q:
+              wid=q.pop(0)
+              if wid in seen:continue
+              seen.add(wid);fl=root/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen);missing=[x for x in allids if not(root/x/"filelist.xml").exists()]
+          pathlib.Path("r21_all.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("r21_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("filelist dependency closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content r21_pending.txt -ErrorAction SilentlyContinue|Where-Object{$_.Trim()})
+          if($left.Count){throw "unclosed package dependencies: $($left -join ',')"}
+          Get-Content r21_all.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();Copy-Item -Recurse -Force "C:\workshoplib\steamapps\workshop\content\602960\$id" "C:\workshop\$id"
+          }
+
+      - name: Materialize exact candidate
+        shell: pwsh
+        run: |
+          $roots=@(
+            "preplay-source/release/steam-ready-v1/workshop_packages",
+            "world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging",
+            "military-source/projects/latest_unrestricted_cn_2026-12-07/local_support",
+            "docs/preplay/localization/support",
+            "docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2",
+            "projects/product_candidate/support"
+          )
+          $lr=@();foreach($r in $roots){$lr+=@("--local-root",$r)}
+          python scripts/materialize_fleet_military_profile.py --profile projects/product_candidate/spikes/B1_R21_NTCS_BRIDGED_V1.xml --server-source C:\baroserver --workshop-root C:\workshop @lr --out-root C:\r21 --identity-out "$env:RUNNER_TEMP\r21-identity.json" --server-name "QYZ B1 r21 NTCS bridged"
+          @'
+          import xml.etree.ElementTree as ET
+          rows=[]
+          for e in ET.parse("projects/product_candidate/spikes/B1_R21_NTCS_BRIDGED_V1.xml").getroot():
+              t=e.tag.split("}")[-1]
+              if t=="Workshop":rows.append(("W",e.attrib["id"]))
+              elif t=="Local":rows.append(("L",e.attrib["name"]))
+          ea=rows.index(("W","2764968387"));nt=rows.index(("W","3744761298"));br=rows.index(("L","QYZ EA NTCS Nitroglycerin Bridge 1.0"))
+          print("order",ea,nt,br)
+          if not ea<nt<br:raise SystemExit("bridge order invalid")
+          '@ | python -
+
+      - name: Materialize r20 control in the same runner
+        shell: pwsh
+        run: |
+          $roots=@(
+            "preplay-source/release/steam-ready-v1/workshop_packages",
+            "world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging",
+            "military-source/projects/latest_unrestricted_cn_2026-12-07/local_support",
+            "docs/preplay/localization/support",
+            "docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2",
+            "projects/product_candidate/support"
+          )
+          $lr=@();foreach($r in $roots){$lr+=@("--local-root",$r)}
+          python scripts/materialize_fleet_military_profile.py --profile projects/product_candidate/B1_FINAL_V1.xml --server-source C:\baroserver --workshop-root C:\workshop @lr --out-root C:\r20 --identity-out "$env:RUNNER_TEMP\r20-identity.json" --server-name "QYZ B1 r20 SP1 control"
+
+      - name: Repeated r20 versus r21 DTV-N SP1 delta
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys,os,statistics
+          sys.path.insert(0,str(pathlib.Path("scripts").resolve()))
+          from probe_heavy_vessel_server_perf import run_case
+          cases=[]
+          for i in range(1,4):
+              base=run_case(pathlib.Path("C:/r20"),"DTV-N",f"r20-dtvn-{i}",10,60,.5)
+              cand=run_case(pathlib.Path("C:/r21"),"DTV-N",f"r21-ntcs-dtvn-{i}",10,60,.5)
+              cases.append({"trial":i,"r20":base,"r21":cand})
+          bastion=run_case(pathlib.Path("C:/r21"),"Bastion F 1.06","r21-ntcs-bastion-confirm",10,60,.5)
+          def brief(x):
+              r=x.get("responsiveness") or {}
+              return {
+                "server_started":x.get("server_started"),"round_started":x.get("round_started"),
+                "identity_confirmed":x.get("identity_confirmed"),"hard_errors":x.get("hard_errors"),
+                "samples":r.get("samples"),"p50_ms":r.get("p50_ms"),"p95_ms":r.get("p95_ms"),
+                "p99_ms":r.get("p99_ms"),"max_ms":r.get("max_ms"),"over_100ms":r.get("over_100ms"),
+                "over_250ms":r.get("over_250ms")
+              }
+          def live(x):
+              b=brief(x)
+              return bool(b["server_started"] and b["round_started"] and b["identity_confirmed"] and not b["hard_errors"])
+          rows=[{"trial":x["trial"],"r20":brief(x["r20"]),"r21":brief(x["r21"])} for x in cases]
+          r20_over=sum((x["r20"]["responsiveness"] or {}).get("over_250ms",999) for x in cases)
+          r21_over=sum((x["r21"]["responsiveness"] or {}).get("over_250ms",999) for x in cases)
+          r20_p95=[(x["r20"]["responsiveness"] or {}).get("p95_ms") for x in cases]
+          r21_p95=[(x["r21"]["responsiveness"] or {}).get("p95_ms") for x in cases]
+          all_live=all(live(x["r20"]) and live(x["r21"]) for x in cases) and live(bastion)
+          out={
+            "schema":"qyz.b1-r21-ntcs-sp1-repeat-delta.v1",
+            "trials":rows,"r21_bastion":brief(bastion),
+            "r20_total_over_250ms":r20_over,"r21_total_over_250ms":r21_over,
+            "r20_median_p95_ms":statistics.median(r20_p95),"r21_median_p95_ms":statistics.median(r21_p95),
+            "all_live":all_live,
+          }
+          out["strict_repeat_pass"]=bool(all_live and r21_over==0 and (brief(bastion).get("over_250ms") or 0)==0)
+          out["delta_noninferior"]=bool(all_live and r21_over<=r20_over+1 and out["r21_median_p95_ms"]<=max(out["r20_median_p95_ms"]*1.35,out["r20_median_p95_ms"]+20))
+          pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_sp1_repeat_v1").mkdir(parents=True,exist_ok=True)
+          pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_sp1_repeat_v1/RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({
+            "r20_total_over250":r20_over,"r21_total_over250":r21_over,
+            "r20_median_p95":out["r20_median_p95_ms"],"r21_median_p95":out["r21_median_p95_ms"],
+            "bastion_over250":brief(bastion).get("over_250ms"),
+            "strict_repeat_pass":out["strict_repeat_pass"],"delta_noninferior":out["delta_noninferior"]
+          },indent=2))
+          if not all_live: raise SystemExit(2)
+          '@ | python -
+
+      - name: Commit SP1 repeat evidence
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_r21_ntcs_sp1_repeat_v1/RESULT.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 r21] Repeat NTCS SP1 against r20 control"
+            git push origin HEAD:agent/b1-r21-ntcs-integration-2026-12-10
+          fi
