@@ -200,9 +200,10 @@
       "physical_design": {
         "width_m": 112.64,
         "height_m": 25.6,
-        "blueprint": "blueprints/review/QYZ-OMEGA-PHYSICAL-R2.json",
+        "blueprint": "blueprints/review/QYZ-OMEGA-PHYSICAL-R3.json",
         "endgame_size_warning_expected": true,
-        "status": "layout_locked_owner_review_pending"
+        "status": "owner_review_preview_ready_cargo_fit_corrected",
+        "cargo_geometry_fit": "PASS_40_REAL_ULD"
       },
       "systems_versioned": {
         "singularity_reactor_max_output": 10000,
@@ -237,7 +238,7 @@
     }
   ],
   "physical_design_policy": {
-    "status": "CURRENT_DLC_DATA_COMPLETE_OWNER_REVIEW_PENDING",
+    "status": "OWNER_REVIEW_PREVIEW_READY_OMEGA_R3_CARGO_FIT_FIXED",
     "runtime_tests_allowed": false,
     "owner_acceptance_required": true,
     "exact_dlc_footprints_pending": [],
@@ -275,6 +276,7 @@
       "source": "owner local 1.15.38.1 installation",
       "cutting_laser_power": 400,
       "singularity_max_output": 10000
-    }
+    },
+    "owner_review_note": "R2 cargo rooms were too narrow for 8x 288-unit ULDs. R3 widens each Omega cargo room to 2560 units, fitting 8 ULDs with 256 units total spare width."
   }
 }
