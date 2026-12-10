@@ -51,7 +51,7 @@ static class T
             Profile=profile,
             Balance=balance,
             ManagedOwnedTotal=ownedTotal,
-            MissionRisk=risk
+            EnvironmentRisk=risk
         }, signals);
     }
 
@@ -70,8 +70,10 @@ static class T
         var highRisk=Plan(SupplyProfile.Standard,100000,100,1,
             S("med",SupplyKind.Medical,0,10),
             S("ammo",SupplyKind.Ammo,0,10));
-        Assert(highRisk.Lines.Single(x=>x.ItemId=="med").Target > lowRisk.Lines.Single(x=>x.ItemId=="med").Target, "mission risk raises medical target");
-        Assert(highRisk.Lines.Single(x=>x.ItemId=="ammo").Target > lowRisk.Lines.Single(x=>x.ItemId=="ammo").Target, "mission risk raises ammo target");
+        Assert(highRisk.Lines.Single(x=>x.ItemId=="med").Target > lowRisk.Lines.Single(x=>x.ItemId=="med").Target, "environment risk raises medical target");
+        Assert(highRisk.Lines.Single(x=>x.ItemId=="ammo").Target > lowRisk.Lines.Single(x=>x.ItemId=="ammo").Target, "environment risk raises ammo target");
+        Assert(highRisk.Lines.Single(x=>x.ItemId=="med").Target<=13, "environment risk remains secondary for medical target");
+        Assert(highRisk.Lines.Single(x=>x.ItemId=="ammo").Target<=14, "environment risk remains secondary for ammo target");
 
         var manual=Plan(SupplyProfile.Combat,100000,100,1,
             S("manual-ammo",SupplyKind.Ammo,0,20,manual:true));
@@ -163,7 +165,7 @@ static class T
                 Profile=profile,
                 Balance=balance,
                 ManagedOwnedTotal=ownedTotal,
-                MissionRisk=risk
+                EnvironmentRisk=risk
             };
             var p=SmartBuyPolicy.BuildPlan(ctx,signals);
             Assert(p.TotalCost<=ctx.SpendableBudget,"fuzz "+caseNo+" budget never exceeded");
