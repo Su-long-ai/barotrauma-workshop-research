@@ -28,28 +28,39 @@ class B1PublicPayloadTests(unittest.TestCase):
                 for i in range(25)
             ],
         }
-        return content, package, lock
+        plan = {
+            "candidate": {"composition_sha256": "a" * 64, "active_workshop_count": 26},
+            "active_order": {"workshop_ids": [row["id"] for row in lock["workshop"]]},
+        }
+        return content, package, lock, plan
 
     def test_tree_match(self):
         with tempfile.TemporaryDirectory() as td:
-            content, package, lock = self.fixture(td)
+            content, package, lock, plan = self.fixture(td)
             row = MOD.inspect([content], lock["workshop"][0])
             self.assertEqual("MATCH", row["result"])
 
     def test_tree_drift(self):
         with tempfile.TemporaryDirectory() as td:
-            content, package, lock = self.fixture(td)
+            content, package, lock, plan = self.fixture(td)
             (package / "payload.txt").write_bytes(b"changed")
             row = MOD.inspect([content], lock["workshop"][0])
             self.assertEqual("DRIFT", row["result"])
 
     def test_lock_shape_is_fail_closed(self):
         with tempfile.TemporaryDirectory() as td:
-            _, _, lock = self.fixture(td)
-            MOD.validate_lock(lock)
+            _, _, lock, plan = self.fixture(td)
+            MOD.validate_lock(lock, plan)
             lock["workshop"].pop()
             with self.assertRaises(ValueError):
-                MOD.validate_lock(lock)
+                MOD.validate_lock(lock, plan)
+
+    def test_release_plan_order_mismatch_is_fail_closed(self):
+        with tempfile.TemporaryDirectory() as td:
+            _, _, lock, plan = self.fixture(td)
+            plan["active_order"]["workshop_ids"][0] = "987654321"
+            with self.assertRaises(ValueError):
+                MOD.validate_lock(lock, plan)
 
 
 if __name__ == "__main__":
