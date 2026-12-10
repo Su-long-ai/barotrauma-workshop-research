@@ -6,6 +6,7 @@ on:
       - agent/b1-r21-ntcs-challenge-2026-12-10
     paths:
       - .github/workflows/b1-r21-ntcs-challenge.yml
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -13,249 +14,260 @@ permissions:
 jobs:
   combined-runtime:
     if: github.actor != 'github-actions[bot]'
-    runs-on: ubuntu-latest
+    runs-on: windows-2025
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Build B1 plus NTCS candidate inputs
+      - name: Install probe dependencies
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check pywinpty psutil
+
+      - name: Generate two exact r20 plus NTCS profiles
+        shell: pwsh
         run: |
-          python - <<'PY'
-          import pathlib, xml.etree.ElementTree as ET, json
-          profile=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml")
-          root=ET.parse(profile).getroot()
-          entries=[]
-          for e in root:
-              tag=e.tag.split("}")[-1]
-              if tag=="Workshop":
-                  entries.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
-              elif tag=="Local":
-                  entries.append({"type":"Local","name":e.attrib["name"]})
-          ids=[x["id"] for x in entries if x["type"]=="Workshop"]
-          if "3744761298" not in ids: ids.append("3744761298")
-          pathlib.Path("/tmp/b1_entries.json").write_text(json.dumps(entries,ensure_ascii=False,indent=2),encoding="utf-8")
-          pathlib.Path("/tmp/workshop_ids.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
-          print("B1 entries",len(entries),"Workshop union",len(ids))
-          PY
+          @'
+          import pathlib,xml.etree.ElementTree as ET,hashlib,json
+          src=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml")
+          base=ET.parse(src).getroot()
+          outdir=pathlib.Path("projects/product_candidate/spikes")
+          outdir.mkdir(parents=True,exist_ok=True)
 
-      - name: Install current dedicated server and exact Workshop union
+          def make(name,after_ea):
+              root=ET.fromstring(ET.tostring(base,encoding="utf-8"))
+              elems=list(root)
+              idx=None
+              for i,e in enumerate(elems):
+                  tag=e.tag.split("}")[-1]
+                  if after_ea and tag=="Workshop" and e.attrib.get("id")=="2764968387":
+                      idx=i+1; break
+                  if (not after_ea) and tag=="Local" and e.attrib.get("name")=="QYZ EA CN Delta 1.45":
+                      idx=i; break
+              if idx is None: raise SystemExit("EA insertion anchor missing")
+              root.insert(idx,ET.Element("Workshop",{"name":"Neurotrauma CS","id":"3744761298"}))
+              p=outdir/name
+              ET.indent(root,space="  ")
+              ET.ElementTree(root).write(p,encoding="utf-8",xml_declaration=True)
+              raw=p.read_bytes().replace(b"\r\n",b"\n")
+              ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
+              locals_=[e.attrib["name"] for e in root if e.tag.split("}")[-1]=="Local"]
+              return {"path":str(p),"sha256":hashlib.sha256(raw).hexdigest(),"workshop":len(ids),"local":len(locals_),"ids":ids}
+          d={
+             "before":make("B1_R21_NTCS_BEFORE_EA_V1.xml",False),
+             "after":make("B1_R21_NTCS_AFTER_EA_V1.xml",True)
+          }
+          if d["before"]["workshop"]!=27 or d["before"]["local"]!=13: raise SystemExit("unexpected package count")
+          pathlib.Path("ntcs_profiles.json").write_text(json.dumps(d,ensure_ascii=False,indent=2),encoding="utf-8")
+          allids=list(dict.fromkeys(d["before"]["ids"]+d["after"]["ids"]))
+          pathlib.Path("ntcs_roots.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          print(json.dumps(d,ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Install current Dedicated Server and Workshop closure
+        shell: pwsh
         run: |
-          set -euxo pipefail
-          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib "$HOME/.steam/sdk64"
-          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
-          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
-          ok=0
-          for i in 1 2 3 4; do
-            if /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit; then ok=1; break; fi
-            sleep $((i*4))
-          done
-          test "$ok" = 1
-          {
-            echo "@ShutdownOnFailedCommand 0"
-            echo "force_install_dir /tmp/steamlib"
-            echo "login anonymous"
-            while read -r id; do [ -n "$id" ] && echo "workshop_download_item 602960 $id validate"; done < /tmp/workshop_ids.txt
-            echo "quit"
-          } > /tmp/workshop.txt
-          /tmp/steamcmd/steamcmd.sh +runscript /tmp/workshop.txt 2>&1 | tee /tmp/workshop-download.log
-          cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
-          chmod +x /tmp/baroserver/DedicatedServer
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
 
-      - name: Stage B1 local supports and build two load-order probes
+          Copy-Item ntcs_roots.txt ntcs_all.txt
+          Copy-Item ntcs_roots.txt ntcs_pending.txt
+          foreach($round in 1..7){
+            $pending=@(Get-Content ntcs_pending.txt | Where-Object{$_.Trim()})
+            if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\ntcs-dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\ntcs-dl.txt
+            "login anonymous"|Add-Content C:\ntcs-dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\ntcs-dl.txt}
+            "quit"|Add-Content C:\ntcs-dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\ntcs-dl.txt
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("ntcs_all.txt").read_text().splitlines() if x.strip()]
+          seen=set(); q=list(ids)
+          while q:
+              wid=q.pop(0)
+              if wid in seen: continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen)
+          missing=[x for x in allids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("ntcs_all.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("ntcs_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content ntcs_pending.txt -ErrorAction SilentlyContinue | Where-Object{$_.Trim()})
+          if($left.Count -gt 0){throw "unclosed dependencies: $($left -join ',')"}
+          Get-Content ntcs_all.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+      - name: Audit current NTCS and EA exact collision surface
+        shell: pwsh
         run: |
-          set -euxo pipefail
-          cd /tmp/baroserver
-          tail -f /dev/null | timeout 10s ./DedicatedServer >/tmp/bootstrap.log 2>&1 || true
-          cd -
-          python - <<'PY'
-          import pathlib,xml.etree.ElementTree as ET,json,shutil,os
-          repo=pathlib.Path(".")
-          sv=pathlib.Path("/tmp/baroserver")
-          lm=sv/"LocalMods"; lm.mkdir(exist_ok=True)
-          steam=pathlib.Path("/tmp/steamlib/steamapps/workshop/content/602960")
-          entries=json.loads(pathlib.Path("/tmp/b1_entries.json").read_text(encoding="utf-8"))
-
-          for wid in pathlib.Path("/tmp/workshop_ids.txt").read_text().split():
-              src=steam/wid
-              if not src.exists(): raise SystemExit(f"missing workshop {wid}")
-              dst=lm/wid
-              if dst.exists(): shutil.rmtree(dst)
-              shutil.copytree(src,dst)
-
-          localmap={}
-          for fl in repo.rglob("filelist.xml"):
-              try:
-                  r=ET.parse(fl).getroot()
-              except Exception:
-                  continue
-              name=r.attrib.get("name","")
-              if name and name not in localmap:
-                  localmap[name]=fl.parent
-
-          staged={}
-          for i,e in enumerate(x for x in entries if x["type"]=="Local"):
-              name=e["name"]
-              if name not in localmap: raise SystemExit(f"local support not found: {name}")
-              dst=lm/f"qyz_{i:02d}"
-              if dst.exists(): shutil.rmtree(dst)
-              shutil.copytree(localmap[name],dst)
-              staged[name]=dst
-
-          cfg=sv/"config_player.xml"
-          if not cfg.exists(): raise SystemExit("bootstrap did not create config_player.xml")
-          base=ET.parse(cfg)
-          base.getroot().set("language","Simplified Chinese")
-          base.getroot().set("autoordermodlist","false")
-
-          def make(order_name, after_ea):
-              t=ET.ElementTree(ET.fromstring(ET.tostring(base.getroot())))
-              regs=t.getroot().find("contentpackages").find("regularpackages")
-              regs.clear()
-              emitted_nt=False
-              for e in entries:
-                  if not after_ea and e["type"]=="Local" and e["name"]=="QYZ EA CN Delta 1.45" and not emitted_nt:
-                      ET.SubElement(regs,"package",{"path":"LocalMods/3744761298/filelist.xml"}); emitted_nt=True
-                  if e["type"]=="Workshop":
-                      ET.SubElement(regs,"package",{"path":f"LocalMods/{e['id']}/filelist.xml"})
-                  else:
-                      ET.SubElement(regs,"package",{"path":str(staged[e["name"]].relative_to(sv)/"filelist.xml").replace(os.sep,"/")})
-                  if after_ea and e["type"]=="Workshop" and e["id"]=="2764968387" and not emitted_nt:
-                      ET.SubElement(regs,"package",{"path":"LocalMods/3744761298/filelist.xml"}); emitted_nt=True
-              if not emitted_nt:
-                  ET.SubElement(regs,"package",{"path":"LocalMods/3744761298/filelist.xml"})
-              ET.indent(t,space="  ")
-              t.write(f"/tmp/config_{order_name}.xml",encoding="utf-8",xml_declaration=True)
-          make("NTCS_BEFORE_EA",False)
-          make("NTCS_AFTER_EA",True)
-          PY
-
-      - name: Static collision and identity audit
-        run: |
-          python - <<'PY'
-          import pathlib,xml.etree.ElementTree as ET,json,hashlib,re
-          base=pathlib.Path("/tmp/baroserver/LocalMods")
-          nt=base/"3744761298"; ea=base/"2764968387"
-          def pkgmeta(d):
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json,hashlib
+          root=pathlib.Path("C:/workshop")
+          nt=root/"3744761298"; ea=root/"2764968387"
+          def treehash(p):
+              h=hashlib.sha256()
+              for f in sorted(x for x in p.rglob("*") if x.is_file()):
+                  h.update(f.relative_to(p).as_posix().encode());h.update(b"\0");h.update(f.read_bytes())
+              return h.hexdigest()
+          def meta(d):
               r=ET.parse(d/"filelist.xml").getroot()
-              return {k:r.attrib.get(k) for k in ("name","modversion","gameversion","steamworkshopid")}
-          def defs(d):
+              return {k:r.attrib.get(k) for k in ("name","modversion","gameversion","steamworkshopid")} | {"tree_sha256":treehash(d)}
+          def definitions(d):
               out={}
               for p in d.rglob("*.xml"):
                   try:r=ET.parse(p).getroot()
-                  except: continue
+                  except Exception:continue
                   stack=[(r,0)]
                   while stack:
                       el,depth=stack.pop()
                       ident=el.attrib.get("identifier")
                       if ident and depth<=2:
-                          out.setdefault(ident,[]).append({"file":str(p.relative_to(d)),"tag":el.tag,"depth":depth})
+                          out.setdefault(ident.lower(),[]).append({"file":p.relative_to(d).as_posix(),"tag":el.tag,"depth":depth})
                       if depth<2:
-                          for c in list(el): stack.append((c,depth+1))
+                          for c in list(el):stack.append((c,depth+1))
               return out
-          nd,ed=defs(nt),defs(ea)
-          overlap=sorted(set(nd)&set(ed))
-          result={
-            "ntcs":pkgmeta(nt),
-            "ea":pkgmeta(ea),
-            "definition_overlap_count":len(overlap),
-            "definition_overlaps":[{"identifier":x,"ntcs":nd[x],"ea":ed[x]} for x in overlap],
-            "nitroglycerin_overlap":"nitroglycerin" in overlap,
+          nd,ed=definitions(nt),definitions(ea)
+          overlaps=sorted(set(nd)&set(ed))
+          rec={
+            "schema":"qyz.b1-r21-ntcs-static.v2",
+            "ntcs":meta(nt),"ea":meta(ea),
+            "definition_overlap_count":len(overlaps),
+            "definition_overlaps":[{"identifier":x,"ntcs":nd[x],"ea":ed[x]} for x in overlaps],
+            "nitroglycerin_overlap":"nitroglycerin" in overlaps
           }
-          pathlib.Path("/tmp/static.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
-          print(json.dumps(result,ensure_ascii=False,indent=2))
-          PY
+          pathlib.Path("ntcs_static.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(rec,ensure_ascii=True,indent=2))
+          '@ | python -
 
-      - name: Run actual campaign start probes
+      - name: Materialize both exact candidate orders
+        shell: pwsh
         run: |
-          pip install -q pexpect
-          cat > /tmp/run_probe.py <<'PY'
-          import pexpect,time,pathlib,json,re,os,signal
-          sv=pathlib.Path("/tmp/baroserver")
-          results={}
-          hardpat=re.compile(r"(unhandled exception|fatal error|failed to load content|could not load content|duplicate identifier|assembly compilation failed|Compilation failed for assembly|\berror\s+CS\d{4}\b|Package Error:|plugin failed|MoonSharp\.Interpreter\.NetRuntimeException|DirectoryNotFoundException)",re.I)
-          for key in ("NTCS_BEFORE_EA","NTCS_AFTER_EA"):
-              (sv/"config_player.xml").write_bytes(pathlib.Path(f"/tmp/config_{key}.xml").read_bytes())
-              log=pathlib.Path(f"/tmp/{key}.log")
-              with log.open("w",encoding="utf-8",errors="ignore") as fp:
-                  child=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),encoding="utf-8",timeout=150)
-                  child.logfile=fp
-                  started=False
-                  try:
-                      child.expect("Server started",timeout=150); started=True
-                      child.sendline("gameversion"); time.sleep(1)
-                      child.sendline("gamemode campaign"); time.sleep(2)
-                      child.sendline("sub Dugong"); time.sleep(2)
-                      child.sendline("start"); time.sleep(45)
-                      child.sendline("campaigninfo"); time.sleep(3)
-                      child.sendline("endround"); time.sleep(5)
-                  except Exception as e:
-                      fp.write(f"\n[PROBE_EXCEPTION] {type(e).__name__}: {e}\n")
-                  finally:
-                      try: child.terminate(force=True)
-                      except: pass
-              txt=log.read_text(errors="ignore")
-              lines=txt.splitlines()
-              errors=[x for x in lines if hardpat.search(x)]
-              round_signals=[x for x in lines if re.search(r"(round started|starting round|loading level|level loaded|campaign.*started|selected sub|Dugong)",x,re.I)]
-              ntver=[x for x in lines if "Running Neurotrauma V" in x]
-              results[key]={
-                  "server_started":started or any("Server started" in x for x in lines),
-                  "hard_errors":errors,
-                  "round_signals":round_signals[-80:],
-                  "neurotrauma_version_signals":ntver,
-                  "line_count":len(lines),
-                  "pass_load":(started or any("Server started" in x for x in lines)) and not errors,
-              }
-          pathlib.Path("/tmp/runtime.json").write_text(json.dumps(results,ensure_ascii=False,indent=2),encoding="utf-8")
-          print(json.dumps(results,ensure_ascii=False,indent=2))
-          PY
-          python /tmp/run_probe.py
+          $roots=@(
+            "preplay-source/release/steam-ready-v1/workshop_packages",
+            "world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging",
+            "military-source/projects/latest_unrestricted_cn_2026-12-07/local_support",
+            "docs/preplay/localization/support",
+            "docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2"
+          )
+          $args1=@()
+          foreach($r in $roots){$args1 += @("--local-root",$r)}
+          python scripts/materialize_fleet_military_profile.py --profile projects/product_candidate/spikes/B1_R21_NTCS_BEFORE_EA_V1.xml --server-source C:\baroserver --workshop-root C:\workshop @args1 --out-root C:\b1-ntcs-before --identity-out "$env:RUNNER_TEMP\identity-before.json" --server-name "QYZ B1 r21 NTCS before EA"
+          python scripts/materialize_fleet_military_profile.py --profile projects/product_candidate/spikes/B1_R21_NTCS_AFTER_EA_V1.xml --server-source C:\baroserver --workshop-root C:\workshop @args1 --out-root C:\b1-ntcs-after --identity-out "$env:RUNNER_TEMP\identity-after.json" --server-name "QYZ B1 r21 NTCS after EA"
 
-      - name: Preserve evidence
+      - name: Run real DTV-N campaign start for both orders
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys
+          sys.path.insert(0,str(pathlib.Path("scripts").resolve()))
+          from probe_heavy_vessel_server_perf import run_case
+          cases={}
+          for key,root in [("NTCS_BEFORE_EA",pathlib.Path("C:/b1-ntcs-before")),("NTCS_AFTER_EA",pathlib.Path("C:/b1-ntcs-after"))]:
+              r=run_case(root,"DTV-N","qyz-r21-"+key.lower(),5,15,2)
+              cases[key]=r
+          out={
+            "schema":"qyz.b1-r21-ntcs-runtime.v2",
+            "cases":cases,
+            "pass_orders":[k for k,v in cases.items() if v.get("server_started") and v.get("round_started") and v.get("identity_confirmed") and not v.get("hard_errors")]
+          }
+          out["pass"]=bool(out["pass_orders"])
+          pathlib.Path("ntcs_runtime.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:{"server_started":v.get("server_started"),"round_started":v.get("round_started"),"identity_confirmed":v.get("identity_confirmed"),"hard_errors":v.get("hard_errors"),"version":v.get("observed_game_version")} for k,v in cases.items()},ensure_ascii=True,indent=2))
+          if not out["pass"]: raise SystemExit("no NTCS+EA load order reached a clean real round")
+          '@ | python -
+
+      - name: Summarize challenge
         if: always()
+        shell: pwsh
         run: |
-          mkdir -p projects/product_candidate/runtime/b1_r21_ntcs_challenge_v1
-          cp /tmp/static.json projects/product_candidate/runtime/b1_r21_ntcs_challenge_v1/STATIC_COLLISIONS.json || true
-          cp /tmp/runtime.json projects/product_candidate/runtime/b1_r21_ntcs_challenge_v1/RUNTIME_RESULT.json || true
-          cp /tmp/NTCS_BEFORE_EA.log projects/product_candidate/runtime/b1_r21_ntcs_challenge_v1/NTCS_BEFORE_EA.log || true
-          cp /tmp/NTCS_AFTER_EA.log projects/product_candidate/runtime/b1_r21_ntcs_challenge_v1/NTCS_AFTER_EA.log || true
-          cp /tmp/config_NTCS_BEFORE_EA.xml projects/product_candidate/runtime/b1_r21_ntcs_challenge_v1/CONFIG_BEFORE_EA.xml || true
-          cp /tmp/config_NTCS_AFTER_EA.xml projects/product_candidate/runtime/b1_r21_ntcs_challenge_v1/CONFIG_AFTER_EA.xml || true
-          cp /tmp/workshop-download.log projects/product_candidate/runtime/b1_r21_ntcs_challenge_v1/WORKSHOP_DOWNLOAD.log || true
-          python - <<'PY'
+          New-Item -ItemType Directory -Force projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2 | Out-Null
+          Copy-Item ntcs_static.json projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2/STATIC_COLLISIONS.json -ErrorAction SilentlyContinue
+          Copy-Item ntcs_runtime.json projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2/RUNTIME_RESULT.json -ErrorAction SilentlyContinue
+          Copy-Item "$env:RUNNER_TEMP\identity-before.json" projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2/IDENTITY_BEFORE.json -ErrorAction SilentlyContinue
+          Copy-Item "$env:RUNNER_TEMP\identity-after.json" projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2/IDENTITY_AFTER.json -ErrorAction SilentlyContinue
+          Copy-Item projects/product_candidate/spikes/B1_R21_NTCS_BEFORE_EA_V1.xml projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2/PROFILE_BEFORE.xml -ErrorAction SilentlyContinue
+          Copy-Item projects/product_candidate/spikes/B1_R21_NTCS_AFTER_EA_V1.xml projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2/PROFILE_AFTER.xml -ErrorAction SilentlyContinue
+          @'
           import json,pathlib,datetime
-          d=pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_challenge_v1")
+          d=pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2")
           s=json.loads((d/"STATIC_COLLISIONS.json").read_text()) if (d/"STATIC_COLLISIONS.json").exists() else {}
           r=json.loads((d/"RUNTIME_RESULT.json").read_text()) if (d/"RUNTIME_RESULT.json").exists() else {}
           out={
-            "schema":"qyz.b1-r21-ntcs-challenge.v1",
+            "schema":"qyz.b1-r21-ntcs-challenge-summary.v2",
             "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "base":"B1 r20",
             "candidate":"Neurotrauma CS 3744761298",
-            "candidate_package_meta":s.get("ntcs"),
+            "ntcs":s.get("ntcs"),
+            "ea":s.get("ea"),
             "ea_overlap_count":s.get("definition_overlap_count"),
             "nitroglycerin_overlap":s.get("nitroglycerin_overlap"),
-            "orders":{k:{"pass_load":v.get("pass_load"),"hard_error_count":len(v.get("hard_errors",[])),"round_signal_count":len(v.get("round_signals",[])),"version":v.get("neurotrauma_version_signals",[])} for k,v in r.items()},
+            "pass_orders":r.get("pass_orders",[]),
+            "decision":"ADVANCE_TO_DEEP_GATES" if r.get("pass") else "HARNESS_OR_RUNTIME_BLOCK"
           }
-          passes=[v.get("pass_load") for v in r.values()]
-          out["decision"]="ADVANCE_TO_DEEP_GATES" if passes and any(passes) else "BLOCK"
-          (d/"SUMMARY.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
-          print(json.dumps(out,ensure_ascii=False,indent=2))
-          PY
+          (d/"SUMMARY.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          '@ | python -
 
-      - name: Commit challenge evidence
+      - name: Commit evidence
         if: always()
+        shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/product_candidate/runtime/b1_r21_ntcs_challenge_v1
+          git add projects/product_candidate/spikes/B1_R21_NTCS_* projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2
           if ! git diff --cached --quiet; then
-            git commit -m "[B1 r21 spike] Probe current NTCS against exact r20 composition"
+            git commit -m "[B1 r21 spike] Run exact NTCS plus r20 challenge v2"
             git push origin HEAD:agent/b1-r21-ntcs-challenge-2026-12-10
           fi
