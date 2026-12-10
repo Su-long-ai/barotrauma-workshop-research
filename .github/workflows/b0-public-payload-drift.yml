@@ -1,15 +1,37 @@
 name: B0 published Workshop bytes (no game or Steam writes)
 on:
   workflow_call:
+    inputs:
+      target:
+        description: Payload lock to verify (B0 keeps the historical Linux lock; B1 uses Windows runtime bytes)
+        required: false
+        default: B0
+        type: string
   workflow_dispatch:
+    inputs:
+      target:
+        description: Payload lock to verify
+        required: false
+        default: B0
+        type: choice
+        options:
+          - B0
+          - B1
+  pull_request:
+    paths:
+      - '.github/workflows/b0-public-payload-drift.yml'
+      - 'scripts/verify_b1_public_payload.py'
+      - 'scripts/tests/test_b1_public_payload_drift.py'
+      - 'release/b1-final/PUBLIC_WORKSHOP_LOCK_R19.json'
+      - 'release/b1-final/PUBLIC_RELEASE_PLAN.json'
   push:
     branches: ['governance/b0-public-drift-current-main-2026-12-09']
     paths: ['.github/workflows/b0-public-payload-drift.yml', 'scripts/verify_b0_public_payload.py', 'scripts/tests/test_public_payload_drift.py', 'scripts/audit_b0_static_compat.py', 'scripts/tests/test_b0_static_compat.py', 'projects/product_candidate/B0_BASELINE_V1.xml', 'docs/preplay/collection/B0-public-payload-lock.json']
 permissions:
   contents: read
 jobs:
-  public-byte-proof:
-    if: github.repository == 'Su-long-ai/barotrauma-workshop-research'
+  b0-public-byte-proof:
+    if: github.repository == 'Su-long-ai/barotrauma-workshop-research' && github.event_name != 'pull_request' && inputs.target != 'B1'
     runs-on: ubuntu-latest
     timeout-minutes: 16
     steps:
@@ -106,3 +128,66 @@ jobs:
             ${{ runner.temp }}/b0-drift/STATIC_COMPAT_RESULT.json
           retention-days: 30
           if-no-files-found: error
+
+
+  b1-public-byte-proof:
+    if: github.repository == 'Su-long-ai/barotrauma-workshop-research' && (github.event_name == 'pull_request' || inputs.target == 'B1')
+    runs-on: windows-2025
+    timeout-minutes: 24
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit-test B1 byte-lock verifier and emit exact 26-root plan
+        shell: pwsh
+        run: |
+          python scripts/tests/test_b1_public_payload_drift.py -v
+          $root = Join-Path $env:RUNNER_TEMP 'b1-drift'
+          New-Item -ItemType Directory -Force $root | Out-Null
+          python scripts/verify_b1_public_payload.py plan --out (Join-Path $root 'ids.txt')
+          if ((Get-Content (Join-Path $root 'ids.txt')).Count -ne 26) { throw 'B1 download plan is not exactly 26 roots' }
+      - name: Download the 26 B1 roots with the same Windows SteamCMD semantics as runtime acceptance
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:RUNNER_TEMP 'b1-drift'
+          $sc = Join-Path $root 'steamcmd'
+          $library = Join-Path $root 'library'
+          New-Item -ItemType Directory -Force $sc,$library | Out-Null
+          $zip = Join-Path $root 'steamcmd.zip'
+          Invoke-WebRequest -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $sc -Force
+          $ids = @(Get-Content (Join-Path $root 'ids.txt') | Where-Object { $_ })
+          $missing = @($ids)
+          for ($turn = 1; $turn -le 2 -and $missing.Count -gt 0; $turn++) {
+            $commands = @('@ShutdownOnFailedCommand 0',"force_install_dir `"$library`"",'login anonymous')
+            foreach ($id in $missing) { $commands += "workshop_download_item 602960 $id validate" }
+            $commands += 'quit'
+            $script = Join-Path $root "steamcmd-$turn.txt"
+            $commands | Set-Content -Encoding ASCII $script
+            & (Join-Path $sc 'steamcmd.exe') +runscript $script
+            $next = @()
+            foreach ($id in $missing) {
+              $a = Join-Path $library "steamapps\workshop\content\602960\$id\filelist.xml"
+              $b = Join-Path $sc "steamapps\workshop\content\602960\$id\filelist.xml"
+              if (-not (Test-Path $a) -and -not (Test-Path $b)) { $next += $id }
+            }
+            $missing = @($next)
+          }
+          if ($missing.Count -gt 0) { throw "Unavailable B1 Workshop roots: $($missing -join ',')" }
+      - name: Refuse B1 byte drift or unavailable content; never rewrite the lock
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'b1-drift'
+          python scripts/verify_b1_public_payload.py check `
+            --content (Join-Path $root 'library\steamapps\workshop\content\602960') `
+            --content (Join-Path $root 'steamcmd\steamapps\workshop\content\602960') `
+            --out (Join-Path $root 'RESULT.json')
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: b1-public-drift-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}\b1-drift\RESULT.json
+          retention-days: 30
+          if-no-files-found: warn
