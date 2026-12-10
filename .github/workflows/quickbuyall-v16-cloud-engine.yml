@@ -93,6 +93,7 @@ jobs:
           curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/GameSession/CargoManager.cs" -o /tmp/CargoManager.cs
           curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Items/Components/ItemContainer.cs" -o /tmp/ItemContainer.cs
           curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Map/Map/Map.cs" -o /tmp/Map.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Map/Map/Location.cs" -o /tmp/Location.cs
           curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Map/Map/LocationConnection.cs" -o /tmp/LocationConnection.cs
           curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Map/Levels/LevelData.cs" -o /tmp/LevelData.cs
           curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/GameSession/GameSession.cs" -o /tmp/GameSession.cs || true
@@ -102,6 +103,7 @@ jobs:
           cargo=Path("/tmp/CargoManager.cs").read_text(encoding="utf-8-sig")
           cont=Path("/tmp/ItemContainer.cs").read_text(encoding="utf-8-sig")
           map_src=Path("/tmp/Map.cs").read_text(encoding="utf-8-sig")
+          location=Path("/tmp/Location.cs").read_text(encoding="utf-8-sig")
           conn=Path("/tmp/LocationConnection.cs").read_text(encoding="utf-8-sig")
           level=Path("/tmp/LevelData.cs").read_text(encoding="utf-8-sig")
           assert "private void UpdateOwnedItems()" in store
@@ -112,6 +114,7 @@ jobs:
           assert "public Location SelectedLocation" in map_src
           assert "public LocationConnection SelectedConnection" in map_src
           assert "public Location CurrentLocation" in map_src
+          assert "public readonly List<LocationConnection> Connections" in location
           assert "public float Difficulty;" in conn
           assert "public LevelData LevelData { get; set; }" in conn
           assert "public float Difficulty;" in level
