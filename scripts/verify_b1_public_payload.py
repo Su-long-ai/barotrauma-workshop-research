@@ -11,6 +11,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 LOCK_PATH = HERE / "release/b1-final/PUBLIC_WORKSHOP_LOCK_R19.json"
+PLAN_PATH = HERE / "release/b1-final/PUBLIC_RELEASE_PLAN.json"
 H = re.compile(r"[0-9a-f]{64}\Z")
 ID = re.compile(r"[1-9][0-9]{5,12}\Z")
 
@@ -31,7 +32,7 @@ def treehash(root):
     return h.hexdigest()
 
 
-def validate_lock(lock):
+def validate_lock(lock, plan=None):
     rows = lock.get("workshop") or []
     if lock.get("workshop_count") != 26 or len(rows) != 26:
         raise ValueError("B1 lock must contain exactly 26 Workshop roots")
@@ -45,6 +46,16 @@ def validate_lock(lock):
             raise ValueError("invalid tree SHA-256 in B1 lock")
     if not H.fullmatch(str(lock.get("composition_sha256", ""))):
         raise ValueError("invalid composition SHA-256 in B1 lock")
+    if plan is not None:
+        candidate = plan.get("candidate") or {}
+        active_order = plan.get("active_order") or {}
+        plan_ids = [str(x) for x in active_order.get("workshop_ids", [])]
+        if candidate.get("composition_sha256") != lock.get("composition_sha256"):
+            raise ValueError("B1 lock composition differs from release plan")
+        if int(candidate.get("active_workshop_count", 0)) != 26:
+            raise ValueError("release plan does not describe 26 active Workshop roots")
+        if ids != plan_ids:
+            raise ValueError("B1 lock Workshop ids/order differ from release plan")
     return rows
 
 
@@ -97,11 +108,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["plan", "check"])
     parser.add_argument("--lock", type=Path, default=LOCK_PATH)
+    parser.add_argument("--release-plan", type=Path, default=PLAN_PATH)
     parser.add_argument("--content", type=Path, action="append", default=[])
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
     lock = load(args.lock)
-    rows = validate_lock(lock)
+    plan = load(args.release_plan)
+    rows = validate_lock(lock, plan)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if args.mode == "plan":
         args.out.write_text("\n".join(str(row["id"]) for row in rows) + "\n", encoding="utf-8")
