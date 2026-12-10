@@ -1,0 +1,180 @@
+{
+  "schema": "qyz.b1-r21-ntcs-bhu-client-collision.v1",
+  "generated_utc": "2026-12-10T13:36:04.896017+00:00",
+  "mods": {
+    "NTCS": {
+      "name": "Neurotrauma CS",
+      "modversion": "2.1.0h1",
+      "gameversion": "1.15.38.1",
+      "cs_files": [],
+      "assemblies": [
+        {
+          "file": "bin/Client/OSX/Neurotrauma.dll",
+          "sha256": "2a97ba70f05ac2b36db2827ad193829f93b6f83de13e07764fb5b6cef6612ea8",
+          "bytes": 395264
+        },
+        {
+          "file": "bin/Client/Linux/Neurotrauma.dll",
+          "sha256": "2ff25fb84e20982b538f32bb01dff9d5d551edc509ffa81360cf7560fd4d7db4",
+          "bytes": 395264
+        },
+        {
+          "file": "bin/Client/Windows/Neurotrauma.dll",
+          "sha256": "b640906da96b1cbfce7b436d33e784761d633237ce15e024ebcaa42206298f86",
+          "bytes": 395264
+        },
+        {
+          "file": "bin/Server/OSX/Neurotrauma.dll",
+          "sha256": "0fff1025c04b7c9203d806db7c28988a919a1d9f091edd58097ec5d183806cd2",
+          "bytes": 348160
+        },
+        {
+          "file": "bin/Server/Linux/Neurotrauma.dll",
+          "sha256": "500e4cee7669352113d40008bb85ff0623a39c014f23bb87201c69205f01e7e3",
+          "bytes": 348160
+        },
+        {
+          "file": "bin/Server/Windows/Neurotrauma.dll",
+          "sha256": "3f122a9cb2aa01bb1c36528269ff51a98af922835dfcc999cb3676616c706815",
+          "bytes": 348160
+        }
+      ],
+      "harmony_targets": [],
+      "health_ui_mentions": []
+    },
+    "BHU": {
+      "name": "BetterHealthUI (Rework)",
+      "modversion": "2.3.1.0",
+      "gameversion": "1.15.38.1",
+      "cs_files": [
+        "Source/Shared/BetterHealthUIMod.cs",
+        "Source/Client/DebugConsoleAccess.cs",
+        "Source/Client/LimbHealthAccess.cs",
+        "Source/Client/CharacterHealthAccess.cs",
+        "Source/Client/BetterHealthUIMod.cs",
+        "Source/Client/AnnouncementManager.cs",
+        "Source/Client/Styles/ExperimentalMenuStyle.cs",
+        "Source/Client/Styles/DefaultMenuStyle.cs",
+        "Source/Client/Styles/MenuStyleLoader.cs"
+      ],
+      "assemblies": [
+        {
+          "file": "Mac/Client/BetterHealthUI.pdb",
+          "sha256": "d11dabb70382c691a6a7646022a671bfc5a1dacfb34deeb4ef1a106aabe56d43",
+          "bytes": 55256
+        },
+        {
+          "file": "Mac/Client/BetterHealthUI.dll",
+          "sha256": "e71722c2402a20db273bb71a2cda94c9fd30865988bc740abf7fb77ecb8e45ee",
+          "bytes": 154112
+        },
+        {
+          "file": "Windows/Client/BetterHealthUI.pdb",
+          "sha256": "52677ffd2b92d3364f44c4b630145f680ae1f3ac11341124b8b60759a420c32e",
+          "bytes": 55256
+        },
+        {
+          "file": "Windows/Client/BetterHealthUI.dll",
+          "sha256": "a44b101dd606903ff54b3cb90ad92a8ecb28ac5e18d5d8666697c767b95f62bc",
+          "bytes": 154112
+        },
+        {
+          "file": "Linux/Client/BetterHealthUI.pdb",
+          "sha256": "a6fb42cccbf426895b330882bffd9c786143e66d26ad20a8793dd7f50e7b9765",
+          "bytes": 55256
+        },
+        {
+          "file": "Linux/Client/BetterHealthUI.dll",
+          "sha256": "1e6f3d30c1eef2fc3d1adf3a2b794ff4114ae3dc17637b09a03656e6ac72e93a",
+          "bytes": 154112
+        }
+      ],
+      "harmony_targets": [],
+      "health_ui_mentions": [
+        {
+          "file": "Source/Client/BetterHealthUIMod.cs",
+          "symbol": "CharacterHealth"
+        },
+        {
+          "file": "Source/Client/CharacterHealthAccess.cs",
+          "symbol": "CharacterHealth"
+        },
+        {
+          "file": "Source/Client/DebugConsoleAccess.cs",
+          "symbol": "CharacterHealth"
+        },
+        {
+          "file": "Source/Client/LimbHealthAccess.cs",
+          "symbol": "CharacterHealth"
+        },
+        {
+          "file": "Source/Client/Styles/DefaultMenuStyle.cs",
+          "symbol": "CharacterHealth"
+        },
+        {
+          "file": "Source/Client/Styles/ExperimentalMenuStyle.cs",
+          "symbol": "CharacterHealth"
+        },
+        {
+          "file": "Source/Client/Styles/MenuStyleLoader.cs",
+          "symbol": "CharacterHealth"
+        },
+        {
+          "file": "Source/Client/BetterHealthUIMod.cs",
+          "symbol": "GUIButton"
+        },
+        {
+          "file": "Source/Client/Styles/DefaultMenuStyle.cs",
+          "symbol": "GUIButton"
+        },
+        {
+          "file": "Source/Client/Styles/ExperimentalMenuStyle.cs",
+          "symbol": "GUIButton"
+        },
+        {
+          "file": "Source/Client/BetterHealthUIMod.cs",
+          "symbol": "GUIComponent"
+        },
+        {
+          "file": "Source/Client/Styles/DefaultMenuStyle.cs",
+          "symbol": "GUIComponent"
+        },
+        {
+          "file": "Source/Client/Styles/ExperimentalMenuStyle.cs",
+          "symbol": "GUIComponent"
+        },
+        {
+          "file": "Source/Client/BetterHealthUIMod.cs",
+          "symbol": "GUIFrame"
+        },
+        {
+          "file": "Source/Client/CharacterHealthAccess.cs",
+          "symbol": "GUIFrame"
+        },
+        {
+          "file": "Source/Client/Styles/DefaultMenuStyle.cs",
+          "symbol": "GUIFrame"
+        },
+        {
+          "file": "Source/Client/Styles/ExperimentalMenuStyle.cs",
+          "symbol": "GUIFrame"
+        },
+        {
+          "file": "Source/Client/Styles/MenuStyleLoader.cs",
+          "symbol": "GUIFrame"
+        },
+        {
+          "file": "Source/Client/BetterHealthUIMod.cs",
+          "symbol": "Item"
+        },
+        {
+          "file": "Source/Client/Styles/ExperimentalMenuStyle.cs",
+          "symbol": "Item"
+        }
+      ]
+    }
+  },
+  "exact_harmony_target_collisions": [],
+  "shared_health_ui_patch_types": [],
+  "classification": "NO_EXACT_STATIC_PATCH_COLLISION_FOUND"
+}
