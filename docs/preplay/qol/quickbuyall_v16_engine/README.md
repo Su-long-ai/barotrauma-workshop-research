@@ -27,6 +27,32 @@ The forecast weights are recent operational stress 60% + dock-time departure env
 
 Manual targets are never rewritten by v1.6.
 
+## Durable-goods adapter contract
+
+The existing v1.5 consumable learner must not be reused for tools, suits, weapons or other durable physical gear.
+
+For durable signals the local adapter supplies:
+
+- `Behavior = Durable`;
+- `CoverageTarget`: working units required by crew/role/ship-safety policy;
+- `FixedSpareTarget`: small fixed redundancy;
+- `EffectiveOwned`: condition-weighted physical units;
+- `DurableLossEma`: slow EMA of confirmed whole-ship disappearance only.
+
+Important boundaries:
+
+- `Item.ConditionPercentage` is a valid current upstream source for physical condition weighting.
+- Battery charge, oxygen content, fuel fill and similar refillable resource levels must **not** reduce the physical durable count. An empty rechargeable/refillable container is still owned.
+- Moving an item between a character, cabinet or submarine container is not a loss.
+- If whole-ship readback confirms a durable item disappeared between stable snapshots, that may feed the slow loss EMA.
+- If no explicit coverage target can be established, automatic durable target is zero. Manual target is the only override.
+- Environment/combat forecast does not multiply durable quantity.
+- Inventory pressure can remove optional spares, but never required coverage.
+- Confirmed-loss reserve is capped at +3 units.
+- Required modded durable gear may bypass novelty suppression; unrelated collectible gear may not.
+
+This keeps durable purchasing bounded even in very long campaigns.
+
 ## Current upstream API anchor
 
 Verified against FakeFishGames/Barotrauma master commit
