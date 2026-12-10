@@ -1,4 +1,4 @@
-name: RESEARCH B1 + official Real Sonar exact spike
+name: RESEARCH B1 + Real Sonar Community Update exact spike
 
 on:
   workflow_dispatch:
@@ -48,14 +48,14 @@ jobs:
           root=ET.fromstring(raw)
           ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
           locals_=[e.attrib["name"] for e in root if e.tag.split("}")[-1]=="Local"]
-          if "2936760984" not in ids: raise SystemExit("official Real Sonar root missing")
-          if "3846673823" in ids: raise SystemExit("removed Community Update must not be used")
+          if "3846673823" not in ids: raise SystemExit("Real Sonar Community Update root missing")
+          if "2936760984" in ids: raise SystemExit("stale original Real Sonar must not be used")
           pathlib.Path("spike_roots.txt").write_text("\n".join(dict.fromkeys(ids))+"\n",encoding="utf-8")
           with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
               f.write("SPIKE_PROFILE="+str(p)+"\n")
               f.write("SPIKE_HASH="+h+"\n")
               f.write("SPIKE_EXPECTED="+str(len(ids)+len(locals_))+"\n")
-          print(json.dumps({"sha256":h,"workshop":len(ids),"local":len(locals_),"real_sonar":"2936760984"},indent=2))
+          print(json.dumps({"sha256":h,"workshop":len(ids),"local":len(locals_),"real_sonar":"3846673823"},indent=2))
           '@ | python -
 
       - name: Install current Dedicated Server and Workshop closure
@@ -125,14 +125,14 @@ jobs:
       - name: Materialize exact spike
         shell: pwsh
         run: |
-          python scripts/materialize_fleet_military_profile.py --profile "$env:SPIKE_PROFILE" --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --local-root docs/preplay/localization/support --local-root docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 --out-root C:\b1-rs-spike --identity-out "$env:RUNNER_TEMP\identity.json" --server-name "QYZ B1 Official Real Sonar Spike"
+          python scripts/materialize_fleet_military_profile.py --profile "$env:SPIKE_PROFILE" --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --local-root docs/preplay/localization/support --local-root docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 --out-root C:\b1-rs-spike --identity-out "$env:RUNNER_TEMP\identity.json" --server-name "QYZ B1 Real Sonar Community Update Spike"
           @'
           import json,os,pathlib
           j=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/identity.json").read_text(encoding="utf-8"))
           if j.get("profile_sha256")!=os.environ["SPIKE_HASH"]: raise SystemExit("profile hash mismatch")
           if len(j.get("packages",[]))!=int(os.environ["SPIKE_EXPECTED"]): raise SystemExit("package count mismatch")
-          rs=[x for x in j["packages"] if str(x.get("id"))=="2936760984"]
-          if len(rs)!=1: raise SystemExit("official Real Sonar did not materialize exactly once")
+          rs=[x for x in j["packages"] if str(x.get("id"))=="3846673823"]
+          if len(rs)!=1: raise SystemExit("Real Sonar Community Update did not materialize exactly once")
           pathlib.Path(os.environ["RUNNER_TEMP"]+"/RS_IDENTITY.json").write_text(json.dumps(rs[0],ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({"profile":j["profile_sha256"],"packages":len(j["packages"]),"real_sonar_tree":rs[0].get("tree_sha256")},indent=2))
           '@ | python -
@@ -152,10 +152,10 @@ jobs:
           td=pathlib.Path(os.environ["RUNNER_TEMP"])
           result_path=td/"spike"/"RESULT.json"
           identity_path=td/"identity.json"
-          out={"profile_sha256":os.environ.get("SPIKE_HASH"),"official_real_sonar_id":"2936760984"}
+          out={"profile_sha256":os.environ.get("SPIKE_HASH"),"official_real_sonar_id":"3846673823"}
           if identity_path.exists():
               ident=json.loads(identity_path.read_text(encoding="utf-8"))
-              rs=[x for x in ident.get("packages",[]) if str(x.get("id"))=="2936760984"]
+              rs=[x for x in ident.get("packages",[]) if str(x.get("id"))=="3846673823"]
               out["real_sonar_identity"]=rs[0] if rs else None
           if result_path.exists():
               r=json.loads(result_path.read_text(encoding="utf-8"))
@@ -170,7 +170,7 @@ jobs:
           p=td/"B1_OFFICIAL_REAL_SONAR_SPIKE_RESULT.json"
           p.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=True,indent=2))
-          if not out.get("runtime_smoke_pass",False): raise SystemExit("official Real Sonar B1 exact smoke did not pass")
+          if not out.get("runtime_smoke_pass",False): raise SystemExit("Real Sonar Community Update B1 exact smoke did not pass")
           '@ | python -
 
       - name: Upload spike evidence
