@@ -14,8 +14,13 @@ This extends the existing v1.6 acceptance. It does not replace v1.5 rollback ass
 
 Merge, in place:
 
-- v1.6 `SmartPolicy.cs`;
+- mature v1.6 `SmartPolicy.cs`;
 - v1.7 `SmartTradePolicy.cs`.
+
+Execution ownership after merge:
+- consumables: v1.6 purchase plan remains executable;
+- durables: v1.6 supplies quantity policy only; v1.7 is the sole concrete durable buy/upgrade/sell executor;
+- build v1.7 family requirements through `RequirementFromDurableSignal`; do not execute the same v1.6 durable line separately.
 
 Keep F8 and all existing commands/profile/state compatibility.
 
@@ -75,7 +80,9 @@ Validate at least:
 12. a stronger generic item cannot replace the sole provider of a specialty capability;
 13. environment preparedness is derived from all outgoing connection difficulties and does not require a selected mission or route;
 14. low-confidence apparent upgrades are held rather than auto-replaced;
-15. low-confidence surplus equipment is kept rather than auto-sold until its comparison evidence is reliable.
+15. low-confidence surplus equipment is kept rather than auto-sold until its comparison evidence is reliable;
+16. v1.6 durable target and v1.7 family requirement resolve to the same active+reserve quantity;
+17. one F8 cycle cannot purchase the same durable deficit once through v1.6 and again through v1.7.
 
 ## Phase E — transaction round-trip
 
