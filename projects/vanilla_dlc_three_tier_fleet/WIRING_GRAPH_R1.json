@@ -1,6 +1,6 @@
 {
   "schema": "qyz.wiring-graph.v1",
-  "status": "design_locked_official_dlc_sub_wiring_integrated_current_scalar_drift_gate",
+  "status": "DESIGN_LOCKED_CURRENT_DLC_1_15_38_1_RESOLVED_OWNER_REVIEW_PENDING",
   "verified_ports": {
     "reactor": [
       "power_out"
@@ -483,7 +483,7 @@
             }
           },
           "max_power_output_archive_1_15_34_1": 10000,
-          "max_power_output_current_public": "READ_AT_RELEASE_GATE"
+          "max_power_output_current_1_15_38_1": 10000
         }
       },
       "source_edges": [
@@ -753,8 +753,8 @@
             "toggle_auto_operate"
           ],
           "power_consumption_archive_1_15_34_1": 600,
-          "power_consumption_current_public": "READ_AT_RELEASE_GATE",
-          "known_drift": "v1.29.3.1 changelog says Sarissa Cutting Laser uses less power"
+          "known_drift": "v1.29.3.1 changelog says Sarissa Cutting Laser uses less power",
+          "power_consumption_current_1_15_38_1": 400
         },
         "swarmlauncher": {
           "power_consumption": 5000,
@@ -783,16 +783,24 @@
         }
       },
       "current_version_scalar_gate": {
-        "archive_version": "1.15.34.1",
-        "target_version": "current_public",
-        "known_drift": [
-          "cuttinglaserturret power consumption changed in 1.29.3.1 hotfix"
-        ],
-        "action": "read current installed prefab at release/client gate before final serialized component values"
+        "required": false,
+        "resolved_by": "owner local Steam install",
+        "gameversion": "1.15.38.1",
+        "modversion": "1.29.3.1",
+        "cutting_laser_power": 400,
+        "singularity_max_output": 10000
+      },
+      "official_reference_current": {
+        "ship": "DAVKnuckleduster.sub",
+        "saved_gameversion": "1.15.38.0",
+        "plasma_power_topology": "two descendant supercapacitor power_out -> plasmathruster power_in",
+        "stabilizer_power_topology": "one relaycomponent power_out -> both official stabilizers",
+        "heavy_weapon_power_topology": "one descendant supercapacitor -> Thales + Swarm + torpedo; separate capacitor -> Cutting Laser"
       }
     }
   },
   "evidence_files": [
     "DLC_PACKAGE_EVIDENCE_HOME_HARBOR_R1.json"
-  ]
+  ],
+  "current_local_receipt": "LOCAL_CURRENT_DLC_RECEIPT_1_15_38_1.json"
 }
