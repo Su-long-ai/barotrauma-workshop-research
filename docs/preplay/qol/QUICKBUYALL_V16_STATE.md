@@ -1,6 +1,6 @@
 # QuickBuyAll v1.6 state
 
-Status: **CLOUD_FORECAST_V2_PASS / LOCAL_INTEGRATION_PENDING**
+Status: **CLOUD_FORECAST_V3_PENDING / LOCAL_INTEGRATION_PENDING**
 
 Branch: `agent/quickbuy-smart-v1-2026-12-11`
 
@@ -20,23 +20,23 @@ State-only commits after that gate do not change engine/runtime behavior.
 
 ### Pre-purchase forecast
 
-`forecastRisk = clamp(routeRisk*0.55 + recentOperationalStress*0.35 + optionalMissionRisk*0.10)`
+`forecastRisk = clamp(recentOperationalStress*0.60 + departureEnvironmentRisk*0.40)`
 
-Route risk:
-1. selected route exists -> use `Map.SelectedConnection.Difficulty / 100`;
-2. no route selected -> use ~75th percentile of reachable/unlocked outgoing connection difficulties from `Map.CurrentLocation.Connections`;
-3. no useful outgoing set -> fall back to current level difficulty;
-4. known Hunting Grounds adds a bounded +0.15 environmental pressure.
+Dock-time departure environment:
+1. do not assume a route has been selected while shopping;
+2. use ~75th percentile of reachable/unlocked outgoing connection difficulties from `Map.CurrentLocation.Connections`;
+3. blend with current local/level difficulty;
+4. reachable Hunting Grounds contribute only through their fraction of possible exits;
+5. no useful outgoing set -> fall back to current level difficulty.
 
 Recent operational stress:
 - can accept richer local telemetry later;
 - already works without new telemetry by deriving pressure from v1.5's learned average consumption, recent peak consumption and near-empty frequency;
 - emphasizes critical/medical/ammunition use and discounts unrelated materials.
 
-Mission:
-- optional only;
-- maximum direct forecast weight is 10%;
-- absence of accepted missions cannot suppress normal resupply.
+Route/mission intent:
+- not required and not part of the normal dock-time forecast;
+- purchase behavior must remain identical in correctness when neither has been selected.
 
 Forecast target effects at maximum forecast:
 - medical: up to about +55%;
@@ -97,14 +97,14 @@ Insufficient funds purchase the highest-priority valid subset rather than scalin
 ## Cloud validation already passed
 
 - compile and deterministic fixed regression suite;
-- selected-route risk;
-- no-selected-route 75th-percentile fallback;
+- dock-time reachable-environment risk;
+- 75th-percentile reachable-route distribution;
 - current-level fallback;
 - Hunting Grounds bounded risk increase;
-- route risk raises medical/ammo before mission acceptance;
+- dock-time environment raises medical/ammo before route/mission selection;
 - recent operational stress raises relevant demand;
 - v1.5 history alone can derive stress with no new telemetry;
-- route signal outweighs mission-only signal;
+- recent operational stress outweighs environment-only signal;
 - manual target preservation;
 - inventory-bloat novel-material suppression;
 - installed-equipment ammo selection;
@@ -124,7 +124,7 @@ When the owner's PC/tunnel returns:
 2. Re-read the exact configured v1.5 DLL, source/project/build path, state file and rollback DLLs.
 3. Merge `quickbuyall_v16_engine/SmartPolicy.cs` into the existing QuickBuyAll source tree.
 4. Feed v1.5's already-computed targets/history/store offers into `StockSignal`.
-5. Add the thin Barotrauma adapter for route risk and installed-equipment compatibility.
+5. Add the thin Barotrauma adapter for dock-time departure-environment risk and installed-equipment compatibility.
 6. Compile v1.6 with zero errors while preserving v1.5 state compatibility and rollback binary.
 7. Run `QUICKBUYALL_V16_LOCAL_ACCEPTANCE.md`.
 8. Only after local behavior PASS, switch the existing QuickBuyAll assembly reference to v1.6 on a game restart.
