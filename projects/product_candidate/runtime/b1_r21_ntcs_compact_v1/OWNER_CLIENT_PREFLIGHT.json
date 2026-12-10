@@ -1,0 +1,63 @@
+{
+  "schema": "qyz.b1-r21-owner-client-preflight.v1",
+  "candidate": "B1_R21_NTCS_COMPACT_V1",
+  "profile": "projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml",
+  "profile_sha256": "578a92790bf0c4cd7cffebb2e32ff0636a81e17922e0503b5816bcf091accdb2",
+  "game_version": "1.15.38.1",
+  "active_non_vanilla_count": 40,
+  "workshop_count": 27,
+  "support_count": 13,
+  "subscription_only_ids": [
+    "2772926011"
+  ],
+  "exact_client_payloads": {
+    "ntcs": {
+      "workshop_id": "3744761298",
+      "modversion": "2.1.0h1",
+      "windows_client_dll_sha256": "b640906da96b1cbfce7b436d33e784761d633237ce15e024ebcaa42206298f86"
+    },
+    "better_health_ui": {
+      "workshop_id": "3231293294",
+      "modversion": "2.3.1.0",
+      "windows_client_dll_sha256": "a44b101dd606903ff54b3cb90ad92a8ecb28ac5e18d5d8666697c767b95f62bc"
+    }
+  },
+  "already_machine_covered": [
+    "exact compact materialization/runtime smoke",
+    "NTCS semantic campaign",
+    "G5 independent save reload",
+    "G7 multi-cycle lifecycle",
+    "SP1 same-runner noninferiority versus r20",
+    "EA/NTCS nitroglycerin bridge",
+    "New Wrecks/NTCS bunkwrecked merge bridge",
+    "Simplified Chinese 4-key delta",
+    "NTCS/BetterHealthUI exact DLL patch-target static audit",
+    "Workshop byte snapshot"
+  ],
+  "owner_client_scope": [
+    {
+      "id": "C1",
+      "check": "Launch exact profile on Windows graphical client and enter a campaign round.",
+      "pass": "No code-mod load/compile failure, no hard error, no crash."
+    },
+    {
+      "id": "C2",
+      "check": "Open health/NTCS configuration UI and inspect one injured character.",
+      "pass": "BetterHealthUI and NTCS UI are usable together; required NTCS visible text/config labels are Chinese or intentionally technical."
+    },
+    {
+      "id": "C3",
+      "check": "With a live character, leave an outpost into a travel round and then enter the destination outpost.",
+      "pass": "Real modded client transitions through the round boundary without being stuck in loading/lobby or disconnecting."
+    }
+  ],
+  "excluded_from_owner_retest": [
+    "server SP1 benchmark",
+    "8-cycle server lifecycle",
+    "machine G8",
+    "public Workshop dependency closure",
+    "static XML/identifier audits"
+  ],
+  "gate_status": "PREPARED_NOT_AUTHORIZED",
+  "authorization_rule": "Run only after server-route G6 and Kubek NTCS medical behavior pass. Passing C1-C3 upgrades the r21 client gate; Steam collection mutation still requires owner/private support binding and final readback."
+}
