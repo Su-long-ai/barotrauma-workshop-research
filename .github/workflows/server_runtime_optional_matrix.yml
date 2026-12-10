@@ -1,162 +1,187 @@
-name: Runtime matrix active optional server profiles
+name: RESEARCH B1 + official Real Sonar exact spike
+
 on:
   workflow_dispatch:
+
 permissions:
-  contents: write
+  contents: read
+
 jobs:
-  matrix:
-    runs-on: ubuntu-latest
+  exact-spike:
+    runs-on: windows-2025
     timeout-minutes: 55
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
         with:
-          ref: latest-unrestricted-cn-2026-12-07
-          fetch-depth: 0
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Build selected server-profile union
+
+      - name: Install probe dependencies
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check pywinpty psutil
+
+      - name: Bind spike profile and Workshop roots
+        shell: pwsh
         run: |
-          python - <<'PY'
-          import pathlib,xml.etree.ElementTree as ET,json
-          base=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07")
-          profiles={
-            "NEUTRAL":base/"decisions/QYZ_LATEST_CN_RICH_CAMPAIGN_V3.xml",
-            "KUBEK":base/"profiles/QYZ_TEST_KUBEK_V3.xml",
-            "NTCS":base/"profiles/QYZ_TEST_NTCS_ISOLATED_V3.xml",
-            "REAL_SONAR":base/"profiles/QYZ_TEST_REAL_SONAR_V3.xml",
-            "EK_REMASTERED":base/"profiles/QYZ_TEST_EK_REMASTERED_V2.xml",
-            "VWO":base/"profiles/QYZ_TEST_VWO_ISOLATED_V3.xml",
-            "BAROVERHAUL":base/"profiles/QYZ_TEST_BAROVERHAUL_ISOLATED_V3.xml",
-            "COL":base/"profiles/QYZ_TEST_COL_ISOLATED_V3.xml",
+          @'
+          import hashlib,json,pathlib,xml.etree.ElementTree as ET,os
+          p=pathlib.Path("projects/product_candidate/spikes/B1_FINAL_PLUS_OFFICIAL_REAL_SONAR_V1.xml")
+          raw=p.read_bytes().replace(b"\r\n",b"\n")
+          h=hashlib.sha256(raw).hexdigest()
+          root=ET.fromstring(raw)
+          ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
+          locals_=[e.attrib["name"] for e in root if e.tag.split("}")[-1]=="Local"]
+          if "2936760984" not in ids: raise SystemExit("official Real Sonar root missing")
+          if "3846673823" in ids: raise SystemExit("removed Community Update must not be used")
+          pathlib.Path("spike_roots.txt").write_text("\n".join(dict.fromkeys(ids))+"\n",encoding="utf-8")
+          with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
+              f.write("SPIKE_PROFILE="+str(p)+"\n")
+              f.write("SPIKE_HASH="+h+"\n")
+              f.write("SPIKE_EXPECTED="+str(len(ids)+len(locals_))+"\n")
+          print(json.dumps({"sha256":h,"workshop":len(ids),"local":len(locals_),"real_sonar":"2936760984"},indent=2))
+          '@ | python -
+
+      - name: Install current Dedicated Server and Workshop closure
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
           }
-          data={};ids=[]
-          for key,p in profiles.items():
-            r=ET.parse(p).getroot(); entries=[]
-            for e in r:
-              tag=e.tag.split("}")[-1]
-              if tag=="Workshop":
-                wid=e.attrib["id"]; entries.append({"type":"Workshop","id":wid,"name":e.attrib.get("name","")});ids.append(wid)
-              elif tag=="Local":
-                entries.append({"type":"Local","name":e.attrib["name"]})
-            data[key]={"path":str(p),"entries":entries}
-          pathlib.Path("/tmp/runtime_profiles.json").write_text(json.dumps(data,ensure_ascii=False,indent=2))
-          ids=list(dict.fromkeys(ids))
-          lines=["@ShutdownOnFailedCommand 0","force_install_dir /tmp/steamlib","login anonymous"]
-          lines += [f"workshop_download_item 602960 {x} validate" for x in ids]
-          lines += ["quit"]
-          pathlib.Path("/tmp/workshop_union.txt").write_text("\n".join(lines)+"\n")
-          print("profiles",len(data),"unique workshop ids",len(ids))
-          PY
-      - name: Install dedicated server and Workshop union
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+
+          Copy-Item spike_roots.txt spike_all.txt
+          Copy-Item spike_roots.txt spike_pending.txt
+          foreach($round in 1..7){
+            $pending=@(Get-Content spike_pending.txt | Where-Object{$_.Trim()})
+            if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\spike-dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\spike-dl.txt
+            "login anonymous"|Add-Content C:\spike-dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\spike-dl.txt}
+            "quit"|Add-Content C:\spike-dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\spike-dl.txt
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("spike_all.txt").read_text().splitlines() if x.strip()]
+          seen=set(); q=list(ids)
+          while q:
+              wid=q.pop(0)
+              if wid in seen: continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try: r=ET.parse(fl).getroot()
+              except Exception: continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q: q.append(dep)
+          allids=sorted(seen)
+          missing=[x for x in allids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("spike_all.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("spike_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content spike_pending.txt -ErrorAction SilentlyContinue | Where-Object{$_.Trim()})
+          if($left.Count -gt 0){throw "unclosed dependencies: $($left -join ',')"}
+          Get-Content spike_all.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+      - name: Materialize exact spike
+        shell: pwsh
         run: |
-          set -euxo pipefail
-          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
-          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
-          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
-          ok=0
-          for i in 1 2 3 4; do
-            if /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit; then ok=1; break; fi
-            sleep $((i*4))
-          done
-          test "$ok" = 1
-          /tmp/steamcmd/steamcmd.sh +runscript /tmp/workshop_union.txt
-          mkdir -p /tmp/baroserver/LocalMods "$HOME/.steam/sdk64"
-          for d in /tmp/steamlib/steamapps/workshop/content/602960/*; do
-            [ -d "$d" ] || continue
-            cp -a "$d" "/tmp/baroserver/LocalMods/$(basename "$d")"
-          done
-          cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
-          chmod +x /tmp/baroserver/DedicatedServer
-      - name: Copy referenced QYZ local packages and build configs
+          python scripts/materialize_fleet_military_profile.py --profile "$env:SPIKE_PROFILE" --server-source C:\baroserver --workshop-root C:\workshop --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --local-root docs/preplay/localization/support --local-root docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 --out-root C:\b1-rs-spike --identity-out "$env:RUNNER_TEMP\identity.json" --server-name "QYZ B1 Official Real Sonar Spike"
+          @'
+          import json,os,pathlib
+          j=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/identity.json").read_text(encoding="utf-8"))
+          if j.get("profile_sha256")!=os.environ["SPIKE_HASH"]: raise SystemExit("profile hash mismatch")
+          if len(j.get("packages",[]))!=int(os.environ["SPIKE_EXPECTED"]): raise SystemExit("package count mismatch")
+          rs=[x for x in j["packages"] if str(x.get("id"))=="2936760984"]
+          if len(rs)!=1: raise SystemExit("official Real Sonar did not materialize exactly once")
+          pathlib.Path(os.environ["RUNNER_TEMP"]+"/RS_IDENTITY.json").write_text(json.dumps(rs[0],ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({"profile":j["profile_sha256"],"packages":len(j["packages"]),"real_sonar_tree":rs[0].get("tree_sha256")},indent=2))
+          '@ | python -
+
+      - name: Run exact current-profile two-vessel smoke
+        shell: pwsh
         run: |
-          python - <<'PY'
-          import pathlib,json,xml.etree.ElementTree as ET,shutil
-          repo=pathlib.Path(".")
-          base=repo/"projects"/"latest_unrestricted_cn_2026-12-07"
-          server=pathlib.Path("/tmp/baroserver")
-          profiles=json.loads(pathlib.Path("/tmp/runtime_profiles.json").read_text())
-          localmap={}
-          for fl in (base/"local_support").glob("*/filelist.xml"):
-            try:r=ET.parse(fl).getroot()
-            except:continue
-            localmap[r.attrib.get("name","")]=fl.parent
-          template=ET.parse(base/"server_probe_v1"/"GENERATED_CONFIG_PLAYER.xml")
-          for key,rec in profiles.items():
-            t=ET.ElementTree(ET.fromstring(ET.tostring(template.getroot())))
-            r=t.getroot();r.set("language","Simplified Chinese")
-            regs=r.find("contentpackages").find("regularpackages");regs.clear()
-            for e in rec["entries"]:
-              if e["type"]=="Workshop":
-                ET.SubElement(regs,"package",{"path":f"LocalMods/{e['id']}/filelist.xml"})
-              else:
-                name=e["name"]
-                if name not in localmap: raise SystemExit(f"{key}: local package not found: {name}")
-                src=localmap[name];dst=server/"LocalMods"/src.name
-                if not dst.exists():shutil.copytree(src,dst)
-                ET.SubElement(regs,"package",{"path":f"LocalMods/{src.name}/filelist.xml"})
-            ET.indent(t,space="  ")
-            t.write(f"/tmp/config_{key}.xml",encoding="utf-8",xml_declaration=True)
-          PY
-      - name: Run each server profile
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\spike" | Out-Null
+          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-rs-spike --out "$env:RUNNER_TEMP\spike\RESULT.json" --composition "$env:SPIKE_HASH" --reference "Bastion F 1.06" --candidate "DTV-N" --game-version "1.15.38.1" --warmup 10 --seconds 35 --interval 2.0
+
+      - name: Summarize Real Sonar compatibility signal
+        if: always()
+        shell: pwsh
         run: |
-          set +e
-          cd /tmp/baroserver
-          mkdir -p /tmp/profile_logs
-          for key in NEUTRAL KUBEK NTCS REAL_SONAR EK_REMASTERED VWO BAROVERHAUL COL; do
-            cp "/tmp/config_${key}.xml" config_player.xml
-            rm -f serversettings.xml
-            echo "===== START ${key} ====="
-            timeout 48s ./DedicatedServer </dev/null > "/tmp/profile_logs/${key}.log" 2>&1
-            echo $? > "/tmp/profile_logs/${key}.rc"
-            tail -120 "/tmp/profile_logs/${key}.log"
-            echo "===== END ${key} ====="
-          done
-          exit 0
-      - name: Analyze matrix
-        run: |
-          python - <<'PY'
-          import pathlib,re,json,datetime,shutil
-          keys=["NEUTRAL","KUBEK","NTCS","REAL_SONAR","EK_REMASTERED","VWO","BAROVERHAUL","COL"]
-          outdir=pathlib.Path("projects/latest_unrestricted_cn_2026-12-07/server_runtime_optional_matrix")
-          outdir.mkdir(parents=True,exist_ok=True)
-          result={"generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"profiles":{}}
-          for key in keys:
-            p=pathlib.Path(f"/tmp/profile_logs/{key}.log")
-            txt=p.read_text(errors="ignore"); lines=txt.splitlines()
-            material=[]
-            for x in lines:
-              l=x.lower()
-              if any(q in l for q in ("unhandled exception","fatal error","failed to load content","could not load content","duplicate identifier","assembly compilation failed","plugin failed")):
-                material.append(x)
-            signals=[x for x in lines if re.search(r"(Server started|LuaCs|CSharp|Compiling assembly|Activating IAssemblyPlugin|Neurotrauma|Kubek|Real Sonar|Baroverhaul|Combat Overhaul|EK |Vanilla Weapons|plugin loaded)",x,re.I)]
-            rec={
-              "server_started":any("Server started" in x for x in lines),
-              "runtime_rc":int(pathlib.Path(f"/tmp/profile_logs/{key}.rc").read_text().strip()),
-              "material_errors":material,
-              "signals":signals,
-              "warning_count":sum("warning" in x.lower() for x in lines),
-              "exception_count":sum("exception" in x.lower() for x in lines),
-            }
-            rec["pass"]=rec["server_started"] and not material
-            result["profiles"][key]=rec
-            (outdir/f"{key}_TAIL.txt").write_text("\n".join(lines[-260:]))
-            shutil.copy(f"/tmp/config_{key}.xml",outdir/f"{key}_CONFIG.xml")
-          result["pass"]=all(x["pass"] for x in result["profiles"].values())
-          (outdir/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2))
-          print(json.dumps(result,ensure_ascii=False,indent=2))
-          PY
-      - if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/latest_unrestricted_cn_2026-12-07/server_runtime_optional_matrix
-          if ! git diff --cached --quiet; then
-            git commit -m "Run dedicated-server runtime matrix for active optional profiles"
-            for i in 1 2 3 4; do
-              git pull --rebase origin latest-unrestricted-cn-2026-12-07 || exit 1
-              if git push origin HEAD:latest-unrestricted-cn-2026-12-07; then exit 0; fi
-              sleep $((i*2))
-            done
-            exit 1
-          fi
+          @'
+          import json,os,pathlib
+          td=pathlib.Path(os.environ["RUNNER_TEMP"])
+          result_path=td/"spike"/"RESULT.json"
+          identity_path=td/"identity.json"
+          out={"profile_sha256":os.environ.get("SPIKE_HASH"),"official_real_sonar_id":"2936760984"}
+          if identity_path.exists():
+              ident=json.loads(identity_path.read_text(encoding="utf-8"))
+              rs=[x for x in ident.get("packages",[]) if str(x.get("id"))=="2936760984"]
+              out["real_sonar_identity"]=rs[0] if rs else None
+          if result_path.exists():
+              r=json.loads(result_path.read_text(encoding="utf-8"))
+              ref=r.get("reference") or {}; cand=r.get("candidate") or {}
+              out["game_version"]=r.get("game_version")
+              out["bastion_server_started"]=bool(ref.get("server_started"))
+              out["bastion_round_started"]=bool(ref.get("round_started"))
+              out["dtvn_server_started"]=bool(cand.get("server_started"))
+              out["dtvn_round_started"]=bool(cand.get("round_started"))
+              out["hard_errors"]=list(ref.get("hard_errors") or [])+list(cand.get("hard_errors") or [])
+              out["runtime_smoke_pass"]=out["bastion_server_started"] and out["bastion_round_started"] and out["dtvn_server_started"] and out["dtvn_round_started"] and not out["hard_errors"]
+          p=td/"B1_OFFICIAL_REAL_SONAR_SPIKE_RESULT.json"
+          p.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          if not out.get("runtime_smoke_pass",False): raise SystemExit("official Real Sonar B1 exact smoke did not pass")
+          '@ | python -
+
+      - name: Upload spike evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: b1-official-real-sonar-spike-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/identity.json
+            ${{ runner.temp }}/RS_IDENTITY.json
+            ${{ runner.temp }}/spike/RESULT.json
+            ${{ runner.temp }}/B1_OFFICIAL_REAL_SONAR_SPIKE_RESULT.json
+          retention-days: 14
+          if-no-files-found: warn
