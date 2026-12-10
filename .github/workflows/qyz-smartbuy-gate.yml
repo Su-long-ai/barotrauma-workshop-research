@@ -54,6 +54,8 @@ jobs:
               'PruneNovelVariety',
               'PerItemHardCap',
               'CargoManager.HasUnlockedStoreItem(prefab)',
+              'BuildEquipmentDemand(activeStore)',
+              'CanBeContained(prefab)',
           ]:
               assert required in src, required
 
@@ -80,10 +82,12 @@ jobs:
           base="https://raw.githubusercontent.com/FakeFishGames/Barotrauma/$commit"
           curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaClient/ClientSource/GUI/Store.cs" -o /tmp/Store.cs
           curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/GameSession/CargoManager.cs" -o /tmp/CargoManager.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Items/Components/ItemContainer.cs" -o /tmp/ItemContainer.cs
           python - <<'PY'
           from pathlib import Path
           store=Path("/tmp/Store.cs").read_text(encoding="utf-8-sig")
           cargo=Path("/tmp/CargoManager.cs").read_text(encoding="utf-8-sig")
+          container=Path("/tmp/ItemContainer.cs").read_text(encoding="utf-8-sig")
           required_store=[
               "private GUIButton clearAllButton, confirmButton;",
               "private Dictionary<ItemPrefab, ItemQuantity> OwnedItems",
@@ -100,7 +104,9 @@ jobs:
               assert x in store, x
           assert "public PurchasedItem GetBuyCrateItem(Location.StoreInfo store, ItemPrefab prefab)" in cargo
           assert "public List<PurchasedItem> GetPurchasedItems" in cargo
-          print("PASS: pinned upstream Store/CargoManager contract")
+          assert "public bool CanBeContained(ItemPrefab itemPrefab)" in container
+          assert "public ImmutableHashSet<Identifier> ContainableItemIdentifiers" in container
+          print("PASS: pinned upstream Store/CargoManager/ItemContainer contract")
           PY
 
       - name: Compile plugin against a narrow API fixture
@@ -149,6 +155,16 @@ jobs:
               public interface IEventPluginInitialize { }
               public interface IEventPluginLoadCompleted { void OnLoadCompleted(); }
               public interface IEventService { }
+          }
+          namespace Barotrauma.Items.Components
+          {
+              using System;
+              using System.Collections.Generic;
+              public class ItemContainer
+              {
+                  public IEnumerable<Barotrauma.Identifier> ContainableItemIdentifiers {get;}=Array.Empty<Barotrauma.Identifier>();
+                  public bool CanBeContained(Barotrauma.ItemPrefab p)=>true;
+              }
           }
 
           namespace Barotrauma
@@ -204,7 +220,10 @@ jobs:
               {
                   public static GameSession? GameSession {get;set;}
               }
-              public class Item { }
+              public class Item
+              {
+                  public T? GetComponent<T>() where T:class => null;
+              }
               public class Submarine
               {
                   public static Submarine? MainSub {get;set;}
