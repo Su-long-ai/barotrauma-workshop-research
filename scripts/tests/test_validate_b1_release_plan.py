@@ -56,4 +56,13 @@ class TestB1ReleasePlan(unittest.TestCase):
         p["release_gates"]["exact_final_server_performance"]["evidence"]=[]
         self.assertIn("SERVER_PERF_RECEIPT_LIST",self.run_plan(p)["errors"])
 
+    def test_public_workshop_byte_lock_is_release_blocker(self):
+        r=self.run_plan(self.base())
+        self.assertIn("PUBLIC_WORKSHOP_BYTE_LOCK",r["blockers"])
+
+    def test_public_workshop_byte_lock_cannot_be_optional(self):
+        p=self.base()
+        p["release_gates"]["public_workshop_byte_lock"]["required"]=False
+        self.assertIn("PUBLIC_WORKSHOP_BYTE_LOCK_NOT_REQUIRED",self.run_plan(p)["errors"])
+
 if __name__=="__main__": unittest.main()

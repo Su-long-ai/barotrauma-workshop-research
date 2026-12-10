@@ -1,0 +1,80 @@
+{
+  "schema": "qyz.b1-final-r20-mcfe-for-tsm-qualification.v1",
+  "product_revision": 20,
+  "candidate": "B1_FINAL",
+  "composition": "projects/product_candidate/B1_FINAL_V1.xml",
+  "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+  "game_version": "1.15.38.1",
+  "non_vanilla_packages": 39,
+  "workshop_packages": 26,
+  "local_support_packages": 13,
+  "replacement": {
+    "removed": {
+      "workshop_id": "2852411866",
+      "name": "T.S.M MISSIONS-问君此去几时还",
+      "support": "QYZ T.S.M CN Delta 1.0"
+    },
+    "added": {
+      "workshop_id": "3696204435",
+      "name": "More Content for Europa",
+      "support": "QYZ More Content for Europa CN Runtime 1.1"
+    }
+  },
+  "frozen_identity": {
+    "mcfe_tree_sha256": "d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949",
+    "mcfe_cn_runtime_tree_sha256": "0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167",
+    "dtvn_tree_sha256": "e5a6f7845fd10becf727ae20bcf3db908326f75a23c81bcf0a687101ec2c7afe",
+    "dtvn_cn_runtime_tree_sha256": "185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64"
+  },
+  "evidence": {
+    "mcfe_natural_coexistence": {
+      "run_id": "48499841614",
+      "status": "PASS"
+    },
+    "mcfe_g4_scripted_event": {
+      "run_id": "48501679614",
+      "status": "PASS"
+    },
+    "mcfe_g5_persistence": {
+      "run_id": "48500047087",
+      "status": "PASS"
+    },
+    "mcfe_cn_runtime": {
+      "run_id": "48519745346",
+      "status": "PASS",
+      "itemlabel_residual": 0,
+      "circuitbox_residual": 0
+    },
+    "exact_g6": {
+      "run_id": "48521699003",
+      "status": "PASS_EXACT",
+      "route": "A->B->save->independent reload at B->B->C",
+      "vessel": "DTV-N"
+    },
+    "exact_runtime_g7_sp1": {
+      "run_id": "48521649116",
+      "status": "PASS_EXACT",
+      "g7": {
+        "cycles": 8,
+        "round_starts": 8,
+        "rss_strictly_monotonic_growth": false,
+        "threads_strictly_monotonic_growth": false,
+        "hard_errors": []
+      },
+      "sp1": {
+        "reference": "Bastion F 1.06",
+        "candidate": "DTV-N",
+        "reference_primary_samples": 188,
+        "candidate_primary_samples": 173,
+        "candidate_p95_ms": 61.83736000011777,
+        "candidate_p99_ms": 68.93163200001254,
+        "candidate_max_ms": 78.46450000010918,
+        "candidate_over_250ms": 0,
+        "hard_errors": []
+      }
+    }
+  },
+  "machine_result": "PASS_EXACT",
+  "client_result": "PENDING_OWNER_WINDOWS_GRAPHICAL",
+  "steam_collection_mutated": false
+}

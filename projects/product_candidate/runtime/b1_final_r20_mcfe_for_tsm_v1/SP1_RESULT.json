@@ -1,0 +1,81 @@
+{
+  "schema": "qyz.performance.server-sp1-heavy-vessel.v1",
+  "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+  "game_version": "1.15.38.1",
+  "pass": true,
+  "errors": [],
+  "reference": {
+    "submarine": "Bastion F 1.06",
+    "server_started": true,
+    "round_started": true,
+    "identity_confirmed": true,
+    "observed_game_version": "1.15.38.1",
+    "warmup_seconds": 15,
+    "measured_seconds": 120.36120180000012,
+    "probe_interval_seconds": 0.5,
+    "responsiveness": {
+      "successful_probes": 188,
+      "timeouts": 15,
+      "p50_ms": 34.26275000003898,
+      "p95_ms": 95.93561000000363,
+      "p99_ms": 140.63295500008732,
+      "max_ms": 157.5055999999222,
+      "over_50ms": 25,
+      "over_100ms": 9,
+      "over_250ms": 0
+    },
+    "liveness": {
+      "successful_probes": 193,
+      "primary_successes": 188,
+      "fallback_successes": 5,
+      "double_timeouts": 10,
+      "p50_ms": 34.22860000000583,
+      "p95_ms": 95.74075999998965,
+      "p99_ms": 140.32128000009823,
+      "max_ms": 157.5055999999222,
+      "over_250ms": 0
+    },
+    "native_slow_warning_count": 1,
+    "hard_errors": []
+  },
+  "candidate": {
+    "submarine": "DTV-N",
+    "server_started": true,
+    "round_started": true,
+    "identity_confirmed": true,
+    "observed_game_version": "1.15.38.1",
+    "warmup_seconds": 15,
+    "measured_seconds": 120.6920364,
+    "probe_interval_seconds": 0.5,
+    "responsiveness": {
+      "successful_probes": 173,
+      "timeouts": 20,
+      "p50_ms": 39.1280999999708,
+      "p95_ms": 61.83736000011777,
+      "p99_ms": 68.93163200001254,
+      "max_ms": 78.46450000010918,
+      "over_50ms": 23,
+      "over_100ms": 0,
+      "over_250ms": 0
+    },
+    "liveness": {
+      "successful_probes": 183,
+      "primary_successes": 173,
+      "fallback_successes": 10,
+      "double_timeouts": 10,
+      "p50_ms": 37.899299999935465,
+      "p95_ms": 61.9138100000555,
+      "p99_ms": 73.84716199999279,
+      "max_ms": 177.93380000011894,
+      "over_250ms": 0
+    },
+    "native_slow_warning_count": 1,
+    "hard_errors": [],
+    "dtvn_cn_markers": [
+      "[QYZ DTVN CN] runtime support loaded v1.0",
+      "[QYZ DTVN CN] audit unresolved_labels=0 unresolved_descriptions=0 patched_labels=9 patched_descriptions=4"
+    ]
+  },
+  "source_run_id": "48521649116",
+  "source_workflow_sha": "0d23e5bdd4eacd1a9ceacafe61ddd0e4477d56f2"
+}

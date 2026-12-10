@@ -11,12 +11,13 @@
     "id": "B1_FINAL",
     "stage": "RUNTIME_PASS",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-    "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
     "nodes_including_vanilla": 40,
     "active_workshop_count": 26,
     "active_local_support_count": 13,
-    "composition_hash_mode": "sha256_lf_canonical"
+    "composition_hash_mode": "sha256_lf_canonical",
+    "product_revision": 20
   },
   "active_order": {
     "workshop_ids": [
@@ -29,7 +30,7 @@
       "2544952900",
       "3623124595",
       "2559634234",
-      "2852411866",
+      "3696204435",
       "3847124130",
       "2811300302",
       "3783463427",
@@ -53,7 +54,7 @@
       "QYZ LuaCs Settings CN 1.0",
       "QYZ New Wrecks CN Runtime 1.0",
       "QYZ ADV Beacon CN Runtime 1.0",
-      "QYZ T.S.M CN Delta 1.0",
+      "QYZ More Content for Europa CN Runtime 1.1",
       "QYZ ConditionBars Fixed CN Delta 1.1",
       "QYZ BetterHealthUI CN Delta 2.3.0.2",
       "QYZ Kubek CN Full 3.5.6",
@@ -79,10 +80,10 @@
   "release_gates": {
     "subscription_dependency_closure": {
       "status": "PASS_EXACT",
-      "evidence": "release/b1-final/DEPENDENCY_CLOSURE_R18.json",
+      "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RELEASE_DEPENDENCY_CLOSURE.json",
       "exact_collection_member_count": 39,
       "subscription_only_ids": [],
-      "source_run_id": "48375514944"
+      "source_run_id": "48521649116"
     },
     "owner_private_support_bindings": {
       "status": "PENDING",
@@ -90,25 +91,28 @@
       "expected_active_supports": 13,
       "private_ids_in_public_plan": false,
       "reuse_evidence": "release/b1-final/OWNER_SUPPORT_REUSE_R18_PUBLIC.json",
-      "reused_exact_supports": 12,
+      "reused_exact_supports": 11,
       "pending_new_supports": [
-        "QYZ DTV-N CN Runtime 1.0"
+        "QYZ DTV-N CN Runtime 1.0",
+        "QYZ More Content for Europa CN Runtime 1.1"
       ],
-      "preflight_evidence": "release/b1-final/DTVN_OWNER_SUPPORT_PREFLIGHT_R19.json",
-      "pending_new_support_count": 1,
-      "pending_payload_tree_sha256": "185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64",
-      "owner_action": "Publish/bind exactly the verified DTV-N support bytes as one private Workshop item, DownloadAsync without subscription, exact-compare payload, and prove the collection remains the unchanged 23-member B0 set during support prep."
+      "preflight_evidence": "release/b1-final/OWNER_SUPPORT_PREFLIGHT_R20.json",
+      "pending_new_support_count": 2,
+      "pending_payload_tree_sha256": {
+        "QYZ DTV-N CN Runtime 1.0": "185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64",
+        "QYZ More Content for Europa CN Runtime 1.1": "0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167"
+      },
+      "owner_action": "Publish/bind exactly the two verified support payloads as Private Workshop items, DownloadAsync without changing collection membership, exact-compare both payload trees, then perform Windows graphical acceptance before any collection update."
     },
     "exact_final_runtime": {
       "status": "PASS_EXACT",
       "evidence": [
-        "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
-        "projects/product_candidate/runtime/b1_final_r18_exact_v1/BINDING.json",
-        "projects/product_candidate/runtime/b1_final_r18_exact_v1/ACTIONS_RECEIPT.json",
-        "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RUNTIME_RESULT.json",
+        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RUNTIME_BINDING.json",
+        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/ACTIONS_RECEIPT.json"
       ],
-      "source_run_id": "48375514944",
-      "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+      "source_run_id": "48521649116",
+      "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
       "game_version": "1.15.38.1"
     },
     "exact_final_server_performance": {
@@ -118,14 +122,14 @@
       "candidate": "DTV-N",
       "reference": "Bastion F 1.06",
       "evidence": [
-        "projects/product_candidate/runtime/b1_final_r19_sp1_v1/RESULT.json"
+        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/SP1_RESULT.json"
       ],
       "classifier_semantics": "liveness continuity + primary showseed RTT latency",
-      "source_run_id": "48380881122",
+      "source_run_id": "48521649116",
       "sampling": {
         "interval_seconds": 0.5,
-        "reference_primary_samples": 194,
-        "candidate_primary_samples": 155,
+        "reference_primary_samples": 188,
+        "candidate_primary_samples": 173,
         "numeric_thresholds_relaxed": false
       }
     },
@@ -136,19 +140,30 @@
     "exact_final_g8": {
       "status": "PASS_EXACT",
       "evidence": [
-        "projects/product_candidate/runtime/b1_final_r19_g8_v1/RESULT.json"
+        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/G8_RESULT.json"
       ],
-      "product_revision": 19,
+      "product_revision": 20,
       "game_version": "1.15.38.1"
     },
     "owner_double_readback": {
       "status": "PENDING",
       "evidence": []
+    },
+    "public_workshop_byte_lock": {
+      "status": "PENDING_REFRESH",
+      "required": true,
+      "reason": "Revision 20 replaces Workshop 2852411866 with 3696204435. Frozen runtime identity proves the tested bytes, but the release fail-closed public Workshop lock/readback must be regenerated for the new 26-member public set before Steam mutation.",
+      "changed_workshop": {
+        "removed": "2852411866",
+        "added": "3696204435",
+        "added_tree_sha256": "d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949"
+      },
+      "steam_write_allowed_while_pending": false
     }
   },
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 19 exact runtime, dependency closure, SP1, semantic G4, DTV-N G6, exact-byte 8-cycle G7 and machine G8 are closed on 1.15.38.1. Remaining release blockers are the one new DTV-N owner/private support binding, owner Windows graphical-client acceptance, then authorized update/readback of the existing private collection."
+    "reason": "Revision 20 replaces T.S.M with More Content for Europa without increasing the 26 Workshop + 13 support package count. Exact runtime, MCFE natural/G4/G5 behavior, CN runtime, dependency closure, DTV-N G6, 8-cycle G7, SP1 and machine G8 are closed on 1.15.38.1. Remaining blockers are the refreshed fail-closed public Workshop byte lock for the new 26-public set, two owner/private support bindings, owner Windows graphical-client acceptance, then authorized update/readback of existing private collection 3852311895."
   }
 }
