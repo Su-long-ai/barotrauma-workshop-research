@@ -1,0 +1,90 @@
+{
+  "schema": "qyz.b1-r21-ntcs-promotion-policy.v1",
+  "base_revision": 20,
+  "candidate_revision": 21,
+  "candidate_profile": "projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml",
+  "candidate_profile_sha256": "578a92790bf0c4cd7cffebb2e32ff0636a81e17922e0503b5816bcf091accdb2",
+  "active_shape": {
+    "workshop": 27,
+    "support": 13,
+    "non_vanilla": 40,
+    "subscription_only": [
+      "2772926011"
+    ]
+  },
+  "fixed_decisions": {
+    "movable_and_sellable_wrecks": {
+      "id": "2772926011",
+      "state": "SUBSCRIPTION_ONLY",
+      "reason": "Machine-compatible but current client/network gameplay layer is actively hotfixed; default collection prioritizes low-maintenance stability."
+    }
+  },
+  "ntcs_promotion_requirements": [
+    {
+      "gate": "runtime_smoke",
+      "required": true,
+      "status": "PASS"
+    },
+    {
+      "gate": "semantic_campaign",
+      "required": true,
+      "status": "PASS"
+    },
+    {
+      "gate": "g5_independent_reload",
+      "required": true,
+      "status": "PASS"
+    },
+    {
+      "gate": "g7_lifecycle",
+      "required": true,
+      "status": "PASS"
+    },
+    {
+      "gate": "sp1_delta_noninferiority",
+      "required": true,
+      "status": "PASS"
+    },
+    {
+      "gate": "ea_ntcs_bridge",
+      "required": true,
+      "status": "PASS"
+    },
+    {
+      "gate": "new_wrecks_bunk_bridge",
+      "required": true,
+      "status": "PASS"
+    },
+    {
+      "gate": "simplified_chinese_closure",
+      "required": true,
+      "status": "PASS_WITH_QYZ_COMPAT_1_46"
+    },
+    {
+      "gate": "betterhealthui_static_client_collision",
+      "required": true,
+      "status": "PASS_NO_EXACT_PATCH_COLLISION"
+    },
+    {
+      "gate": "server_route_g6",
+      "required": true,
+      "status": "PENDING"
+    },
+    {
+      "gate": "kubek_ntcs_medical_behavior",
+      "required": true,
+      "status": "PENDING"
+    },
+    {
+      "gate": "real_windows_modded_client",
+      "required": true,
+      "status": "PENDING_OWNER_CLIENT"
+    }
+  ],
+  "evidence_boundary": {
+    "server_route_g6": "Proves production campaign route/save/reload with a test-only transport witness. It does not prove a real modded client's round-transition handshake.",
+    "real_windows_modded_client": "Owns real client-side NTCS DLL loading, round transition, BetterHealthUI interaction, UI/controls, and visual acceptance."
+  },
+  "promotion_rule": "Promote r21 from research candidate to product target only after both server_route_g6 and kubek_ntcs_medical_behavior pass. It may then enter CLIENT_PASS preparation, but Steam mutation remains forbidden until real Windows modded-client acceptance and owner/private support binding/readback gates close.",
+  "fallback_rule": "If either server-route or Kubek medical behavior genuinely fails after harness issues are excluded, keep r20 as final default and retain NTCS as HOLD/optional research rather than weakening gates."
+}
