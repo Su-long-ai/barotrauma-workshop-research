@@ -1,4 +1,4 @@
-name: RESEARCH B1 MCFE-for-TSM H&H G5 persistence
+name: RESEARCH B1 MCFE-for-TSM G4 scripted event
 
 on:
   workflow_dispatch:
@@ -136,57 +136,40 @@ jobs:
           print(json.dumps({"profile":j["profile_sha256"],"packages":len(j["packages"]),"mcfe_tree":rs[0].get("tree_sha256")},indent=2))
           '@ | python -
 
-      - name: Create exact MCFE campaign and persist marker
+      - name: Trigger MCFE faction-vessel event on real current-version round
         shell: pwsh
         run: |
-          python scripts/probe_fleet_military_campaign_create.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_G5_CREATE.txt" "Bastion F 1.06" "qyz-mcfe-hh-g5"
+          python scripts/probe_mcfe_g4_event.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_G4_EVENT.txt" "MCFE_Bandit_Vessels"
 
-      - name: Reload exact MCFE campaign in independent server process
-        shell: pwsh
-        run: |
-          python scripts/probe_fleet_military_campaign_reload.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_G5_RELOAD.txt"
-
-      - name: Summarize MCFE current-version G5 persistence
+      - name: Summarize MCFE G4 event signal
         if: always()
         shell: pwsh
         run: |
           @'
           import json,os,pathlib
           td=pathlib.Path(os.environ["RUNNER_TEMP"])
-          cp=td/"MCFE_G5_CREATE.json"; rp=td/"MCFE_G5_RELOAD.json"
-          out={"profile_sha256":os.environ.get("SPIKE_HASH"),"mcfe_id":"3696204435"}
-          if cp.exists():
-              a=json.loads(cp.read_text(encoding="utf-8"))
-              out["create_pass"]=a.get("pass")
-              out["create_hard_errors"]=a.get("hard_errors")
-              out["create_marker_lines"]=a.get("marker_lines")
-              out["create_campaign_status"]=a.get("campaign_status")
-          if rp.exists():
-              b=json.loads(rp.read_text(encoding="utf-8"))
-              out["reload_pass"]=b.get("pass")
-              out["reload_hard_errors"]=b.get("hard_errors")
-              out["reload_marker_lines"]=b.get("marker_lines")
-              out["reload_location"]=b.get("current_location")
-              out["reload_campaign_status"]=b.get("campaign_status")
-          out["pass"]=bool(out.get("create_pass") and out.get("reload_pass") and not out.get("create_hard_errors") and not out.get("reload_hard_errors"))
-          q=td/"B1_MCFE_HH_G5_RESULT.json"
+          p=td/"MCFE_G4_EVENT.json"
+          out={"profile_sha256":os.environ.get("SPIKE_HASH"),"mcfe_id":"3696204435","replacement":"T.S.M -> MCFE"}
+          if p.exists():
+              r=json.loads(p.read_text(encoding="utf-8"))
+              for k in ("pass","event_id","round_started","initialized","rejected","hard_errors","initialized_lines"):
+                  out[k]=r.get(k)
+          q=td/"B1_MCFE_FOR_TSM_G4_RESULT.json"
           q.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=True,indent=2))
-          if not out["pass"]: raise SystemExit("MCFE-for-TSM exact current-version G5 did not pass")
+          if not out.get("pass",False): raise SystemExit("MCFE scripted-event semantic gate failed")
           '@ | python -
 
-      - name: Upload MCFE G5 evidence
+      - name: Upload MCFE G4 evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: b1-mcfe-for-tsm-hh-g5-${{ github.run_id }}-${{ github.run_attempt }}
+          name: b1-mcfe-for-tsm-g4-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/identity.json
             ${{ runner.temp }}/MCFE_IDENTITY.json
-            ${{ runner.temp }}/MCFE_G5_CREATE.txt
-            ${{ runner.temp }}/MCFE_G5_CREATE.json
-            ${{ runner.temp }}/MCFE_G5_RELOAD.txt
-            ${{ runner.temp }}/MCFE_G5_RELOAD.json
-            ${{ runner.temp }}/B1_MCFE_HH_G5_RESULT.json
+            ${{ runner.temp }}/MCFE_G4_EVENT.txt
+            ${{ runner.temp }}/MCFE_G4_EVENT.json
+            ${{ runner.temp }}/B1_MCFE_FOR_TSM_G4_RESULT.json
           retention-days: 14
           if-no-files-found: warn
