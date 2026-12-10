@@ -29,10 +29,11 @@ Frozen changed payload trees:
 
 ## Remaining release blockers
 
-1. Regenerate the fail-closed public Workshop byte lock/readback for the new revision-20 26-public set.
-2. Owner/private bind the exact DTV-N CN Runtime 1.0 and MCFE CN Runtime 1.1 payloads; verify both by DownloadAsync exact tree comparison without changing the collection.
-3. Owner Windows graphical-client acceptance for the same exact revision-20 composition.
-4. Only then authorize mutation of existing private collection `3852311895` to the 39-member target and perform double owner readback.
+The fail-closed public Workshop byte lock is now **PASS_EXACT**: Windows run `48532756237` freshly downloaded all 26 public roots and reported 26/26 MATCH, drift=[], unavailable=[].
+
+1. Owner/private bind the exact DTV-N CN Runtime 1.0 and MCFE CN Runtime 1.1 payloads; verify both by DownloadAsync exact tree comparison without changing the collection.
+2. Owner Windows graphical-client acceptance for the same exact revision-20 composition.
+3. Only then authorize mutation of existing private collection `3852311895` to the 39-member target and perform double owner readback.
 
 Steam write authorization is **false** until these gates close. No new collection is allowed.
 
@@ -43,6 +44,8 @@ Steam write authorization is **false** until these gates close. No new collectio
 - Qualification: `projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json`
 - G8: `projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/G8_RESULT.json`
 - Dependency closure: `projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/DEPENDENCY_CLOSURE.json`
+- Public byte lock: `release/b1-final/PUBLIC_WORKSHOP_LOCK_R20.json`
+- Public byte proof: `projects/product_candidate/runtime/b1_final_r20_public_byte_v1/RESULT.json`
 - Release plan: `release/b1-final/PUBLIC_RELEASE_PLAN.json`
 - Owner-support preflight: `release/b1-final/OWNER_SUPPORT_PREFLIGHT_R20.json`
 - B0 rollback: `projects/product_candidate/B0_BASELINE_V1.xml`

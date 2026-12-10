@@ -432,14 +432,17 @@
       "reuse_reason": "Revision 20 changes only the T.S.M/MCFE world slot and its local CN support; AVP, AdvancedArmor and Barotraumatic trees are unchanged."
     },
     "public_workshop_byte_lock": {
-      "status": "PENDING_REFRESH",
+      "status": "PASS_EXACT",
       "required": true,
-      "removed_workshop_id": "2852411866",
-      "added_workshop_id": "3696204435",
-      "added_workshop_tree_sha256": "d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949"
+      "source_run_id": "48532756237",
+      "source_job_id": "149104114262",
+      "lock": "release/b1-final/PUBLIC_WORKSHOP_LOCK_R20.json",
+      "evidence": "projects/product_candidate/runtime/b1_final_r20_public_byte_v1/RESULT.json",
+      "workshop_count": 26,
+      "drift_ids": [],
+      "unavailable_ids": []
     },
     "remaining_release_gates": [
-      "refresh fail-closed public Workshop byte lock for the revision-20 26-public set",
       "owner/private Workshop binding for QYZ DTV-N CN Runtime 1.0 and QYZ More Content for Europa CN Runtime 1.1",
       "owner Windows graphical client acceptance: UI, hotkeys, MCFE Chinese/world content, DTV-N gameplay and frame pacing",
       "after those close and Steam write is authorized: update existing private collection 3852311895 to 39 members and complete owner double readback"
