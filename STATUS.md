@@ -9,24 +9,24 @@
 ## 当前产品主线：B0 稳定基线 + 唯一 B1 候选
 
 - **B0**：唯一私人 Steam 合集 `3852311895`，Private，23 项订阅 / 21 项启用 / 2 项仅订阅依赖。B0 是回滚基线；本次 B1 候选变更没有修改 Steam 合集。
-- **B1**：唯一开发产品候选，当前产品修订号 **19**。方向已切换为 **中文优先 + 最新支持版本 + 大型全面但少而精 + replacement-first / low-churn**。候选发现不设上限；正式 B1 默认 replacement-first，但真正高价值的大型 Mod 可通过机器化例外净增加。
+- **B1**：唯一开发产品候选，当前产品修订号 **20**。方向已切换为 **中文优先 + 最新支持版本 + 大型全面但少而精 + replacement-first / low-churn**。候选发现不设上限；正式 B1 默认 replacement-first，但真正高价值的大型 Mod 可通过机器化例外净增加。
 
 | B1 批次 | 阶段 | 当前含义 |
 |---|---|---|
-| military-core | RUNTIME_PASS | revision-19 exact final 超集已在 1.15.38.1 真实 server/round start，军工组合不扩张 |
+| military-core | RUNTIME_PASS | revision-20 exact final 超集已在 1.15.38.1 真实 server/round start；军工组合未变化 |
 | hostile-counterbalance | RUNTIME_PASS | AVP、AdvancedArmor bridge 与 Barotraumatic 自然事件语义已在 1.15.38.1 闭合；BT 后置 harness 故障不借作 G7 稳定性证据 |
-| fleet-expansion | RUNTIME_PASS | DTV-N exact runtime/G6/SP1 均 PASS_EXACT；高分辨率 SP1 以 194/155 个主探针样本闭合，未放宽数值阈值 |
+| fleet-expansion | RUNTIME_PASS | DTV-N exact runtime/G6/SP1 均 PASS_EXACT；revision-20 SP1 以 188/173 个主探针样本闭合，未放宽数值阈值 |
 | qol-client-cn | RUNTIME_PASS | 当前精简 UI 组合已在 exact final 运行；LuaCs/BetterHealthUI 当前树已纳入同一 39 包身份，图形客户端仍由 owner 验收 |
 | qol-utility-expansion | RUNTIME_PASS | More Orders 保留并随 exact final 重绑定；Medical Icons 继续移出默认 |
 
-**B1_FINAL revision-19 已恢复到 RUNTIME_PASS。** 精确组合仍为 **26 个 Workshop + 13 个本地支持（39 个非原版包，含 Vanilla 共 40 节点）**，composition SHA-256 仍为 `c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd`。exact run `48375514944` 已在实际 **1.15.38.1** campaign save 上证明 Bastion 与 DTV-N 均可 server/round start、舰体身份匹配、hard error=0；同一 final 超集 receipt 已绑定五个产品批次。DTV-N G6 run `48370465270` 已提升为 PASS_EXACT：A→B、保存、独立进程在 B 重载、再 B→C，三份 save 均为 1.15.38.1。G7 复用也已严格闭合：当前 exact identity 与成功的 8-cycle run `48370713491` 使用相同 Windows server SHA，39/39 package tree SHA 全相等、零漂移。Required Items 递归闭包为 **26→26，missing=[]**，因此未来 B1 交付仍是 **39 个合集成员**、不再携带 B0 两个历史只订项。B0 回滚与 Steam 当前状态均未改。
+**B1_FINAL revision-20 已晋级到 RUNTIME_PASS。** 它按 replacement-first 原则一对一把 `T.S.M MISSIONS` + `QYZ T.S.M CN Delta 1.0` 替换为 `More Content for Europa` + `QYZ More Content for Europa CN Runtime 1.1`，总量仍为 **26 个 Workshop + 13 个本地支持（39 个非原版包，含 Vanilla 共 40 节点）**，composition SHA-256 为 `12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d`。MCFE 自然共存、G4 scripted event、G5 persistence、真实潜艇中文 ItemLabel/CircuitBox 均已通过；冻结 run `48521649116` 证明同一最终字节的 Bastion/DTV-N exact runtime、8-cycle G7 与 SP1 全部通过，run `48521699003` 证明 DTV-N A→B→保存→独立重载 B→B→C 的 G6 PASS_EXACT。MCFE 本体 tree 为 `d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949`，其 CN Runtime 1.1 tree 为 `0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167`。Required Items 仍为 **26→26，新增外部依赖=[]**，未来 B1 交付仍是 **39 个合集成员**。B0 回滚与 Steam 当前状态均未改。
 
 机器事实源：
 - [唯一 B1 批次与最终组合状态](docs/governance/PRODUCT_TARGET.json)
 - [六条工作线、下游消费者与唯一 Steam 交付目标](docs/governance/PRODUCT_EXECUTION_PLAN.json)
 - [产品方向与 PR 机器门禁](docs/governance/PRODUCT_PROGRESS_GATE.md)
 
-后续只推进这一个 B1：冻结 revision-19 的 26 Workshop + 13 support 精确组合。**机器侧 exact runtime、dependency closure、SP1、semantic G4、DTV-N G6、8-cycle G7 与 machine G8 已全部闭合。** 当前只剩唯一新增 `QYZ DTV-N CN Runtime 1.0` 的 owner/private Workshop 绑定、Windows 图形客户端验收，以及这些前置闭合后对现有私人合集 3852311895 的 39-member 更新与双回读；新候选不自动进入默认。
+后续只推进这一个 B1：冻结 revision-20 的 26 Workshop + 13 support 精确组合。**机器侧 exact runtime、MCFE world behavior/G5、dependency closure、SP1、semantic G4、DTV-N G6、8-cycle G7、中文 runtime 与 machine G8 已全部闭合。** 当前 release blocker 是：为新的 26-public 集合刷新 fail-closed Workshop byte lock；把 `QYZ DTV-N CN Runtime 1.0` 与 `QYZ More Content for Europa CN Runtime 1.1` 两份已冻结字节做 owner/private Workshop 绑定；完成 Windows 图形客户端验收；最后才允许更新现有私人合集 3852311895 到 39 项并双回读。
 
 **探索底座历史：** [World NO_BT](docs/preplay/world-first/README.md) 是本版使用的较小世界组合，不是另一个合集。原始 5 公开/4 自制的专服与本机只读预检可追溯；11 项是当时的订阅范围（仅 9 启用）。35 与 36 项的旧大型安装包保留在历史分支，不能替代 B0。
 
@@ -86,11 +86,11 @@ Steam 所有者执行后两次回读，并由独立 Steamworks 进程再次双�
 
 ## 当前需要继续完成的工作
 
-现在只围绕 revision-19 的唯一 B1_FINAL 收尾，不再把“扩候选、补更多 Mod、重跑所有历史路线”当主线：
+现在只围绕 revision-20 的唯一 B1_FINAL 收尾，不再把“扩候选、补更多 Mod、重跑所有历史路线”当主线：
 
-1. exact runtime、DTV-N G6、8-cycle G7、39-member Required Items 闭包、SP1、semantic G4 与 machine G8 均已闭合；不再做无漂移机器重测。
-2. 12 个旧 owner/local support 绑定已证明可精确复用；新增 `QYZ DTV-N CN Runtime 1.0` 的精确发布前置也已冻结（tree SHA `185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64`）。现在只差 owner 会话把这份已验证字节发布/绑定为 1 个 Private Workshop 项并 DownloadAsync 回读比对；support 准备阶段不改合集。
-3. 由用户在 Windows 图形客户端完成最终 UI、热键、中文、DTV-N 实战与帧节奏验收；这两项 owner gate 闭合后才更新现有私人合集到 39 项并执行双回读。机器不得替代视觉结论。
+1. revision-20 exact runtime、MCFE 自然/G4/G5、DTV-N G6、8-cycle G7、39-member Required Items 闭包、SP1、中文 runtime 与 machine G8 均已闭合；不再做无漂移机器重测。
+2. 11 个旧 owner/local support 绑定可精确复用；两份待新增支持已冻结：`QYZ DTV-N CN Runtime 1.0` tree `185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64`，`QYZ More Content for Europa CN Runtime 1.1` tree `0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167`。owner 会话需分别发布/绑定并 DownloadAsync 精确回读；support 准备阶段不改合集。
+3. 先刷新 revision-20 的 26-public fail-closed Workshop byte lock；随后由用户在 Windows 图形客户端完成最终 UI、热键、MCFE 中文/世界内容、DTV-N 实战与帧节奏验收；这些 owner gate 闭合后才更新现有私人合集到 39 项并执行双回读。机器不得替代视觉结论。
 4. 发现新候选时先做“是否值得替换当前项”的比较；若候选确实是高覆盖、深度高、成熟、中文条件好、依赖简单、不可替代且低维护的大型 Mod，可带例外净增加，不因 30/47 这两个数字直接淘汰。
 5. Workshop 漂移只重验受影响证据；不因无关更新触发全组合重测。
 
