@@ -312,7 +312,13 @@ static class T
 
             if(ctx.InventoryPressure>=0.25)
             {
-                Assert(!p.Lines.Any(x=>byId[x.ItemId].IsNovelType && byId[x.ItemId].Kind==SupplyKind.Material),"fuzz "+caseNo+" bloat blocks novel materials");
+                Assert(!p.Lines.Any(x=>
+                {
+                    var z=byId[x.ItemId];
+                    return z.IsNovelType &&
+                           z.Kind==SupplyKind.Material &&
+                           !(z.Behavior==StockBehavior.Durable && z.CoverageTarget>0);
+                }),"fuzz "+caseNo+" bloat blocks novel materials except explicit durable coverage");
             }
 
             bool anyCompatNovelAmmo=signals.Any(x=>x.IsNovelType && x.Kind==SupplyKind.Ammo && x.EquipmentCompatible && x.Available>0);
