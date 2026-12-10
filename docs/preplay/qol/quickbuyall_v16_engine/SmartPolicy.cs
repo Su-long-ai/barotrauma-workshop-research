@@ -28,8 +28,40 @@ namespace QYZ.QuickBuyAll.V16
         public int Balance { get; set; }
         public int CrewCount { get; set; } = 1;
         public double ShipScale { get; set; } = 1.0;
+        /// <summary>
+        /// 0..1 estimate of the next route/environment before mission acceptance.
+        /// Adapter priority: selected connection difficulty; otherwise a conservative
+        /// percentile of currently reachable connections; then current level difficulty.
+        /// </summary>
+        public double RouteRisk { get; set; }
+
+        /// <summary>
+        /// 0..1 recent operational stress learned from actual prior-round outcomes
+        /// (consumption, near-empty events, repairs/medical pressure when available).
+        /// </summary>
+        public double RecentOperationalStress { get; set; }
+
+        /// <summary>
+        /// Optional 0..1 mission signal. Purchases must remain useful when this is zero,
+        /// because station shopping commonly happens before mission acceptance.
+        /// </summary>
         public double MissionRisk { get; set; }
+
         public int ManagedOwnedTotal { get; set; }
+
+        public double ForecastRisk
+        {
+            get
+            {
+                double route = Clamp01(RouteRisk);
+                double history = Clamp01(RecentOperationalStress);
+                double mission = Clamp01(MissionRisk);
+
+                // The next route is the primary predictor. Real recent stress is second.
+                // Mission is deliberately capped to a small optional contribution.
+                return Clamp01(route * 0.55 + history * 0.35 + mission * 0.10);
+            }
+        }
 
         public double InventoryPressure
         {
@@ -103,7 +135,10 @@ namespace QYZ.QuickBuyAll.V16
         public int TotalCost { get; set; }
         public int RemainingSpendableBudget { get; set; }
         public double InventoryPressure { get; set; }
+        public double RouteRisk { get; set; }
+        public double RecentOperationalStress { get; set; }
         public double MissionRisk { get; set; }
+        public double ForecastRisk { get; set; }
         public List<PurchasePlanLine> Lines { get; } = new List<PurchasePlanLine>();
     }
 
@@ -119,7 +154,10 @@ namespace QYZ.QuickBuyAll.V16
                 .Select(CloneAndNormalize)
                 .ToList();
 
+            double routeRisk = Clamp01(context.RouteRisk);
+            double recentStress = Clamp01(context.RecentOperationalStress);
             double missionRisk = Clamp01(context.MissionRisk);
+            double forecastRisk = context.ForecastRisk;
             double inventoryPressure = context.InventoryPressure;
             int spendable = context.SpendableBudget;
 
@@ -148,7 +186,7 @@ namespace QYZ.QuickBuyAll.V16
             var candidates = new List<Candidate>();
             foreach (StockSignal signal in input)
             {
-                int target = ComputeTarget(signal, missionRisk, inventoryPressure);
+                int target = ComputeTarget(signal, forecastRisk, inventoryPressure);
                 int deficit = Math.Max(0, target - signal.Owned - signal.InCart);
                 deficit = Math.Min(deficit, signal.Available);
                 if (deficit <= 0 || signal.UnitPrice <= 0) { continue; }
@@ -169,7 +207,7 @@ namespace QYZ.QuickBuyAll.V16
                     continue;
                 }
 
-                double score = ComputeScore(signal, target, deficit, missionRisk, inventoryPressure, context.Profile);
+                double score = ComputeScore(signal, target, deficit, forecastRisk, inventoryPressure, context.Profile);
                 candidates.Add(new Candidate(signal, target, deficit, score));
             }
 
@@ -180,7 +218,10 @@ namespace QYZ.QuickBuyAll.V16
                 InitialSpendableBudget = spendable,
                 RemainingSpendableBudget = spendable,
                 InventoryPressure = inventoryPressure,
-                MissionRisk = missionRisk
+                RouteRisk = routeRisk,
+                RecentOperationalStress = recentStress,
+                MissionRisk = missionRisk,
+                ForecastRisk = forecastRisk
             };
 
             foreach (Candidate candidate in candidates
@@ -203,7 +244,7 @@ namespace QYZ.QuickBuyAll.V16
                     UnitPrice = candidate.Signal.UnitPrice,
                     TotalCost = cost,
                     Score = candidate.Score,
-                    Reason = BuildReason(candidate.Signal, candidate.Target, candidate.Deficit, missionRisk, inventoryPressure)
+                    Reason = BuildReason(candidate.Signal, candidate.Target, candidate.Deficit, routeRisk, recentStress, missionRisk, forecastRisk, inventoryPressure)
                 });
                 result.TotalCost += cost;
                 result.RemainingSpendableBudget -= cost;
@@ -233,19 +274,19 @@ namespace QYZ.QuickBuyAll.V16
             };
         }
 
-        private static int ComputeTarget(StockSignal x, double missionRisk, double inventoryPressure)
+        private static int ComputeTarget(StockSignal x, double forecastRisk, double inventoryPressure)
         {
-            double missionMultiplier = 1.0;
+            double riskMultiplier = 1.0;
             switch (x.Kind)
             {
                 case SupplyKind.Medical:
-                    missionMultiplier += missionRisk * 0.55;
+                    riskMultiplier += forecastRisk * 0.55;
                     break;
                 case SupplyKind.Ammo:
-                    missionMultiplier += missionRisk * 0.75;
+                    riskMultiplier += forecastRisk * 0.75;
                     break;
                 case SupplyKind.Critical:
-                    missionMultiplier += missionRisk * 0.20;
+                    riskMultiplier += forecastRisk * 0.20;
                     break;
             }
 
@@ -253,9 +294,9 @@ namespace QYZ.QuickBuyAll.V16
             if (x.Kind != SupplyKind.Critical && x.Kind != SupplyKind.Medical)
             {
                 bloatMultiplier = Math.Max(0.35, 1.0 - inventoryPressure);
-                if (x.Kind == SupplyKind.Ammo && missionRisk > 0)
+                if (x.Kind == SupplyKind.Ammo && forecastRisk > 0)
                 {
-                    bloatMultiplier = Math.Max(bloatMultiplier, 0.60 + missionRisk * 0.20);
+                    bloatMultiplier = Math.Max(bloatMultiplier, 0.60 + forecastRisk * 0.20);
                 }
             }
 
@@ -265,7 +306,7 @@ namespace QYZ.QuickBuyAll.V16
                 return x.ExistingTarget;
             }
 
-            double target = x.ExistingTarget * missionMultiplier * bloatMultiplier;
+            double target = x.ExistingTarget * riskMultiplier * bloatMultiplier;
             return Math.Max(0, (int)Math.Ceiling(target));
         }
 
@@ -273,7 +314,7 @@ namespace QYZ.QuickBuyAll.V16
             StockSignal x,
             int target,
             int deficit,
-            double missionRisk,
+            double forecastRisk,
             double inventoryPressure,
             SupplyProfile profile)
         {
@@ -298,8 +339,8 @@ namespace QYZ.QuickBuyAll.V16
 
             if (x.EquipmentCompatible) { score += 34.0; }
 
-            if (x.Kind == SupplyKind.Ammo) { score += missionRisk * 30.0; }
-            if (x.Kind == SupplyKind.Medical) { score += missionRisk * 24.0; }
+            if (x.Kind == SupplyKind.Ammo) { score += forecastRisk * 30.0; }
+            if (x.Kind == SupplyKind.Medical) { score += forecastRisk * 24.0; }
 
             if (x.RegularPrice > x.UnitPrice && x.RegularPrice > 0)
             {
@@ -379,7 +420,10 @@ namespace QYZ.QuickBuyAll.V16
             StockSignal x,
             int target,
             int deficit,
+            double routeRisk,
+            double recentStress,
             double missionRisk,
+            double forecastRisk,
             double inventoryPressure)
         {
             var reasons = new List<string>
@@ -388,9 +432,12 @@ namespace QYZ.QuickBuyAll.V16
                 "target=" + target
             };
             if (x.EquipmentCompatible) { reasons.Add("equipment-match"); }
-            if (missionRisk > 0 && (x.Kind == SupplyKind.Ammo || x.Kind == SupplyKind.Medical || x.Kind == SupplyKind.Critical))
+            if (forecastRisk > 0 && (x.Kind == SupplyKind.Ammo || x.Kind == SupplyKind.Medical || x.Kind == SupplyKind.Critical))
             {
-                reasons.Add("mission-risk=" + missionRisk.ToString("0.00"));
+                reasons.Add("forecast-risk=" + forecastRisk.ToString("0.00"));
+                if (routeRisk > 0) { reasons.Add("route-risk=" + routeRisk.ToString("0.00")); }
+                if (recentStress > 0) { reasons.Add("recent-stress=" + recentStress.ToString("0.00")); }
+                if (missionRisk > 0) { reasons.Add("mission-risk(optional)=" + missionRisk.ToString("0.00")); }
             }
             if (inventoryPressure > 0) { reasons.Add("inventory-pressure=" + inventoryPressure.ToString("0.00")); }
             if (x.NearEmptyRate > 0) { reasons.Add("near-empty=" + x.NearEmptyRate.ToString("0.00")); }
