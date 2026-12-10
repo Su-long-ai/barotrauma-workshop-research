@@ -5,11 +5,11 @@
     "visibility": "Private",
     "existing_collection_only": true,
     "create_new_collection": false,
-    "steam_write_authorized": false
+    "steam_write_authorized": true
   },
   "candidate": {
     "id": "B1_FINAL",
-    "stage": "RUNTIME_PASS",
+    "stage": "RELEASED_OWNER_OVERRIDE",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
     "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
@@ -89,23 +89,22 @@
       "subscription_only_reason": "Required by New Wrecks in live Steam metadata; subscribed in collection but not enabled in B1_FINAL."
     },
     "owner_private_support_bindings": {
-      "status": "PENDING",
-      "evidence": [],
+      "status": "PASS_EXACT",
+      "evidence": [
+        "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"
+      ],
       "expected_active_supports": 13,
       "private_ids_in_public_plan": false,
       "reuse_evidence": "release/b1-final/OWNER_SUPPORT_REUSE_R18_PUBLIC.json",
       "reused_exact_supports": 11,
-      "pending_new_supports": [
-        "QYZ DTV-N CN Runtime 1.0",
-        "QYZ More Content for Europa CN Runtime 1.1"
-      ],
+      "pending_new_supports": [],
       "preflight_evidence": "release/b1-final/OWNER_SUPPORT_PREFLIGHT_R20.json",
-      "pending_new_support_count": 2,
+      "pending_new_support_count": 0,
       "pending_payload_tree_sha256": {
         "QYZ DTV-N CN Runtime 1.0": "185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64",
         "QYZ More Content for Europa CN Runtime 1.1": "0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167"
       },
-      "owner_action": "Publish/bind exactly the two verified support payloads as Private Workshop items, DownloadAsync without changing collection membership, exact-compare both payload trees, then perform Windows graphical acceptance before any collection update."
+      "owner_action": "COMPLETED: both verified support payloads were bound as Private Workshop items and DownloadAsync exact-compared before collection mutation."
     },
     "exact_final_runtime": {
       "status": "PASS_EXACT",
@@ -137,8 +136,10 @@
       }
     },
     "exact_final_windows_client": {
-      "status": "PENDING",
-      "evidence": []
+      "status": "WAIVED_BY_OWNER_FOR_RELEASE",
+      "evidence": [
+        "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"
+      ]
     },
     "exact_final_g8": {
       "status": "PASS_EXACT",
@@ -149,8 +150,10 @@
       "game_version": "1.15.38.1"
     },
     "owner_double_readback": {
-      "status": "PENDING",
-      "evidence": []
+      "status": "PASS_EXACT",
+      "evidence": [
+        "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"
+      ]
     },
     "public_workshop_byte_lock": {
       "status": "PASS_EXACT",
@@ -163,7 +166,7 @@
       "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
       "drift_ids": [],
       "unavailable_ids": [],
-      "steam_write_allowed_while_other_gates_pending": false
+      "steam_write_allowed_while_other_gates_pending": true
     },
     "live_steam_required_items": {
       "status": "PASS_EXACT",
@@ -183,8 +186,9 @@
     }
   },
   "decision": {
-    "ready": false,
-    "steam_update_allowed": false,
-    "reason": "Revision 20 runtime remains machine-qualified and unchanged. Live Steam Required Items closure is PASS_EXACT with 26 active Workshop roots plus subscription-only 2772926011. Remaining blockers are two owner/private support bindings, owner Windows graphical-client acceptance, then collection update/double readback."
-  }
+    "ready": true,
+    "steam_update_allowed": true,
+    "reason": "Revision 20 was released to the existing private collection by explicit owner authorization. Both new private support payloads passed owner DownloadAsync exact file comparison; the collection is exactly 40 members with double owner readback missing=0, extra=0, duplicate=0. The Windows graphical-client gate was explicitly waived for this release, not inferred as PASS."
+  },
+  "release_receipt": "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"
 }
