@@ -19,6 +19,7 @@ namespace QYZ.QuickBuyAll.V17
         public double Condition01 { get; set; } = 1.0;
         public int SellValue { get; set; }
         public string AmmoFamily { get; set; } = "";
+        public HashSet<string> CapabilityTags { get; set; } = new HashSet<string>(StringComparer.Ordinal);
         public bool UsedRecently { get; set; }
         public bool NativeSellable { get; set; } = true;
         public bool Protected { get; set; }
@@ -35,6 +36,7 @@ namespace QYZ.QuickBuyAll.V17
         public int UnitPrice { get; set; }
         public int Available { get; set; }
         public string AmmoFamily { get; set; } = "";
+        public HashSet<string> CapabilityTags { get; set; } = new HashSet<string>(StringComparer.Ordinal);
         public double SwitchPenalty { get; set; }
     }
 
@@ -236,11 +238,6 @@ namespace QYZ.QuickBuyAll.V17
 
                     if (activePool.Count == 0) { break; }
 
-                    VirtualAsset weakest = activePool
-                        .OrderBy(x => ScoreVirtual(x, currentAmmoFamilies))
-                        .ThenBy(x => x.SourceKey, StringComparer.Ordinal)
-                        .First();
-
                     OfferState candidateState = familyOffers
                         .Where(x => x.Remaining > 0 &&
                                     x.Offer.UnitPrice <= result.RemainingSpendableBudget)
@@ -251,6 +248,25 @@ namespace QYZ.QuickBuyAll.V17
                         .FirstOrDefault();
 
                     if (candidateState == null) { break; }
+
+                    VirtualAsset weakest = activePool
+                        .Where(x => CanReplaceWithoutCapabilityLoss(x, familyOwned, candidateState.Offer))
+                        .OrderBy(x => ScoreVirtual(x, currentAmmoFamilies))
+                        .ThenBy(x => x.SourceKey, StringComparer.Ordinal)
+                        .FirstOrDefault();
+
+                    if (weakest == null)
+                    {
+                        result.Diagnostics.Add(new TradeDiagnosticLine
+                        {
+                            Code = "HOLD_SPECIALTY",
+                            Family = family,
+                            OfferKey = candidateState.Offer.OfferKey,
+                            Reason = "upgrade-would-remove-unique-capability",
+                            Score = ScoreOffer(candidateState.Offer, currentAmmoFamilies)
+                        });
+                        break;
+                    }
 
                     double incumbentScore = ScoreVirtual(weakest, currentAmmoFamilies);
                     double candidateScore = ScoreOffer(candidateState.Offer, currentAmmoFamilies);
@@ -441,8 +457,21 @@ namespace QYZ.QuickBuyAll.V17
                     .ThenBy(x => x.SellValue)
                     .ThenBy(x => x.InstanceKey, StringComparer.Ordinal);
 
+                var remainingAssets = group.ToList();
                 foreach (EquipmentAsset asset in saleCandidates)
                 {
+                    if (WouldLoseCapabilityCoverage(asset, remainingAssets))
+                    {
+                        result.Diagnostics.Add(new TradeDiagnosticLine
+                        {
+                            Code = "KEEP_SPECIALTY",
+                            Family = family,
+                            InstanceKey = asset.InstanceKey,
+                            Reason = "last-provider-of-capability",
+                            Score = ScoreAsset(asset, currentAmmoFamilies)
+                        });
+                        continue;
+                    }
                     if (asset.SellValue <= 0)
                     {
                         result.Diagnostics.Add(new TradeDiagnosticLine
@@ -487,6 +516,7 @@ namespace QYZ.QuickBuyAll.V17
                     });
                     result.TotalValue += asset.SellValue;
                     remainingStoreBalance -= asset.SellValue;
+                    remainingAssets.RemoveAll(x => string.Equals(x.InstanceKey, asset.InstanceKey, StringComparison.Ordinal));
                 }
             }
 
@@ -556,6 +586,7 @@ namespace QYZ.QuickBuyAll.V17
                 Condition01 = Clamp01(input.Condition01),
                 SellValue = Math.Max(0, input.SellValue),
                 AmmoFamily = (input.AmmoFamily ?? "").Trim(),
+                CapabilityTags = NormalizeCapabilityTags(input.CapabilityTags),
                 UsedRecently = input.UsedRecently,
                 NativeSellable = input.NativeSellable,
                 Protected = input.Protected,
@@ -575,8 +606,48 @@ namespace QYZ.QuickBuyAll.V17
                 UnitPrice = Math.Max(0, input.UnitPrice),
                 Available = Math.Max(0, input.Available),
                 AmmoFamily = (input.AmmoFamily ?? "").Trim(),
+                CapabilityTags = NormalizeCapabilityTags(input.CapabilityTags),
                 SwitchPenalty = Math.Max(0.0, input.SwitchPenalty)
             };
+        }
+
+        private static HashSet<string> NormalizeCapabilityTags(IEnumerable<string> source)
+        {
+            return new HashSet<string>(
+                (source ?? Enumerable.Empty<string>())
+                    .Where(x => !string.IsNullOrWhiteSpace(x))
+                    .Select(x => x.Trim()),
+                StringComparer.Ordinal);
+        }
+
+        private static bool CanReplaceWithoutCapabilityLoss(
+            VirtualAsset incumbent,
+            IEnumerable<VirtualAsset> portfolio,
+            EquipmentOffer candidate)
+        {
+            foreach (string capability in incumbent.CapabilityTags)
+            {
+                if (candidate.CapabilityTags.Contains(capability)) { continue; }
+                bool coveredElsewhere = portfolio.Any(x =>
+                    !ReferenceEquals(x, incumbent) &&
+                    x.CapabilityTags.Contains(capability));
+                if (!coveredElsewhere) { return false; }
+            }
+            return true;
+        }
+
+        private static bool WouldLoseCapabilityCoverage(
+            EquipmentAsset candidate,
+            IEnumerable<EquipmentAsset> remainingAssets)
+        {
+            foreach (string capability in candidate.CapabilityTags)
+            {
+                bool coveredElsewhere = remainingAssets.Any(x =>
+                    !string.Equals(x.InstanceKey, candidate.InstanceKey, StringComparison.Ordinal) &&
+                    x.CapabilityTags.Contains(capability));
+                if (!coveredElsewhere) { return true; }
+            }
+            return false;
         }
 
         private static double ScoreAsset(EquipmentAsset asset, ISet<string> currentAmmoFamilies)
@@ -700,6 +771,7 @@ namespace QYZ.QuickBuyAll.V17
             public double Utility { get; set; }
             public double Condition01 { get; set; } = 1.0;
             public string AmmoFamily { get; set; } = "";
+            public HashSet<string> CapabilityTags { get; set; } = new HashSet<string>(StringComparer.Ordinal);
             public double SwitchPenalty { get; set; }
             public bool UsedRecently { get; set; }
             public bool IsOwned { get; set; }
@@ -712,6 +784,7 @@ namespace QYZ.QuickBuyAll.V17
                     Utility = asset.Utility,
                     Condition01 = asset.Condition01,
                     AmmoFamily = asset.AmmoFamily,
+                    CapabilityTags = NormalizeCapabilityTags(asset.CapabilityTags),
                     SwitchPenalty = 0.0,
                     UsedRecently = asset.UsedRecently,
                     IsOwned = true
@@ -726,6 +799,7 @@ namespace QYZ.QuickBuyAll.V17
                     Utility = offer.Utility,
                     Condition01 = 1.0,
                     AmmoFamily = offer.AmmoFamily,
+                    CapabilityTags = NormalizeCapabilityTags(offer.CapabilityTags),
                     SwitchPenalty = offer.SwitchPenalty,
                     UsedRecently = false,
                     IsOwned = false
