@@ -1,16 +1,23 @@
 # QuickBuyAll v1.6 state
 
-Status: **CLOUD_FORECAST_V3_PENDING / LOCAL_INTEGRATION_PENDING**
+Status: **CLOUD_V16_POLICY_PASS / LOCAL_INTEGRATION_PENDING**
 
 Branch: `agent/quickbuy-smart-v1-2026-12-11`
 
 Validated cloud gate:
-- full forecast-v2 policy, monotonicity/safety floors, 2000 seeded randomized invariants, local-recon policy, and complete current route/store/equipment API contract including `Location.Connections`:
-  - run: `48601843494`
+- full dock-time forecast + consumable learning + durable/non-consumable coverage model:
+  - run: `48614958769`
   - result: PASS
-  - validated head: `0d4fd75dc485a575aa48517e851ccf5a659c3e0f`
+  - validated head: `6a429d0b3343296086621810b1f83ed522385c4c`
+- includes:
+  - compile/regression PASS;
+  - 2000 seeded randomized inventory/store/risk/budget cases;
+  - local recon script parse/read-only policy;
+  - no parallel mod package;
+  - current Barotrauma 1.15.38.1 Store/CargoManager/ItemContainer/Item.ConditionPercentage/Map/Location API contract;
+  - product invariant gate.
 
-State-only commits after that gate do not change engine/runtime behavior.
+State-only commits after this validated head do not change engine/runtime behavior.
 
 ## Cloud-complete product behavior
 
@@ -86,6 +93,37 @@ Rules:
 - if no compatible novel ammo can be identified, Standard/Combat permits at most one conservative fallback;
 - Quick mode introduces no discretionary novel ammo/material types.
 
+### Durable / non-consumable goods
+
+Durable gear is intentionally separated from consumable learning.
+
+Target:
+`coverage + bounded fixed spare + min(3, ceil(durableLossEma*2))`
+
+Rules:
+- no explicit coverage -> auto target 0;
+- stale v1.5 consumable targets are ignored for durable goods;
+- manual targets remain authoritative;
+- environment/combat forecast does not multiply durable quantity;
+- `EffectiveOwned` can use `Item.ConditionPercentage` to represent degraded physical gear;
+- rechargeable/refillable depletion does not reduce physical owned count;
+- moving gear between crew/cabinets is not a confirmed loss;
+- only whole-ship disappearance may feed slow `DurableLossEma`;
+- inventory bloat can remove optional spares, never required coverage;
+- durable loss reserve is capped at +3;
+- required modded durable gear with explicit coverage may bypass novelty suppression;
+- unknown/collectible durable gear with no coverage need is not auto-bought.
+
+Validated fixed regressions include:
+- coverage+spare already met -> buy 0;
+- one missing unit -> buy exactly 1;
+- condition-weighted deficit -> bounded replacement;
+- high environment risk does not inflate durable target;
+- confirmed loss EMA adds only bounded reserve;
+- extreme inventory bloat removes optional spares but preserves coverage;
+- durable pseudo-consumption never raises consumable stress forecast;
+- stale learned target cannot resurrect a durable purchase without coverage.
+
 ### Budget profiles
 
 - Quick / 急需: reserve about 60% cash;
@@ -124,7 +162,7 @@ When the owner's PC/tunnel returns:
 2. Re-read the exact configured v1.5 DLL, source/project/build path, state file and rollback DLLs.
 3. Merge `quickbuyall_v16_engine/SmartPolicy.cs` into the existing QuickBuyAll source tree.
 4. Feed v1.5's already-computed targets/history/store offers into `StockSignal`.
-5. Add the thin Barotrauma adapter for dock-time departure-environment risk and installed-equipment compatibility.
+5. Add the thin Barotrauma adapter for dock-time departure-environment risk, installed-equipment compatibility, durable classification, explicit coverage targets, condition-weighted effective ownership, and confirmed-loss tracking.
 6. Compile v1.6 with zero errors while preserving v1.5 state compatibility and rollback binary.
 7. Run `QUICKBUYALL_V16_LOCAL_ACCEPTANCE.md`.
 8. Only after local behavior PASS, switch the existing QuickBuyAll assembly reference to v1.6 on a game restart.
