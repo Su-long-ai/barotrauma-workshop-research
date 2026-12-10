@@ -51,6 +51,28 @@ jobs:
           }
           Write-Host "PASS: local recon PowerShell parses"
 
+      - name: Validate local recon is inventory-only toward QuickBuyAll
+        shell: python
+        run: |
+          from pathlib import Path
+          src=Path("scripts/quickbuyall_v16_local_recon.ps1").read_text(encoding="utf-8")
+          assert 'LocalMods\\QuickBuyAll' in src
+          assert 'Get-FileHash' in src
+          assert 'Select-String' in src
+          forbidden=[
+              'Remove-Item',
+              'Move-Item',
+              'Copy-Item',
+              'Rename-Item',
+              'Start-Process',
+              'Invoke-WebRequest',
+              'Set-ItemProperty',
+          ]
+          for token in forbidden:
+              assert token not in src, token
+          assert 'Set-Content -LiteralPath $OutFile' in src
+          print("PASS: recon reads local mod and only writes its temp report")
+
       - name: Validate no parallel mod package was created
         shell: python
         run: |
@@ -159,6 +181,8 @@ jobs:
               "UtilityConfidence",
               "MinAutoUpgradeConfidence",
               "MinAutoSellConfidence",
+              "ExistingTarget",
+              "IsManualTarget",
               "DepartureEnvironmentRisk",
               "RecentOperationalStress",
               "ForecastRisk",
@@ -172,6 +196,11 @@ jobs:
               "DurableLossEma",
               "EffectiveOwnedForPlanning",
               "ComputeDurableTarget",
+              "DelegateDurableExecutionToTradePolicy",
+              "EquipmentCompatible",
+              "ReserveFraction",
+              "compatibleNovelAmmoExists",
+              "ApplyNoveltyCaps",
               "RequirementFromDurableSignal",
               "2000",
           ]
