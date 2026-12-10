@@ -3,7 +3,7 @@ import json,pathlib,re,sys,threading,time
 from winpty import PtyProcess
 
 root=pathlib.Path(sys.argv[1]); out=pathlib.Path(sys.argv[2])
-sub_name=sys.argv[3] if len(sys.argv)>3 else "R-30_Mongolian"
+sub_name=sys.argv[3] if len(sys.argv)>3 else "Black_Jackson_Revenge"
 p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(240,90))
 buf=[]; lock=threading.Lock(); stop=False
 
@@ -52,7 +52,7 @@ clean=re.sub(r"\x1b\[[0-9;?]*[A-Za-z]","",text)
 lines=clean.splitlines()
 loaded=[x for x in lines if "[QYZ MCFE CN] runtime support loaded v1.1" in x]
 patched=[x for x in lines if "[QYZ MCFE CN] patched ItemLabels=" in x]
-residual=[x for x in lines if "[QYZ MCFE CN] residual targeted ItemLabels=" in x]
+residual=[x for x in lines if "[QYZ MCFE CN] residual targeted ItemLabels=" in x]\ncircuit_patched=[x for x in lines if "[QYZ MCFE CN] patched CircuitBox labels=" in x]\ncircuit_residual=[x for x in lines if "[QYZ MCFE CN] residual targeted CircuitBox labels=" in x]
 selected=[x for x in lines if "Selected sub:" in x]
 hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Compilation failed|error CS\d{4}|MoonSharp.*Exception|\[Lua.*ERROR",x,re.I)]
 
@@ -77,9 +77,13 @@ report={
  "loaded_lines":loaded[-10:],
  "patched_lines":patched[-20:],
  "residual_lines":residual[-10:],
+ "circuit_patched_cumulative":circuit_patched_total,
+ "circuit_residual_targeted":circuit_residual_count,
+ "circuit_patched_lines":circuit_patched[-20:],
+ "circuit_residual_lines":circuit_residual[-10:],
  "hard_errors":hard[-200:]
 }
-report["pass"]=bool(started and round_started and report["support_loaded"] and patched_total>0 and residual_count==0 and not hard)
+report["pass"]=bool(started and round_started and report["support_loaded"] and patched_total>0 and residual_count==0 and circuit_patched_total>0 and circuit_residual_count==0 and not hard)
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
 if not report["pass"]:sys.exit(2)
