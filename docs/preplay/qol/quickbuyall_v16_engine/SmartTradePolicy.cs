@@ -86,12 +86,24 @@ namespace QYZ.QuickBuyAll.V17
         public string Reason { get; set; } = "";
     }
 
+    public sealed class TradeDiagnosticLine
+    {
+        public string Code { get; set; } = "";
+        public string Family { get; set; } = "";
+        public string InstanceKey { get; set; } = "";
+        public string OfferKey { get; set; } = "";
+        public string Reason { get; set; } = "";
+        public double Score { get; set; }
+        public double GainRatio { get; set; }
+    }
+
     public sealed class EquipmentAcquisitionPlan
     {
         public int InitialSpendableBudget { get; set; }
         public int TotalCost { get; set; }
         public int RemainingSpendableBudget { get; set; }
         public List<EquipmentBuyLine> Lines { get; } = new List<EquipmentBuyLine>();
+        public List<TradeDiagnosticLine> Diagnostics { get; } = new List<TradeDiagnosticLine>();
     }
 
     public sealed class EquipmentSalePlan
@@ -100,6 +112,7 @@ namespace QYZ.QuickBuyAll.V17
         public int TotalValue { get; set; }
         public int RemainingStoreBalance { get; set; }
         public List<EquipmentSaleLine> Lines { get; } = new List<EquipmentSaleLine>();
+        public List<TradeDiagnosticLine> Diagnostics { get; } = new List<TradeDiagnosticLine>();
     }
 
     public static class SmartTradePolicy
@@ -187,6 +200,14 @@ namespace QYZ.QuickBuyAll.V17
                     }
 
                     AddOrMergeBuyLine(result, best.Offer, quantity, "coverage-shortage", "", 0.0);
+                    result.Diagnostics.Add(new TradeDiagnosticLine
+                    {
+                        Code = "BUY_COVERAGE",
+                        Family = family,
+                        OfferKey = best.Offer.OfferKey,
+                        Reason = "active-or-reserve-coverage-shortage",
+                        Score = ScoreOffer(best.Offer, currentAmmoFamilies)
+                    });
                     result.TotalCost += quantity * best.Offer.UnitPrice;
                     result.RemainingSpendableBudget -= quantity * best.Offer.UnitPrice;
                     best.Remaining -= quantity;
@@ -234,10 +255,27 @@ namespace QYZ.QuickBuyAll.V17
                     double incumbentScore = ScoreVirtual(weakest, currentAmmoFamilies);
                     double candidateScore = ScoreOffer(candidateState.Offer, currentAmmoFamilies);
                     double gainRatio = (candidateScore - incumbentScore) / Math.Max(1.0, incumbentScore);
-                    double threshold = Math.Max(0.0, requirement.MinUpgradeRatio) +
-                                       RecentSalePenalty(context, family);
+                    double baseThreshold = Math.Max(0.0, requirement.MinUpgradeRatio);
+                    double cooldownPenalty = RecentSalePenalty(context, family);
+                    double threshold = baseThreshold + cooldownPenalty;
 
-                    if (gainRatio < threshold) { break; }
+                    if (gainRatio < threshold)
+                    {
+                        bool heldByCooldown = cooldownPenalty > 0.0 && gainRatio >= baseThreshold;
+                        result.Diagnostics.Add(new TradeDiagnosticLine
+                        {
+                            Code = heldByCooldown ? "HOLD_COOLDOWN" : "HOLD_SIDEGRADE",
+                            Family = family,
+                            InstanceKey = weakest.IsOwned ? weakest.SourceKey : "",
+                            OfferKey = candidateState.Offer.OfferKey,
+                            Reason = heldByCooldown
+                                ? "recent-sale-repurchase-hysteresis"
+                                : "upgrade-gain-below-threshold",
+                            Score = candidateScore,
+                            GainRatio = gainRatio
+                        });
+                        break;
+                    }
 
                     AddOrMergeBuyLine(
                         result,
@@ -246,6 +284,16 @@ namespace QYZ.QuickBuyAll.V17
                         "upgrade",
                         weakest.IsOwned ? weakest.SourceKey : "",
                         gainRatio);
+                    result.Diagnostics.Add(new TradeDiagnosticLine
+                    {
+                        Code = "BUY_UPGRADE",
+                        Family = family,
+                        InstanceKey = weakest.IsOwned ? weakest.SourceKey : "",
+                        OfferKey = candidateState.Offer.OfferKey,
+                        Reason = "candidate-clears-upgrade-threshold",
+                        Score = candidateScore,
+                        GainRatio = gainRatio
+                    });
 
                     result.TotalCost += candidateState.Offer.UnitPrice;
                     result.RemainingSpendableBudget -= candidateState.Offer.UnitPrice;
@@ -302,13 +350,49 @@ namespace QYZ.QuickBuyAll.V17
             {
                 string family = group.Key;
                 EquipmentRequirement requirement = GetRequirement(requirements, family);
-                int keepCount = Math.Max(0, requirement.Active + requirement.Reserve);
+                int activeCount = Math.Max(0, requirement.Active);
+                int reserveCount = Math.Max(0, requirement.Reserve);
 
                 List<EquipmentAsset> forcedKeep = group
                     .Where(x => MustForceKeep(context, x))
                     .OrderByDescending(x => ScoreAsset(x, currentAmmoFamilies))
                     .ThenBy(x => x.InstanceKey, StringComparer.Ordinal)
                     .ToList();
+
+                foreach (EquipmentAsset asset in forcedKeep)
+                {
+                    string code;
+                    string reason;
+                    if (asset.Protected)
+                    {
+                        code = "KEEP_PROTECTED";
+                        reason = "explicit-protection";
+                    }
+                    else if (!asset.NativeSellable)
+                    {
+                        code = "KEEP_PROTECTED";
+                        reason = "barotrauma-native-sellability-block";
+                    }
+                    else if (asset.UsedRecently)
+                    {
+                        code = "KEEP_ACTIVE";
+                        reason = "recent-use-forced-keep";
+                    }
+                    else
+                    {
+                        code = "HOLD_COOLDOWN";
+                        reason = "recent-acquisition-sale-cooldown";
+                    }
+
+                    result.Diagnostics.Add(new TradeDiagnosticLine
+                    {
+                        Code = code,
+                        Family = family,
+                        InstanceKey = asset.InstanceKey,
+                        Reason = reason,
+                        Score = ScoreAsset(asset, currentAmmoFamilies)
+                    });
+                }
 
                 var forcedKeys = new HashSet<string>(
                     forcedKeep.Select(x => x.InstanceKey),
@@ -320,21 +404,69 @@ namespace QYZ.QuickBuyAll.V17
                     .ThenBy(x => x.InstanceKey, StringComparer.Ordinal)
                     .ToList();
 
-                var keepKeys = new HashSet<string>(
-                    normal.Take(keepCount).Select(x => x.InstanceKey),
+                var activeKeys = new HashSet<string>(
+                    normal.Take(activeCount).Select(x => x.InstanceKey),
+                    StringComparer.Ordinal);
+                var reserveKeys = new HashSet<string>(
+                    normal.Skip(activeCount).Take(reserveCount).Select(x => x.InstanceKey),
                     StringComparer.Ordinal);
 
+                foreach (EquipmentAsset asset in normal.Where(x => activeKeys.Contains(x.InstanceKey)))
+                {
+                    result.Diagnostics.Add(new TradeDiagnosticLine
+                    {
+                        Code = "KEEP_ACTIVE",
+                        Family = family,
+                        InstanceKey = asset.InstanceKey,
+                        Reason = "best-active-coverage",
+                        Score = ScoreAsset(asset, currentAmmoFamilies)
+                    });
+                }
+
+                foreach (EquipmentAsset asset in normal.Where(x => reserveKeys.Contains(x.InstanceKey)))
+                {
+                    result.Diagnostics.Add(new TradeDiagnosticLine
+                    {
+                        Code = "KEEP_RESERVE",
+                        Family = family,
+                        InstanceKey = asset.InstanceKey,
+                        Reason = "reserve-coverage",
+                        Score = ScoreAsset(asset, currentAmmoFamilies)
+                    });
+                }
+
                 IEnumerable<EquipmentAsset> saleCandidates = normal
-                    .Where(x => !keepKeys.Contains(x.InstanceKey))
+                    .Where(x => !activeKeys.Contains(x.InstanceKey) && !reserveKeys.Contains(x.InstanceKey))
                     .OrderBy(x => ScoreAsset(x, currentAmmoFamilies))
                     .ThenBy(x => x.SellValue)
                     .ThenBy(x => x.InstanceKey, StringComparer.Ordinal);
 
                 foreach (EquipmentAsset asset in saleCandidates)
                 {
-                    if (!asset.NativeSellable || asset.Protected || asset.UsedRecently) { continue; }
-                    if (asset.SellValue <= 0) { continue; }
-                    if (asset.SellValue > remainingStoreBalance) { continue; }
+                    if (asset.SellValue <= 0)
+                    {
+                        result.Diagnostics.Add(new TradeDiagnosticLine
+                        {
+                            Code = "HOLD_NO_VALUE",
+                            Family = family,
+                            InstanceKey = asset.InstanceKey,
+                            Reason = "no-positive-sale-value",
+                            Score = ScoreAsset(asset, currentAmmoFamilies)
+                        });
+                        continue;
+                    }
+                    if (asset.SellValue > remainingStoreBalance)
+                    {
+                        result.Diagnostics.Add(new TradeDiagnosticLine
+                        {
+                            Code = "HOLD_MERCHANT_BALANCE",
+                            Family = family,
+                            InstanceKey = asset.InstanceKey,
+                            Reason = "merchant-cannot-afford-item",
+                            Score = ScoreAsset(asset, currentAmmoFamilies)
+                        });
+                        continue;
+                    }
 
                     result.Lines.Add(new EquipmentSaleLine
                     {
@@ -344,6 +476,14 @@ namespace QYZ.QuickBuyAll.V17
                         Origin = asset.Origin,
                         Value = asset.SellValue,
                         Reason = "redundant-after-active-and-reserve"
+                    });
+                    result.Diagnostics.Add(new TradeDiagnosticLine
+                    {
+                        Code = "SELL_REDUNDANT",
+                        Family = family,
+                        InstanceKey = asset.InstanceKey,
+                        Reason = "outside-active-and-reserve-coverage",
+                        Score = ScoreAsset(asset, currentAmmoFamilies)
                     });
                     result.TotalValue += asset.SellValue;
                     remainingStoreBalance -= asset.SellValue;
