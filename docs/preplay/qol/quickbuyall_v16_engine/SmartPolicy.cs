@@ -210,6 +210,30 @@ namespace QYZ.QuickBuyAll.V16
             return Math.Max(0.0, Math.Min(1.0, environment));
         }
 
+        /// <summary>
+        /// Shared durable quantity policy used by both the v1.6 demand layer and
+        /// the v1.7 equipment portfolio. This is intentionally public so the
+        /// production adapter has one source of truth for active+reserve count.
+        /// </summary>
+        public static int ComputeDurableTarget(
+            int coverageTarget,
+            int fixedSpareTarget,
+            double durableLossEma,
+            double inventoryPressure)
+        {
+            int coverage = Math.Max(0, coverageTarget);
+            if (coverage <= 0) { return 0; }
+
+            int fixedSpare = Math.Max(0, fixedSpareTarget);
+            double pressure = Math.Max(0.0, Math.Min(0.60, inventoryPressure));
+
+            if (pressure >= 0.50) { fixedSpare = Math.Min(fixedSpare, 1); }
+            if (pressure >= 0.60) { fixedSpare = 0; }
+
+            int lossReserve = Math.Min(3, (int)Math.Ceiling(Math.Max(0.0, durableLossEma) * 2.0));
+            return coverage + fixedSpare + lossReserve;
+        }
+
         public static PurchasePlan BuildPlan(SmartBuyContext context, IEnumerable<StockSignal> source)
         {
             if (context == null) { throw new ArgumentNullException(nameof(context)); }
@@ -407,21 +431,11 @@ namespace QYZ.QuickBuyAll.V16
 
             if (x.Behavior == StockBehavior.Durable)
             {
-                // No inferred consumption target is allowed for durable goods. If the adapter
-                // cannot establish an explicit coverage requirement, do not auto-buy it.
-                if (x.CoverageTarget <= 0) { return 0; }
-                int coverage = x.CoverageTarget;
-
-                // Confirmed durable loss only adds a small bounded reserve. It is deliberately
-                // much slower than consumable learning: two expected cycles, maximum +3.
-                int lossReserve = Math.Min(3, (int)Math.Ceiling(x.DurableLossEma * 2.0));
-
-                // Inventory bloat may squeeze optional fixed spares, but never required coverage.
-                int fixedSpare = x.FixedSpareTarget;
-                if (inventoryPressure >= 0.50) fixedSpare = Math.Min(fixedSpare, 1);
-                if (inventoryPressure >= 0.60) fixedSpare = 0;
-
-                return Math.Max(0, coverage + fixedSpare + lossReserve);
+                return ComputeDurableTarget(
+                    x.CoverageTarget,
+                    x.FixedSpareTarget,
+                    x.DurableLossEma,
+                    inventoryPressure);
             }
 
             double riskMultiplier = 1.0;
