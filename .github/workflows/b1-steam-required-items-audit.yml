@@ -1,0 +1,48 @@
+name: B1 live Steam Required Items audit
+
+on:
+  push:
+    branches:
+      - fix/b1-steam-required-items-gate-2026-12-10
+    paths:
+      - scripts/audit_steam_required_items.py
+      - .github/workflows/b1-steam-required-items-audit.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Audit recursive live Steam Required Items
+        run: |
+          python scripts/audit_steam_required_items.py             --profile projects/product_candidate/B1_FINAL_V1.xml             --out release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_AUDIT.json             --allow-missing
+      - name: Summarize closure
+        run: |
+          python - <<'PY'
+          import json
+          p="release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_AUDIT.json"
+          j=json.load(open(p,encoding="utf-8"))
+          print("explicit",j["explicit_workshop_count"],"recursive",j["recursive_workshop_count"])
+          print("missing",j["missing_required_items"])
+          print("edges",j["required_item_edges"])
+          if j["network_errors"]:
+              raise SystemExit("network errors: "+repr(j["network_errors"]))
+          PY
+      - name: Commit live receipt
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_AUDIT.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 release] Capture live Steam Required Items closure"
+            git push origin HEAD:fix/b1-steam-required-items-gate-2026-12-10
+          fi
