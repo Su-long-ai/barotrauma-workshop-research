@@ -166,7 +166,12 @@ jobs:
             $commands += 'quit'
             $script = Join-Path $root "steamcmd-$turn.txt"
             $commands | Set-Content -Encoding ASCII $script
+            $nativePref = $PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference = $false
             & (Join-Path $sc 'steamcmd.exe') +runscript $script
+            $steamExit = $LASTEXITCODE
+            $PSNativeCommandUseErrorActionPreference = $nativePref
+            Write-Host "SteamCMD turn $turn exit=$steamExit; payload existence is authoritative."
             $next = @()
             foreach ($id in $missing) {
               $a = Join-Path $library "steamapps\workshop\content\602960\$id\filelist.xml"
