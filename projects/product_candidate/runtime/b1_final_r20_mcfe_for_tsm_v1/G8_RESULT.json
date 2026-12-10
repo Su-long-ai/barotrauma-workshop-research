@@ -1,0 +1,75 @@
+{
+  "schema": "qyz.b1-final-r20-machine-g8.v1",
+  "product_revision": 20,
+  "candidate": "B1_FINAL",
+  "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+  "game_version": "1.15.38.1",
+  "exact_runtime": {
+    "status": "PASS_EXACT",
+    "source_run_id": "48521649116",
+    "hard_errors": 0,
+    "non_vanilla_packages": 39
+  },
+  "world_content": {
+    "status": "PASS_EXACT",
+    "replacement": "T.S.M -> More Content for Europa",
+    "natural_coexistence_run": "48499841614",
+    "mcfe_g4_scripted_event_run": "48501679614",
+    "mcfe_g5_persistence_run": "48500047087",
+    "localization_run": "48519745346"
+  },
+  "unchanged_semantic_reuse": {
+    "status": "PASS_EXACT_UNCHANGED_TREE_REUSE",
+    "evidence": "projects/product_candidate/runtime/b1_final_r19_semantic_g4_v1/RESULT.json",
+    "checks": [
+      "AVP killxenoqueen",
+      "AdvancedArmor repair bridge",
+      "Barotraumatic natural mainpath"
+    ],
+    "reason": "Revision 20 changes only the T.S.M/MCFE world slot and its local CN support; these package trees are unchanged."
+  },
+  "g6_station_transition": {
+    "status": "PASS_EXACT",
+    "source_run_id": "48521699003",
+    "route": "A->B->save->independent reload at B->B->C",
+    "vessel": "DTV-N",
+    "hard_errors": 0
+  },
+  "g7_lifecycle": {
+    "status": "PASS_EXACT",
+    "source_run_id": "48521649116",
+    "cycles": 8,
+    "round_starts": 8,
+    "rss_strictly_monotonic_growth": false,
+    "threads_strictly_monotonic_growth": false,
+    "hard_errors": 0
+  },
+  "release_performance_sp1": {
+    "status": "PASS_EXACT",
+    "source_run_id": "48521649116",
+    "reference": "Bastion F 1.06",
+    "candidate": "DTV-N",
+    "reference_primary_samples": 188,
+    "candidate_primary_samples": 173,
+    "candidate_p95_ms": 61.83736000011777,
+    "candidate_p99_ms": 68.93163200001254,
+    "candidate_max_ms": 78.46450000010918,
+    "candidate_over_250ms": 0
+  },
+  "dependency_closure": {
+    "status": "PASS_EXACT",
+    "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/DEPENDENCY_CLOSURE.json",
+    "active_workshop_roots": 26,
+    "recursively_required_workshop_roots": 26,
+    "new_required_external_ids": [],
+    "future_collection_members": 39
+  },
+  "excluded_from_machine_g8": {
+    "owner_private_support_binding": "11/13 supports are reusable; DTV-N CN Runtime and MCFE CN Runtime 1.1 still require exact owner/private binding.",
+    "owner_windows_graphical_client": "Human visual/UI/input/frame-pacing gate remains required.",
+    "owner_collection_double_readback": "Only after support binding and graphical CLIENT_PASS, with explicit collection mutation authorization."
+  },
+  "pass": true,
+  "status": "PASS_EXACT_MACHINE",
+  "evidence_boundary": "Machine G8 proves revision-20 runtime, MCFE world behavior/persistence, campaign transition, lifecycle, server performance, localization runtime and dependency closure on 1.15.38.1. It does not replace owner graphical-client acceptance or Steam owner delivery/readback."
+}
