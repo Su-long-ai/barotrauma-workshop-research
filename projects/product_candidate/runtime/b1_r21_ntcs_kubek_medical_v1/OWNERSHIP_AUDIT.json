@@ -1,0 +1,78 @@
+{
+  "schema": "qyz.b1-r21-kubek-ntcs-ownership-audit.v1",
+  "generated_utc": "2026-12-10T13:23:12.062521+00:00",
+  "kubek": {
+    "id": "3822006749",
+    "modversion": "3.5.6",
+    "gameversion": "1.15.34.1"
+  },
+  "files": [
+    {
+      "path": "Lua/SBAI/Server/Modules/ConflictGuard.lua",
+      "sha256": "432c9f54439675a181f9d0831d877f250a6b2e442ce1859f5725f1beab8896a8",
+      "bytes": 6197
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/NeurotraumaTreatment.lua",
+      "sha256": "7809de85fa848a5a91f1033c6a221fd2f022c85ce0f0f3bdaf959f552460426c",
+      "bytes": 1799
+    },
+    {
+      "path": "Lua/SBAI/Shared/neuroCompat.lua",
+      "sha256": "225b13ab0342dc0d9c62ca515bfb048682c3853fb2d402d5a0eb3d2484bf7c6b",
+      "bytes": 9860
+    },
+    {
+      "path": "CSharp/Shared/KAIONeuro.cs",
+      "sha256": "10ca81bbefce33b9b66dbe1f1726e47c15eceff9698a2595dd641742d18d8d40",
+      "bytes": 3775
+    },
+    {
+      "path": "CSharp/Shared/KAIOCrewHeal.cs",
+      "sha256": "7ebbba749362439d57a0248ffa82f902bb4cc4573d2e91e7d5e48cc12a1e6cbd",
+      "bytes": 15801
+    },
+    {
+      "path": "Lua/SBAI/Server/Modules/MedicRescuePass.lua",
+      "sha256": "aed44f16d49625fa4a53026c12f5c30a759d7c8a2567c11ea6d12fb794131a65",
+      "bytes": 12402
+    }
+  ],
+  "checks": {
+    "mentions_ntcs_bot_ai_support_name": false,
+    "mentions_ntcs_bot_ai_workshop_id": false,
+    "mentions_neurotrauma": true,
+    "mentions_aiobjective_rescue": true,
+    "mentions_aiobjective_rescue_all": true,
+    "mentions_human_ai_controller": true,
+    "mentions_treatment_suitability": true,
+    "mentions_conflict_disable_or_skip": true,
+    "has_neuro_treatment_module": true,
+    "has_neuro_compat_module": true,
+    "has_csharp_neuro_module": true,
+    "has_csharp_crew_heal": true,
+    "critical_afflictions": {
+      "arterialcut": true,
+      "internalbleeding": true,
+      "pneumothorax": true,
+      "tamponade": true,
+      "cardiacarrest": true,
+      "respiratoryarrest": true,
+      "hypoxemia": true,
+      "aorticrupture": true,
+      "carotidarterialcut": true
+    },
+    "treatment_items": {
+      "tourniquet": false,
+      "suture": false,
+      "bloodpack": false,
+      "saline": false,
+      "bandage": false,
+      "morphine": false,
+      "antibiotics": false,
+      "aed": false,
+      "defibrillator": false
+    }
+  },
+  "external_ntcs_bot_layer_relation": "NO_EXPLICIT_EXTERNAL_GUARD_NATIVE_MEDICAL_OWNERSHIP_PRESENT"
+}
