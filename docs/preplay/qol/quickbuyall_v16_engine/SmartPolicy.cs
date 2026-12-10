@@ -22,13 +22,48 @@ namespace QYZ.QuickBuyAll.V16
         Other
     }
 
+    public enum StockBehavior
+    {
+        Consumable,
+        Durable
+    }
+
+    public sealed class DepartureEnvironmentInput
+    {
+        /// <summary>
+        /// Difficulties (0..100) of currently reachable/unlocked outgoing connections.
+        /// These are available while docked, before the player chooses a departure route.
+        /// </summary>
+        public List<double> ReachableConnectionDifficulties { get; } = new List<double>();
+
+        /// <summary>
+        /// Number of reachable outgoing connections known to be Hunting Grounds.
+        /// Used only as an aggregate local-environment pressure, never as a selected-route assumption.
+        /// </summary>
+        public int ReachableHuntingGroundConnections { get; set; }
+
+        /// <summary>Current/fallback local level difficulty on the game's 0..100 scale.</summary>
+        public double? CurrentLevelDifficulty { get; set; }
+    }
+
     public sealed class SmartBuyContext
     {
         public SupplyProfile Profile { get; set; }
         public int Balance { get; set; }
         public int CrewCount { get; set; } = 1;
         public double ShipScale { get; set; } = 1.0;
-        public double EnvironmentRisk { get; set; }
+        /// <summary>
+        /// 0..1 dock-time environment baseline derived without choosing a route:
+        /// reachable outgoing difficulty distribution plus current local difficulty.
+        /// </summary>
+        public double DepartureEnvironmentRisk { get; set; }
+
+        /// <summary>
+        /// 0..1 recent operational stress learned from actual prior-round outcomes
+        /// (consumption, near-empty events, repairs/medical pressure when available).
+        /// </summary>
+        public double RecentOperationalStress { get; set; }
+
         public int ManagedOwnedTotal { get; set; }
 
         public double InventoryPressure
@@ -72,7 +107,31 @@ namespace QYZ.QuickBuyAll.V16
     {
         public string ItemId { get; set; } = "";
         public SupplyKind Kind { get; set; }
+        public StockBehavior Behavior { get; set; } = StockBehavior.Consumable;
         public int Owned { get; set; }
+
+        /// <summary>
+        /// Condition-weighted usable count for durable goods. Example: one healthy wrench
+        /// plus one half-broken wrench can be reported as 1.5 effective units. Negative
+        /// means "not supplied", in which case raw Owned is used.
+        /// Charge/fill level should not reduce this value for rechargeable/refillable gear.
+        /// </summary>
+        public double EffectiveOwned { get; set; } = -1.0;
+
+        /// <summary>
+        /// Required working coverage for durable goods, before spares. The local adapter
+        /// derives this from crew/roles/ship needs rather than historical consumption.
+        /// </summary>
+        public int CoverageTarget { get; set; }
+
+        /// <summary>Fixed durable spare count after required coverage.</summary>
+        public int FixedSpareTarget { get; set; }
+
+        /// <summary>
+        /// Slow EMA of confirmed whole-ship durable losses per departure cycle.
+        /// This is a loss signal, not movement between containers or charge depletion.
+        /// </summary>
+        public double DurableLossEma { get; set; }
         public int InCart { get; set; }
         public int ExistingTarget { get; set; }
         public int Available { get; set; }
@@ -103,37 +162,52 @@ namespace QYZ.QuickBuyAll.V16
         public int TotalCost { get; set; }
         public int RemainingSpendableBudget { get; set; }
         public double InventoryPressure { get; set; }
-        public double EnvironmentRisk { get; set; }
+        public double DepartureEnvironmentRisk { get; set; }
+        public double RecentOperationalStress { get; set; }
+        public double ForecastRisk { get; set; }
         public List<PurchasePlanLine> Lines { get; } = new List<PurchasePlanLine>();
     }
 
     public static class SmartBuyPolicy
     {
         /// <summary>
-        /// Compute a bounded preparedness signal before any route is selected.
-        /// The caller should pass all currently reachable outgoing connection
-        /// difficulties from the current campaign location (normally 0..100).
-        /// Historical consumption remains authoritative through ExistingTarget;
-        /// this signal is only a secondary preparedness modifier.
+        /// Estimate dock-time departure-environment risk without assuming the player has
+        /// selected a route. Use the 75th percentile of reachable outgoing connections,
+        /// blended with current local difficulty. Hunting Grounds contributes only as
+        /// an aggregate fraction of reachable exits.
         /// </summary>
-        public static double ComputeEnvironmentRisk(IEnumerable<double> outgoingDifficulties)
+        public static double EstimateDepartureEnvironmentRisk(DepartureEnvironmentInput input)
         {
-            if (outgoingDifficulties == null) { return 0.0; }
+            if (input == null) { return 0.0; }
 
-            double[] values = outgoingDifficulties
-                .Where(x => !double.IsNaN(x) && !double.IsInfinity(x))
-                .Select(x => Math.Max(0.0, Math.Min(100.0, x)))
-                .ToArray();
+            double reachableRisk = 0.0;
+            if (input.ReachableConnectionDifficulties.Count > 0)
+            {
+                double[] sorted = input.ReachableConnectionDifficulties
+                    .Select(x => Math.Max(0.0, Math.Min(100.0, x)))
+                    .OrderBy(x => x)
+                    .ToArray();
 
-            if (values.Length == 0) { return 0.0; }
+                int index = Math.Max(0, (int)Math.Ceiling(sorted.Length * 0.75) - 1);
+                reachableRisk = sorted[index] / 100.0;
+            }
 
-            double average = values.Average();
-            double maximum = values.Max();
+            double currentRisk = Math.Max(0.0, Math.Min(1.0, (input.CurrentLevelDifficulty ?? 0.0) / 100.0));
 
-            // Average difficulty represents the normal neighborhood;
-            // maximum difficulty keeps one dangerous available route visible
-            // without pretending that route has already been selected.
-            return Clamp01((average * 0.70 + maximum * 0.30) / 100.0);
+            double environment;
+            if (input.ReachableConnectionDifficulties.Count > 0)
+            {
+                environment = reachableRisk * 0.75 + currentRisk * 0.25;
+                double huntingFraction = Math.Max(0.0, Math.Min(1.0,
+                    input.ReachableHuntingGroundConnections / (double)input.ReachableConnectionDifficulties.Count));
+                environment += huntingFraction * 0.10;
+            }
+            else
+            {
+                environment = currentRisk;
+            }
+
+            return Math.Max(0.0, Math.Min(1.0, environment));
         }
 
         public static PurchasePlan BuildPlan(SmartBuyContext context, IEnumerable<StockSignal> source)
@@ -146,7 +220,10 @@ namespace QYZ.QuickBuyAll.V16
                 .Select(CloneAndNormalize)
                 .ToList();
 
-            double environmentRisk = Clamp01(context.EnvironmentRisk);
+            double environmentRisk = Clamp01(context.DepartureEnvironmentRisk);
+            double learnedStress = EstimateOperationalStress(input);
+            double recentStress = Math.Max(Clamp01(context.RecentOperationalStress), learnedStress);
+            double forecastRisk = ComposeForecastRisk(environmentRisk, recentStress);
             double inventoryPressure = context.InventoryPressure;
             int spendable = context.SpendableBudget;
 
@@ -175,8 +252,9 @@ namespace QYZ.QuickBuyAll.V16
             var candidates = new List<Candidate>();
             foreach (StockSignal signal in input)
             {
-                int target = ComputeTarget(signal, environmentRisk, inventoryPressure);
-                int deficit = Math.Max(0, target - signal.Owned - signal.InCart);
+                int target = ComputeTarget(signal, forecastRisk, inventoryPressure);
+                double effectiveOwned = EffectiveOwnedForPlanning(signal);
+                int deficit = Math.Max(0, (int)Math.Ceiling(target - effectiveOwned - signal.InCart));
                 deficit = Math.Min(deficit, signal.Available);
                 if (deficit <= 0 || signal.UnitPrice <= 0) { continue; }
 
@@ -191,12 +269,13 @@ namespace QYZ.QuickBuyAll.V16
                     signal.IsNovelType &&
                     signal.Kind != SupplyKind.Critical &&
                     signal.Kind != SupplyKind.Medical &&
-                    signal.Kind != SupplyKind.Tool)
+                    signal.Kind != SupplyKind.Tool &&
+                    !(signal.Behavior == StockBehavior.Durable && signal.CoverageTarget > 0))
                 {
                     continue;
                 }
 
-                double score = ComputeScore(signal, target, deficit, environmentRisk, inventoryPressure, context.Profile);
+                double score = ComputeScore(signal, target, deficit, forecastRisk, inventoryPressure, context.Profile);
                 candidates.Add(new Candidate(signal, target, deficit, score));
             }
 
@@ -207,7 +286,9 @@ namespace QYZ.QuickBuyAll.V16
                 InitialSpendableBudget = spendable,
                 RemainingSpendableBudget = spendable,
                 InventoryPressure = inventoryPressure,
-                EnvironmentRisk = environmentRisk
+                DepartureEnvironmentRisk = environmentRisk,
+                RecentOperationalStress = recentStress,
+                ForecastRisk = forecastRisk
             };
 
             foreach (Candidate candidate in candidates
@@ -230,7 +311,7 @@ namespace QYZ.QuickBuyAll.V16
                     UnitPrice = candidate.Signal.UnitPrice,
                     TotalCost = cost,
                     Score = candidate.Score,
-                    Reason = BuildReason(candidate.Signal, candidate.Target, candidate.Deficit, environmentRisk, inventoryPressure)
+                    Reason = BuildReason(candidate.Signal, candidate.Target, candidate.Deficit, environmentRisk, recentStress, forecastRisk, inventoryPressure)
                 });
                 result.TotalCost += cost;
                 result.RemainingSpendableBudget -= cost;
@@ -239,13 +320,70 @@ namespace QYZ.QuickBuyAll.V16
             return result;
         }
 
+        /// <summary>
+        /// Compose the dock-time forecast using only information available before
+        /// route/mission selection. Recent real usage is primary; the current station's
+        /// surrounding environment is a conservative secondary baseline.
+        /// </summary>
+        private static double ComposeForecastRisk(double environmentRisk, double recentStress)
+        {
+            return Clamp01(
+                Clamp01(recentStress) * 0.60 +
+                Clamp01(environmentRisk) * 0.40);
+        }
+
+        /// <summary>
+        /// Fallback recent-stress estimator built entirely from signals v1.5 already owns.
+        /// It deliberately emphasizes critical/medical/ammo use and uses a top-pressure
+        /// average so one unused commodity does not dilute a genuinely hard recent round.
+        /// </summary>
+        private static double EstimateOperationalStress(List<StockSignal> input)
+        {
+            var pressures = new List<double>();
+            foreach (StockSignal x in input)
+            {
+                if (x.Behavior == StockBehavior.Durable) { continue; }
+                if (x.ExistingTarget <= 0) { continue; }
+
+                double history = Math.Max(x.LearnedAverageConsumption, x.RecentPeakConsumption * 0.70);
+                double consumptionRatio = Math.Min(1.0, history / Math.Max(1.0, x.ExistingTarget));
+                double pressure = consumptionRatio * 0.65 + x.NearEmptyRate * 0.35;
+
+                double kindWeight;
+                switch (x.Kind)
+                {
+                    case SupplyKind.Critical: kindWeight = 1.00; break;
+                    case SupplyKind.Medical: kindWeight = 1.00; break;
+                    case SupplyKind.Ammo: kindWeight = 0.95; break;
+                    case SupplyKind.Tool: kindWeight = 0.55; break;
+                    default: kindWeight = 0.25; break;
+                }
+
+                pressures.Add(Clamp01(pressure * kindWeight));
+            }
+
+            if (pressures.Count == 0) { return 0.0; }
+
+            double[] top = pressures
+                .OrderByDescending(x => x)
+                .Take(Math.Min(5, pressures.Count))
+                .ToArray();
+
+            return Clamp01(top.Average());
+        }
+
         private static StockSignal CloneAndNormalize(StockSignal x)
         {
             return new StockSignal
             {
                 ItemId = x.ItemId.Trim(),
                 Kind = x.Kind,
+                Behavior = x.Behavior,
                 Owned = Math.Max(0, x.Owned),
+                EffectiveOwned = x.EffectiveOwned < 0 ? -1.0 : Math.Max(0.0, x.EffectiveOwned),
+                CoverageTarget = Math.Max(0, x.CoverageTarget),
+                FixedSpareTarget = Math.Max(0, x.FixedSpareTarget),
+                DurableLossEma = Math.Max(0.0, x.DurableLossEma),
                 InCart = Math.Max(0, x.InCart),
                 ExistingTarget = Math.Max(0, x.ExistingTarget),
                 Available = Math.Max(0, x.Available),
@@ -260,19 +398,43 @@ namespace QYZ.QuickBuyAll.V16
             };
         }
 
-        private static int ComputeTarget(StockSignal x, double environmentRisk, double inventoryPressure)
+        private static int ComputeTarget(StockSignal x, double forecastRisk, double inventoryPressure)
         {
-            double environmentMultiplier = 1.0;
+            if (x.IsManualTarget)
+            {
+                return x.ExistingTarget;
+            }
+
+            if (x.Behavior == StockBehavior.Durable)
+            {
+                // No inferred consumption target is allowed for durable goods. If the adapter
+                // cannot establish an explicit coverage requirement, do not auto-buy it.
+                if (x.CoverageTarget <= 0) { return 0; }
+                int coverage = x.CoverageTarget;
+
+                // Confirmed durable loss only adds a small bounded reserve. It is deliberately
+                // much slower than consumable learning: two expected cycles, maximum +3.
+                int lossReserve = Math.Min(3, (int)Math.Ceiling(x.DurableLossEma * 2.0));
+
+                // Inventory bloat may squeeze optional fixed spares, but never required coverage.
+                int fixedSpare = x.FixedSpareTarget;
+                if (inventoryPressure >= 0.50) fixedSpare = Math.Min(fixedSpare, 1);
+                if (inventoryPressure >= 0.60) fixedSpare = 0;
+
+                return Math.Max(0, coverage + fixedSpare + lossReserve);
+            }
+
+            double riskMultiplier = 1.0;
             switch (x.Kind)
             {
                 case SupplyKind.Medical:
-                    environmentMultiplier += environmentRisk * 0.30;
+                    riskMultiplier += forecastRisk * 0.55;
                     break;
                 case SupplyKind.Ammo:
-                    environmentMultiplier += environmentRisk * 0.40;
+                    riskMultiplier += forecastRisk * 0.75;
                     break;
                 case SupplyKind.Critical:
-                    environmentMultiplier += environmentRisk * 0.15;
+                    riskMultiplier += forecastRisk * 0.20;
                     break;
             }
 
@@ -280,27 +442,30 @@ namespace QYZ.QuickBuyAll.V16
             if (x.Kind != SupplyKind.Critical && x.Kind != SupplyKind.Medical)
             {
                 bloatMultiplier = Math.Max(0.35, 1.0 - inventoryPressure);
-                if (x.Kind == SupplyKind.Ammo && environmentRisk > 0)
+                if (x.Kind == SupplyKind.Ammo && forecastRisk > 0)
                 {
-                    bloatMultiplier = Math.Max(bloatMultiplier, 0.55 + environmentRisk * 0.15);
+                    bloatMultiplier = Math.Max(bloatMultiplier, 0.60 + forecastRisk * 0.20);
                 }
             }
 
-            // Manual targets remain authoritative: environment/bloat heuristics must not silently rewrite them.
-            if (x.IsManualTarget)
-            {
-                return x.ExistingTarget;
-            }
-
-            double target = x.ExistingTarget * environmentMultiplier * bloatMultiplier;
+            double target = x.ExistingTarget * riskMultiplier * bloatMultiplier;
             return Math.Max(0, (int)Math.Ceiling(target));
+        }
+
+        private static double EffectiveOwnedForPlanning(StockSignal x)
+        {
+            if (x.Behavior != StockBehavior.Durable)
+            {
+                return x.Owned;
+            }
+            return x.EffectiveOwned >= 0 ? x.EffectiveOwned : x.Owned;
         }
 
         private static double ComputeScore(
             StockSignal x,
             int target,
             int deficit,
-            double environmentRisk,
+            double forecastRisk,
             double inventoryPressure,
             SupplyProfile profile)
         {
@@ -319,14 +484,21 @@ namespace QYZ.QuickBuyAll.V16
             double shortageRatio = target <= 0 ? 0.0 : Math.Min(1.0, deficit / (double)Math.Max(1, target));
             score += shortageRatio * 50.0;
 
-            double history = Math.Max(x.LearnedAverageConsumption, x.RecentPeakConsumption);
-            score += Math.Min(30.0, history * 4.0);
-            score += x.NearEmptyRate * 20.0;
+            if (x.Behavior == StockBehavior.Consumable)
+            {
+                double history = Math.Max(x.LearnedAverageConsumption, x.RecentPeakConsumption);
+                score += Math.Min(30.0, history * 4.0);
+                score += x.NearEmptyRate * 20.0;
+            }
+            else
+            {
+                score += Math.Min(18.0, x.DurableLossEma * 12.0);
+            }
 
             if (x.EquipmentCompatible) { score += 34.0; }
 
-            if (x.Kind == SupplyKind.Ammo) { score += environmentRisk * 18.0; }
-            if (x.Kind == SupplyKind.Medical) { score += environmentRisk * 14.0; }
+            if (x.Kind == SupplyKind.Ammo) { score += forecastRisk * 30.0; }
+            if (x.Kind == SupplyKind.Medical) { score += forecastRisk * 24.0; }
 
             if (x.RegularPrice > x.UnitPrice && x.RegularPrice > 0)
             {
@@ -367,7 +539,8 @@ namespace QYZ.QuickBuyAll.V16
                 !c.Signal.IsNovelType ||
                 c.Signal.Kind == SupplyKind.Critical ||
                 c.Signal.Kind == SupplyKind.Medical ||
-                c.Signal.Kind == SupplyKind.Tool))
+                c.Signal.Kind == SupplyKind.Tool ||
+                (c.Signal.Behavior == StockBehavior.Durable && c.Signal.CoverageTarget > 0)))
             {
                 keep.Add(c);
             }
@@ -407,6 +580,8 @@ namespace QYZ.QuickBuyAll.V16
             int target,
             int deficit,
             double environmentRisk,
+            double recentStress,
+            double forecastRisk,
             double inventoryPressure)
         {
             var reasons = new List<string>
@@ -415,12 +590,23 @@ namespace QYZ.QuickBuyAll.V16
                 "target=" + target
             };
             if (x.EquipmentCompatible) { reasons.Add("equipment-match"); }
-            if (environmentRisk > 0 && (x.Kind == SupplyKind.Ammo || x.Kind == SupplyKind.Medical || x.Kind == SupplyKind.Critical))
+            if (forecastRisk > 0 && (x.Kind == SupplyKind.Ammo || x.Kind == SupplyKind.Medical || x.Kind == SupplyKind.Critical))
             {
-                reasons.Add("environment-risk=" + environmentRisk.ToString("0.00"));
+                reasons.Add("forecast-risk=" + forecastRisk.ToString("0.00"));
+                if (environmentRisk > 0) { reasons.Add("departure-environment=" + environmentRisk.ToString("0.00")); }
+                if (recentStress > 0) { reasons.Add("recent-stress=" + recentStress.ToString("0.00")); }
             }
             if (inventoryPressure > 0) { reasons.Add("inventory-pressure=" + inventoryPressure.ToString("0.00")); }
-            if (x.NearEmptyRate > 0) { reasons.Add("near-empty=" + x.NearEmptyRate.ToString("0.00")); }
+            if (x.Behavior == StockBehavior.Durable)
+            {
+                reasons.Add("durable-coverage=" + x.CoverageTarget);
+                reasons.Add("effective-owned=" + EffectiveOwnedForPlanning(x).ToString("0.00"));
+                if (x.DurableLossEma > 0) { reasons.Add("durable-loss-ema=" + x.DurableLossEma.ToString("0.00")); }
+            }
+            else if (x.NearEmptyRate > 0)
+            {
+                reasons.Add("near-empty=" + x.NearEmptyRate.ToString("0.00"));
+            }
             return string.Join(";", reasons);
         }
 
