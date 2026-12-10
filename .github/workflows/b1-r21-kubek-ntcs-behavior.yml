@@ -321,12 +321,25 @@ jobs:
           p=pexpect.spawn(str(root/"DedicatedServer"),cwd=str(root),encoding="utf-8",timeout=420,dimensions=(220,90))
           buf=[]
           def wait(rx,t=120):
-              try:
-                  p.expect(rx,timeout=t);buf.extend([p.before,p.after]);return True
-              except Exception:
-                  buf.append(getattr(p,"before","") or "");return False
+              end=time.monotonic()+t
+              while time.monotonic()<end and p.isalive():
+                  try:
+                      i=p.expect([rx,r"\\x1b\\[6n",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,end-time.monotonic())))
+                      buf.append(p.before or "")
+                      if i==0:
+                          buf.append(p.after or "")
+                          return True
+                      if i==1:
+                          buf.append(p.after or "")
+                          p.send("\\x1b[1;1R")
+                          continue
+                      if i==2:
+                          return False
+                  except Exception:
+                      continue
+              return False
           def send(s): p.sendline(s);buf.append("\n>>> "+s+"\n")
-          started=wait(r"Server started",240)
+          started=wait(r"Server started",420)
           if started:
               send("botcount 6");time.sleep(1)
               send('sub "Dugong"');time.sleep(1)
