@@ -57,7 +57,8 @@ static class T
         int ownedTotal,
         double environmentRisk,
         StockSignal[] signals,
-        double recentStress=0)
+        double recentStress=0,
+        bool delegateDurable=false)
     {
         return SmartBuyPolicy.BuildPlan(new SmartBuyContext
         {
@@ -65,7 +66,8 @@ static class T
             Balance=balance,
             ManagedOwnedTotal=ownedTotal,
             DepartureEnvironmentRisk=environmentRisk,
-            RecentOperationalStress=recentStress
+            RecentOperationalStress=recentStress,
+            DelegateDurableExecutionToTradePolicy=delegateDurable
         }, signals);
     }
 
@@ -137,6 +139,13 @@ static class T
             S("wrench",SupplyKind.Tool,6,0,behavior:StockBehavior.Durable,coverage:4,spare:2)
         });
         Assert(durableCovered.Lines.Count==0, "durable gear at coverage plus spare does not rebuy");
+
+        var delegatedDurable=Plan(SupplyProfile.Standard,100000,100,0,new[]{
+            S("delegated-wrench",SupplyKind.Tool,0,0,behavior:StockBehavior.Durable,coverage:4,spare:1),
+            S("delegated-med",SupplyKind.Medical,0,5)
+        },delegateDurable:true);
+        Assert(!delegatedDurable.Lines.Any(x=>x.ItemId=="delegated-wrench"), "v1.7 mode prevents v1.6 from emitting durable purchase lines");
+        Assert(delegatedDurable.Lines.Any(x=>x.ItemId=="delegated-med"), "v1.7 durable delegation leaves consumable purchasing active");
 
         var durableMissing=Plan(SupplyProfile.Standard,100000,100,1,new[]{
             S("wrench",SupplyKind.Tool,5,0,behavior:StockBehavior.Durable,coverage:4,spare:2)
