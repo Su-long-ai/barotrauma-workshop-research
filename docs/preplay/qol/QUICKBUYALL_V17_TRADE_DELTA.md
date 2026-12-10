@@ -51,6 +51,20 @@ sell A -> see slightly better A -> rebuy -> sell again
 
 from oscillating across stations.
 
+## One shared cash reserve
+
+v1.6 consumable buying and v1.7 durable buying must not each receive a full profile budget.
+
+After the pre-shopping sale window, create the v1.6 `SmartBuyContext` from the refreshed live balance. Its profile defines one **absolute cash reserve** for the station cycle.
+
+After v1.6 executes consumable purchases, create the v1.7 context with:
+
+`SmartTradePolicy.ContextFromSharedBudget(v1_6_context, refreshedBalance, merchantBalance, stationIndex)`
+
+The helper preserves the same absolute reserve and exposes only money above that line to v1.7. Safe sale proceeds may increase spendable cash, but the reserve itself does not move downward.
+
+The optional final acquisition replan uses the same reserve. This prevents the two planners from independently spending two copies of the Quick/Standard/Combat envelope.
+
 ## Sale uses two safe transaction windows
 
 The engine deliberately exposes `BuildSalePlan` separately from acquisition.
