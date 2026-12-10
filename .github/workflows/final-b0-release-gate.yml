@@ -76,6 +76,14 @@ jobs:
     permissions:
       contents: read
 
+  b1-public-workshop-drift:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_b1_sp1 == true && inputs.sp1_target == 'CURRENT_FINAL'
+    uses: ./.github/workflows/b0-public-payload-drift.yml
+    with:
+      target: B1
+    permissions:
+      contents: read
+
   sp1-runtime:
     if: github.event_name == 'workflow_dispatch' && inputs.run_b1_sp1 == true
     runs-on: windows-2025
