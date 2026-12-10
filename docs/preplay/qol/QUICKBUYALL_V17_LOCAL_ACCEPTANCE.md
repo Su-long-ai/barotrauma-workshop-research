@@ -21,7 +21,9 @@ Execution ownership after merge:
 - consumables: v1.6 purchase plan remains executable;
 - durables: v1.6 supplies quantity policy only; v1.7 is the sole concrete durable buy/upgrade/sell executor;
 - set `SmartBuyContext.DelegateDurableExecutionToTradePolicy = true` for the v1.7-integrated F8 path;
-- build v1.7 family requirements through `RequirementFromDurableSignal`; the v1.6 plan must contain no durable purchase line in this mode.
+- build v1.7 family requirements through `RequirementFromDurableSignal`; the v1.6 plan must contain no durable purchase line in this mode;
+- create the v1.7 purchase context through `ContextFromSharedBudget` after v1.6 consumable execution, using the refreshed live balance;
+- preserve one absolute Quick/Standard/Combat cash reserve across pre-sale, v1.6 consumables, v1.7 durables and the optional final replan.
 
 Keep F8 and all existing commands/profile/state compatibility.
 
@@ -83,7 +85,9 @@ Validate at least:
 14. low-confidence apparent upgrades are held rather than auto-replaced;
 15. low-confidence surplus equipment is kept rather than auto-sold until its comparison evidence is reliable;
 16. v1.6 durable target and v1.7 family requirement resolve to the same active+reserve quantity;
-17. one F8 cycle cannot purchase the same durable deficit once through v1.6 and again through v1.7.
+17. one F8 cycle cannot purchase the same durable deficit once through v1.6 and again through v1.7;
+18. v1.6 consumable spend plus v1.7 durable spend cannot cross the single profile cash reserve;
+19. safe sale proceeds can increase spendable cash only above that unchanged reserve.
 
 ## Phase E — transaction round-trip
 
