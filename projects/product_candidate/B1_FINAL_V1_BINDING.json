@@ -30,7 +30,8 @@
     "runtime_credit": "PASS_EXACT_REVISION_20_RUN_48521649116",
     "client_credit": "PENDING_OWNER_WINDOWS_GRAPHICAL_REVISION_20",
     "g8_credit": "PASS_EXACT_MACHINE_REVISION_20",
-    "server_performance_credit": "PASS_EXACT_SP1_RUN_48521649116"
+    "server_performance_credit": "PASS_EXACT_SP1_RUN_48521649116",
+    "preserves_b0_relative_order": true
   },
   "previous_revision": {
     "product_revision": 19,
@@ -60,5 +61,15 @@
     },
     "workshop_count_delta": 0,
     "local_support_count_delta": 0
-  }
+  },
+  "baseline_replacements": [
+    {
+      "remove": "W:2852411866",
+      "add": "W:3696204435"
+    },
+    {
+      "remove": "L:QYZ T.S.M CN Delta 1.0",
+      "add": "L:QYZ More Content for Europa CN Runtime 1.1"
+    }
+  ]
 }
