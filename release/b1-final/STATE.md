@@ -2,13 +2,41 @@
 
 ## Scope
 
-Single existing private Steam collection `3852311895`. B0 remains the rollback baseline and is not mutated by revision-20 preparation.
+Single existing private Steam collection `3852311895`. B0 remains the rollback baseline.
 
 ## Current decision
 
-**BLOCKED / RUNTIME_PASS.** B1 revision 20 is the exact 39-package MCFE-for-TSM composition SHA-256 `12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d` on Barotrauma `1.15.38.1`: 26 public Workshop packages + 13 owner-support packages.
+**RELEASED / OWNER_OVERRIDE.** B1 revision 20 is the exact 39-package MCFE-for-TSM composition SHA-256 `12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d` on Barotrauma `1.15.38.1`: 26 active public Workshop packages + 13 owner-support packages.
 
-Revision 20 is a one-for-one replacement: T.S.M + its CN delta are removed; More Content for Europa + QYZ More Content for Europa CN Runtime 1.1 are added. Package count does not grow.
+Revision 20 is a one-for-one product replacement: T.S.M + its CN delta are removed; More Content for Europa + QYZ More Content for Europa CN Runtime 1.1 are added. The enabled package count remains 39.
+
+On 2026-12-10 the owner explicitly authorized immediate revision-20 collection release before the pending Windows graphical-client gate. That gate is **WAIVED_BY_OWNER_FOR_RELEASE**, not inferred as PASS.
+
+## Released Steam shape
+
+The existing private collection `3852311895` was updated in place; no new collection was created.
+
+- Before: 48 members.
+- Mutation: +4 / -12.
+- After: **40 members**.
+- Enabled product: 39 non-vanilla packages.
+- Subscription-only Required Item: 1 (`2772926011`, Movable and Sellable Wrecks); it is not present in the enabled profile.
+- Visibility after mutation: **Private**.
+- Owner readback #1: count=40, missing=0, extra=0, duplicate=0.
+- Owner readback #2: count=40, missing=0, extra=0, duplicate=0.
+
+Public release receipt: `release/b1-final/OWNER_RELEASE_R20_PUBLIC.json`.
+
+## Owner/private support binding
+
+The two revision-20 support payloads that were previously pending were published/bound as Private Workshop items before collection mutation.
+
+Both were independently downloaded through Steamworks `DownloadAsync` and compared recursively by filename and per-file SHA-256 against the selected local payload:
+
+- QYZ DTV-N CN Runtime 1.0: 3/3 files exact, missing=0, extra=0, diff=0.
+- QYZ More Content for Europa CN Runtime 1.1: 4/4 files exact, missing=0, extra=0, diff=0.
+
+Private Workshop identifiers remain omitted from the public repository receipt.
 
 ## Machine gates closed
 
@@ -19,25 +47,14 @@ Revision 20 is a one-for-one replacement: T.S.M + its CN delta are removed; More
 - Frozen exact runtime + 8-cycle G7 + canonical SP1: run `48521649116` PASS.
 - Frozen exact DTV-N G6 A→B→save→independent reload B→B→C: run `48521699003` PASS.
 - Machine G8: `projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/G8_RESULT.json` PASS_EXACT_MACHINE.
-- Dependency delta: 26 active public roots remain 26; MCFE introduces no Required Item.
+- Public Workshop byte lock: PASS_EXACT for all 26 active public roots.
+- Live Steam Required Items: PASS_EXACT, explicit=27, recursive=27, missing_required_items=[].
 
 Frozen changed payload trees:
 - MCFE `d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949`
 - MCFE CN Runtime 1.1 `0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167`
 - DTV-N `e5a6f7845fd10becf727ae20bcf3db908326f75a23c81bcf0a687101ec2c7afe`
 - DTV-N CN Runtime 1.0 `185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64`
-
-## Remaining release blockers
-
-The fail-closed public Workshop byte lock remains **PASS_EXACT** for the 26 active public roots.
-
-The separate **live Steam Required Items** layer is now also **PASS_EXACT**. Steam CM run `48553165159` audited the 26 active Workshop roots plus subscription-only Movable and Sellable Wrecks (`2772926011`): explicit=27, recursive=27, missing_required_items=[], errors=[]. Movable stays **subscription-only** and is not added to the enabled B1 profile, so revision-20 runtime identity, loading order, G6/G7/SP1/G8 evidence and composition SHA remain unchanged.
-
-1. Owner/private bind the exact DTV-N CN Runtime 1.0 and MCFE CN Runtime 1.1 payloads; verify both by DownloadAsync exact tree comparison without changing the collection.
-2. Owner Windows graphical-client acceptance for the same exact revision-20 enabled composition.
-3. Only then authorize mutation of existing private collection `3852311895` to the **40-member subscription target** (26 active public roots + 1 subscription-only Required Item + 13 owner-support items) and perform double owner readback.
-
-Steam write authorization is **false** until these gates close. No new collection is allowed.
 
 ## Canonical evidence
 
@@ -49,5 +66,5 @@ Steam write authorization is **false** until these gates close. No new collectio
 - Public byte lock: `release/b1-final/PUBLIC_WORKSHOP_LOCK_R20.json`
 - Public byte proof: `projects/product_candidate/runtime/b1_final_r20_public_byte_v1/RESULT.json`
 - Release plan: `release/b1-final/PUBLIC_RELEASE_PLAN.json`
-- Owner-support preflight: `release/b1-final/OWNER_SUPPORT_PREFLIGHT_R20.json`
+- Owner release receipt: `release/b1-final/OWNER_RELEASE_R20_PUBLIC.json`
 - B0 rollback: `projects/product_candidate/B0_BASELINE_V1.xml`
