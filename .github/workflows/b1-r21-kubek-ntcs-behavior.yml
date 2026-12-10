@@ -326,7 +326,7 @@ jobs:
               except Exception:
                   buf.append(getattr(p,"before","") or "");return False
           def send(s): p.sendline(s);buf.append("\n>>> "+s+"\n")
-          started=wait(r"Server started",180)
+          started=wait(r"Server started",240)
           if started:
               send("botcount 6");time.sleep(1)
               send('sub "Dugong"');time.sleep(1)
@@ -353,12 +353,14 @@ jobs:
           m=re.search(r"\[QYZ_NTCS_AI_TEST\] BOTS count=(\d+)",text)
           final=re.findall(r"\[QYZ_NTCS_AI_TEST\] FINAL status=([A-Z_]+)(?: arterialcut=([-0-9.]+) tourniqueted=([-0-9.]+) bloodloss=([-0-9.]+))?",text)
           result={"schema":"qyz.b1-r21-ntcs-kubek-behavior.v1","server_started":started,"round_started":round_started,
+                  "process_alive_after_probe":p.isalive(),"exitstatus":p.exitstatus,"signalstatus":p.signalstatus,
                   "bot_count":int(m.group(1)) if m else None,"markers":markers,"kubek_signals":kubek[-120:],"hard_errors":hard[-100:],
+                  "diagnostic_tail":text.splitlines()[-220:],
                   "final":final[-1] if final else None}
           status=final[-1][0] if final else None
           result["pass"]=bool(started and round_started and (result["bot_count"] or 0)>=2 and status=="TREATED" and not hard)
           (outdir/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          print(json.dumps({"server_started":started,"round_started":round_started,"bot_count":result["bot_count"],"final":result["final"],"hard_errors":hard[-10:],"markers":markers[-15:]},ensure_ascii=False,indent=2))
+          print(json.dumps({"server_started":started,"round_started":round_started,"process_alive_after_probe":result["process_alive_after_probe"],"exitstatus":result["exitstatus"],"signalstatus":result["signalstatus"],"bot_count":result["bot_count"],"final":result["final"],"hard_errors":hard[-10:],"markers":markers[-15:],"diagnostic_tail":result["diagnostic_tail"][-80:]},ensure_ascii=False,indent=2))
           raise SystemExit(0 if result["pass"] else 2)
           PY
           python "$RUNNER_TEMP/run_ai_behavior.py"
