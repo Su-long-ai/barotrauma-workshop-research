@@ -1,0 +1,263 @@
+{
+  "schema": "qyz.product-target.r21-draft.v1",
+  "target_release": "B1-r21-NTCS-draft",
+  "baseline_release": "B0",
+  "objective": "Build one Chinese-first, large and comprehensive collection aligned to the latest supported game version. Candidate discovery is unrestricted; shipping is replacement-first and low-churn by default, while genuinely high-value large mods may exceed the current soft package budget through an explicit curation exception.",
+  "stage_order": [
+    "SELECTED",
+    "COMPOSED",
+    "RUNTIME_PASS",
+    "CLIENT_PASS",
+    "READY"
+  ],
+  "batches": [
+    {
+      "id": "military-core",
+      "stage": "RUNTIME_PASS",
+      "intent": "Keep a compact military core centered on Enhanced Armaments, AdvancedArmor and Ammo Storage; remove redundant Tidebreaker stacking and the H&H-risk S.A.F.S route before final exact acceptance.",
+      "registry_ids": [
+        "workshop:2764968387",
+        "workshop:2964069479",
+        "workshop:3732248096"
+      ],
+      "artifacts": {
+        "composition": "projects/product_candidate/B1_MILITARY_CORE_V1.xml",
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+        ],
+        "client_evidence": []
+      },
+      "inherits_batches": [],
+      "support_additions": [
+        {
+          "kind": "Local",
+          "name": "QYZ EA CN Delta 1.45"
+        },
+        {
+          "kind": "Workshop",
+          "id": "3736991687",
+          "name": "Enhanced Armaments完全汉化"
+        },
+        {
+          "kind": "Local",
+          "name": "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1"
+        }
+      ],
+      "revalidation_reset": {
+        "from_stage": "RUNTIME_PASS",
+        "to_stage": "COMPOSED",
+        "reason": "military-core is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
+        "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged.",
+        "evidence": "docs/governance/B1_R18_GAME_VERSION_MIGRATION.json"
+      }
+    },
+    {
+      "id": "hostile-counterbalance",
+      "stage": "RUNTIME_PASS",
+      "intent": "Own the combined hostile-world product surface: keep Barotraumatic + AVP for combat counterbalance and replace the narrower T.S.M baseline slot with More Content for Europa for broader outpost, beacon, wreck, enemy-sub, faction, mission and player-sub world content.",
+      "registry_ids": [
+        "workshop:2518816103",
+        "workshop:2510534927",
+        "workshop:3696204435",
+        "support:QYZ More Content for Europa CN Runtime 1.1"
+      ],
+      "artifacts": {
+        "composition": "projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml",
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/COMPONENT_BINDING.json",
+          "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json"
+        ],
+        "client_evidence": []
+      },
+      "inherits_batches": [
+        "military-core"
+      ],
+      "support_additions": [
+        {
+          "kind": "Workshop",
+          "id": "3073925793",
+          "name": "Barotraumatic汉化"
+        },
+        {
+          "kind": "Local",
+          "name": "QYZ Barotraumatic CN Delta 1.0.282"
+        },
+        {
+          "kind": "Workshop",
+          "id": "3659141035",
+          "name": "AVP-Aliens CN patch"
+        }
+      ],
+      "revalidation_reset": {
+        "from_stage": "RUNTIME_PASS",
+        "to_stage": "COMPOSED",
+        "reason": "Revision 20 replaces the T.S.M baseline world slot with exact-qualified More Content for Europa and its runtime Chinese support.",
+        "trigger": "The hostile-world batch composition changed, so MCFE natural behavior, G4, G5, localization and exact final runtime were rebound on 1.15.38.1.",
+        "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/COMPONENT_BINDING.json",
+        "achieved_stage": "RUNTIME_PASS"
+      },
+      "baseline_replacements": [
+        {
+          "remove": "W:2852411866",
+          "add": "W:3696204435"
+        },
+        {
+          "remove": "L:QYZ T.S.M CN Delta 1.0",
+          "add": "L:QYZ More Content for Europa CN Runtime 1.1"
+        }
+      ]
+    },
+    {
+      "id": "fleet-expansion",
+      "stage": "RUNTIME_PASS",
+      "intent": "Expand beyond the two-vessel B0 baseline with DTV-N, retaining carrier/craft value while replacing the SP1-blocked Haiyequ default.",
+      "registry_ids": [
+        "workshop:3851090051"
+      ],
+      "artifacts": {
+        "composition": "projects/product_candidate/B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml",
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/COMPONENT_BINDING.json",
+          "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json"
+        ],
+        "client_evidence": []
+      },
+      "inherits_batches": [
+        "military-core",
+        "hostile-counterbalance"
+      ],
+      "support_additions": [
+        {
+          "kind": "Local",
+          "name": "QYZ DTV-N CN Runtime 1.0"
+        }
+      ],
+      "revalidation_reset": {
+        "from_stage": "RUNTIME_PASS",
+        "to_stage": "COMPOSED",
+        "reason": "Fleet expansion inherits the hostile-world baseline replacement, so its exact DTV-N composition was rebound with MCFE in revision 20.",
+        "trigger": "The inherited world package identity changed while DTV-N itself stayed frozen.",
+        "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/COMPONENT_BINDING.json",
+        "achieved_stage": "RUNTIME_PASS"
+      }
+    },
+    {
+      "id": "qol-client-cn",
+      "stage": "RUNTIME_PASS",
+      "intent": "Keep the high-value client QOL core while removing Crew Health Display because it overlaps BetterHealthUI and still carries unresolved HUD/performance/client acceptance work.",
+      "registry_ids": [
+        "workshop:3847124130",
+        "support:QYZ ConditionBars Fixed CN Delta 1.1",
+        "support:QYZ LuaCs Policy Options CN 1.0.122"
+      ],
+      "artifacts": {
+        "composition": "projects/product_candidate/B1_QOL_CLIENT_V1.xml",
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+        ],
+        "client_evidence": []
+      },
+      "inherits_batches": [],
+      "support_additions": [],
+      "revalidation_reset": {
+        "from_stage": "RUNTIME_PASS",
+        "to_stage": "COMPOSED",
+        "reason": "qol-client-cn is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
+        "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged.",
+        "evidence": "docs/governance/B1_R18_GAME_VERSION_MIGRATION.json"
+      }
+    },
+    {
+      "id": "qol-utility-expansion",
+      "stage": "RUNTIME_PASS",
+      "intent": "Keep More Orders as the single high-value utility expansion for the single-player AI use case; remove Medical Icons from default because its incremental value does not justify another client bridge and persistence gate.",
+      "registry_ids": [
+        "workshop:3574799606",
+        "support:QYZ More Orders CN Delta 1.2.2"
+      ],
+      "artifacts": {
+        "composition": "projects/product_candidate/B1_QOL_UTILITY_V1.xml",
+        "runtime_evidence": [
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
+          "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+        ],
+        "client_evidence": []
+      },
+      "inherits_batches": [
+        "qol-client-cn"
+      ],
+      "support_additions": [],
+      "revalidation_reset": {
+        "from_stage": "RUNTIME_PASS",
+        "to_stage": "COMPOSED",
+        "reason": "qol-utility-expansion is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
+        "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged.",
+        "evidence": "docs/governance/B1_R18_GAME_VERSION_MIGRATION.json"
+      }
+    }
+  ],
+  "baseline_composition": "projects/product_candidate/B0_BASELINE_V1.xml",
+  "final_candidate": {
+    "id": "B1_FINAL_R21_NTCS_COMPACT",
+    "stage": "RUNTIME_PASS_PENDING_FINAL_AI_GATE",
+    "included_batches": [
+      "military-core",
+      "hostile-counterbalance",
+      "fleet-expansion",
+      "qol-client-cn",
+      "qol-utility-expansion"
+    ],
+    "artifacts": {
+      "composition": "projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml",
+      "runtime_evidence": [
+        "projects/product_candidate/runtime/b1_r21_ntcs_compact_v1/RECOVERED_EVIDENCE.json",
+        "projects/product_candidate/runtime/b1_r21_ntcs_server_route_g6_v1/RECOVERED_RECEIPT.json"
+      ],
+      "client_evidence": [],
+      "client_preflight": [
+        "projects/product_candidate/runtime/b1_r21_ntcs_compact_v1/OWNER_CLIENT_PREFLIGHT.json"
+      ]
+    },
+    "curation_exception": {
+      "status": "PROPOSED",
+      "kind": "HIGH_VALUE_LARGE_MOD",
+      "candidate": "Neurotrauma CS",
+      "quality_dimensions": [
+        "COVERAGE",
+        "DEPTH",
+        "SINGLE_PLAYER_AI_FIT",
+        "LOCALIZATION",
+        "MAINTENANCE",
+        "UNIQUENESS"
+      ],
+      "coverage_gain": "Adds a full realistic trauma/medical/body-damage system, filling the largest remaining systemic gameplay gap in r20.",
+      "integration_gain": "Reuses existing LuaCs, BetterHealthUI and Kubek Advanced AI instead of creating a new dependency stack.",
+      "maintenance_delta": "One additional public Workshop root. Local/private support count stays 13 because QYZ EA CN Delta 1.45 is replaced by QYZ EA CN + NTCS Compat 1.46.",
+      "compatibility_work": "The single EA nitroglycerin conflict, New Wrecks bunkwrecked conflict and four missing Simplified Chinese config keys are consolidated into the replacement EA support slot.",
+      "review_trigger": "Re-review on NTCS payload drift, Barotrauma code-mod compatibility changes, Kubek NTCS medical regression, or reproduced Windows client regression."
+    },
+    "fixed_subscription_only": [
+      {
+        "id": "2772926011",
+        "name": "Movable and Sellable Wrecks",
+        "reason": "Required-item subscription closure only; enabled challenge passed server runtime but current client/network layer is actively hotfixed, so it stays disabled by default."
+      }
+    ],
+    "revalidation": {
+      "runtime_smoke": "PASS",
+      "semantic_campaign": "PASS",
+      "g5_independent_reload": "PASS",
+      "g7_lifecycle": "PASS",
+      "sp1_delta": "PASS_NONINFERIOR",
+      "server_route_g6": "PASS_SERVER_ROUTE_EXACT_PROFILE",
+      "kubek_ntcs_medical_behavior": "PENDING",
+      "windows_client": "PENDING"
+    },
+    "product_revision": 21,
+    "composition_sha256": "578a92790bf0c4cd7cffebb2e32ff0636a81e17922e0503b5816bcf091accdb2"
+  },
+  "game_version": "1.15.38.1",
+  "selection_policy_revision": 4
+}
