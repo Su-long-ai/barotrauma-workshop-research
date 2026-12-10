@@ -1,0 +1,183 @@
+name: B1 Home Harbor outpost fixes challenge
+
+on:
+  push:
+    branches:
+      - agent/b1-hh-outpost-fixes-challenge-2026-12-10
+    paths:
+      - .github/workflows/b1-hh-outpost-fixes-challenge.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  challenge:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: windows-2025
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+
+      - name: Install probe dependencies
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check pywinpty psutil
+
+      - name: Generate exact candidate profile
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,hashlib,json
+          src=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml")
+          root=ET.parse(src).getroot()
+          root.append(ET.Element("Workshop",{"name":"Outpost & Campaign Fixes","id":"3852535391"}))
+          p=pathlib.Path("projects/product_candidate/spikes/B1_R21_OUTPOST_FIXES_V1.xml")
+          p.parent.mkdir(parents=True,exist_ok=True)
+          ET.indent(root,space="  ");ET.ElementTree(root).write(p,encoding="utf-8",xml_declaration=True)
+          raw=p.read_bytes().replace(b"\r\n",b"\n")
+          ids=[e.attrib["id"] for e in root if e.tag.split("}")[-1]=="Workshop"]
+          pathlib.Path("roots.txt").write_text("\n".join(dict.fromkeys(ids))+"\n",encoding="utf-8")
+          print(json.dumps({"profile":str(p),"sha256":hashlib.sha256(raw).hexdigest(),"workshop":len(ids)},indent=2))
+          '@ | python -
+
+      - name: Install server and Workshop closure
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+          Copy-Item roots.txt all.txt; Copy-Item roots.txt pending.txt
+          foreach($round in 1..6){
+            $pending=@(Get-Content pending.txt|Where-Object{$_.Trim()});if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\dl.txt
+            "login anonymous"|Add-Content C:\dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\dl.txt}
+            "quit"|Add-Content C:\dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("all.txt").read_text().splitlines() if x.strip()]
+          seen=set();q=list(ids)
+          while q:
+              wid=q.pop(0)
+              if wid in seen:continue
+              seen.add(wid);fl=root/wid/"filelist.xml"
+              if not fl.exists():continue
+              try:r=ET.parse(fl).getroot()
+              except:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency" or str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen);missing=[x for x in allids if not(root/x/"filelist.xml").exists()]
+          pathlib.Path("all.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content pending.txt|Where-Object{$_.Trim()});if($left.Count){throw "unclosed dependencies"}
+          Get-Content all.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();Copy-Item -Recurse -Force "C:\workshoplib\steamapps\workshop\content\602960\$id" "C:\workshop\$id"
+          }
+
+      - name: Audit tiny payload and overlap
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET,json,hashlib,re
+          root=pathlib.Path("C:/workshop");c=root/"3852535391"
+          fl=ET.parse(c/"filelist.xml").getroot()
+          files=[p.relative_to(c).as_posix() for p in c.rglob("*") if p.is_file()]
+          text=[]
+          for p in c.rglob("*"):
+              if p.is_file() and p.suffix.lower() in {".xml",".cs",".lua",".txt"}:
+                  try:s=p.read_text(encoding="utf-8")
+                  except:continue
+                  if re.search(r"[A-Za-z]{4,}",s): text.append(p.relative_to(c).as_posix())
+          out={
+            "schema":"qyz.b1-outpost-fixes-static.v1",
+            "name":fl.attrib.get("name"),"modversion":fl.attrib.get("modversion"),"gameversion":fl.attrib.get("gameversion"),
+            "file_count":len(files),"text_or_code_files":text,
+            "has_csharp":any(p.lower().endswith(".cs") for p in files),
+            "has_lua":any(p.lower().endswith(".lua") for p in files)
+          }
+          pathlib.Path("static.json").write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Materialize and run real DTV-N campaign
+        shell: pwsh
+        run: |
+          $roots=@(
+            "preplay-source/release/steam-ready-v1/workshop_packages",
+            "world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging",
+            "military-source/projects/latest_unrestricted_cn_2026-12-07/local_support",
+            "docs/preplay/localization/support",
+            "docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2"
+          )
+          $lr=@();foreach($r in $roots){$lr+=@("--local-root",$r)}
+          python scripts/materialize_fleet_military_profile.py --profile projects/product_candidate/spikes/B1_R21_OUTPOST_FIXES_V1.xml --server-source C:\baroserver --workshop-root C:\workshop @lr --out-root C:\candidate --identity-out "$env:RUNNER_TEMP\identity.json" --server-name "QYZ Outpost Fixes Challenge"
+          @'
+          import pathlib,json,sys
+          sys.path.insert(0,str(pathlib.Path("scripts").resolve()))
+          from probe_heavy_vessel_server_perf import run_case
+          r=run_case(pathlib.Path("C:/candidate"),"DTV-N","qyz-outpost-fixes",3,8,2)
+          r["clean_round"]=bool(r.get("server_started") and r.get("round_started") and r.get("identity_confirmed") and not r.get("hard_errors"))
+          pathlib.Path("runtime.json").write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({k:r.get(k) for k in ("server_started","round_started","identity_confirmed","observed_game_version","hard_errors","clean_round")},ensure_ascii=True,indent=2))
+          if not r["clean_round"]:raise SystemExit("candidate runtime failed")
+          '@ | python -
+
+      - name: Preserve evidence
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force projects/product_candidate/runtime/b1_outpost_fixes_challenge_v1 | Out-Null
+          Copy-Item static.json projects/product_candidate/runtime/b1_outpost_fixes_challenge_v1/STATIC.json -ErrorAction SilentlyContinue
+          Copy-Item runtime.json projects/product_candidate/runtime/b1_outpost_fixes_challenge_v1/RUNTIME.json -ErrorAction SilentlyContinue
+          Copy-Item "$env:RUNNER_TEMP\identity.json" projects/product_candidate/runtime/b1_outpost_fixes_challenge_v1/IDENTITY.json -ErrorAction SilentlyContinue
+          Copy-Item projects/product_candidate/spikes/B1_R21_OUTPOST_FIXES_V1.xml projects/product_candidate/runtime/b1_outpost_fixes_challenge_v1/PROFILE.xml -ErrorAction SilentlyContinue
+
+      - name: Commit evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/spikes/B1_R21_OUTPOST_FIXES_V1.xml projects/product_candidate/runtime/b1_outpost_fixes_challenge_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 value] Challenge r20 with Home Harbor outpost fixes"
+            git push origin HEAD:agent/b1-hh-outpost-fixes-challenge-2026-12-10
+          fi
