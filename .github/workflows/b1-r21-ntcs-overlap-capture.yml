@@ -1,0 +1,101 @@
+name: B1 r21 NTCS exact overlap capture
+
+on:
+  push:
+    branches:
+      - agent/b1-r21-ntcs-challenge-2026-12-10
+    paths:
+      - .github/workflows/b1-r21-ntcs-overlap-capture.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  capture:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Download exact current EA and NTCS
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/steamcmd.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/steamcmd.tgz -C /tmp/sc
+          cat >/tmp/dl.txt <<'EOF'
+          @ShutdownOnFailedCommand 1
+          force_install_dir /tmp/lib
+          login anonymous
+          workshop_download_item 602960 2764968387 validate
+          workshop_download_item 602960 3744761298 validate
+          quit
+          EOF
+          /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt
+
+      - name: Capture overlap nodes and localization shape
+        run: |
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET,json,hashlib,re
+          base=pathlib.Path("/tmp/lib/steamapps/workshop/content/602960")
+          outdir=pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2")
+          outdir.mkdir(parents=True,exist_ok=True)
+          def treehash(p):
+              h=hashlib.sha256()
+              for f in sorted(x for x in p.rglob("*") if x.is_file()):
+                  h.update(f.relative_to(p).as_posix().encode());h.update(b"\0")
+                  with f.open("rb") as fh:
+                      for b in iter(lambda:fh.read(1024*1024),b""):h.update(b)
+              return h.hexdigest()
+          def find_node(rootdir,ident):
+              hits=[]
+              for p in rootdir.rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except:continue
+                  for e in r.iter():
+                      if e.attrib.get("identifier","").lower()==ident.lower():
+                          hits.append({"file":p.relative_to(rootdir).as_posix(),"xml":ET.tostring(e,encoding="unicode")})
+              return hits
+          nt=base/"3744761298";ea=base/"2764968387"
+          nt_fl=ET.parse(nt/"filelist.xml").getroot();ea_fl=ET.parse(ea/"filelist.xml").getroot()
+          loc_files=[]
+          loc_keys={}
+          for p in nt.rglob("*.xml"):
+              if "simplifiedchinese" not in p.as_posix().lower():continue
+              try:r=ET.parse(p).getroot()
+              except:continue
+              keys=[]
+              for e in r.iter():
+                  tag=e.tag.split("}")[-1].lower()
+                  ident=e.attrib.get("identifier") or e.attrib.get("tag") or (e.tag if len(e)==0 else None)
+                  if ident:keys.append(str(ident).lower())
+              loc_files.append(p.relative_to(nt).as_posix())
+              loc_keys[p.relative_to(nt).as_posix()]=sorted(set(keys))
+          rec={
+            "schema":"qyz.b1-r21-ntcs-overlap-capture.v1",
+            "ntcs":{"modversion":nt_fl.attrib.get("modversion"),"gameversion":nt_fl.attrib.get("gameversion"),"tree_sha256":treehash(nt)},
+            "ea":{"modversion":ea_fl.attrib.get("modversion"),"gameversion":ea_fl.attrib.get("gameversion"),"tree_sha256":treehash(ea)},
+            "identifier":"nitroglycerin",
+            "ntcs_nodes":find_node(nt,"nitroglycerin"),
+            "ea_nodes":find_node(ea,"nitroglycerin"),
+            "simplified_chinese_files":loc_files,
+            "simplified_chinese_key_count":len(set().union(*(set(x) for x in loc_keys.values()))) if loc_keys else 0,
+            "simplified_chinese_keys_by_file":loc_keys
+          }
+          (outdir/"EA_NTCS_NITROGLYCERIN_EXACT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({k:rec[k] for k in ("ntcs","ea","identifier","simplified_chinese_files","simplified_chinese_key_count")},ensure_ascii=True,indent=2))
+          print("NTCS",rec["ntcs_nodes"])
+          print("EA",rec["ea_nodes"])
+          PY
+
+      - name: Commit capture
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_r21_ntcs_challenge_v2/EA_NTCS_NITROGLYCERIN_EXACT.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 r21] Capture exact EA-NTCS nitroglycerin overlap"
+            git push origin HEAD:agent/b1-r21-ntcs-challenge-2026-12-10
+          fi
