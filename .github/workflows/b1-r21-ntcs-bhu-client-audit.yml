@@ -1,0 +1,96 @@
+name: B1 r21 NTCS BetterHealthUI client patch collision audit
+
+on:
+  push:
+    branches:
+      - agent/b1-r21-ntcs-integration-2026-12-10
+    paths:
+      - .github/workflows/b1-r21-ntcs-bhu-client-audit.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Download current NTCS and BetterHealthUI roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          cat >/tmp/dl.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/lib
+          login anonymous
+          workshop_download_item 602960 3744761298 validate
+          workshop_download_item 602960 3231293294 validate
+          quit
+          EOF
+          for i in 1 2 3; do /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt && break || sleep $((i*3)); done
+          test -f /tmp/lib/steamapps/workshop/content/602960/3744761298/filelist.xml
+          test -f /tmp/lib/steamapps/workshop/content/602960/3231293294/filelist.xml
+      - name: Compare client CSharp/Harmony target surface
+        shell: python
+        run: |
+          from pathlib import Path
+          import re,json,hashlib,datetime,xml.etree.ElementTree as ET
+          root=Path("/tmp/lib/steamapps/workshop/content/602960")
+          mods={"NTCS":root/"3744761298","BHU":root/"3231293294"}
+          def scan(label,p):
+              fl=ET.parse(p/"filelist.xml").getroot()
+              rec={"name":fl.attrib.get("name"),"modversion":fl.attrib.get("modversion"),"gameversion":fl.attrib.get("gameversion"),
+                   "cs_files":[],"assemblies":[],"harmony_targets":[],"health_ui_mentions":[]}
+              for f in p.rglob("*"):
+                  if not f.is_file(): continue
+                  rel=f.relative_to(p).as_posix()
+                  if f.suffix.lower()==".cs":
+                      rec["cs_files"].append(rel)
+                      txt=f.read_text(encoding="utf-8",errors="ignore")
+                      # machine-readable patch surface only, no source excerpts
+                      for m in re.finditer(r"HarmonyPatch\s*\(\s*typeof\s*\(\s*([A-Za-z0-9_.]+)\s*\)\s*(?:,\s*(?:nameof\s*\(\s*[^)]*\.([A-Za-z0-9_]+)\s*\)|[\"']([^\"']+)[\"']))?",txt,re.S):
+                          rec["harmony_targets"].append({"type":m.group(1),"method":m.group(2) or m.group(3)})
+                      for type_name in ("CharacterHealth","HealthWindow","GUIFrame","GUIButton","GUIComponent","CharacterHealthPresentation","Item"):
+                          if re.search(r"\b"+re.escape(type_name)+r"\b",txt):
+                              rec["health_ui_mentions"].append({"file":rel,"symbol":type_name})
+                  elif f.suffix.lower() in {".dll",".pdb"}:
+                      rec["assemblies"].append({"file":rel,"sha256":hashlib.sha256(f.read_bytes()).hexdigest(),"bytes":f.stat().st_size})
+              rec["harmony_targets"]=sorted({(x["type"],x.get("method")) for x in rec["harmony_targets"]})
+              rec["harmony_targets"]=[{"type":a,"method":b} for a,b in rec["harmony_targets"]]
+              rec["health_ui_mentions"]=sorted(rec["health_ui_mentions"],key=lambda x:(x["symbol"],x["file"]))
+              return rec
+          data={k:scan(k,v) for k,v in mods.items()}
+          nt={(x["type"],x.get("method")) for x in data["NTCS"]["harmony_targets"]}
+          bh={(x["type"],x.get("method")) for x in data["BHU"]["harmony_targets"]}
+          exact=sorted(nt&bh)
+          nt_health={x["type"] for x in data["NTCS"]["harmony_targets"] if re.search(r"Health|GUI",x["type"],re.I)}
+          bh_health={x["type"] for x in data["BHU"]["harmony_targets"] if re.search(r"Health|GUI",x["type"],re.I)}
+          result={"schema":"qyz.b1-r21-ntcs-bhu-client-collision.v1","generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                  "mods":data,"exact_harmony_target_collisions":[{"type":a,"method":b} for a,b in exact],
+                  "shared_health_ui_patch_types":sorted(nt_health&bh_health)}
+          result["classification"]="EXACT_PATCH_COLLISION" if exact else ("SHARED_HEALTH_UI_TYPE_SURFACE" if result["shared_health_ui_patch_types"] else "NO_EXACT_STATIC_PATCH_COLLISION_FOUND")
+          out=Path("projects/product_candidate/runtime/b1_r21_ntcs_bhu_client_v1");out.mkdir(parents=True,exist_ok=True)
+          (out/"STATIC_PATCH_AUDIT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"classification":result["classification"],"exact_collisions":result["exact_harmony_target_collisions"],
+                            "shared_types":result["shared_health_ui_patch_types"],"ntcs_cs":len(data["NTCS"]["cs_files"]),"bhu_cs":len(data["BHU"]["cs_files"])},ensure_ascii=False,indent=2))
+      - name: Commit evidence
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+Su-long-ai@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_r21_ntcs_bhu_client_v1/STATIC_PATCH_AUDIT.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 r21] Audit NTCS and BetterHealthUI client patch surface"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/b1-r21-ntcs-integration-2026-12-10 || exit 1
+              git push origin HEAD:agent/b1-r21-ntcs-integration-2026-12-10 && exit 0
+              sleep $((i*2))
+            done
+            exit 1
+          fi
