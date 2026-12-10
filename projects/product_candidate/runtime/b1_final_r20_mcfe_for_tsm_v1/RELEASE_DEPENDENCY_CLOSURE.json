@@ -8,16 +8,35 @@
   "active_public_workshop_count": 26,
   "active_private_support_count": 13,
   "private_support_ids_exposed": false,
-  "subscription_only_ids": [],
-  "subscription_only_count": 0,
-  "exact_collection_member_count_when_released": 39,
+  "subscription_only_ids": [
+    "2772926011"
+  ],
+  "subscription_only_count": 1,
+  "exact_collection_member_count_when_released": 40,
   "active_root_dependency_delta": {
     "removed_workshop": "2852411866",
     "added_workshop": "3696204435",
     "added_required_ids": [],
-    "new_required_external_ids": []
+    "new_required_external_ids": [
+      "2772926011"
+    ],
+    "live_steam_required_item_edges": [
+      {
+        "parent": "2184257427",
+        "child": "2772926011"
+      },
+      {
+        "parent": "2772926011",
+        "child": "2184257427"
+      },
+      {
+        "parent": "2772926011",
+        "child": "2559634234"
+      }
+    ]
   },
   "source_run_id": "48521649116",
   "supporting_delta": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/DEPENDENCY_CLOSURE.json",
-  "pass": true
+  "pass": true,
+  "subscription_only_reason": "Steam live metadata now declares Movable and Sellable Wrecks as a Required Item of New Wrecks. Keep it subscribed but not enabled so the r20 runtime composition and load order remain unchanged."
 }

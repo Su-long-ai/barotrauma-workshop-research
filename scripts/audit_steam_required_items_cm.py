@@ -57,8 +57,11 @@ def steam_details(ids):
     finally:
         c.logout()
 
-def audit(profile:Path):
-    explicit=roots(profile);seen=set();queue=list(explicit);details={};errors=[]
+def audit(profile:Path, subscription_only=None):
+    active=roots(profile)
+    subscription_only=list(dict.fromkeys(str(x) for x in (subscription_only or []) if str(x)))
+    explicit=list(dict.fromkeys(active+subscription_only))
+    seen=set();queue=list(explicit);details={};errors=[]
     while queue:
         batch=[]
         while queue and len(batch)<50:
@@ -82,15 +85,28 @@ def audit(profile:Path):
     return {
       "schema":"qyz.steam-required-items-cm-audit.v1",
       "transport":"anonymous Steam CM PublishedFile.GetDetails#1 includechildren=true",
-      "profile":str(profile),"explicit_workshop_ids":explicit,"explicit_workshop_count":len(explicit),
+      "profile":str(profile),
+      "active_workshop_ids":active,"active_workshop_count":len(active),
+      "subscription_only_ids":subscription_only,"subscription_only_count":len(subscription_only),
+      "explicit_workshop_ids":explicit,"explicit_workshop_count":len(explicit),
       "required_item_edges":edges,"recursive_workshop_closure":closure,"recursive_workshop_count":len(closure),
       "missing_required_items":missing,"missing_required_count":len(missing),"details":details,"errors":errors,
       "pass":not errors and not missing
     }
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument("--profile",type=Path,required=True);ap.add_argument("--out",type=Path,required=True);ap.add_argument("--allow-missing",action="store_true");a=ap.parse_args()
-    r=audit(a.profile);a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8");print(json.dumps(r,ensure_ascii=True,indent=2))
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--profile",type=Path,required=True)
+    ap.add_argument("--out",type=Path,required=True)
+    ap.add_argument("--release-plan",type=Path)
+    ap.add_argument("--allow-missing",action="store_true")
+    a=ap.parse_args()
+    subscription_only=[]
+    if a.release_plan:
+        plan=json.loads(a.release_plan.read_text(encoding="utf-8-sig"))
+        subscription_only=(plan.get("release_gates",{}).get("subscription_dependency_closure",{}).get("subscription_only_ids") or [])
+    r=audit(a.profile,subscription_only)
+    a.out.parent.mkdir(parents=True,exist_ok=True);a.out.write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8");print(json.dumps(r,ensure_ascii=True,indent=2))
     if r["errors"]:return 3
     if r["missing_required_items"] and not a.allow_missing:return 2
     return 0

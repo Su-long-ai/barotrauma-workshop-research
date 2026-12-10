@@ -29,14 +29,13 @@ Frozen changed payload trees:
 
 ## Remaining release blockers
 
-The fail-closed public Workshop byte lock is **PASS_EXACT**: Windows run `48532756237` freshly downloaded all 26 explicit public roots and reported 26/26 MATCH, drift=[], unavailable=[].
+The fail-closed public Workshop byte lock remains **PASS_EXACT** for the 26 active public roots.
 
-However, the separate **live Steam Required Items** layer is now **BLOCKED**. Anonymous Steam CM audit run `48545957399` queried `PublishedFile.GetDetails#1(includechildren=true)` for the full current set and found that New Wrecks (`2184257427`) currently requires Movable and Sellable Wrecks (`2772926011`). The recursive subscription closure is therefore 27 roots, not the 26 explicit roots in revision 20. The previous filelist-only dependency receipt did not cover this Steam metadata edge.
+The separate **live Steam Required Items** layer is now also **PASS_EXACT**. Steam CM run `48553165159` audited the 26 active Workshop roots plus subscription-only Movable and Sellable Wrecks (`2772926011`): explicit=27, recursive=27, missing_required_items=[], errors=[]. Movable stays **subscription-only** and is not added to the enabled B1 profile, so revision-20 runtime identity, loading order, G6/G7/SP1/G8 evidence and composition SHA remain unchanged.
 
-1. Resolve the live Required Item gap: qualify and explicitly include `2772926011`, or remove/replace the parent that requires it; then rerun the live Steam CM closure until missing_required_items=[].
-2. Owner/private bind the exact DTV-N CN Runtime 1.0 and MCFE CN Runtime 1.1 payloads; verify both by DownloadAsync exact tree comparison without changing the collection.
-3. Owner Windows graphical-client acceptance for the resulting exact composition.
-4. Only then authorize mutation of existing private collection `3852311895` and perform double owner readback.
+1. Owner/private bind the exact DTV-N CN Runtime 1.0 and MCFE CN Runtime 1.1 payloads; verify both by DownloadAsync exact tree comparison without changing the collection.
+2. Owner Windows graphical-client acceptance for the same exact revision-20 enabled composition.
+3. Only then authorize mutation of existing private collection `3852311895` to the **40-member subscription target** (26 active public roots + 1 subscription-only Required Item + 13 owner-support items) and perform double owner readback.
 
 Steam write authorization is **false** until these gates close. No new collection is allowed.
 

@@ -161,8 +161,14 @@ def validate(root: Path, plan_path: Path):
             if schema_ok:
                 chk(live.get("transport")=="anonymous Steam CM PublishedFile.GetDetails#1 includechildren=true","LIVE_STEAM_REQUIRED_ITEMS_TRANSPORT")
                 chk(live.get("profile")==p["candidate"]["composition"],"LIVE_STEAM_REQUIRED_ITEMS_PROFILE_DRIFT")
-                chk(live.get("explicit_workshop_ids")==workshops,"LIVE_STEAM_REQUIRED_ITEMS_ROOT_DRIFT")
-                chk(live.get("explicit_workshop_count")==len(workshops),"LIVE_STEAM_REQUIRED_ITEMS_COUNT_DRIFT")
+                sub_ids=dep_gate.get("subscription_only_ids",[]) or []
+                expected_audit_roots=list(dict.fromkeys(workshops+sub_ids))
+                live_active=live.get("active_workshop_ids",workshops if not sub_ids else [])
+                live_sub=live.get("subscription_only_ids",[] if not sub_ids else None)
+                chk(live_active==workshops,"LIVE_STEAM_REQUIRED_ITEMS_ACTIVE_ROOT_DRIFT")
+                chk(live_sub==sub_ids,"LIVE_STEAM_REQUIRED_ITEMS_SUBSCRIPTION_ONLY_DRIFT")
+                chk(live.get("explicit_workshop_ids")==expected_audit_roots,"LIVE_STEAM_REQUIRED_ITEMS_ROOT_DRIFT")
+                chk(live.get("explicit_workshop_count")==len(expected_audit_roots),"LIVE_STEAM_REQUIRED_ITEMS_COUNT_DRIFT")
                 chk(live.get("errors")==[],"LIVE_STEAM_REQUIRED_ITEMS_TRANSPORT_ERRORS")
                 receipt_missing=live.get("missing_required_items") or []
                 gate_missing=live_required_gate.get("missing_required_items") or []
