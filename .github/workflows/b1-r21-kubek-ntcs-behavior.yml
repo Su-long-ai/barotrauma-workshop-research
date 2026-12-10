@@ -145,7 +145,7 @@ jobs:
           import hashlib,json,os,pathlib,shutil,xml.etree.ElementTree as ET
           profile=pathlib.Path("projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml")
           raw=profile.read_bytes().replace(b"\r\n",b"\n")
-          expected="54236fafad74daa927c86d382a884ecf92f0545524347a415f17c7060bbbf42b"
+          expected="578a92790bf0c4cd7cffebb2e32ff0636a81e17922e0503b5816bcf091accdb2"
           psha=hashlib.sha256(raw).hexdigest()
           if psha!=expected: raise SystemExit(f"profile drift {psha}")
           rows=[]
@@ -216,14 +216,14 @@ jobs:
               "profile_sha256":psha,
               "production_packages":active,
               "active_count":len(active),
-              "expected_active_count":41,
+              "expected_active_count":40,
               "server_exe_sha256":hashlib.sha256((sv/"DedicatedServer").read_bytes()).hexdigest(),
-              "scope":"EXACT_B1_R21_NTCS_41_NON_VANILLA_DTVN"
+              "scope":"EXACT_B1_R21_NTCS_COMPACT_40_NON_VANILLA_DTVN"
           }
           out=pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_g6_v1")
           out.mkdir(parents=True,exist_ok=True)
           (out/"IDENTITY.json").write_text(json.dumps(identity,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          if len(active)!=41: raise SystemExit(f"active package count {len(active)} != 41")
+          if len(active)!=40: raise SystemExit(f"active package count {len(active)} != 40")
           if not any(x.get("id")=="3851090051" for x in active): raise SystemExit("DTV-N root missing")
           print(json.dumps({"profile_sha256":psha,"active_count":len(active)},indent=2))
           PY
