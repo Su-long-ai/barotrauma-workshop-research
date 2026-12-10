@@ -44,5 +44,30 @@
       </Throwable>
       <SkillRequirementHint identifier="medical" level="35" />
     </Item>
+    <Item name="" identifier="bunkwrecked" nameidentifier="bunk" variantof="bunk" tags="bunklarge,furniture" width="173" height="129" category="Wrecked" scale="0.5">
+      <sprite texture="Content/Items/Shipwrecks/BackgroundStructuresWrecked.png" sourcerect="497,692,173,129" depth="0.88" origin="0.5,0.5" />
+      <Controller UserPos="0,-150" direction="Right" hidehud="false" canbeselected="true" drawuserbehind="true">
+        <limbposition limb="Head" position="-13,-85" />
+        <limbposition limb="Torso" position="42,-70" />
+        <limbposition limb="Waist" position="112,-80" />
+        <limbposition limb="RightFoot" position="222,-80" />
+        <limbposition limb="LeftFoot" position="222,-80" />
+        <limbposition limb="RightHand" position="112,-80" allowusinglimb="false" />
+        <limbposition limb="LeftHand" position="112,-80" allowusinglimb="false" />
+        <StatusEffect type="OnActive" target="Character">
+          <reduceaffliction identifier="nausea" strength="0.05" />
+          <reduceaffliction identifier="nausea_nt" strength="0.05" />
+          <reduceaffliction identifier="opiatewithdrawal" strength="0.05" />
+          <reduceaffliction identifier="opiateaddiction" strength="0.05" />
+          <reduceaffliction identifier="chemwithdrawal" strength="0.05" />
+          <reduceaffliction identifier="chemaddiction" strength="0.05" />
+          <reduceaffliction identifier="alcoholwithdrawal" strength="0.05" />
+          <reduceaffliction identifier="alcoholaddiction" strength="0.05" />
+          <reduceaffliction identifier="drunk" strength="0.05" />
+          <reduceaffliction identifier="concussion" strength="0.02" />
+          <Affliction identifier="safesurgery" amount="70" />
+        </StatusEffect>
+      </Controller>
+    </Item>
   </Items>
 </Override>
