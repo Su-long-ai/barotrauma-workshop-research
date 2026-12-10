@@ -35,7 +35,7 @@ With a disposable campaign/save copy or controlled test state:
 
 1. no deficit -> repeated F8 buys nothing;
 2. real inventory decline -> adaptive demand rises;
-3. high-risk mission -> relevant medical/ammo target rises;
+3. current-location outgoing-connection difficulty aggregate -> relevant medical/ammo preparedness rises modestly, with no selected mission or route required;
 4. manual target remains exact;
 5. high inventory pressure -> novel materials are blocked and novel ammo is sharply limited;
 6. installed equipment-compatible ammo outranks unrelated modded ammo;
