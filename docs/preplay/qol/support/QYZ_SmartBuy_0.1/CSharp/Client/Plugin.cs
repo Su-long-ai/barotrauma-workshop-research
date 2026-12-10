@@ -1,0 +1,351 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using Barotrauma;
+using Barotrauma.LuaCs;
+using Barotrauma.LuaCs.Events;
+using HarmonyLib;
+using Microsoft.Xna.Framework;
+
+namespace QYZ.SmartBuy;
+
+public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
+    IEvent<IEventPluginPreInitialize>, IEvent,
+    IEventPluginInitialize, IEvent<IEventPluginInitialize>,
+    IEventPluginLoadCompleted, IEvent<IEventPluginLoadCompleted>
+{
+    private enum Profile { Quick, Standard, Combat }
+    private enum Kind { Critical, Medical, Ammo, Tool, Material, Utility, Other }
+
+    private sealed record PlanLine(ItemPrefab Prefab, PurchasedItem Stock, int Owned, int InCart, int Target, int Need, int UnitPrice, double Score, Kind Kind);
+
+    private Harmony? harmony;
+
+    private static readonly FieldInfo? ConfirmButtonField = AccessTools.Field(typeof(Store), "confirmButton");
+    private static readonly PropertyInfo? ActiveStoreProperty = AccessTools.Property(typeof(Store), "ActiveStore");
+    private static readonly PropertyInfo? CargoManagerProperty = AccessTools.Property(typeof(Store), "CargoManager");
+    private static readonly PropertyInfo? BalanceProperty = AccessTools.Property(typeof(Store), "Balance");
+    private static readonly PropertyInfo? OwnedItemsProperty = AccessTools.Property(typeof(Store), "OwnedItems");
+    private static readonly FieldInfo? ActiveTabField = AccessTools.Field(typeof(Store), "activeTab");
+    private static readonly MethodInfo? UpdateOwnedItemsMethod = AccessTools.Method(typeof(Store), "UpdateOwnedItems");
+    private static readonly MethodInfo? ModifyBuyQuantityMethod = AccessTools.Method(typeof(Store), "ModifyBuyQuantity");
+    private static readonly MethodInfo? RefreshBuyingMethod = AccessTools.Method(typeof(Store), "RefreshBuying", new[] { typeof(bool) });
+
+    private static readonly Dictionary<string, double> UsagePressure = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, int> LastOwned = new(StringComparer.OrdinalIgnoreCase);
+
+    public IEventService? EventService { get; set; }
+
+    public static string LastStatus { get; private set; } = "not-run";
+    public static int LastPlanCount { get; private set; }
+    public static int LastPlanCost { get; private set; }
+
+    public void PreInitPatching() => Install();
+    public void Initialize() => Install();
+    public void OnLoadCompleted() => Install();
+
+    private void Install()
+    {
+        if (harmony != null) return;
+
+        MethodInfo? createUi = AccessTools.Method(typeof(Store), "CreateUI");
+        if (createUi == null ||
+            ConfirmButtonField == null || ActiveStoreProperty == null || CargoManagerProperty == null ||
+            BalanceProperty == null || OwnedItemsProperty == null || ActiveTabField == null ||
+            UpdateOwnedItemsMethod == null || ModifyBuyQuantityMethod == null || RefreshBuyingMethod == null)
+        {
+            LastStatus = "api-drift";
+            return;
+        }
+
+        harmony = new Harmony("local.qyz.smartbuy");
+        harmony.Patch(createUi, postfix: new HarmonyMethod(typeof(Plugin), nameof(AfterStoreCreateUi)));
+        LastStatus = "installed";
+    }
+
+    private static void AfterStoreCreateUi(Store __instance)
+    {
+        try
+        {
+            if (ConfirmButtonField?.GetValue(__instance) is not GUIButton confirmButton) return;
+            RectTransform? buttonContainer = confirmButton.RectTransform.Parent;
+            if (buttonContainer == null) return;
+
+            AddButton(__instance, buttonContainer, "急需", Profile.Quick,
+                "只补生存、维修、燃料等缺口；保留较多现金。");
+            AddButton(__instance, buttonContainer, "标准", Profile.Standard,
+                "按全船库存、船员人数、船体规模、近期消耗和价格智能补给。");
+            AddButton(__instance, buttonContainer, "战备", Profile.Combat,
+                "提高医疗、弹药和维修安全库存；仍有预算和库存硬上限。");
+        }
+        catch (Exception ex)
+        {
+            LastStatus = "ui-error: " + ex.Message;
+        }
+    }
+
+    private static void AddButton(Store store, RectTransform parent, string text, Profile profile, string tooltip)
+    {
+        string key = "qyz-smartbuy-" + profile.ToString().ToLowerInvariant();
+        GUIComponent? existing = parent.GUIComponent?.FindChild(c => Equals(c.UserData, key), recursive: false);
+        if (existing != null) return;
+
+        var button = new GUIButton(new RectTransform(new Vector2(0.095f, 1.0f), parent), text, style: "GUIButtonSmall")
+        {
+            UserData = key,
+            ClickSound = GUISoundType.Cart,
+            ForceUpperCase = ForceUpperCase.No,
+            ToolTip = tooltip,
+            OnClicked = (_, _) =>
+            {
+                Apply(store, profile);
+                return true;
+            }
+        };
+    }
+
+    private static void Apply(Store store, Profile profile)
+    {
+        try
+        {
+            if (!string.Equals(ActiveTabField?.GetValue(store)?.ToString(), "Buy", StringComparison.Ordinal))
+            {
+                LastStatus = "switch-to-buy-tab";
+                return;
+            }
+
+            if (ActiveStoreProperty?.GetValue(store) is not Location.StoreInfo activeStore ||
+                CargoManagerProperty?.GetValue(store) is not CargoManager cargo)
+            {
+                LastStatus = "no-active-store";
+                return;
+            }
+
+            UpdateOwnedItemsMethod?.Invoke(store, null);
+            Dictionary<ItemPrefab, int> owned = ReadOwned(store);
+            UpdateUsagePressure(owned);
+
+            int crew = Math.Max(1, GameMain.GameSession?.CrewManager?.GetCharacters()?.Count() ?? 1);
+            int subItems = Submarine.MainSub?.GetItems(true)?.Count ?? 0;
+            double shipScale = Math.Clamp(1.0 + Math.Sqrt(Math.Max(0, subItems - 450)) / 80.0, 1.0, 2.75);
+            int balance = (int)(BalanceProperty?.GetValue(store) ?? 0);
+            double reserveFraction = profile switch
+            {
+                Profile.Quick => 0.60,
+                Profile.Standard => 0.30,
+                Profile.Combat => 0.10,
+                _ => 0.30
+            };
+            int remainingBudget = Math.Max(0, (int)Math.Floor(balance * (1.0 - reserveFraction)));
+
+            List<PlanLine> lines = new();
+            foreach (PurchasedItem stock in activeStore.Stock)
+            {
+                ItemPrefab? prefab = stock?.ItemPrefab;
+                if (prefab == null || stock.Quantity <= 0) continue;
+                if (!prefab.CanBeBoughtFrom(activeStore, out PriceInfo? priceInfo) || priceInfo == null) continue;
+                if (prefab.DefaultPrice.RequiresUnlock && !cargo.HasUnlockedStoreItem(prefab)) continue;
+
+                int current = owned.TryGetValue(prefab, out int c) ? c : 0;
+                int inCart = cargo.GetBuyCrateItem(activeStore, prefab)?.Quantity ?? 0;
+                Kind kind = Classify(prefab);
+                int target = ComputeTarget(prefab, kind, crew, shipScale, profile, current);
+                int need = Math.Max(0, target - current - inCart);
+                if (need <= 0) continue;
+
+                int available = Math.Max(0,
+                    stock.Quantity - cargo.GetPurchasedItemCount(activeStore, prefab) - inCart);
+                need = Math.Min(need, available);
+                need = Math.Min(need, PerItemHardCap(kind, profile));
+                if (need <= 0) continue;
+
+                int price = activeStore.GetAdjustedItemBuyPrice(prefab, priceInfo);
+                if (price <= 0) continue;
+
+                double score = Priority(kind, profile);
+                if (current > 0) score += 24.0;
+                score += Math.Min(35.0, Pressure(prefab) * 35.0);
+                score += Math.Min(20.0, need * 2.0);
+                if (activeStore.GetAdjustedItemBuyPrice(prefab, priceInfo, considerDailySpecials: false) is int regular && regular > price)
+                {
+                    score += Math.Min(18.0, 18.0 * (regular - price) / Math.Max(1.0, regular));
+                }
+
+                lines.Add(new PlanLine(prefab, stock, current, inCart, target, need, price, score, kind));
+            }
+
+            // Avoid buying every exotic modded ammo/material type. Prefer items already used on the ship.
+            lines = PruneNovelVariety(lines, profile);
+
+            int totalCost = 0;
+            int addedLines = 0;
+            foreach (PlanLine line in lines.OrderByDescending(l => l.Score).ThenBy(l => l.UnitPrice))
+            {
+                if (remainingBudget < line.UnitPrice) continue;
+                int affordable = remainingBudget / line.UnitPrice;
+                int qty = Math.Min(line.Need, affordable);
+                if (qty <= 0) continue;
+
+                var pi = new PurchasedItem(line.Prefab, line.Stock.Quantity);
+                bool ok = (bool)(ModifyBuyQuantityMethod?.Invoke(store, new object[] { pi, qty }) ?? false);
+                if (!ok) continue;
+
+                int cost = qty * line.UnitPrice;
+                remainingBudget -= cost;
+                totalCost += cost;
+                addedLines++;
+            }
+
+            RefreshBuyingMethod?.Invoke(store, new object[] { false });
+            LastPlanCount = addedLines;
+            LastPlanCost = totalCost;
+            LastStatus = $"ok:{profile};lines={addedLines};cost={totalCost};crew={crew};shipItems={subItems}";
+        }
+        catch (Exception ex)
+        {
+            LastStatus = "apply-error: " + ex.GetBaseException().Message;
+        }
+    }
+
+    private static Dictionary<ItemPrefab, int> ReadOwned(Store store)
+    {
+        Dictionary<ItemPrefab, int> result = new();
+        if (OwnedItemsProperty?.GetValue(store) is not IDictionary dict) return result;
+
+        foreach (DictionaryEntry entry in dict)
+        {
+            if (entry.Key is not ItemPrefab prefab || entry.Value == null) continue;
+            PropertyInfo? totalProp = entry.Value.GetType().GetProperty("Total", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            if (totalProp?.GetValue(entry.Value) is int total) result[prefab] = total;
+        }
+        return result;
+    }
+
+    private static void UpdateUsagePressure(Dictionary<ItemPrefab, int> owned)
+    {
+        HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
+        foreach ((ItemPrefab prefab, int current) in owned)
+        {
+            string id = prefab.Identifier.Value;
+            seen.Add(id);
+            int previous = LastOwned.TryGetValue(id, out int p) ? p : current;
+            double old = UsagePressure.TryGetValue(id, out double u) ? u : 0.0;
+            int consumed = Math.Max(0, previous - current);
+            double signal = Math.Min(1.0, consumed / Math.Max(2.0, previous * 0.5));
+            UsagePressure[id] = old * 0.72 + signal * 0.28;
+            LastOwned[id] = current;
+        }
+
+        foreach (string id in LastOwned.Keys.Where(k => !seen.Contains(k)).ToList())
+        {
+            UsagePressure[id] = (UsagePressure.TryGetValue(id, out double u) ? u : 0.0) * 0.72;
+            LastOwned[id] = 0;
+        }
+    }
+
+    private static double Pressure(ItemPrefab prefab) =>
+        UsagePressure.TryGetValue(prefab.Identifier.Value, out double p) ? p : 0.0;
+
+    private static List<PlanLine> PruneNovelVariety(List<PlanLine> lines, Profile profile)
+    {
+        int novelAmmoLimit = profile switch { Profile.Quick => 0, Profile.Standard => 3, Profile.Combat => 6, _ => 3 };
+        int novelMaterialLimit = profile switch { Profile.Quick => 0, Profile.Standard => 4, Profile.Combat => 6, _ => 4 };
+
+        HashSet<ItemPrefab> keep = new(lines.Where(l => l.Owned > 0 || l.Kind is Kind.Critical or Kind.Medical or Kind.Tool or Kind.Utility)
+            .Select(l => l.Prefab));
+
+        foreach (PlanLine l in lines.Where(l => l.Owned == 0 && l.Kind == Kind.Ammo)
+                     .OrderByDescending(l => l.Score).Take(novelAmmoLimit)) keep.Add(l.Prefab);
+        foreach (PlanLine l in lines.Where(l => l.Owned == 0 && l.Kind == Kind.Material)
+                     .OrderByDescending(l => l.Score).Take(novelMaterialLimit)) keep.Add(l.Prefab);
+
+        return lines.Where(l => keep.Contains(l.Prefab)).ToList();
+    }
+
+    private static int ComputeTarget(ItemPrefab prefab, Kind kind, int crew, double shipScale, Profile profile, int current)
+    {
+        string token = Token(prefab);
+        double mode = profile switch { Profile.Quick => 0.65, Profile.Standard => 1.0, Profile.Combat => 1.55, _ => 1.0 };
+
+        double raw =
+            HasAny(token, "reactorfuel", "fuelrod", "fuel rod") ? 6 + crew * 0.75 :
+            HasAny(token, "oxygen", "oxygentank", "oxygen tank") ? crew * 2.0 + 4 :
+            HasAny(token, "weldingfuel", "welding fuel") ? 4 + crew * 0.9 :
+            HasAny(token, "divingsuit", "diving suit") ? crew + 2 :
+            kind switch
+            {
+                Kind.Critical => 6 + crew * 1.2,
+                Kind.Medical => 8 + crew * 2.0,
+                Kind.Ammo => 12 + crew * 3.5,
+                Kind.Tool => 2 + Math.Ceiling(crew / 3.0),
+                Kind.Material => 5 + crew * 0.5,
+                Kind.Utility => 4 + crew * 0.5,
+                _ => current > 0 ? current : 0
+            };
+
+        double pressureBoost = 1.0 + Pressure(prefab) * 0.8;
+        int target = (int)Math.Ceiling(raw * shipScale * mode * pressureBoost);
+        return Math.Min(target, PerItemHardCap(kind, profile) + current);
+    }
+
+    private static int PerItemHardCap(Kind kind, Profile profile)
+    {
+        int mode = profile switch { Profile.Quick => 1, Profile.Standard => 2, Profile.Combat => 3, _ => 2 };
+        return kind switch
+        {
+            Kind.Critical => 8 * mode,
+            Kind.Medical => 10 * mode,
+            Kind.Ammo => 16 * mode,
+            Kind.Tool => 3 * mode,
+            Kind.Material => 8 * mode,
+            Kind.Utility => 5 * mode,
+            _ => 2 * mode
+        };
+    }
+
+    private static double Priority(Kind kind, Profile profile)
+    {
+        double baseScore = kind switch
+        {
+            Kind.Critical => 120,
+            Kind.Medical => 100,
+            Kind.Tool => 86,
+            Kind.Ammo => 82,
+            Kind.Utility => 70,
+            Kind.Material => 55,
+            _ => 15
+        };
+        if (profile == Profile.Quick && kind is Kind.Ammo or Kind.Material or Kind.Other) baseScore -= 80;
+        if (profile == Profile.Combat && kind is Kind.Ammo or Kind.Medical) baseScore += 35;
+        return baseScore;
+    }
+
+    private static Kind Classify(ItemPrefab prefab)
+    {
+        string t = Token(prefab);
+        if (HasAny(t, "reactorfuel", "fuelrod", "oxygen", "oxygentank", "weldingfuel", "divingsuit")) return Kind.Critical;
+        if (HasAny(t, "medical", "medicine", "bandage", "morphine", "saline", "bloodpack", "antidote", "antibiotic")) return Kind.Medical;
+        if (HasAny(t, "ammo", "ammunition", "magazine", "shell", "cartridge", "bullet", "railgun", "coilgun", "chaingun", "depthcharge", "torpedo")) return Kind.Ammo;
+        if (HasAny(t, "tool", "wrench", "screwdriver", "welder", "weldingtool", "scooter", "battery")) return Kind.Tool;
+        if (HasAny(t, "material", "mineral", "ore", "ingot", "craft", "chemical", "rubber", "steel", "titanium", "aluminium", "aluminum")) return Kind.Material;
+        if (HasAny(t, "utility", "equipment", "electrical", "mechanical")) return Kind.Utility;
+        return Kind.Other;
+    }
+
+    private static string Token(ItemPrefab prefab)
+    {
+        string tags = string.Join(" ", prefab.Tags.Select(t => t.Value));
+        return (prefab.Identifier.Value + " " + prefab.Name.Value + " " + tags + " " + prefab.Category).ToLowerInvariant();
+    }
+
+    private static bool HasAny(string token, params string[] needles) => needles.Any(token.Contains);
+
+    public void Dispose()
+    {
+        if (harmony != null) harmony.UnpatchAll(harmony.Id);
+        harmony = null;
+        LastStatus = "disposed";
+    }
+}
