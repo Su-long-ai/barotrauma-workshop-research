@@ -1,0 +1,37 @@
+{
+  "schema": 2,
+  "generated_utc": "2026-12-10T08:10:00Z",
+  "root_workshop_id": "3696204435",
+  "root_title": "More Content for Europa",
+  "root_modversion": "1.0.94",
+  "root_current_tree_sha256": "d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949",
+  "support_name": "QYZ More Content for Europa CN Runtime 1.1",
+  "support_modversion": "1.1.0",
+  "support_gameversion": "1.15.38.1",
+  "dependency_ids": ["3696204435", "2559634234"],
+  "ordinary_text": {
+    "english_keys": 1205,
+    "native_chinese_keys": 1200,
+    "delta_keys": 7,
+    "missing_after_delta": 0,
+    "placeholder_mismatches_after_delta": 0
+  },
+  "current_sub_itemlabel_audit": {
+    "instances": 870,
+    "unique_records": 163,
+    "auto_localized_instances": 665,
+    "auto_localized_unique": 88,
+    "raw_unresolved_instances_before_classification": 205,
+    "raw_unresolved_unique_before_classification": 75,
+    "runtime_exact_translation_entries": 48,
+    "excluded_from_translation": [
+      "dynamic tokens such as [CurrentBiomeName], [CurrentLocationName], [CurrentSubName]",
+      "numeric/status markers",
+      "proper names such as R-30 and Alpha Spark",
+      "intentional corrupted-wreck ERROR strings"
+    ]
+  },
+  "runtime_strategy": "Patch only exact known hardcoded ItemLabel sources on submarines whose SubmarineInfo.FilePath contains Workshop ID 3696204435. Do not copy or rewrite third-party .sub files.",
+  "remaining_gate": "CLIENT_METADATA_AND_RENDERING",
+  "note": "Submarine selection names/descriptions and real graphical rendering remain owner/client work. This support is intentionally bounded and does not claim those surfaces closed."
+}
