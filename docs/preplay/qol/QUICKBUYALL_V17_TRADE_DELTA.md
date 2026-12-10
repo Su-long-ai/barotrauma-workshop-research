@@ -23,7 +23,7 @@ Each durable-equipment family has:
 
 `SmartTradePolicy.RequirementFromDurableSignal` bridges the mature v1.6 durable model into these fields. It calls the same public `SmartBuyPolicy.ComputeDurableTarget` formula, so inventory-bloat spare suppression and bounded confirmed-loss reserve cannot drift between the two layers.
 
-When v1.7 is active, production must not separately execute v1.6 durable purchase lines for the same family.
+When v1.7 is active, set `SmartBuyContext.DelegateDurableExecutionToTradePolicy = true`. v1.6 then emits no durable purchase lines at all while leaving consumable buying active; durable quantity policy is still reused through `RequirementFromDurableSignal`.
 
 The policy first fills genuine coverage shortages. Once coverage exists, an offer is treated as an upgrade only when its effective utility exceeds the weakest active item by the threshold.
 
