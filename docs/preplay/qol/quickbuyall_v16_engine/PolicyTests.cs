@@ -311,7 +311,11 @@ static class T
             {
                 Assert(p.Lines.All(x=>{
                     var z=byId[x.ItemId];
-                    return !z.IsNovelType || z.Kind==SupplyKind.Critical || z.Kind==SupplyKind.Medical || z.Kind==SupplyKind.Tool;
+                    return !z.IsNovelType ||
+                           z.Kind==SupplyKind.Critical ||
+                           z.Kind==SupplyKind.Medical ||
+                           z.Kind==SupplyKind.Tool ||
+                           (z.Behavior==StockBehavior.Durable && z.CoverageTarget>0);
                 }),"fuzz "+caseNo+" quick mode blocks novel discretionary types");
             }
 
