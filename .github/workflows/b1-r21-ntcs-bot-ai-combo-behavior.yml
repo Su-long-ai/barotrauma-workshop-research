@@ -256,7 +256,7 @@ jobs:
           nt_i=next((i for i,e in enumerate(rows) if e.attrib.get("path")==nt_path),None)
           if nt_i is None: raise SystemExit("NTCS package not found in compact config")
           if any(e.attrib.get("path")==bot_path for e in rows): raise SystemExit("NTCS Bot AI unexpectedly already active")
-          regs.insert(nt_i+1,ET.Element("package",{"path":bot_path,"enabled":"true"}))
+          regs.insert(nt_i,ET.Element("package",{"path":bot_path,"enabled":"true"}))
           ET.indent(t,space="  ");t.write(p,encoding="utf-8",xml_declaration=True)
           src=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960/3853158818"
           def treehash(d):
@@ -272,7 +272,7 @@ jobs:
             "workshop_id":"3853158818",
             "name":fl.attrib.get("name"),"modversion":fl.attrib.get("modversion"),
             "gameversion":fl.attrib.get("gameversion"),"tree_sha256":treehash(src),
-            "order":"immediately below Neurotrauma CS",
+            "order":"immediately above Neurotrauma CS",
             "base_profile_sha256":"578a92790bf0c4cd7cffebb2e32ff0636a81e17922e0503b5816bcf091accdb2",
             "active_non_vanilla_with_challenger":41
           }
@@ -410,6 +410,7 @@ jobs:
               send("start");time.sleep(.5)
               round_started=wait(r"Round started\.",120)
               if round_started:
+                  send("ntcsbotai status");time.sleep(3)
                   wait(r"\[QYZ_NTCS_AI_TEST\] FINAL status=(?:TREATED|UNTREATED|NO_[A-Z_]+)[^\r\n]*",150)
                   time.sleep(2)
               else: round_started=False
