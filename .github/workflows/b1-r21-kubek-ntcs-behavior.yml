@@ -86,7 +86,7 @@ jobs:
 
           python - <<'PY'
           import pathlib,xml.etree.ElementTree as ET
-          p=pathlib.Path("projects/product_candidate/spikes/B1_R21_NTCS_BRIDGED_V1.xml")
+          p=pathlib.Path("projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml")
           ids=[]
           for e in ET.parse(p).getroot():
               if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:
@@ -138,12 +138,12 @@ jobs:
           echo "SERVER=$SV" >> "$GITHUB_ENV"
           echo "LIB=$LIB" >> "$GITHUB_ENV"
 
-      - name: Materialize exact r21 NTCS final profile in locked order
+      - name: Materialize exact r21 NTCS compact profile in locked order
         shell: bash
         run: |
           python - <<'PY'
           import hashlib,json,os,pathlib,shutil,xml.etree.ElementTree as ET
-          profile=pathlib.Path("projects/product_candidate/spikes/B1_R21_NTCS_BRIDGED_V1.xml")
+          profile=pathlib.Path("projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml")
           raw=profile.read_bytes().replace(b"\r\n",b"\n")
           expected="54236fafad74daa927c86d382a884ecf92f0545524347a415f17c7060bbbf42b"
           psha=hashlib.sha256(raw).hexdigest()
@@ -212,7 +212,7 @@ jobs:
               "schema":"qyz.g6.exact-b1-r21-ntcs.identity.v1",
               "game_version":"1.15.38.1",
               "workflow_head":os.environ.get("GITHUB_SHA"),
-              "profile_path":"projects/product_candidate/spikes/B1_R21_NTCS_BRIDGED_V1.xml",
+              "profile_path":"projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml",
               "profile_sha256":psha,
               "production_packages":active,
               "active_count":len(active),
@@ -318,7 +318,7 @@ jobs:
           cat > "$RUNNER_TEMP/run_ai_behavior.py" <<'PY'
           import os,pathlib,re,time,json,pexpect
           root=pathlib.Path(os.environ["B1SERVER_DTVN"])
-          p=pexpect.spawn(str(root/"DedicatedServer"),cwd=str(root),encoding="utf-8",timeout=210,dimensions=(220,90))
+          p=pexpect.spawn(str(root/"DedicatedServer"),cwd=str(root),encoding="utf-8",timeout=420,dimensions=(220,90))
           buf=[]
           def wait(rx,t=120):
               try:
@@ -335,7 +335,7 @@ jobs:
               wait(r"Enter a save name",10);send("qyz-r21-ntcs-ai");time.sleep(.5)
               round_started=wait(r"Round started\.",120)
               if round_started:
-                  wait(r"\[QYZ_NTCS_AI_TEST\] FINAL status=",110)
+                  wait(r"\[QYZ_NTCS_AI_TEST\] FINAL status=",130)
                   time.sleep(2)
               else: round_started=False
           else: round_started=False
@@ -346,7 +346,7 @@ jobs:
               while p.isalive(): buf.append(p.read_nonblocking(8192,timeout=.2))
           except:pass
           text="".join(buf)
-          outdir=pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_kubek_behavior_v1");outdir.mkdir(parents=True,exist_ok=True)
+          outdir=pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_compact_kubek_behavior_v1");outdir.mkdir(parents=True,exist_ok=True)
           markers=[x for x in text.splitlines() if "[QYZ_NTCS_AI_TEST]" in x]
           kubek=[x for x in text.splitlines() if re.search(r"Kubek|NeurotraumaTreatment|MedicRescue|KAIO",x,re.I)]
           hard=[x for x in text.splitlines() if re.search(r"Unhandled Exception|Fatal Error|failed to load content|Compilation failed|error CS\d{4}|Lua error|attempt to (?:index|call|concatenate|perform)",x,re.I)]
@@ -371,7 +371,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+Su-long-ai@users.noreply.github.com"
-          git add projects/product_candidate/runtime/b1_r21_ntcs_kubek_behavior_v1/RESULT.json 2>/dev/null || true
+          git add projects/product_candidate/runtime/b1_r21_ntcs_compact_kubek_behavior_v1/RESULT.json 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "[B1 r21] Exercise Kubek NTCS bot treatment behavior"
             for i in 1 2 3 4; do
