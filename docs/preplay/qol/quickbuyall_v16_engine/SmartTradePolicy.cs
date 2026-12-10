@@ -16,6 +16,7 @@ namespace QYZ.QuickBuyAll.V17
         public string ItemId { get; set; } = "";
         public string Family { get; set; } = "";
         public double Utility { get; set; }
+        public double UtilityConfidence { get; set; } = 1.0;
         public double Condition01 { get; set; } = 1.0;
         public int SellValue { get; set; }
         public string AmmoFamily { get; set; } = "";
@@ -33,6 +34,7 @@ namespace QYZ.QuickBuyAll.V17
         public string ItemId { get; set; } = "";
         public string Family { get; set; } = "";
         public double Utility { get; set; }
+        public double UtilityConfidence { get; set; } = 1.0;
         public int UnitPrice { get; set; }
         public int Available { get; set; }
         public string AmmoFamily { get; set; } = "";
@@ -56,6 +58,8 @@ namespace QYZ.QuickBuyAll.V17
         public int StationIndex { get; set; }
         public int SellCooldownStations { get; set; } = 2;
         public int RepurchaseCooldownStations { get; set; } = 2;
+        public double MinAutoUpgradeConfidence { get; set; } = 0.70;
+        public double MinAutoSellConfidence { get; set; } = 0.60;
         public IDictionary<string, int> LastSoldStation { get; set; } =
             new Dictionary<string, int>(StringComparer.Ordinal);
 
@@ -270,6 +274,22 @@ namespace QYZ.QuickBuyAll.V17
 
                     double incumbentScore = ScoreVirtual(weakest, currentAmmoFamilies);
                     double candidateScore = ScoreOffer(candidateState.Offer, currentAmmoFamilies);
+                    double comparisonConfidence = Math.Min(weakest.UtilityConfidence, candidateState.Offer.UtilityConfidence);
+                    if (comparisonConfidence < Clamp01(context.MinAutoUpgradeConfidence))
+                    {
+                        result.Diagnostics.Add(new TradeDiagnosticLine
+                        {
+                            Code = "HOLD_UNCERTAIN",
+                            Family = family,
+                            InstanceKey = weakest.IsOwned ? weakest.SourceKey : "",
+                            OfferKey = candidateState.Offer.OfferKey,
+                            Reason = "upgrade-comparison-confidence-too-low",
+                            Score = candidateScore,
+                            GainRatio = 0.0
+                        });
+                        break;
+                    }
+
                     double gainRatio = (candidateScore - incumbentScore) / Math.Max(1.0, incumbentScore);
                     double baseThreshold = Math.Max(0.0, requirement.MinUpgradeRatio);
                     double cooldownPenalty = RecentSalePenalty(context, family);
@@ -393,6 +413,11 @@ namespace QYZ.QuickBuyAll.V17
                     {
                         code = "KEEP_ACTIVE";
                         reason = "recent-use-forced-keep";
+                    }
+                    else if (Clamp01(asset.UtilityConfidence) < Clamp01(context.MinAutoSellConfidence))
+                    {
+                        code = "KEEP_UNCERTAIN";
+                        reason = "sale-comparison-confidence-too-low";
                     }
                     else
                     {
@@ -529,6 +554,7 @@ namespace QYZ.QuickBuyAll.V17
             if (asset.Protected) { return true; }
             if (!asset.NativeSellable) { return true; }
             if (asset.UsedRecently) { return true; }
+            if (Clamp01(asset.UtilityConfidence) < Clamp01(context.MinAutoSellConfidence)) { return true; }
             if (context.StationIndex - asset.AcquiredStation < Math.Max(0, context.SellCooldownStations))
             {
                 return true;
@@ -583,6 +609,7 @@ namespace QYZ.QuickBuyAll.V17
                 ItemId = (input.ItemId ?? "").Trim(),
                 Family = (input.Family ?? "").Trim(),
                 Utility = Math.Max(0.0, input.Utility),
+                UtilityConfidence = Clamp01(input.UtilityConfidence),
                 Condition01 = Clamp01(input.Condition01),
                 SellValue = Math.Max(0, input.SellValue),
                 AmmoFamily = (input.AmmoFamily ?? "").Trim(),
@@ -603,6 +630,7 @@ namespace QYZ.QuickBuyAll.V17
                 ItemId = (input.ItemId ?? "").Trim(),
                 Family = (input.Family ?? "").Trim(),
                 Utility = Math.Max(0.0, input.Utility),
+                UtilityConfidence = Clamp01(input.UtilityConfidence),
                 UnitPrice = Math.Max(0, input.UnitPrice),
                 Available = Math.Max(0, input.Available),
                 AmmoFamily = (input.AmmoFamily ?? "").Trim(),
@@ -769,6 +797,7 @@ namespace QYZ.QuickBuyAll.V17
         {
             public string SourceKey { get; set; } = "";
             public double Utility { get; set; }
+            public double UtilityConfidence { get; set; } = 1.0;
             public double Condition01 { get; set; } = 1.0;
             public string AmmoFamily { get; set; } = "";
             public HashSet<string> CapabilityTags { get; set; } = new HashSet<string>(StringComparer.Ordinal);
@@ -782,6 +811,7 @@ namespace QYZ.QuickBuyAll.V17
                 {
                     SourceKey = asset.InstanceKey,
                     Utility = asset.Utility,
+                    UtilityConfidence = asset.UtilityConfidence,
                     Condition01 = asset.Condition01,
                     AmmoFamily = asset.AmmoFamily,
                     CapabilityTags = NormalizeCapabilityTags(asset.CapabilityTags),
@@ -797,6 +827,7 @@ namespace QYZ.QuickBuyAll.V17
                 {
                     SourceKey = key,
                     Utility = offer.Utility,
+                    UtilityConfidence = offer.UtilityConfidence,
                     Condition01 = 1.0,
                     AmmoFamily = offer.AmmoFamily,
                     CapabilityTags = NormalizeCapabilityTags(offer.CapabilityTags),
