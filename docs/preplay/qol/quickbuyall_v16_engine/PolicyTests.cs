@@ -33,11 +33,18 @@ static class T
         double avg=0,
         double peak=0,
         double near=0,
-        int regular=100)
+        int regular=100,
+        StockBehavior behavior=StockBehavior.Consumable,
+        double effectiveOwned=-1,
+        int coverage=0,
+        int spare=0,
+        double loss=0)
     {
         return new StockSignal
         {
-            ItemId=id, Kind=kind, Owned=owned, ExistingTarget=target,
+            ItemId=id, Kind=kind, Behavior=behavior, Owned=owned, ExistingTarget=target,
+            EffectiveOwned=effectiveOwned, CoverageTarget=coverage, FixedSpareTarget=spare,
+            DurableLossEma=loss,
             Available=available, UnitPrice=price, RegularPrice=regular,
             IsNovelType=novel, EquipmentCompatible=compat, IsManualTarget=manual,
             LearnedAverageConsumption=avg, RecentPeakConsumption=peak, NearEmptyRate=near
@@ -126,6 +133,59 @@ static class T
         });
         Assert(manual.Lines.Single().Target==20, "manual target remains authoritative");
 
+        var durableCovered=Plan(SupplyProfile.Standard,100000,100,1,new[]{
+            S("wrench",SupplyKind.Tool,6,0,behavior:StockBehavior.Durable,coverage:4,spare:2)
+        });
+        Assert(durableCovered.Lines.Count==0, "durable gear at coverage plus spare does not rebuy");
+
+        var durableMissing=Plan(SupplyProfile.Standard,100000,100,1,new[]{
+            S("wrench",SupplyKind.Tool,5,0,behavior:StockBehavior.Durable,coverage:4,spare:2)
+        });
+        Assert(durableMissing.Lines.Single().Quantity==1 && durableMissing.Lines.Single().Target==6, "durable deficit buys only missing coverage/spare");
+
+        var durableCondition=Plan(SupplyProfile.Standard,100000,100,1,new[]{
+            S("welder",SupplyKind.Tool,5,0,behavior:StockBehavior.Durable,effectiveOwned:4.2,coverage:4,spare:2)
+        });
+        Assert(durableCondition.Lines.Single().Quantity==2, "condition-weighted durable stock can trigger replacement without treating charge as consumption");
+
+        var durableRiskLow=Plan(SupplyProfile.Standard,100000,100,0,new[]{
+            S("dive-suit",SupplyKind.Critical,4,0,behavior:StockBehavior.Durable,coverage:6,spare:1)
+        });
+        var durableRiskHigh=Plan(SupplyProfile.Standard,100000,100,1,new[]{
+            S("dive-suit",SupplyKind.Critical,4,0,behavior:StockBehavior.Durable,coverage:6,spare:1)
+        });
+        Assert(durableRiskLow.Lines.Single().Target==durableRiskHigh.Lines.Single().Target, "durable target is not inflated by combat/environment risk");
+
+        var durableLoss=Plan(SupplyProfile.Standard,100000,100,0,new[]{
+            S("scooter",SupplyKind.Tool,3,0,behavior:StockBehavior.Durable,coverage:3,spare:1,loss:.6)
+        });
+        Assert(durableLoss.Lines.Single().Target==6, "confirmed durable loss EMA adds small bounded reserve");
+
+        var durableLossCapped=Plan(SupplyProfile.Standard,100000,100,0,new[]{
+            S("scooter",SupplyKind.Tool,3,0,behavior:StockBehavior.Durable,coverage:3,spare:1,loss:9)
+        });
+        Assert(durableLossCapped.Lines.Single().Target==7, "durable loss reserve is hard capped");
+
+        var durableBloat=Plan(SupplyProfile.Standard,100000,7000,0,new[]{
+            S("tool-bloat",SupplyKind.Tool,3,0,behavior:StockBehavior.Durable,coverage:4,spare:3)
+        });
+        Assert(durableBloat.Lines.Single().Target==4, "extreme inventory bloat removes optional durable spares but never required coverage");
+
+        var durableHistoryOnly=Plan(SupplyProfile.Standard,100000,100,0,new[]{
+            S("durable-hot",SupplyKind.Tool,0,0,behavior:StockBehavior.Durable,coverage:2,spare:1,avg:50,peak:80,near:1)
+        });
+        Assert(Math.Abs(durableHistoryOnly.RecentOperationalStress)<1e-9, "durable pseudo-consumption never feeds consumable stress forecast");
+
+        var novelRequiredDurable=Plan(SupplyProfile.Standard,100000,100,0,new[]{
+            S("modded-suit",SupplyKind.Utility,0,0,novel:true,behavior:StockBehavior.Durable,coverage:2,spare:1)
+        });
+        Assert(novelRequiredDurable.Lines.Single().Quantity==3, "novel durable with explicit coverage need is not suppressed as random novelty");
+
+        var novelUnneededDurable=Plan(SupplyProfile.Standard,100000,100,0,new[]{
+            S("novel-gadget",SupplyKind.Utility,0,0,novel:true,behavior:StockBehavior.Durable,coverage:0,spare:0)
+        });
+        Assert(novelUnneededDurable.Lines.Count==0, "novel durable without coverage need is not collected");
+
         var bloat=Plan(SupplyProfile.Standard,100000,2500,0,new[]{
             S("novel-mat-a",SupplyKind.Material,0,20,novel:true),
             S("novel-mat-b",SupplyKind.Material,0,20,novel:true),
@@ -198,6 +258,10 @@ static class T
                 int target=rng.Next(0,121);
                 int owned=rng.Next(0,141);
                 bool isManual=rng.NextDouble()<0.10;
+                bool durable=rng.NextDouble()<0.18;
+                int coverage=durable ? rng.Next(0,12) : 0;
+                int spare=durable ? rng.Next(0,4) : 0;
+                double effective=durable && rng.NextDouble()<0.6 ? rng.NextDouble()*Math.Max(1,owned) : -1;
                 signals.Add(S(
                     "case"+caseNo+"-item"+i,
                     kind,
@@ -211,7 +275,12 @@ static class T
                     avg:rng.NextDouble()*12,
                     peak:rng.NextDouble()*20,
                     near:rng.NextDouble(),
-                    regular:rng.Next(1,6001)));
+                    regular:rng.Next(1,6001),
+                    behavior:durable?StockBehavior.Durable:StockBehavior.Consumable,
+                    effectiveOwned:effective,
+                    coverage:coverage,
+                    spare:spare,
+                    loss:durable?rng.NextDouble()*1.5:0));
             }
 
             var ctx=new SmartBuyContext{
@@ -231,6 +300,7 @@ static class T
             var byId=signals.ToDictionary(x=>x.ItemId,StringComparer.Ordinal);
             Assert(p.Lines.All(x=>byId.ContainsKey(x.ItemId) && x.Quantity<=byId[x.ItemId].Available),"fuzz "+caseNo+" stock availability respected");
             Assert(p.Lines.Where(x=>byId[x.ItemId].IsManualTarget).All(x=>x.Target==byId[x.ItemId].ExistingTarget),"fuzz "+caseNo+" manual targets preserved");
+            Assert(p.Lines.Where(x=>byId[x.ItemId].Behavior==StockBehavior.Durable && !byId[x.ItemId].IsManualTarget).All(x=>x.Target>=byId[x.ItemId].CoverageTarget),"fuzz "+caseNo+" durable required coverage never undercut");
 
             if(profile==SupplyProfile.Quick)
             {
