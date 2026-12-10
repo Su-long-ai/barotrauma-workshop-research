@@ -1,0 +1,176 @@
+{
+  "schema": "qyz.b1-r21-ntcs-new-wrecks-bunk-audit.v1",
+  "generated_utc": "2026-12-10T13:45:48.932514+00:00",
+  "packages": {
+    "NEW_WRECKS": {
+      "meta": {
+        "name": "New Wrecks For Barotrauma (With sellable wrecks)",
+        "modversion": "3.15",
+        "gameversion": "1.13.4.0"
+      },
+      "definition_count": 1,
+      "definitions": [
+        {
+          "file": "wreckeditems.xml",
+          "element_sha256": "50ff9d88cf60edf61aa3e76f5eac32ff00c3b1b67076201ec43440ba336fd19c",
+          "attrs": {
+            "name": "",
+            "identifier": "bunkwrecked",
+            "nameidentifier": "bunk",
+            "variantof": "bunk",
+            "width": "173",
+            "height": "129",
+            "category": "Wrecked",
+            "scale": "0.5"
+          },
+          "top_level_child_tags": [
+            "sprite"
+          ],
+          "children": [
+            {
+              "tag": "sprite",
+              "attrs": {
+                "texture": "Content/Items/Shipwrecks/BackgroundStructuresWrecked.png",
+                "sourcerect": "497,692,173,129",
+                "depth": "0.88",
+                "origin": "0.5,0.5"
+              },
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    "NTCS": {
+      "meta": {
+        "name": "Neurotrauma CS",
+        "modversion": "2.1.0h1",
+        "gameversion": "1.15.38.1"
+      },
+      "definition_count": 1,
+      "definitions": [
+        {
+          "file": "XML/Items/Override.xml",
+          "element_sha256": "68bd961517685a64a4d85da97c55587147963a1e28e6bd4282efbfe6d7fbc91b",
+          "attrs": {
+            "name": "",
+            "identifier": "bunkwrecked",
+            "nameidentifier": "bunk",
+            "tags": "bunklarge,furniture",
+            "width": "173",
+            "height": "129",
+            "category": "Wrecked"
+          },
+          "top_level_child_tags": [
+            "sprite",
+            "Controller"
+          ],
+          "children": [
+            {
+              "tag": "sprite",
+              "attrs": {
+                "texture": "Content/Items/Shipwrecks/BackgroundStructuresWrecked.png",
+                "sourcerect": "497,692,173,129",
+                "depth": "0.88",
+                "origin": "0.5,0.5"
+              },
+              "children": []
+            },
+            {
+              "tag": "Controller",
+              "attrs": {
+                "UserPos": "0,-150",
+                "direction": "Right",
+                "hidehud": "false",
+                "canbeselected": "true",
+                "drawuserbehind": "true"
+              },
+              "children": [
+                {
+                  "tag": "limbposition",
+                  "attrs": {
+                    "limb": "Head",
+                    "position": "-13,-85"
+                  }
+                },
+                {
+                  "tag": "limbposition",
+                  "attrs": {
+                    "limb": "Torso",
+                    "position": "42,-70"
+                  }
+                },
+                {
+                  "tag": "limbposition",
+                  "attrs": {
+                    "limb": "Waist",
+                    "position": "112,-80"
+                  }
+                },
+                {
+                  "tag": "limbposition",
+                  "attrs": {
+                    "limb": "RightFoot",
+                    "position": "222,-80"
+                  }
+                },
+                {
+                  "tag": "limbposition",
+                  "attrs": {
+                    "limb": "LeftFoot",
+                    "position": "222,-80"
+                  }
+                },
+                {
+                  "tag": "limbposition",
+                  "attrs": {
+                    "limb": "RightHand",
+                    "position": "112,-80",
+                    "allowusinglimb": "false"
+                  }
+                },
+                {
+                  "tag": "limbposition",
+                  "attrs": {
+                    "limb": "LeftHand",
+                    "position": "112,-80",
+                    "allowusinglimb": "false"
+                  }
+                },
+                {
+                  "tag": "StatusEffect",
+                  "attrs": {
+                    "type": "OnActive",
+                    "target": "Character"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "single_definition_each": true,
+  "attribute_keys_only_new_wrecks": [
+    "scale",
+    "variantof"
+  ],
+  "attribute_keys_only_ntcs": [
+    "tags"
+  ],
+  "attribute_value_differences": {},
+  "new_wrecks_child_tags": [
+    "sprite"
+  ],
+  "ntcs_child_tags": [
+    "sprite",
+    "Controller"
+  ],
+  "child_tags_only_new_wrecks": [],
+  "child_tags_only_ntcs": [
+    "Controller"
+  ],
+  "requires_bridge": true,
+  "classification": "MERGE_BRIDGE_REQUIRED"
+}
