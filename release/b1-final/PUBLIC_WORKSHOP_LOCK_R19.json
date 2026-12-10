@@ -4,21 +4,26 @@
   "game_version": "1.15.38.1",
   "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
   "workshop_count": 26,
-  "source_identity": "projects/product_candidate/runtime/b1_final_r19_drift_refresh_v1/IDENTITY.json",
-  "refresh_reason": "AdvancedArmor Workshop 2964069479 updated after revision-19 acceptance; only this Workshop tree changed versus the accepted 39-package identity.",
+  "source_identity": "PENDING_CURRENT_REFRESH",
+  "refresh_reason": "Two upstream updates occurred after revision-19 acceptance: AdvancedArmor first, then D-15 at 2026-12-10T06:07:46Z during the byte-gate run. Membership is unchanged; only affected exact evidence is being refreshed.",
   "refresh_evidence": {
-    "workshop_id": "2964069479",
-    "prior_tree_sha256": "d2621bc34efff1f448b23624ae9ae68f0685ba9a7a4ec56c452c0a64eab3cd3c",
-    "current_tree_sha256": "db5d6d4648cd2405a49d3ed13b8f4a1e99292eeda0c3983a43e33356045e1110",
-    "steam_time_updated_utc": "2026-12-10T02:34:09Z",
-    "current_runtime_run_id": "48480530987",
-    "current_g7_run_id": "48370713491",
-    "current_semantic_run_id": "48377295117",
-    "current_runtime_sp1_receipt": "projects/product_candidate/runtime/b1_final_r19_drift_refresh_v1/SP1_RECEIPT.json",
-    "current_g7_receipt": "projects/product_candidate/runtime/b1_final_r19_drift_refresh_v1/G7_RECEIPT.json",
-    "current_semantic_receipt": "projects/product_candidate/runtime/b1_final_r19_drift_refresh_v1/G4_RECEIPT.json",
-    "refresh_result": "projects/product_candidate/runtime/b1_final_r19_drift_refresh_v1/RESULT.json",
-    "affected_revalidation_status": "PASS"
+    "advancedarmor": {
+      "workshop_id": "2964069479",
+      "prior_tree_sha256": "d2621bc34efff1f448b23624ae9ae68f0685ba9a7a4ec56c452c0a64eab3cd3c",
+      "current_tree_sha256": "db5d6d4648cd2405a49d3ed13b8f4a1e99292eeda0c3983a43e33356045e1110",
+      "steam_time_updated_utc": "2026-12-10T02:34:09Z",
+      "affected_revalidation_status": "PASS_BEFORE_D15_DRIFT",
+      "evidence": "projects/product_candidate/runtime/b1_final_r19_drift_refresh_v1/RESULT.json"
+    },
+    "d15": {
+      "workshop_id": "3116931023",
+      "prior_tree_sha256": "664a0687701435a20286c46d6fada5bbee62a0cb09b036f8ddf94ad2cb7408a9",
+      "current_tree_sha256": "e3de6edc00bd2a1fe7bcc034d8f472a4387f796fa1d36932b5221e0d673712fe",
+      "steam_time_updated_utc": "2026-12-10T06:07:46Z",
+      "detected_by_run_id": "48484771170",
+      "affected_revalidation_status": "PENDING"
+    },
+    "current_refresh_status": "PENDING"
   },
   "workshop": [
     {
@@ -144,7 +149,7 @@
     {
       "id": "3116931023",
       "name": "[LRSS] D-15歼星舰",
-      "tree_sha256": "664a0687701435a20286c46d6fada5bbee62a0cb09b036f8ddf94ad2cb7408a9"
+      "tree_sha256": "e3de6edc00bd2a1fe7bcc034d8f472a4387f796fa1d36932b5221e0d673712fe"
     },
     {
       "id": "3851090051",
