@@ -269,7 +269,8 @@ namespace QYZ.QuickBuyAll.V16
                     signal.IsNovelType &&
                     signal.Kind != SupplyKind.Critical &&
                     signal.Kind != SupplyKind.Medical &&
-                    signal.Kind != SupplyKind.Tool)
+                    signal.Kind != SupplyKind.Tool &&
+                    !(signal.Behavior == StockBehavior.Durable && signal.CoverageTarget > 0))
                 {
                     continue;
                 }
