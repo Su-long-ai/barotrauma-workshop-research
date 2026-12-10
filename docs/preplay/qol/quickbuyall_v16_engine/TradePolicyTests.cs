@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using QYZ.QuickBuyAll.V16;
 using QYZ.QuickBuyAll.V17;
 
 static class TradePolicyTests
@@ -81,6 +82,58 @@ static class TradePolicyTests
         }
 
         var context=new SmartTradeContext{Balance=1000,CashReserve=200,StoreBalance=1000,StationIndex=10};
+
+        var durableSignal=new StockSignal
+        {
+            ItemId="wrench-family",
+            Behavior=StockBehavior.Durable,
+            CoverageTarget=4,
+            FixedSpareTarget=2,
+            DurableLossEma=0
+        };
+        var durableRequirement=SmartTradePolicy.RequirementFromDurableSignal("tool",durableSignal,0.0);
+        assert(durableRequirement.Active==4 && durableRequirement.Reserve==2, "trade bridge reuses v1.6 durable coverage plus spare");
+
+        var bloatedRequirement=SmartTradePolicy.RequirementFromDurableSignal("tool",new StockSignal
+        {
+            ItemId="tool-family",
+            Behavior=StockBehavior.Durable,
+            CoverageTarget=4,
+            FixedSpareTarget=3,
+            DurableLossEma=0
+        },0.60);
+        assert(bloatedRequirement.Active==4 && bloatedRequirement.Reserve==0, "trade bridge reuses v1.6 bloat suppression without cutting coverage");
+
+        var lossRequirement=SmartTradePolicy.RequirementFromDurableSignal("scooter",new StockSignal
+        {
+            ItemId="scooter-family",
+            Behavior=StockBehavior.Durable,
+            CoverageTarget=3,
+            FixedSpareTarget=1,
+            DurableLossEma=0.6
+        },0.0);
+        assert(lossRequirement.Active==3 && lossRequirement.Reserve==3, "trade bridge carries bounded durable loss reserve into v1.7");
+
+        var manualDurableRequirement=SmartTradePolicy.RequirementFromDurableSignal("tool",new StockSignal
+        {
+            ItemId="manual-tool-family",
+            Behavior=StockBehavior.Durable,
+            CoverageTarget=4,
+            ExistingTarget=2,
+            IsManualTarget=true
+        },0.0);
+        assert(manualDurableRequirement.Active==2 && manualDurableRequirement.Reserve==0, "trade bridge preserves manual durable target authority");
+
+        var unneededDurableRequirement=SmartTradePolicy.RequirementFromDurableSignal("gadget",new StockSignal
+        {
+            ItemId="gadget-family",
+            Behavior=StockBehavior.Durable,
+            CoverageTarget=0,
+            ExistingTarget=99,
+            IsManualTarget=false
+        },0.0);
+        assert(unneededDurableRequirement.Active==0 && unneededDurableRequirement.Reserve==0, "trade bridge cannot resurrect durable demand without coverage");
+
 
         var upgrade=SmartTradePolicy.BuildAcquisitionPlan(
             context,
