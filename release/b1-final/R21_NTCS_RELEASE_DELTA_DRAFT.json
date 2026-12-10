@@ -1,0 +1,71 @@
+{
+  "schema": "qyz.b1-r21-ntcs-release-delta-draft.v1",
+  "base": {
+    "product_revision": 20,
+    "profile": "projects/product_candidate/B1_FINAL_V1.xml",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+    "active_workshop_count": 26,
+    "support_count": 13,
+    "active_non_vanilla_count": 39,
+    "collection_member_count": 40
+  },
+  "candidate": {
+    "product_revision": 21,
+    "profile": "projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml",
+    "composition_sha256": "578a92790bf0c4cd7cffebb2e32ff0636a81e17922e0503b5816bcf091accdb2",
+    "active_workshop_count": 27,
+    "support_count": 13,
+    "active_non_vanilla_count": 40,
+    "subscription_only_ids": [
+      "2772926011"
+    ],
+    "collection_member_count": 41,
+    "game_version": "1.15.38.1"
+  },
+  "delta": {
+    "add_workshop": [
+      {
+        "id": "3744761298",
+        "name": "Neurotrauma CS",
+        "modversion": "2.1.0h1"
+      }
+    ],
+    "remove_workshop": [],
+    "replace_support": [
+      {
+        "remove": "QYZ EA CN Delta 1.45",
+        "add": "QYZ EA CN + NTCS Compat 1.46",
+        "purpose": [
+          "preserve EA Chinese delta",
+          "merge EA/NTCS nitroglycerin conflict",
+          "merge New Wrecks/NTCS bunkwrecked conflict",
+          "supply four missing NTCS Simplified Chinese config keys"
+        ]
+      }
+    ],
+    "support_count_delta": 0,
+    "active_workshop_count_delta": 1,
+    "active_package_count_delta": 1,
+    "subscription_only_change": "none; Movable and Sellable Wrecks 2772926011 remains subscribed but disabled"
+  },
+  "machine_evidence": {
+    "compact_runtime": "PASS",
+    "semantic_campaign": "PASS",
+    "g5_independent_reload": "PASS",
+    "g7_lifecycle": "PASS",
+    "sp1_delta": "PASS_NONINFERIOR",
+    "server_route_g6": "PASS_SERVER_ROUTE_EXACT_PROFILE",
+    "cn_closure": "PASS_WITH_QYZ_COMPAT_1_46",
+    "betterhealthui_patch_collision": "PASS_NO_EXACT_PATCH_COLLISION",
+    "ea_ntcs_bridge": "PASS",
+    "new_wrecks_ntcs_bridge": "PASS",
+    "kubek_ntcs_medical_behavior": "PENDING_CURRENT_RUN"
+  },
+  "release_boundary": {
+    "promotion_to_product_target": "blocked only on Kubek NTCS medical behavior machine gate",
+    "client_pass": "still requires real Windows graphical/modded-client C1-C3 acceptance",
+    "owner_support_binding": "QYZ EA CN + NTCS Compat 1.46 changes the existing EA-support payload and therefore requires exact owner/private binding/update evidence; existing DTV-N and MCFE pending bindings remain.",
+    "steam_collection_mutation": false
+  },
+  "status": "DRAFT_NOT_AUTHORIZED_FOR_STEAM"
+}
