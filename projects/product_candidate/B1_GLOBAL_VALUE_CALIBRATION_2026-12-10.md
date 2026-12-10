@@ -126,3 +126,17 @@ A same-size research profile was created: B1 with only T.S.M + its private CN de
 - DTV-N Chinese runtime audit: zero unresolved labels/descriptions
 
 This is the first challenger in the calibration that has demonstrated enough product-level net value to justify deeper exact-composition testing. Canonical B1 remains unchanged until the native map stress, retained-world-content coexistence, G4 scripted-event, exact G5 and later lifecycle/client gates are closed.
+
+
+## Exact 39-package replacement hardening update
+
+The same-size `T.S.M -> MCFE` candidate (`db25f3e13fc36bf69ccce0424a52a347bd3590463f98e6ac5706494788af5e9a`) now has two additional current-version closures:
+
+- **Natural coexistence PASS — run 48499841614.** Nine real 1.15.38.1 rounds started. MCFE, New Wrecks, ADV Beacon Stations and Beacons Extended all loaded; T.S.M was absent as intended. MCFE-authored content was naturally observed (BeaconStation + Wreck) and `severe=[]`.
+- **Exact G5 persistence PASS — run 48500047087.** New campaign creation succeeded, a marker was saved, and a separate Dedicated Server process loaded the campaign and entered a round. Both create/reload hard-error lists are empty.
+
+Two research red runs are explicitly **not MCFE failures**:
+- first G4 attempt `48500008134`: the probe never entered a round; `hard_errors=[]`, `rejected=[]`. The campaign-start sequence has been fixed and rerun.
+- first native `testmaps` attempt `48499756965`: the probe sent the command before the 39-package server was proven ready. It produced no map errors and no severe errors, but also no map-completion output. The probe now waits for `Server started` before issuing `testmaps 30` and has been rerun.
+
+This keeps the decision threshold strict without turning harness defects into negative product evidence.
