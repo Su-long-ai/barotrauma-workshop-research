@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_utc": "2026-12-10T09:40:00Z",
+  "generated_utc": "2026-12-10T10:00:14Z",
   "root_workshop_id": "3696204435",
   "root_title": "More Content for Europa",
   "root_tree_sha256": "d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949",
@@ -25,10 +25,18 @@
       "item.created",
       "signalReceived:set_text"
     ],
-    "state": "RUNTIME_GATE_REQUIRED"
+    "state": "CLOSED_RUNTIME",
+    "evidence": {
+      "run_id": "48519745346",
+      "submarine": "Black_Jackson_Revenge",
+      "patched_cumulative": 4,
+      "residual_targeted": 0,
+      "hard_errors": [],
+      "pass": true
+    }
   },
   "remaining_client_surfaces": [
-    "final Windows graphical readback of MCFE text/UI"
+    "Windows graphical readback only"
   ],
   "package_count_impact": 0,
   "note": "Replaces the prior pure-Text MCFE support one-for-one; it does not add another B1 package.",
@@ -57,6 +65,20 @@
     ],
     "patch_scope": "exact MCFE submarine whitelist + exact literal header/body",
     "network_or_wiring_change": false,
-    "state": "RUNTIME_GATE_RUNNING"
-  }
+    "state": "CLOSED_RUNTIME",
+    "evidence": {
+      "run_id": "48519745346",
+      "submarine": "Black_Jackson_Revenge",
+      "patched_cumulative": 44,
+      "residual_targeted": 0,
+      "hard_errors": [],
+      "pass": true
+    }
+  },
+  "profile_binding": {
+    "profile": "projects/product_candidate/spikes/B1_FINAL_MCFE_FOR_TSM_V1.xml",
+    "profile_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+    "active_non_vanilla_packages": 39
+  },
+  "machine_localization_result": "CLOSED"
 }
