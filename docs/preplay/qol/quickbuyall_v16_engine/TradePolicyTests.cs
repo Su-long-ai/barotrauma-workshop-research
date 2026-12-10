@@ -1,0 +1,282 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using QYZ.QuickBuyAll.V17;
+
+static class TradePolicyTests
+{
+    public static void Run(Action<bool, string> assert)
+    {
+        EquipmentAsset A(
+            string key,
+            string family,
+            double utility,
+            int sell=100,
+            int acquired=0,
+            string ammo="",
+            bool used=false,
+            bool sellable=true,
+            bool protect=false,
+            EquipmentOrigin origin=EquipmentOrigin.Submarine)
+        {
+            return new EquipmentAsset
+            {
+                InstanceKey=key,
+                ItemId=key,
+                Family=family,
+                Utility=utility,
+                SellValue=sell,
+                AcquiredStation=acquired,
+                AmmoFamily=ammo,
+                UsedRecently=used,
+                NativeSellable=sellable,
+                Protected=protect,
+                Origin=origin
+            };
+        }
+
+        EquipmentOffer O(
+            string key,
+            string family,
+            double utility,
+            int price=100,
+            int available=1,
+            string ammo="",
+            double switchPenalty=0)
+        {
+            return new EquipmentOffer
+            {
+                OfferKey=key,
+                ItemId=key,
+                Family=family,
+                Utility=utility,
+                UnitPrice=price,
+                Available=available,
+                AmmoFamily=ammo,
+                SwitchPenalty=switchPenalty
+            };
+        }
+
+        EquipmentRequirement R(string family, int active, int reserve=0, double threshold=0.15)
+        {
+            return new EquipmentRequirement
+            {
+                Family=family,
+                Active=active,
+                Reserve=reserve,
+                MinUpgradeRatio=threshold
+            };
+        }
+
+        var context=new SmartTradeContext{Balance=1000,CashReserve=200,StoreBalance=1000,StationIndex=10};
+
+        var upgrade=SmartTradePolicy.BuildAcquisitionPlan(
+            context,
+            new[]{A("smg1","weapon",50,acquired:1),A("smg2","weapon",52,acquired:1)},
+            new[]{O("rifle","weapon",75,price:500,ammo:"rifle",switchPenalty:3)},
+            new[]{R("weapon",1,1)});
+        assert(upgrade.Lines.Any(x=>x.Reason=="upgrade" && x.ItemId=="rifle"), "trade upgrade buys meaningful improvement");
+        assert(upgrade.TotalCost<=context.SpendableBudget, "trade upgrade respects cash reserve");
+
+        var preSale=SmartTradePolicy.BuildSalePlan(
+            context,
+            new[]{A("smg1","weapon",50,acquired:1),A("smg2","weapon",52,acquired:1)},
+            new[]{R("weapon",1,1)});
+        assert(preSale.Lines.Count==0, "trade no pre-sale before replacement exists");
+
+        var postSale=SmartTradePolicy.BuildSalePlan(
+            new SmartTradeContext{StoreBalance=1000,StationIndex=13},
+            new[]{
+                A("smg1","weapon",50,acquired:1),
+                A("smg2","weapon",52,acquired:1),
+                A("rifle-instance","weapon",75,sell:250,acquired:10)
+            },
+            new[]{R("weapon",1,1)});
+        assert(postSale.Lines.Count==1 && postSale.Lines[0].InstanceKey=="smg1", "trade confirmed replacement sells weakest true excess");
+
+        var protectedPlan=SmartTradePolicy.BuildSalePlan(
+            new SmartTradeContext{StoreBalance=1000,StationIndex=20},
+            new[]{
+                A("unique","weapon",1,acquired:1,protect:true),
+                A("best","weapon",100,acquired:1),
+                A("junk","weapon",10,acquired:1)
+            },
+            new[]{R("weapon",1)});
+        assert(!protectedPlan.Lines.Any(x=>x.InstanceKey=="unique"), "trade protected asset never auto-sells");
+        assert(!protectedPlan.Lines.Any(x=>x.InstanceKey=="best"), "trade protected extra does not consume normal coverage slot");
+        assert(protectedPlan.Lines.Any(x=>x.InstanceKey=="junk"), "trade worst true excess sells first");
+
+        var cooldownPlan=SmartTradePolicy.BuildSalePlan(
+            new SmartTradeContext{StoreBalance=1000,StationIndex=10,SellCooldownStations=2},
+            new[]{A("recent","tool",10,acquired:9),A("old","tool",30,acquired:1)},
+            new[]{R("tool",0)});
+        assert(!cooldownPlan.Lines.Any(x=>x.InstanceKey=="recent"), "trade acquisition cooldown blocks immediate resale");
+
+        var budgetPlan=SmartTradePolicy.BuildAcquisitionPlan(
+            new SmartTradeContext{Balance=700,CashReserve=200,StationIndex=1},
+            Array.Empty<EquipmentAsset>(),
+            new[]{O("expensive","tool",50,price:600)},
+            new[]{R("tool",1)});
+        assert(budgetPlan.Lines.Count==0, "trade coverage buy cannot cross cash reserve");
+
+        var merchantPlan=SmartTradePolicy.BuildSalePlan(
+            new SmartTradeContext{StoreBalance=500,StationIndex=20},
+            new[]{A("high","junk",1,sell:600,acquired:1),A("fit","junk",2,sell:400,acquired:1)},
+            new[]{R("junk",0)});
+        assert(merchantPlan.TotalValue<=500, "trade sales never exceed merchant balance");
+        assert(merchantPlan.Lines.Any(x=>x.InstanceKey=="fit") && !merchantPlan.Lines.Any(x=>x.InstanceKey=="high"), "trade skips unaffordable sale and still uses merchant capacity");
+
+        var nativeBlock=SmartTradePolicy.BuildSalePlan(
+            new SmartTradeContext{StoreBalance=1000,StationIndex=20},
+            new[]{A("blocked","junk",1,acquired:1,sellable:false)},
+            new[]{R("junk",0)});
+        assert(nativeBlock.Lines.Count==0, "trade native-unsellable item is never proposed");
+
+        var ammoSwitch=SmartTradePolicy.BuildAcquisitionPlan(
+            new SmartTradeContext{Balance=1000,CashReserve=0,StationIndex=10},
+            new[]{A("smg","weapon",50,acquired:1,ammo:"smg")},
+            new[]{O("odd","weapon",58,price:100,ammo:"odd",switchPenalty:10)},
+            new[]{R("weapon",1,0,0.10)});
+        assert(ammoSwitch.Lines.Count==0, "trade ammo ecosystem switch cost blocks marginal sidegrade");
+
+        var shortage=SmartTradePolicy.BuildAcquisitionPlan(
+            new SmartTradeContext{Balance=1000,CashReserve=0,StationIndex=1},
+            Array.Empty<EquipmentAsset>(),
+            new[]{O("wrench","tool",20,price:30,available:2)},
+            new[]{R("tool",1,1)});
+        assert(shortage.Lines.Sum(x=>x.Quantity)==2 && shortage.Lines.All(x=>x.Reason=="coverage-shortage"), "trade coverage shortage fills active plus reserve");
+
+        var hysteresis=SmartTradePolicy.BuildAcquisitionPlan(
+            new SmartTradeContext{
+                Balance=1000,
+                CashReserve=0,
+                StationIndex=10,
+                LastSoldStation=new Dictionary<string,int>(StringComparer.Ordinal){{"weapon",9}}
+            },
+            new[]{A("old","weapon",100,acquired:1,ammo:"x")},
+            new[]{O("slightly","weapon",118,price:10,ammo:"x")},
+            new[]{R("weapon",1,0,0.10)});
+        assert(hysteresis.Lines.Count==0, "trade recent sale raises repurchase threshold");
+
+        var originPlan=SmartTradePolicy.BuildSalePlan(
+            new SmartTradeContext{StoreBalance=1000,StationIndex=20},
+            new[]{
+                A("char-item","junk",1,acquired:1,origin:EquipmentOrigin.Character),
+                A("sub-item","junk",2,acquired:1,origin:EquipmentOrigin.Submarine)
+            },
+            new[]{R("junk",0)});
+        assert(originPlan.Lines.Any(x=>x.InstanceKey=="char-item" && x.Origin==EquipmentOrigin.Character), "trade preserves character sale origin");
+        assert(originPlan.Lines.Any(x=>x.InstanceKey=="sub-item" && x.Origin==EquipmentOrigin.Submarine), "trade preserves submarine sale origin");
+
+        var detOwned=new[]{A("b","tool",40,acquired:1),A("a","tool",30,acquired:1)};
+        var detOffers=new[]{O("z","tool",90,price:100),O("y","tool",80,price:90)};
+        var detReq=new[]{R("tool",1,1)};
+        var detCtx=new SmartTradeContext{Balance=1000,CashReserve=0,StoreBalance=1000,StationIndex=10};
+        string det1=Sig(SmartTradePolicy.BuildAcquisitionPlan(detCtx,detOwned,detOffers,detReq));
+        string det2=Sig(SmartTradePolicy.BuildAcquisitionPlan(detCtx,detOwned,detOffers,detReq));
+        assert(det1==det2, "trade acquisition ordering deterministic");
+
+        var rng=new Random(1707);
+        for(int caseNo=0;caseNo<2000;caseNo++)
+        {
+            int familyCount=rng.Next(1,6);
+            var reqs=new List<EquipmentRequirement>();
+            var owned=new List<EquipmentAsset>();
+            var offers=new List<EquipmentOffer>();
+
+            for(int f=0;f<familyCount;f++)
+            {
+                string family="f"+f;
+                int active=rng.Next(0,5);
+                int reserve=rng.Next(0,4);
+                reqs.Add(R(family,active,reserve,0.05+rng.NextDouble()*0.25));
+
+                int ownedCount=rng.Next(0,9);
+                for(int i=0;i<ownedCount;i++)
+                {
+                    owned.Add(A(
+                        "c"+caseNo+"-"+family+"-i"+i,
+                        family,
+                        rng.NextDouble()*150,
+                        sell:rng.Next(0,800),
+                        acquired:rng.Next(-5,caseNo%25+1),
+                        ammo:rng.NextDouble()<0.45 ? "ammo"+rng.Next(0,4) : "",
+                        used:rng.NextDouble()<0.10,
+                        sellable:rng.NextDouble()>=0.08,
+                        protect:rng.NextDouble()<0.06,
+                        origin:rng.Next(0,2)==0 ? EquipmentOrigin.Character : EquipmentOrigin.Submarine));
+                }
+
+                int offerCount=rng.Next(0,6);
+                for(int i=0;i<offerCount;i++)
+                {
+                    offers.Add(O(
+                        "c"+caseNo+"-"+family+"-o"+i,
+                        family,
+                        rng.NextDouble()*170,
+                        price:rng.Next(1,1000),
+                        available:rng.Next(1,5),
+                        ammo:rng.NextDouble()<0.45 ? "ammo"+rng.Next(0,4) : "",
+                        switchPenalty:rng.NextDouble()*25));
+                }
+            }
+
+            var ctx=new SmartTradeContext
+            {
+                Balance=rng.Next(0,5000),
+                CashReserve=rng.Next(0,1500),
+                StoreBalance=rng.Next(0,3000),
+                StationIndex=20,
+                SellCooldownStations=2,
+                RepurchaseCooldownStations=2
+            };
+
+            var acquisition=SmartTradePolicy.BuildAcquisitionPlan(ctx,owned,offers,reqs);
+            assert(acquisition.TotalCost<=ctx.SpendableBudget, "trade fuzz "+caseNo+" acquisition budget");
+            assert(acquisition.RemainingSpendableBudget==ctx.SpendableBudget-acquisition.TotalCost, "trade fuzz "+caseNo+" acquisition accounting");
+            assert(acquisition.Lines.All(x=>x.Quantity>0 && x.TotalCost==x.Quantity*x.UnitPrice), "trade fuzz "+caseNo+" positive exact buy lines");
+
+            var offeredByKey=offers.ToDictionary(x=>x.OfferKey,StringComparer.Ordinal);
+            foreach(var g in acquisition.Lines.GroupBy(x=>x.OfferKey,StringComparer.Ordinal))
+            {
+                assert(offeredByKey.ContainsKey(g.Key), "trade fuzz "+caseNo+" buy references real offer");
+                if(offeredByKey.ContainsKey(g.Key))
+                {
+                    assert(g.Sum(x=>x.Quantity)<=offeredByKey[g.Key].Available, "trade fuzz "+caseNo+" offer availability");
+                }
+            }
+
+            var sale=SmartTradePolicy.BuildSalePlan(ctx,owned,reqs);
+            assert(sale.TotalValue<=ctx.StoreBalance, "trade fuzz "+caseNo+" merchant balance");
+            assert(sale.RemainingStoreBalance==ctx.StoreBalance-sale.TotalValue, "trade fuzz "+caseNo+" sale accounting");
+            assert(sale.Lines.Select(x=>x.InstanceKey).Distinct(StringComparer.Ordinal).Count()==sale.Lines.Count, "trade fuzz "+caseNo+" no duplicate sale instances");
+
+            var ownedByKey=owned.ToDictionary(x=>x.InstanceKey,StringComparer.Ordinal);
+            assert(sale.Lines.All(x=>ownedByKey.ContainsKey(x.InstanceKey)), "trade fuzz "+caseNo+" sale references real instance");
+            assert(sale.Lines.All(x=>{
+                var a=ownedByKey[x.InstanceKey];
+                return a.NativeSellable && !a.Protected && !a.UsedRecently && ctx.StationIndex-a.AcquiredStation>=ctx.SellCooldownStations && a.SellValue>0;
+            }), "trade fuzz "+caseNo+" protected and cooldown invariants");
+
+            string a1=Sig(acquisition);
+            string a2=Sig(SmartTradePolicy.BuildAcquisitionPlan(ctx,owned,offers,reqs));
+            assert(a1==a2, "trade fuzz "+caseNo+" acquisition deterministic");
+
+            string s1=SaleSig(sale);
+            string s2=SaleSig(SmartTradePolicy.BuildSalePlan(ctx,owned,reqs));
+            assert(s1==s2, "trade fuzz "+caseNo+" sale deterministic");
+        }
+    }
+
+    static string Sig(EquipmentAcquisitionPlan plan)
+    {
+        return string.Join("|",plan.Lines.Select(x=>
+            x.OfferKey+":"+x.Quantity+":"+x.Reason+":"+x.ReplacesInstanceKey+":"+x.TotalCost+":"+x.GainRatio.ToString("R")));
+    }
+
+    static string SaleSig(EquipmentSalePlan plan)
+    {
+        return string.Join("|",plan.Lines.Select(x=>
+            x.InstanceKey+":"+x.Origin+":"+x.Value));
+    }
+}
