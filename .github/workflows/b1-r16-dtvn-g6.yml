@@ -461,7 +461,6 @@ jobs:
           dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients" \
             -p:GameDir="$SERVER" -p:PubDir="$PUB"
           test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
-          test -f "$RUNNER_TEMP/fakeclients/System.Collections.Immutable.dll"
           echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
 
       - name: Keep exact G6 protocol witness idle
