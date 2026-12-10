@@ -68,7 +68,9 @@
     {
       "gate": "server_route_g6",
       "required": true,
-      "status": "PENDING"
+      "status": "PASS_SERVER_ROUTE_EXACT_PROFILE",
+      "evidence": "projects/product_candidate/runtime/b1_r21_ntcs_server_route_g6_v1/RECOVERED_RECEIPT.json",
+      "source_run_id": "48566367840"
     },
     {
       "gate": "kubek_ntcs_medical_behavior",
@@ -82,7 +84,7 @@
     }
   ],
   "evidence_boundary": {
-    "server_route_g6": "Proves production campaign route/save/reload with a test-only transport witness. It does not prove a real modded client's round-transition handshake.",
+    "server_route_g6": "PASS: exact r21 compact profile completed A->B, persisted B save, independent server-process reload at B, and B->C. Real modded-client round transition remains separate.",
     "real_windows_modded_client": "Owns real client-side NTCS DLL loading, round transition, BetterHealthUI interaction, UI/controls, and visual acceptance."
   },
   "promotion_rule": "Promote r21 from research candidate to product target only after both server_route_g6 and kubek_ntcs_medical_behavior pass. It may then enter CLIENT_PASS preparation, but Steam mutation remains forbidden until real Windows modded-client acceptance and owner/private support binding/readback gates close.",
