@@ -270,7 +270,7 @@ jobs:
                 return ""
               end
               for _,c in pairs(Character.CharacterList) do
-                if c~=nil and c.AIController~=nil and not c.IsDead and not c.SpawnedByOutpostGenerator and tostring(c.TeamID)=="Team1" then
+                if c~=nil and c.AIController~=nil and not c.IsDead and not c.SpawnedByOutpostGenerator then
                   table.insert(crew,c)
                   log("CREW name="..tostring(c.Name).." job="..jobid(c).." sub="..tostring(c.Submarine~=nil and c.Submarine.Info.Name or "none"))
                 end
@@ -377,7 +377,7 @@ jobs:
           markers=[x for x in text.splitlines() if "[QYZ_NTCS_AI_TEST]" in x]
           kubek=[x for x in text.splitlines() if re.search(r"Kubek|NeurotraumaTreatment|MedicRescue|KAIO",x,re.I)]
           hard=[x for x in text.splitlines() if re.search(r"Unhandled Exception|Fatal Error|failed to load content|Compilation failed|error CS\d{4}|Lua error|attempt to (?:index|call|concatenate|perform)",x,re.I)]
-          m=re.search(r"\[QYZ_NTCS_AI_TEST\] BOTS count=(\d+)",text)
+          m=re.search(r"\[QYZ_NTCS_AI_TEST\] CREW_COUNT count=(\d+)",text)
           final=re.findall(r"\[QYZ_NTCS_AI_TEST\] FINAL status=([A-Z_]+)(?: arterialcut=([-0-9.]+) tourniqueted=([-0-9.]+) bloodloss=([-0-9.]+))?",text)
           result={"schema":"qyz.b1-r21-ntcs-kubek-behavior.v1","server_started":started,"round_started":round_started,
                   "process_alive_after_probe":p.isalive(),"exitstatus":p.exitstatus,"signalstatus":p.signalstatus,
