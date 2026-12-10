@@ -80,7 +80,7 @@
   "release_gates": {
     "subscription_dependency_closure": {
       "status": "PASS_EXACT",
-      "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/DEPENDENCY_CLOSURE.json",
+      "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RELEASE_DEPENDENCY_CLOSURE.json",
       "exact_collection_member_count": 39,
       "subscription_only_ids": [],
       "source_run_id": "48521649116"
@@ -107,7 +107,9 @@
     "exact_final_runtime": {
       "status": "PASS_EXACT",
       "evidence": [
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json"
+        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RUNTIME_RESULT.json",
+        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RUNTIME_BINDING.json",
+        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/ACTIONS_RECEIPT.json"
       ],
       "source_run_id": "48521649116",
       "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
@@ -120,7 +122,7 @@
       "candidate": "DTV-N",
       "reference": "Bastion F 1.06",
       "evidence": [
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json"
+        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/SP1_RESULT.json"
       ],
       "classifier_semantics": "liveness continuity + primary showseed RTT latency",
       "source_run_id": "48521649116",
