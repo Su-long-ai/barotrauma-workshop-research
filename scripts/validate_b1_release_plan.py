@@ -31,6 +31,52 @@ def subsequence(needles, haystack):
     it=iter(haystack)
     return all(any(x==y for y in it) for x in needles)
 
+def parse_replacement_token(token):
+    token=str(token or "")
+    if token.startswith("W:") and token[2:]:
+        return ("Workshop",token[2:])
+    if token.startswith("L:") and token[2:]:
+        return ("Local",token[2:])
+    raise Invalid("B0_REPLACEMENT_TOKEN_INVALID")
+
+def replacement_map(specs):
+    need(isinstance(specs,list),"B0_REPLACEMENT_SHAPE")
+    out={}
+    used=set()
+    for spec in specs:
+        need(isinstance(spec,dict),"B0_REPLACEMENT_SHAPE")
+        remove=str(spec.get("remove") or ""); add=str(spec.get("add") or "")
+        parse_replacement_token(remove); parse_replacement_token(add)
+        need(remove!=add,"B0_REPLACEMENT_IDENTITY")
+        need(remove not in out,"B0_REPLACEMENT_DUPLICATE_REMOVE")
+        need(add not in used,"B0_REPLACEMENT_DUPLICATE_ADD")
+        out[remove]=add; used.add(add)
+    return out
+
+def target_replacement_map(target):
+    merged={}
+    used=set()
+    for batch in target.get("batches") or []:
+        for remove,add in replacement_map(batch.get("baseline_replacements") or []).items():
+            if remove in merged:
+                need(merged[remove]==add,"B0_REPLACEMENT_TARGET_CONFLICT")
+                continue
+            need(add not in used,"B0_REPLACEMENT_TARGET_DUPLICATE_ADD")
+            merged[remove]=add; used.add(add)
+    return merged
+
+def project_b0_order(b0_nodes, replacements):
+    out=[]
+    baseline_tokens=set()
+    for t,k,_ in b0_nodes:
+        tok=("W:" if t=="Workshop" else "L:")+k
+        baseline_tokens.add(tok)
+        mapped=replacements.get(tok,tok)
+        out.append(parse_replacement_token(mapped))
+    for remove in replacements:
+        need(remove in baseline_tokens,"B0_REPLACEMENT_REMOVE_NOT_BASELINE")
+    return out
+
 def validate(root: Path, plan_path: Path):
     p=load_json(plan_path)
     target=load_json(root/"docs/governance/PRODUCT_TARGET.json")
@@ -67,7 +113,14 @@ def validate(root: Path, plan_path: Path):
     chk(locals_==p["active_order"]["local_support_names"],"B1_SUPPORT_ORDER_DRIFT")
     chk(p["b0_rollback"].get("composition_hash_mode")=="sha256_lf_canonical","B0_HASH_MODE_DRIFT")
     chk(digest(b0)==p["b0_rollback"]["composition_sha256"],"B0_PROFILE_HASH_DRIFT")
-    chk(subsequence([(t,k) for t,k,_ in b0_nodes],[(t,k) for t,k,_ in b1_nodes]),"B0_RELATIVE_ORDER_DRIFT")
+    binding_replacements=replacement_map(binding.get("baseline_replacements") or [])
+    target_replacements=target_replacement_map(target)
+    chk(binding_replacements==target_replacements,"B0_REPLACEMENT_BINDING_DRIFT")
+    projected_b0=project_b0_order(b0_nodes,binding_replacements)
+    b1_order=[(t,k) for t,k,_ in b1_nodes]
+    chk(subsequence(projected_b0,b1_order),"B0_RELATIVE_ORDER_DRIFT")
+    b1_tokens={("W:" if t=="Workshop" else "L:")+k for t,k,_ in b1_nodes}
+    chk(all(remove not in b1_tokens and add in b1_tokens for remove,add in binding_replacements.items()),"B0_REPLACEMENT_APPLICATION_DRIFT")
     chk(p["b0_rollback"]["relative_order_must_be_preserved"] is True and binding["invariants"]["preserves_b0_relative_order"] is True,"B0_ORDER_INVARIANT_MISSING")
     chk(p["b0_rollback"]["desired_member_set_sha256"]==owner["fullTargetSHA"],"B0_MEMBERSET_ROLLBACK_DRIFT")
     chk(p["b0_rollback"]["owner_collection_order_sha256"]==owner["finalSteamOrderSHA"],"B0_COLLECTION_ORDER_ROLLBACK_DRIFT")
