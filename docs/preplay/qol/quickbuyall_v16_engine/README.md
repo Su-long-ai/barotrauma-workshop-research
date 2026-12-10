@@ -16,13 +16,15 @@ QuickBuyAll v1.5 remains the authority for:
 
 For each item v1.5 passes the already-computed target as `ExistingTarget`. v1.6 then adds only:
 
-- mission-risk adjustment;
+- route-independent current-environment preparedness adjustment;
 - inventory-bloat pressure;
 - installed-equipment compatibility preference for novel ammo/consumables;
 - budget reserve profile;
 - deterministic priority ranking.
 
 Manual targets are never rewritten by v1.6.
+
+The environment signal is deliberately available **before** a mission or route is selected. The local adapter should pass all outgoing connection difficulties from the current campaign location into `SmartBuyPolicy.ComputeEnvironmentRisk`. The pure engine uses a bounded `70% average + 30% maximum` aggregate. v1.5's learned `ExistingTarget` remains the primary demand signal; environment risk is only a secondary preparedness modifier.
 
 ## Current upstream API anchor
 
@@ -31,7 +33,9 @@ Verified against FakeFishGames/Barotrauma master commit
 
 The later local adapter may use:
 
-- `GameMain.GameSession.Missions`
+- `GameMain.GameSession.Map.CurrentLocation`
+- `GameMain.GameSession.Map.CurrentLocation.Connections`
+- each outgoing `LocationConnection.LevelData.Difficulty`
 - `Submarine.MainSub.GetItems(true)`
 - `Item.GetComponent<ItemContainer>()`
 - `ItemContainer.ContainableItemIdentifiers`
