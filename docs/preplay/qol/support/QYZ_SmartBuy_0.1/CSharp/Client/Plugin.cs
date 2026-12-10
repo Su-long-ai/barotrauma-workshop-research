@@ -6,6 +6,7 @@ using System.Reflection;
 using Barotrauma;
 using Barotrauma.LuaCs;
 using Barotrauma.LuaCs.Events;
+using Barotrauma.Items.Components;
 using HarmonyLib;
 using Microsoft.Xna.Framework;
 
@@ -149,6 +150,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
             UpdateOwnedItemsMethod?.Invoke(store, null);
             Dictionary<ItemPrefab, int> owned = ReadOwned(store);
             UpdateUsagePressure(owned);
+            HashSet<ItemPrefab> equipmentDemand = BuildEquipmentDemand(activeStore);
 
             int crew = Math.Max(1, GameMain.GameSession?.CrewManager?.GetCharacters()?.Count() ?? 1);
             int subItems = Submarine.MainSub?.GetItems(true)?.Count ?? 0;
@@ -192,6 +194,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
 
                 double score = Priority(kind, profile, missionRisk, inventoryPressure);
                 if (current > 0) score += 24.0;
+                if (equipmentDemand.Contains(prefab)) score += 34.0;
                 score += Math.Min(35.0, Pressure(prefab) * 35.0);
                 score += Math.Min(20.0, need * 2.0);
                 int regular = activeStore.GetAdjustedItemBuyPrice(prefab, priceInfo, considerDailySpecials: false);
@@ -204,7 +207,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
             }
 
             // Avoid buying every exotic modded ammo/material type. Prefer items already used on the ship.
-            lines = PruneNovelVariety(lines, profile, inventoryPressure);
+            lines = PruneNovelVariety(lines, profile, inventoryPressure, equipmentDemand);
 
             int totalCost = 0;
             int addedLines = 0;
@@ -249,6 +252,30 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
         return result;
     }
 
+    private static HashSet<ItemPrefab> BuildEquipmentDemand(Location.StoreInfo activeStore)
+    {
+        var demand = new HashSet<ItemPrefab>();
+        if (Submarine.MainSub == null) return demand;
+
+        List<ItemContainer> restrictiveContainers = Submarine.MainSub.GetItems(true)
+            .Select(i => i.GetComponent<ItemContainer>())
+            .Where(c => c != null && c.ContainableItemIdentifiers.Any())
+            .ToList()!;
+
+        if (restrictiveContainers.Count == 0) return demand;
+
+        foreach (PurchasedItem stock in activeStore.Stock)
+        {
+            ItemPrefab prefab = stock.ItemPrefab;
+            if (prefab == null) continue;
+            if (restrictiveContainers.Any(c => c.CanBeContained(prefab)))
+            {
+                demand.Add(prefab);
+            }
+        }
+        return demand;
+    }
+
     private static void UpdateUsagePressure(Dictionary<ItemPrefab, int> owned)
     {
         HashSet<string> seen = new(StringComparer.OrdinalIgnoreCase);
@@ -274,7 +301,7 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
     private static double Pressure(ItemPrefab prefab) =>
         UsagePressure.TryGetValue(prefab.Identifier.ToString(), out double p) ? p : 0.0;
 
-    private static List<PlanLine> PruneNovelVariety(List<PlanLine> lines, Profile profile, double inventoryPressure)
+    private static List<PlanLine> PruneNovelVariety(List<PlanLine> lines, Profile profile, double inventoryPressure, HashSet<ItemPrefab> equipmentDemand)
     {
         int novelAmmoLimit = profile switch { Profile.Quick => 0, Profile.Standard => 3, Profile.Combat => 6, _ => 3 };
         int novelMaterialLimit = profile switch { Profile.Quick => 0, Profile.Standard => 4, Profile.Combat => 6, _ => 4 };
@@ -287,8 +314,13 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
         HashSet<ItemPrefab> keep = new(lines.Where(l => l.Owned > 0 || l.Kind is Kind.Critical or Kind.Medical or Kind.Tool or Kind.Utility)
             .Select(l => l.Prefab));
 
-        foreach (PlanLine l in lines.Where(l => l.Owned == 0 && l.Kind == Kind.Ammo)
-                     .OrderByDescending(l => l.Score).Take(novelAmmoLimit)) keep.Add(l.Prefab);
+        IEnumerable<PlanLine> novelAmmo = lines.Where(l => l.Owned == 0 && l.Kind == Kind.Ammo);
+        List<PlanLine> equipmentAmmo = novelAmmo.Where(l => equipmentDemand.Contains(l.Prefab))
+            .OrderByDescending(l => l.Score).ToList();
+        IEnumerable<PlanLine> chosenAmmo = equipmentAmmo.Count > 0
+            ? equipmentAmmo.Take(novelAmmoLimit)
+            : novelAmmo.OrderByDescending(l => l.Score).Take(Math.Min(1, novelAmmoLimit));
+        foreach (PlanLine l in chosenAmmo) keep.Add(l.Prefab);
         foreach (PlanLine l in lines.Where(l => l.Owned == 0 && l.Kind == Kind.Material)
                      .OrderByDescending(l => l.Score).Take(novelMaterialLimit)) keep.Add(l.Prefab);
 
