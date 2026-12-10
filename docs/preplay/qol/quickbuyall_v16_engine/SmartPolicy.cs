@@ -96,11 +96,31 @@ namespace QYZ.QuickBuyAll.V16
             }
         }
 
+        /// <summary>
+        /// Negative means derive the reserve from Balance and the profile.
+        /// Once a station purchase cycle starts, v1.7 may pin this to one
+        /// absolute reserve so later sale proceeds/replans cannot silently
+        /// move the safety line.
+        /// </summary>
+        public int CashReserveOverride { get; set; } = -1;
+
+        public int CashReserveAmount
+        {
+            get
+            {
+                if (CashReserveOverride >= 0)
+                {
+                    return Math.Max(0, CashReserveOverride);
+                }
+                return Math.Max(0, (int)Math.Ceiling(Balance * ReserveFraction));
+            }
+        }
+
         public int SpendableBudget
         {
             get
             {
-                return Math.Max(0, (int)Math.Floor(Balance * (1.0 - ReserveFraction)));
+                return Math.Max(0, Balance - CashReserveAmount);
             }
         }
     }
