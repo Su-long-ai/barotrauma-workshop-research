@@ -25,21 +25,26 @@ Preserve all proven v1.5 behavior:
 
 ## v1.6 additions
 
-### 1. Mission-risk aware demand
+### 1. Route-independent preparedness risk
 
-Derive a bounded mission-risk signal from the currently selected/current missions.
+Shopping happens before mission acceptance and before a route is selected, so the smart buyer must not depend on either of them.
 
-Suggested risk:
-- combat / monster / kill / pirate / xeno / alien / nest / boss: 1.00
-- ruin / salvage / wreck / beacon / escort: 0.55
-- other mission: 0.20
-- no mission: 0.00
+Keep v1.5's learned/manual `ExistingTarget` as the primary demand signal. Add only a bounded secondary environment signal that is available at the current station:
 
-Use it as a multiplier/priority signal, not a replacement for learned demand:
-- medical target boost up to about +55%
-- ammunition target boost up to about +75%
-- critical repair/fuel target boost up to about +20%
-- no automatic expansion of unrelated materials
+- read all outgoing connections from `GameMain.GameSession.Map.CurrentLocation.Connections`;
+- read each connection's `LevelData.Difficulty`;
+- compute `EnvironmentRisk = clamp01((0.70 * averageDifficulty + 0.30 * maximumDifficulty) / 100)`;
+- if no outgoing connection is available, use 0;
+- do not inspect a selected mission;
+- do not require `Map.SelectedLocation` or any chosen route.
+
+Use the signal only as a preparedness modifier:
+- medical target boost up to about +30%;
+- ammunition target boost up to about +40%;
+- critical repair/fuel target boost up to about +15%;
+- no automatic expansion of unrelated materials.
+
+This keeps real consumption history dominant while still carrying a modest reserve when the surrounding map is generally dangerous.
 
 ### 2. Inventory-bloat pressure
 
@@ -96,7 +101,7 @@ Within the same deficit class, rank by:
 3. shortage ratio
 4. learned average/peak consumption
 5. near-empty frequency
-6. mission-risk relevance
+6. route-independent environment-risk relevance
 7. sale/price advantage
 8. low novelty / low inventory-bloat cost
 
@@ -115,7 +120,7 @@ Before making v1.6 active:
 2. existing v1.5 commands remain callable;
 3. repeated F8 without consumption does not inflate targets;
 4. current-stock deficits are bought, surplus items are not;
-5. high-risk mission increases relevant medical/ammo demand but respects caps/budget;
+5. a high-risk current-location neighborhood modestly increases relevant medical/ammo preparedness without any selected mission/route and still respects caps/budget;
 6. bloated inventory suppresses novel/low-priority purchases;
 7. installed ship ammo loaders cause compatible ammunition to outrank unrelated modded ammo;
 8. insufficient funds still purchase the highest-priority subset;
