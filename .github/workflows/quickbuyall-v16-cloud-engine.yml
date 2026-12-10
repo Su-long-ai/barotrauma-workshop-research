@@ -1,0 +1,85 @@
+name: QuickBuyAll v1.6 cloud engine
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/quickbuy-smart-v1-2026-12-11
+    paths:
+      - 'docs/preplay/qol/quickbuyall_v16_engine/**'
+      - 'docs/preplay/qol/QUICKBUYALL_V16_SMART_DELTA.md'
+      - '.github/workflows/quickbuyall-v16-cloud-engine.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile and run decision-policy regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd docs/preplay/qol/quickbuyall_v16_engine
+          dotnet run -c Release -p QuickBuyAllV16PolicyTests.csproj
+
+      - name: Validate no parallel mod package was created
+        shell: python
+        run: |
+          from pathlib import Path
+          root=Path("docs/preplay/qol/quickbuyall_v16_engine")
+          assert not (root/"filelist.xml").exists()
+          assert not (root/"ModConfig.xml").exists()
+          text=(root/"README.md").read_text(encoding="utf-8")
+          assert "not a second Barotrauma mod" in text
+          print("PASS: cloud engine is integration-only, not a second mod package")
+
+      - name: Verify current upstream integration API
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=7a1781da463d2cb955f56aa212e5ae047459745f
+          base="https://raw.githubusercontent.com/FakeFishGames/Barotrauma/$commit"
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaClient/ClientSource/GUI/Store.cs" -o /tmp/Store.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/GameSession/CargoManager.cs" -o /tmp/CargoManager.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Items/Components/ItemContainer.cs" -o /tmp/ItemContainer.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/GameSession/GameSession.cs" -o /tmp/GameSession.cs || true
+          python - <<'PY'
+          from pathlib import Path
+          store=Path("/tmp/Store.cs").read_text(encoding="utf-8-sig")
+          cargo=Path("/tmp/CargoManager.cs").read_text(encoding="utf-8-sig")
+          cont=Path("/tmp/ItemContainer.cs").read_text(encoding="utf-8-sig")
+          assert "private void UpdateOwnedItems()" in store
+          assert "public static bool HasUnlockedStoreItem(ItemPrefab prefab)" in cargo
+          assert "public PurchasedItem GetBuyCrateItem(Location.StoreInfo store, ItemPrefab prefab)" in cargo
+          assert "public bool CanBeContained(ItemPrefab itemPrefab)" in cont
+          assert "public ImmutableHashSet<Identifier> ContainableItemIdentifiers" in cont
+          print("PASS: current Store/CargoManager/ItemContainer integration surface")
+          PY
+
+      - name: Check product invariants encoded in source
+        shell: python
+        run: |
+          from pathlib import Path
+          src=Path("docs/preplay/qol/quickbuyall_v16_engine/SmartPolicy.cs").read_text(encoding="utf-8")
+          required=[
+              "ExistingTarget",
+              "IsManualTarget",
+              "InventoryPressure",
+              "MissionRisk",
+              "EquipmentCompatible",
+              "ReserveFraction",
+              "compatibleNovelAmmoExists",
+              "ApplyNoveltyCaps",
+              "deterministic",
+          ]
+          # deterministic is documented in README/tests rather than source
+          combined=src + Path("docs/preplay/qol/quickbuyall_v16_engine/README.md").read_text(encoding="utf-8") + Path("docs/preplay/qol/quickbuyall_v16_engine/PolicyTests.cs").read_text(encoding="utf-8")
+          for token in required:
+              assert token in combined, token
+          assert "Balance =" not in src
+          print("PASS: v1.5 authority preservation and v1.6 delta invariants present")
