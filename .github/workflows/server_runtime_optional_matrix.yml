@@ -1,4 +1,4 @@
-name: RESEARCH B1 MCFE-for-TSM G7 lifecycle
+name: RESEARCH B1 MCFE-for-TSM release command availability
 
 on:
   workflow_dispatch:
@@ -136,59 +136,41 @@ jobs:
           print(json.dumps({"profile":j["profile_sha256"],"packages":len(j["packages"]),"mcfe_tree":rs[0].get("tree_sha256")},indent=2))
           '@ | python -
 
-      - name: Run exact 8-cycle DTV-N lifecycle
+      - name: Discover release-build map-test command availability
         shell: pwsh
         run: |
-          python scripts/probe_fleet_military_g7_lifecycle.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_FOR_TSM_G7.json" 8 "DTV-N" "" "qyz-mcfe-for-tsm-g7"
+          python scripts/probe_release_command_availability.py C:\b1-rs-spike "$env:RUNNER_TEMP\COMMAND_AVAILABILITY.txt"
 
-      - name: Validate lifecycle trend and summarize
+      - name: Summarize command availability
         shell: pwsh
         run: |
           @'
           import json,os,pathlib
           td=pathlib.Path(os.environ["RUNNER_TEMP"])
-          p=td/"MCFE_FOR_TSM_G7.json"
+          p=td/"COMMAND_AVAILABILITY.json"
           r=json.loads(p.read_text(encoding="utf-8"))
-          starts=[x.get("metrics_after_start",{}) for x in r.get("records",[])]
-          rss=[x.get("rss") for x in starts if isinstance(x.get("rss"),int)]
-          threads=[x.get("threads") for x in starts if isinstance(x.get("threads"),int)]
-          monotonic_rss=len(rss)>=4 and all(b>a for a,b in zip(rss,rss[1:]))
-          monotonic_threads=len(threads)>=4 and all(b>a for a,b in zip(threads,threads[1:]))
           out={
-            "schema":"qyz.b1-mcfe-for-tsm.g7.v1",
             "profile_sha256":os.environ.get("SPIKE_HASH"),
-            "mcfe_id":"3696204435",
-            "replacement":"T.S.M -> MCFE",
-            "requested_cycles":r.get("requested_cycles"),
-            "observed_round_started_lines":r.get("observed_round_started_lines"),
-            "identity_confirmed":r.get("identity_confirmed"),
-            "hard_errors":r.get("hard_errors"),
-            "rss_start_bytes":rss[0] if rss else None,
-            "rss_end_bytes":rss[-1] if rss else None,
-            "threads_start":threads[0] if threads else None,
-            "threads_end":threads[-1] if threads else None,
-            "rss_strictly_monotonic_growth":monotonic_rss,
-            "threads_strictly_monotonic_growth":monotonic_threads,
-            "probe_pass":bool(r.get("pass")),
+            "testmaps_expected_debug_only":r.get("testmaps_expected_debug_only"),
+            "testmapsdlc_available":r.get("testmapsdlc_available"),
+            "testmaps":{k:r.get("testmaps",{}).get(k) for k in ("usage","unknown","mentions_command")},
+            "testmapsdlc":{k:r.get("testmapsdlc",{}).get(k) for k in ("usage","unknown","mentions_command")},
+            "help_testmapsdlc":{k:r.get("help_testmapsdlc",{}).get(k) for k in ("usage","unknown","mentions_command")}
           }
-          out["pass"]=bool(out["probe_pass"] and not out["hard_errors"] and not monotonic_rss and not monotonic_threads)
-          q=td/"B1_MCFE_FOR_TSM_G7_RESULT.json"
+          q=td/"B1_MCFE_FOR_TSM_COMMAND_AVAILABILITY_RESULT.json"
           q.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=True,indent=2))
-          if not out["pass"]: raise SystemExit("MCFE-for-TSM G7 did not pass")
           '@ | python -
 
-      - name: Upload MCFE-for-TSM G7 evidence
-        if: always()
+      - name: Upload command availability evidence
         uses: actions/upload-artifact@v4
         with:
-          name: b1-mcfe-for-tsm-g7-${{ github.run_id }}-${{ github.run_attempt }}
+          name: b1-mcfe-for-tsm-command-availability-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/identity.json
             ${{ runner.temp }}/MCFE_IDENTITY.json
-            ${{ runner.temp }}/MCFE_FOR_TSM_G7.json
-            ${{ runner.temp }}/MCFE_FOR_TSM_G7.txt
-            ${{ runner.temp }}/MCFE_FOR_TSM_G7_SAVE_INSPECT.json
-            ${{ runner.temp }}/B1_MCFE_FOR_TSM_G7_RESULT.json
+            ${{ runner.temp }}/COMMAND_AVAILABILITY.txt
+            ${{ runner.temp }}/COMMAND_AVAILABILITY.json
+            ${{ runner.temp }}/B1_MCFE_FOR_TSM_COMMAND_AVAILABILITY_RESULT.json
           retention-days: 14
           if-no-files-found: warn
