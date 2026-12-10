@@ -542,7 +542,7 @@ jobs:
               "workflow_head":os.environ.get("GITHUB_SHA"),
               "profile_g6_pass":bool(
                   identity.get("profile_sha256")=="54236fafad74daa927c86d382a884ecf92f0545524347a415f17c7060bbbf42b"
-                  and identity.get("active_count")==39
+                  and identity.get("active_count")==41
                   and run.get("pass") is True
                   and acc.get("pass") is True
               ),
