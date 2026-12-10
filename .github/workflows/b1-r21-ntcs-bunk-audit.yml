@@ -1,0 +1,128 @@
+name: B1 r21 NTCS New Wrecks bunk compatibility audit
+
+on:
+  push:
+    branches:
+      - agent/b1-r21-ntcs-integration-2026-12-10
+    paths:
+      - .github/workflows/b1-r21-ntcs-bunk-audit.yml
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: Download current roots
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/sc /tmp/lib
+          curl -L --retry 3 -o /tmp/sc/sc.tgz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/sc/sc.tgz -C /tmp/sc
+          cat >/tmp/dl.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/lib
+          login anonymous
+          workshop_download_item 602960 2184257427 validate
+          workshop_download_item 602960 3744761298 validate
+          quit
+          EOF
+          for i in 1 2 3 4; do
+            /tmp/sc/steamcmd.sh +runscript /tmp/dl.txt || true
+            test -f /tmp/lib/steamapps/workshop/content/602960/2184257427/filelist.xml && test -f /tmp/lib/steamapps/workshop/content/602960/3744761298/filelist.xml && break
+            sleep $((i*3))
+          done
+          test -f /tmp/lib/steamapps/workshop/content/602960/2184257427/filelist.xml
+          test -f /tmp/lib/steamapps/workshop/content/602960/3744761298/filelist.xml
+      - name: Compare exact bunkwrecked definitions
+        shell: python
+        run: |
+          from pathlib import Path
+          import xml.etree.ElementTree as ET,json,hashlib,datetime,re
+          base=Path("/tmp/lib/steamapps/workshop/content/602960")
+          roots={"NEW_WRECKS":base/"2184257427","NTCS":base/"3744761298"}
+          def pkgmeta(root):
+              r=ET.parse(root/"filelist.xml").getroot()
+              return {"name":r.attrib.get("name"),"modversion":r.attrib.get("modversion"),"gameversion":r.attrib.get("gameversion")}
+          def find_item(root,identifier):
+              found=[]
+              for p in root.rglob("*.xml"):
+                  try:r=ET.parse(p).getroot()
+                  except:continue
+                  for e in r.iter():
+                      if e.tag.split("}")[-1].lower()=="item" and e.attrib.get("identifier","").lower()==identifier:
+                          found.append((p,e))
+              return found
+          def summary(root,entry):
+              p,e=entry
+              attrs={k:v for k,v in e.attrib.items()}
+              children=[]
+              for c in list(e):
+                  tag=c.tag.split("}")[-1]
+                  rec={"tag":tag,"attrs":dict(c.attrib)}
+                  # shallow child signatures only; enough to compare functional surface without source dump
+                  rec["children"]=[{"tag":cc.tag.split("}")[-1],"attrs":dict(cc.attrib)} for cc in list(c)]
+                  children.append(rec)
+              xml=ET.tostring(e,encoding="utf-8")
+              return {
+                "file":p.relative_to(root).as_posix(),
+                "element_sha256":hashlib.sha256(xml).hexdigest(),
+                "attrs":attrs,
+                "top_level_child_tags":[x["tag"] for x in children],
+                "children":children
+              }
+          result={"schema":"qyz.b1-r21-ntcs-new-wrecks-bunk-audit.v1","generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),"packages":{}}
+          for name,root in roots.items():
+              entries=find_item(root,"bunkwrecked")
+              result["packages"][name]={"meta":pkgmeta(root),"definition_count":len(entries),"definitions":[summary(root,x) for x in entries]}
+          n=result["packages"]["NEW_WRECKS"]["definitions"]
+          t=result["packages"]["NTCS"]["definitions"]
+          result["single_definition_each"]=(len(n)==1 and len(t)==1)
+          if result["single_definition_each"]:
+              na=n[0]["attrs"];ta=t[0]["attrs"]
+              result["attribute_keys_only_new_wrecks"]=sorted(set(na)-set(ta))
+              result["attribute_keys_only_ntcs"]=sorted(set(ta)-set(na))
+              result["attribute_value_differences"]={k:{"new_wrecks":na.get(k),"ntcs":ta.get(k)} for k in sorted(set(na)&set(ta)) if na.get(k)!=ta.get(k)}
+              nchild=n[0]["top_level_child_tags"];tchild=t[0]["top_level_child_tags"]
+              result["new_wrecks_child_tags"]=nchild
+              result["ntcs_child_tags"]=tchild
+              result["child_tags_only_new_wrecks"]=sorted(set(nchild)-set(tchild))
+              result["child_tags_only_ntcs"]=sorted(set(tchild)-set(nchild))
+              # Key gameplay distinction: NTCS intentionally adds controller medical effects. If New Wrecks only supplies the wrecked bunk base definition,
+              # load-ordering NTCS after it is compatible; otherwise a merged bridge may be needed.
+              nw_unique=set(nchild)-set(tchild)
+              result["requires_bridge"]=bool(nw_unique or result["attribute_keys_only_new_wrecks"])
+          else:
+              result["requires_bridge"]=True
+          result["classification"]="MERGE_BRIDGE_REQUIRED" if result["requires_bridge"] else "NTCS_OVERRIDE_SUPERSET_OR_EQUIVALENT"
+          out=Path("projects/product_candidate/runtime/b1_r21_ntcs_bunk_v1");out.mkdir(parents=True,exist_ok=True)
+          (out/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({
+            "classification":result["classification"],
+            "new_wrecks_defs":result["packages"]["NEW_WRECKS"]["definition_count"],
+            "ntcs_defs":result["packages"]["NTCS"]["definition_count"],
+            "attrs_only_new_wrecks":result.get("attribute_keys_only_new_wrecks"),
+            "child_tags_only_new_wrecks":result.get("child_tags_only_new_wrecks"),
+            "attr_diffs":result.get("attribute_value_differences")
+          },ensure_ascii=False,indent=2))
+      - name: Commit evidence
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+Su-long-ai@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_r21_ntcs_bunk_v1/RESULT.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 r21] Audit NTCS versus New Wrecks bunkwrecked"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/b1-r21-ntcs-integration-2026-12-10 || exit 1
+              git push origin HEAD:agent/b1-r21-ntcs-integration-2026-12-10 && exit 0
+              sleep $((i*2))
+            done
+            exit 1
+          fi
