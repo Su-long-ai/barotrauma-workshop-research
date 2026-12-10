@@ -2,7 +2,7 @@ import unittest
 from scripts.validate_product_progress import (
     classify, classify_b0_release_progress, validate_transition,
     validate_execution_plan, validate_pr_contract, validate_advanced_artifacts,
-    validate_curation_transition,
+    validate_curation_transition, validate_replaced_baseline,
 )
 
 class ProductProgressGateTests(unittest.TestCase):
@@ -223,6 +223,29 @@ class ProductProgressGateTests(unittest.TestCase):
         base_registry = {"workshop:1":{"Kind":"WORKSHOP","WorkshopId":"1"}}
         head_registry = {"workshop:2":{"Kind":"WORKSHOP","WorkshopId":"2"}}
         self.assertEqual(validate_curation_transition(base, head, base_registry, head_registry, self.execution_plan()), [])
+
+    def test_explicit_baseline_replacement_preserves_slot_order(self):
+        errors, expected = validate_replaced_baseline(
+            ["V","W:old","L:old-cn","W:keep"],
+            ["V","W:new","L:new-cn","W:keep","W:extra"],
+            {"W:old":"W:new","L:old-cn":"L:new-cn"},
+            {"W:new","L:new-cn","W:extra"},
+            "B1_FINAL",
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(expected, ["V","W:new","L:new-cn","W:keep"])
+
+    def test_baseline_replacement_target_must_be_declared(self):
+        errors, _ = validate_replaced_baseline(
+            ["V","W:old"], ["V","W:new"],
+            {"W:old":"W:new"}, set(), "B1_FINAL")
+        self.assertTrue(any("not a declared product addition" in e for e in errors))
+
+    def test_replaced_baseline_member_cannot_remain(self):
+        errors, _ = validate_replaced_baseline(
+            ["V","W:old"], ["V","W:old","W:new"],
+            {"W:old":"W:new"}, {"W:new"}, "B1_FINAL")
+        self.assertTrue(any("still contains replaced B0 members" in e for e in errors))
 
     def test_pr_contract_must_match_detected_batch_delta(self):
         plan = self.execution_plan()
