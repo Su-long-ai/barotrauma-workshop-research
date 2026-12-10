@@ -1,8 +1,9 @@
 import unittest
+from unittest.mock import patch
 from scripts.validate_product_progress import (
     classify, classify_b0_release_progress, validate_transition,
     validate_execution_plan, validate_pr_contract, validate_advanced_artifacts,
-    validate_curation_transition,
+    validate_curation_transition, baseline_replacement_maps,
 )
 
 class ProductProgressGateTests(unittest.TestCase):
@@ -223,6 +224,60 @@ class ProductProgressGateTests(unittest.TestCase):
         base_registry = {"workshop:1":{"Kind":"WORKSHOP","WorkshopId":"1"}}
         head_registry = {"workshop:2":{"Kind":"WORKSHOP","WorkshopId":"2"}}
         self.assertEqual(validate_curation_transition(base, head, base_registry, head_registry, self.execution_plan()), [])
+
+
+    def test_baseline_replacement_is_explicit_one_for_one_and_orderable(self):
+        baseline = ["V", "W:1", "L:old-cn", "W:2"]
+        final = {
+            "baseline_replacements": [
+                {
+                    "remove": "W:1",
+                    "add": "W:9",
+                    "reason": "Replace an overlapping legacy root with a broader maintained world root.",
+                    "evidence": "evidence.md",
+                },
+                {
+                    "remove": "L:old-cn",
+                    "add": "L:new-cn",
+                    "reason": "Bind the replacement root to its bounded Chinese runtime support slot.",
+                    "evidence": "evidence.md",
+                },
+            ]
+        }
+        with patch("scripts.validate_product_progress.path_exists_in_head", return_value=True):
+            old_to_new, new_to_old, errs = baseline_replacement_maps(final, baseline)
+        self.assertEqual(errs, [])
+        self.assertEqual(old_to_new["W:1"], "W:9")
+        self.assertEqual(new_to_old["L:new-cn"], "L:old-cn")
+
+    def test_baseline_replacement_rejects_kind_change_and_unproven_evidence(self):
+        baseline = ["V", "W:1"]
+        final = {
+            "baseline_replacements": [{
+                "remove": "W:1",
+                "add": "L:not-a-workshop",
+                "reason": "This reason is deliberately long enough for the validator.",
+                "evidence": "missing.md",
+            }]
+        }
+        with patch("scripts.validate_product_progress.path_exists_in_head", return_value=False):
+            _, _, errs = baseline_replacement_maps(final, baseline)
+        self.assertTrue(any("preserve package kind" in e for e in errs))
+        self.assertTrue(any("evidence is missing" in e for e in errs))
+
+    def test_final_baseline_replacement_change_is_product_progress(self):
+        base = self.target("RUNTIME_PASS")
+        head = self.target("RUNTIME_PASS")
+        base["final_candidate"] = {"id":"B1_FINAL","stage":"COMPOSED","baseline_replacements":[]}
+        head["final_candidate"] = {
+            "id":"B1_FINAL","stage":"COMPOSED",
+            "baseline_replacements":[{
+                "remove":"W:old","add":"W:new",
+                "reason":"Replace a legacy root with a higher-value maintained root.",
+                "evidence":"evidence.md",
+            }],
+        }
+        self.assertIn(("B1_FINAL","COMPOSED","COMPOSED"), classify(base, head))
 
     def test_pr_contract_must_match_detected_batch_delta(self):
         plan = self.execution_plan()
