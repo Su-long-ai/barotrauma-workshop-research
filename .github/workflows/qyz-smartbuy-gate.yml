@@ -65,7 +65,8 @@ jobs:
           labels=re.findall(r'AddButton\(__instance, buttonContainer, "([^"]+)"',src)
           assert labels==["急需","标准","战备"], labels
 
-          reserves=dict(re.findall(r'Profile\.(Quick|Standard|Combat) => (0\.\d+)',src))
+          reserve_block=src.split("double reserveFraction = profile switch",1)[1].split("int remainingBudget",1)[0]
+          reserves=dict(re.findall(r'Profile\.(Quick|Standard|Combat) => (0\.\d+)',reserve_block))
           assert reserves=={"Quick":"0.60","Standard":"0.30","Combat":"0.10"}, reserves
 
           print("PASS: package shape, three profiles, native confirmation and fail-closed constraints")
