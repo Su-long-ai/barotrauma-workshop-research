@@ -25,21 +25,37 @@ Preserve all proven v1.5 behavior:
 
 ## v1.6 additions
 
-### 1. Mission-risk aware demand
+### 1. Pre-mission route + operational-stress forecast
 
-Derive a bounded mission-risk signal from the currently selected/current missions.
+Shopping commonly happens **before** mission acceptance, so mission state is not a primary input.
 
-Suggested risk:
-- combat / monster / kill / pirate / xeno / alien / nest / boss: 1.00
-- ruin / salvage / wreck / beacon / escort: 0.55
-- other mission: 0.20
-- no mission: 0.00
+Primary forecast inputs:
 
-Use it as a multiplier/priority signal, not a replacement for learned demand:
-- medical target boost up to about +55%
-- ammunition target boost up to about +75%
-- critical repair/fuel target boost up to about +20%
-- no automatic expansion of unrelated materials
+1. **Route/environment risk (55%)**
+   - if a destination/connection is already selected, use `Map.SelectedConnection.Difficulty / 100`;
+   - otherwise inspect currently reachable, unlocked connections from `Map.CurrentLocation` and use a conservative upper-middle estimate (target: ~75th percentile);
+   - fall back to current `LevelData.Difficulty / 100` when no useful route set exists;
+   - the local adapter may add bounded environmental pressure for known route flags such as `HasHuntingGrounds`, but must keep the final route risk in 0..1.
+
+2. **Recent operational stress (35%)**
+   - use richer round telemetry if v1.5/local integration can obtain it safely;
+   - always retain a no-new-telemetry fallback derived from data v1.5 already owns:
+     learned average consumption, recent peak consumption and near-empty frequency;
+   - emphasize critical, medical and ammunition pressure; tools count less; unrelated materials count very little.
+
+3. **Mission hint (10%, optional)**
+   - only use when a mission selection is already known at shopping time;
+   - absence of a mission must not make the planner under-supply.
+
+Composite:
+`forecastRisk = clamp(routeRisk*0.55 + recentOperationalStress*0.35 + optionalMissionRisk*0.10)`
+
+The forecast remains a multiplier/priority signal, not a replacement for learned demand:
+- medical target boost up to about +55% at maximum forecast;
+- ammunition target boost up to about +75%;
+- critical repair/fuel target boost up to about +20%;
+- no automatic expansion of unrelated materials;
+- manual targets remain authoritative and are not rewritten by the forecast.
 
 ### 2. Inventory-bloat pressure
 
@@ -96,7 +112,7 @@ Within the same deficit class, rank by:
 3. shortage ratio
 4. learned average/peak consumption
 5. near-empty frequency
-6. mission-risk relevance
+6. route/history forecast relevance
 7. sale/price advantage
 8. low novelty / low inventory-bloat cost
 
@@ -115,7 +131,7 @@ Before making v1.6 active:
 2. existing v1.5 commands remain callable;
 3. repeated F8 without consumption does not inflate targets;
 4. current-stock deficits are bought, surplus items are not;
-5. high-risk mission increases relevant medical/ammo demand but respects caps/budget;
+5. high-risk route or recent operational stress increases relevant medical/ammo demand before mission acceptance; optional mission hints remain secondary;
 6. bloated inventory suppresses novel/low-priority purchases;
 7. installed ship ammo loaders cause compatible ammunition to outrank unrelated modded ammo;
 8. insufficient funds still purchase the highest-priority subset;
