@@ -48,19 +48,17 @@ static class T
         SupplyProfile profile,
         int balance,
         int ownedTotal,
-        double routeRisk,
+        double environmentRisk,
         StockSignal[] signals,
-        double recentStress=0,
-        double missionRisk=0)
+        double recentStress=0)
     {
         return SmartBuyPolicy.BuildPlan(new SmartBuyContext
         {
             Profile=profile,
             Balance=balance,
             ManagedOwnedTotal=ownedTotal,
-            RouteRisk=routeRisk,
-            RecentOperationalStress=recentStress,
-            MissionRisk=missionRisk
+            DepartureEnvironmentRisk=environmentRisk,
+            RecentOperationalStress=recentStress
         }, signals);
     }
 
@@ -71,22 +69,17 @@ static class T
         Assert(new SmartBuyContext{Profile=SupplyProfile.Combat,Balance=100000}.SpendableBudget==90000, "combat reserves 10%");
 
 
-        Assert(Math.Abs(SmartBuyPolicy.EstimateRouteRisk(new RouteRiskInput{
-            SelectedConnectionDifficulty=80
-        })-0.80)<1e-9, "selected route difficulty is used directly");
+        var dockEnv=new DepartureEnvironmentInput{CurrentLevelDifficulty=20};
+        foreach(var d in new[]{10.0,30.0,50.0,70.0}) dockEnv.ReachableConnectionDifficulties.Add(d);
+        Assert(Math.Abs(SmartBuyPolicy.EstimateDepartureEnvironmentRisk(dockEnv)-0.425)<1e-9, "dock-time environment uses reachable distribution without route selection");
 
-        var unselectedRoute=new RouteRiskInput{CurrentLevelDifficulty=20};
-        foreach(var d in new[]{10.0,30.0,50.0,70.0}) unselectedRoute.ReachableConnectionDifficulties.Add(d);
-        Assert(Math.Abs(SmartBuyPolicy.EstimateRouteRisk(unselectedRoute)-0.50)<1e-9, "unselected route uses 75th percentile reachable risk");
+        var dockEnvHunt=new DepartureEnvironmentInput{CurrentLevelDifficulty=20,ReachableHuntingGroundConnections=2};
+        foreach(var d in new[]{10.0,30.0,50.0,70.0}) dockEnvHunt.ReachableConnectionDifficulties.Add(d);
+        Assert(Math.Abs(SmartBuyPolicy.EstimateDepartureEnvironmentRisk(dockEnvHunt)-0.475)<1e-9, "reachable hunting grounds add only aggregate local pressure");
 
-        Assert(Math.Abs(SmartBuyPolicy.EstimateRouteRisk(new RouteRiskInput{
+        Assert(Math.Abs(SmartBuyPolicy.EstimateDepartureEnvironmentRisk(new DepartureEnvironmentInput{
             CurrentLevelDifficulty=40
-        })-0.40)<1e-9, "current level is final route-risk fallback");
-
-        Assert(Math.Abs(SmartBuyPolicy.EstimateRouteRisk(new RouteRiskInput{
-            SelectedConnectionDifficulty=80,
-            HasHuntingGrounds=true
-        })-0.95)<1e-9, "hunting grounds adds bounded environmental pressure");
+        })-0.40)<1e-9, "current level is final dock-time fallback");
 
         var noDeficit=Plan(SupplyProfile.Standard,10000,100,0,new[]{S("fuel",SupplyKind.Critical,10,10)});
         Assert(noDeficit.Lines.Count==0, "repeated invocation without consumption buys nothing");
@@ -96,22 +89,19 @@ static class T
             S("ammo",SupplyKind.Ammo,0,10)
         };
         var lowRisk=Plan(SupplyProfile.Standard,100000,100,0,baseSignals);
-        var routeRisk=Plan(SupplyProfile.Standard,100000,100,1,baseSignals);
+        var environmentRisk=Plan(SupplyProfile.Standard,100000,100,1,baseSignals);
         var stressRisk=Plan(SupplyProfile.Standard,100000,100,0,baseSignals,recentStress:1);
-        var missionOnly=Plan(SupplyProfile.Standard,100000,100,0,baseSignals,missionRisk:1);
 
-        Assert(routeRisk.Lines.Single(x=>x.ItemId=="med").Target > lowRisk.Lines.Single(x=>x.ItemId=="med").Target, "route risk raises medical target before mission acceptance");
-        Assert(routeRisk.Lines.Single(x=>x.ItemId=="ammo").Target > lowRisk.Lines.Single(x=>x.ItemId=="ammo").Target, "route risk raises ammo target before mission acceptance");
+        Assert(environmentRisk.Lines.Single(x=>x.ItemId=="med").Target > lowRisk.Lines.Single(x=>x.ItemId=="med").Target, "dock-time environment raises medical target without route selection");
+        Assert(environmentRisk.Lines.Single(x=>x.ItemId=="ammo").Target > lowRisk.Lines.Single(x=>x.ItemId=="ammo").Target, "dock-time environment raises ammo target without route selection");
         Assert(stressRisk.Lines.Single(x=>x.ItemId=="ammo").Target > lowRisk.Lines.Single(x=>x.ItemId=="ammo").Target, "recent operational stress raises relevant demand");
-        Assert(routeRisk.ForecastRisk > missionOnly.ForecastRisk, "route signal outweighs optional mission signal");
+        Assert(Math.Abs(environmentRisk.ForecastRisk-0.40)<1e-9, "environment-only signal carries secondary 40% forecast weight");
+        Assert(Math.Abs(stressRisk.ForecastRisk-0.60)<1e-9, "recent stress is primary 60% forecast weight");
 
-        Assert(Math.Abs(missionOnly.ForecastRisk-0.10)<1e-9, "mission-only signal is capped to 10% of forecast");
-        Assert(Math.Abs(routeRisk.ForecastRisk-0.55)<1e-9, "route-only signal carries primary 55% forecast weight");
-
-        var route25=Plan(SupplyProfile.Standard,100000,100,.25,baseSignals);
-        var route75=Plan(SupplyProfile.Standard,100000,100,.75,baseSignals);
-        Assert(route75.Lines.Single(x=>x.ItemId=="med").Target >= route25.Lines.Single(x=>x.ItemId=="med").Target, "medical target is monotonic with route risk");
-        Assert(route75.Lines.Single(x=>x.ItemId=="ammo").Target >= route25.Lines.Single(x=>x.ItemId=="ammo").Target, "ammo target is monotonic with route risk");
+        var env25=Plan(SupplyProfile.Standard,100000,100,.25,baseSignals);
+        var env75=Plan(SupplyProfile.Standard,100000,100,.75,baseSignals);
+        Assert(env75.Lines.Single(x=>x.ItemId=="med").Target >= env25.Lines.Single(x=>x.ItemId=="med").Target, "medical target is monotonic with dock-time environment risk");
+        Assert(env75.Lines.Single(x=>x.ItemId=="ammo").Target >= env25.Lines.Single(x=>x.ItemId=="ammo").Target, "ammo target is monotonic with dock-time environment risk");
 
         var safeLowBloat=Plan(SupplyProfile.Standard,100000,100,0,new[]{
             S("critical-safe",SupplyKind.Critical,0,20),
@@ -129,7 +119,7 @@ static class T
             S("ammo-hot",SupplyKind.Ammo,0,20,avg:10,peak:16,near:.7)
         });
         Assert(learnedStress.RecentOperationalStress>0.50, "v1.5 consumption history derives recent stress without new telemetry");
-        Assert(learnedStress.ForecastRisk>0, "history alone can raise forecast before route/mission is known");
+        Assert(learnedStress.ForecastRisk>0, "history alone can raise forecast before route or mission selection is known");
 
         var manual=Plan(SupplyProfile.Combat,100000,100,1,new[]{
             S("manual-ammo",SupplyKind.Ammo,0,20,manual:true)
@@ -188,9 +178,8 @@ static class T
             var profile=(SupplyProfile)rng.Next(0,3);
             int balance=rng.Next(0,250000);
             int ownedTotal=rng.Next(0,7000);
-            double route=rng.NextDouble();
+            double environment=rng.NextDouble();
             double recent=rng.NextDouble();
-            double mission=rng.NextDouble();
             var signals=new List<StockSignal>();
             int n=rng.Next(1,36);
             bool forceCompatNovelAmmo=(caseNo%7)==0;
@@ -229,9 +218,8 @@ static class T
                 Profile=profile,
                 Balance=balance,
                 ManagedOwnedTotal=ownedTotal,
-                RouteRisk=route,
-                RecentOperationalStress=recent,
-                MissionRisk=mission
+                DepartureEnvironmentRisk=environment,
+                RecentOperationalStress=recent
             };
             var p=SmartBuyPolicy.BuildPlan(ctx,signals);
             Assert(p.ForecastRisk>=0 && p.ForecastRisk<=1,"fuzz "+caseNo+" forecast risk bounded");
