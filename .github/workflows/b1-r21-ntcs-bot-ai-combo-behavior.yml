@@ -1,0 +1,459 @@
+name: B1 r21 NTCS Bot AI exact-combo treatment behavior
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/b1-r21-ntcs-integration-2026-12-10
+    paths:
+      - .github/workflows/b1-r21-ntcs-bot-ai-combo-behavior.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: b1-r21-ntcs-ai-behavior
+  cancel-in-progress: true
+
+jobs:
+  exact-dtvn-g6:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/checkout@v4
+        with:
+          ref: a8b58eb3b44bcb11af144ec2db3cfac7c688ff67
+          path: g6-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: a1b974ce0fbe3ea3a61f3127d1cfd3e1511cc084
+          path: world-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
+          path: military-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Install harness dependencies
+        run: pip install --disable-pip-version-check pexpect
+
+      - name: Install server and exact r21 NTCS Workshop dependency closure
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/sv"
+          LIB="$RUNNER_TEMP/lib"
+          EV="projects/product_candidate/runtime/b1_r21_ntcs_g6_v1"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64" "$EV"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          test -x "$SV/DedicatedServer" || chmod +x "$SV/DedicatedServer"
+
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:
+                  ids.append(e.attrib["id"])
+          # Dedicated upstream medical-AI challenger; test-only until the value gate closes.
+          if "3853158818" not in ids:
+              ids.append("3853158818")
+          pathlib.Path("g6_all_roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          pathlib.Path("g6_pending.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          print("initial roots",len(ids))
+          PY
+
+          for round in 1 2 3 4 5 6 7; do
+            if ! grep -q '[^[:space:]]' g6_pending.txt; then break; fi
+            DL="$RUNNER_TEMP/g6-dl-$round.txt"
+            {
+              echo '@ShutdownOnFailedCommand 0'
+              echo "force_install_dir $LIB"
+              echo 'login anonymous'
+              while read -r id; do test -n "$id" && echo "workshop_download_item 602960 $id validate"; done < g6_pending.txt
+              echo quit
+            } > "$DL"
+            "$SC/steamcmd.sh" +runscript "$DL" || true
+            LIBROOT="$LIB/steamapps/workshop/content/602960" python - <<'PY'
+          import os,pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path(os.environ["LIBROOT"])
+          ids=[x.strip() for x in pathlib.Path("g6_all_roots.txt").read_text().splitlines() if x.strip()]
+          q=list(ids);seen=set()
+          while q:
+              wid=q.pop(0)
+              if wid in seen: continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception: continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen)
+          missing=[x for x in allids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("g6_all_roots.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("g6_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("closure",len(allids),"missing",missing)
+          PY
+          done
+          test ! -s g6_pending.txt
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+
+      - name: Materialize exact r21 NTCS compact profile in locked order
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib,json,os,pathlib,shutil,xml.etree.ElementTree as ET
+          profile=pathlib.Path("projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml")
+          raw=profile.read_bytes().replace(b"\r\n",b"\n")
+          expected="578a92790bf0c4cd7cffebb2e32ff0636a81e17922e0503b5816bcf091accdb2"
+          psha=hashlib.sha256(raw).hexdigest()
+          if psha!=expected: raise SystemExit(f"profile drift {psha}")
+          rows=[]
+          for e in ET.parse(profile).getroot():
+              tag=e.tag.split("}")[-1]
+              if tag=="Vanilla": rows.append({"type":"Vanilla"})
+              elif tag=="Workshop": rows.append({"type":"Workshop","id":e.attrib["id"],"name":e.attrib.get("name","")})
+              elif tag=="Local": rows.append({"type":"Local","name":e.attrib["name"]})
+
+          sv=pathlib.Path(os.environ["SERVER"])
+          lib=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          roots=[
+              pathlib.Path("preplay-source/release/steam-ready-v1/workshop_packages"),
+              pathlib.Path("world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging"),
+              pathlib.Path("military-source/projects/latest_unrestricted_cn_2026-12-07/local_support"),
+              pathlib.Path("docs/preplay/localization/support"),
+              pathlib.Path("docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2"),
+              pathlib.Path("projects/product_candidate/support"),
+          ]
+          localmap={}
+          for localroot in roots:
+              if not localroot.exists(): continue
+              for fl in localroot.rglob("filelist.xml"):
+                  try:name=ET.parse(fl).getroot().attrib.get("name","")
+                  except ET.ParseError:continue
+                  if name:localmap[name]=fl.parent
+
+          def treehash(p):
+              h=hashlib.sha256()
+              for f in sorted(x for x in p.rglob("*") if x.is_file()):
+                  h.update(f.relative_to(p).as_posix().encode());h.update(b"\0")
+                  with f.open("rb") as fh:
+                      for chunk in iter(lambda:fh.read(1024*1024),b""):h.update(chunk)
+              return h.hexdigest()
+
+          lm=sv/"LocalMods"
+          if lm.exists():shutil.rmtree(lm)
+          lm.mkdir(parents=True)
+          regs=[];active=[]
+          for i,row in enumerate(rows):
+              if row["type"]=="Vanilla":continue
+              if row["type"]=="Workshop":
+                  src=lib/row["id"];folder=row["id"]
+              else:
+                  src=localmap.get(row["name"])
+                  if src is None:raise SystemExit("missing local B1 support "+row["name"])
+                  folder=src.name
+              if not (src/"filelist.xml").is_file():raise SystemExit("missing B1 package filelist "+str(src))
+              shutil.copytree(src,lm/folder,dirs_exist_ok=True)
+              rel=f"LocalMods/{folder}/filelist.xml"
+              regs.append(rel)
+              active.append({"index":i,**row,"folder":folder,"filelist":rel,"tree_sha256":treehash(src)})
+
+          cfg=ET.Element("config",{"version":"1.15.38.1","language":"Simplified Chinese","verboselogging":"false","savedebugconsolelogs":"true","autoordermodlist":"false"})
+          cps=ET.SubElement(cfg,"contentpackages")
+          ET.SubElement(cps,"corepackage",{"path":"Content/ContentPackages/Vanilla.xml"})
+          rp=ET.SubElement(cps,"regularpackages")
+          for rel in regs:ET.SubElement(rp,"package",{"path":rel,"enabled":"true"})
+          tree=ET.ElementTree(cfg);ET.indent(tree,space="  ");tree.write(sv/"config_player.xml",encoding="utf-8",xml_declaration=True)
+          sr=ET.Element("serversettings",{"name":"QYZ B1 r21 NTCS G6","ServerName":"QYZ B1 r21 NTCS G6","IsPublic":"False","password":"","port":"27015","queryport":"27016","enableupnp":"false","RequireAuthentication":"False","MaxPlayers":"4","autorestart":"false","StartWhenClientsReady":"False","AllowSpectating":"True"})
+          st=ET.ElementTree(sr);ET.indent(st,space="  ");st.write(sv/"serversettings.xml",encoding="utf-8",xml_declaration=True)
+
+          identity={
+              "schema":"qyz.g6.exact-b1-r21-ntcs.identity.v1",
+              "game_version":"1.15.38.1",
+              "workflow_head":os.environ.get("GITHUB_SHA"),
+              "profile_path":"projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml",
+              "profile_sha256":psha,
+              "production_packages":active,
+              "active_count":len(active),
+              "expected_active_count":40,
+              "server_exe_sha256":hashlib.sha256((sv/"DedicatedServer").read_bytes()).hexdigest(),
+              "scope":"EXACT_B1_R21_NTCS_COMPACT_40_NON_VANILLA_DTVN"
+          }
+          out=pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_g6_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"IDENTITY.json").write_text(json.dumps(identity,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if len(active)!=40: raise SystemExit(f"active package count {len(active)} != 40")
+          if not any(x.get("id")=="3851090051" for x in active): raise SystemExit("DTV-N root missing")
+          print(json.dumps({"profile_sha256":psha,"active_count":len(active)},indent=2))
+          PY
+          DTVN="$RUNNER_TEMP/b1-r21-ntcs-dtvn"
+          rm -rf "$DTVN"
+          cp -a "$SERVER" "$DTVN"
+          echo "B1SERVER_DTVN=$DTVN" >> "$GITHUB_ENV"
+
+      - name: Overlay exact NTCS Bot AI Support challenger above NTCS
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SRC="$LIB/steamapps/workshop/content/602960/3853158818"
+          DST="$B1SERVER_DTVN/LocalMods/3853158818"
+          test -f "$SRC/filelist.xml"
+          rm -rf "$DST"
+          cp -a "$SRC" "$DST"
+          python - <<'PY'
+          import os,pathlib,xml.etree.ElementTree as ET,json,hashlib
+          root=pathlib.Path(os.environ["B1SERVER_DTVN"])
+          p=root/"config_player.xml"
+          t=ET.parse(p)
+          regs=t.getroot().find("contentpackages").find("regularpackages")
+          nt_path="LocalMods/3744761298/filelist.xml"
+          bot_path="LocalMods/3853158818/filelist.xml"
+          rows=list(regs)
+          nt_i=next((i for i,e in enumerate(rows) if e.attrib.get("path")==nt_path),None)
+          if nt_i is None: raise SystemExit("NTCS package not found in compact config")
+          if any(e.attrib.get("path")==bot_path for e in rows): raise SystemExit("NTCS Bot AI unexpectedly already active")
+          regs.insert(nt_i,ET.Element("package",{"path":bot_path,"enabled":"true"}))
+          ET.indent(t,space="  ");t.write(p,encoding="utf-8",xml_declaration=True)
+          src=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960/3853158818"
+          def treehash(d):
+              h=hashlib.sha256()
+              for f in sorted(x for x in d.rglob("*") if x.is_file()):
+                  h.update(f.relative_to(d).as_posix().encode());h.update(b"\0")
+                  with f.open("rb") as fh:
+                      for chunk in iter(lambda:fh.read(1024*1024),b""):h.update(chunk)
+              return h.hexdigest()
+          fl=ET.parse(src/"filelist.xml").getroot()
+          out={
+            "schema":"qyz.b1-r21-ntcs-bot-ai-overlay.v1",
+            "workshop_id":"3853158818",
+            "name":fl.attrib.get("name"),"modversion":fl.attrib.get("modversion"),
+            "gameversion":fl.attrib.get("gameversion"),"tree_sha256":treehash(src),
+            "order":"immediately above Neurotrauma CS",
+            "base_profile_sha256":"578a92790bf0c4cd7cffebb2e32ff0636a81e17922e0503b5816bcf091accdb2",
+            "active_non_vanilla_with_challenger":41
+          }
+          ev=pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_bot_ai_behavior_v1");ev.mkdir(parents=True,exist_ok=True)
+          (ev/"IDENTITY.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          PY
+
+      - name: Inject test-only NTCS injury harness
+        shell: bash
+        run: |
+          set -euxo pipefail
+          ROOT="$B1SERVER_DTVN"
+          T="$ROOT/LocalMods/QYZ_NTCS_AI_TEST"
+          mkdir -p "$T/Lua/Autorun"
+          cat > "$T/filelist.xml" <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <contentpackage name="QYZ NTCS AI Test Harness" modversion="1.0" corepackage="False" gameversion="1.15.38.1">
+            <Other file="%ModDir%/Lua/Autorun/test.lua" />
+          </contentpackage>
+          EOF
+          cat > "$T/Lua/Autorun/test.lua" <<'LUA'
+          if CLIENT then return end
+          local TAG="[QYZ_NTCS_AI_TEST]"
+          local function log(s) print(TAG.." "..s) end
+          local function strength(c,id)
+            local ok,v=pcall(function() return c.CharacterHealth.GetAfflictionStrengthByIdentifier(id,true) end)
+            if ok and v~=nil then return tonumber(v) or 0 end
+            return -1
+          end
+          local function spawnmed(c,id)
+            local prefab=ItemPrefab.GetItemPrefab(id)
+            if prefab==nil then log("MISSING_ITEM "..id); return end
+            Entity.Spawner.AddItemToSpawnQueue(prefab,c.Inventory,nil,nil,function(item)
+              log("SPAWN item="..id.." owner="..tostring(c.Name))
+            end)
+          end
+          Hook.Add("roundStart","QYZ.NTCS.AI.Behavior",function()
+            Timer.Wait(function()
+              local crew={}
+              local function jobid(c)
+                local ok,v=pcall(function() return tostring(c.Info.Job.Prefab.Identifier) end)
+                if ok and v~=nil then return string.lower(v) end
+                return ""
+              end
+              for _,c in pairs(Character.CharacterList) do
+                if c~=nil and c.AIController~=nil and not c.IsDead and not c.SpawnedByOutpostGenerator and tostring(c.TeamID)=="Team1" then
+                  table.insert(crew,c)
+                  log("CREW name="..tostring(c.Name).." job="..jobid(c).." sub="..tostring(c.Submarine~=nil and c.Submarine.Info.Name or "none"))
+                end
+              end
+              log("CREW_COUNT count="..tostring(#crew))
+              if #crew<2 then log("FINAL status=NO_CREW_BOTS"); return end
+              local target=nil
+              for _,c in ipairs(crew) do
+                if jobid(c)~="medicaldoctor" then target=c break end
+              end
+              target=target or crew[#crew]
+              for _,c in ipairs(crew) do
+                if c~=target then
+                  for _,id in ipairs({"tourniquet","bandage"}) do
+                    spawnmed(c,id)
+                  end
+                end
+              end
+              log("TARGET_PICK name="..tostring(target.Name).." job="..jobid(target))
+              Timer.Wait(function()
+                local limb=target.AnimController.GetLimb(LimbType.RightArm)
+                local prefab=AfflictionPrefab.Prefabs["arterialcut"]
+                if limb==nil or prefab==nil then
+                  log("FINAL status=NO_AFFLICTION_OR_LIMB")
+                  return
+                end
+                target.CharacterHealth.ApplyAffliction(limb,prefab.Instantiate(60))
+                log("TARGET name="..tostring(target.Name).." arterialcut="..tostring(strength(target,"arterialcut")))
+                local times={5,10,15,20,30,45,60,75}
+                for _,sec in ipairs(times) do
+                  Timer.Wait(function()
+                    local a=strength(target,"arterialcut")
+                    local tq=strength(target,"tourniqueted")
+                    local bl=strength(target,"bloodloss")
+                    log("SAMPLE t="..tostring(sec).." arterialcut="..tostring(a).." tourniqueted="..tostring(tq).." bloodloss="..tostring(bl))
+                    if sec==75 then
+                      local treated=(tq>0) or (a>=0 and a<45)
+                      log("FINAL status="..(treated and "TREATED" or "UNTREATED").." arterialcut="..tostring(a).." tourniqueted="..tostring(tq).." bloodloss="..tostring(bl))
+                    end
+                  end,sec*1000)
+                end
+              end,5000)
+            end,6000)
+          end)
+          LUA
+          python - <<'PY'
+          import pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path(__import__("os").environ["B1SERVER_DTVN"])
+          p=root/"config_player.xml"
+          t=ET.parse(p); regs=t.getroot().find("contentpackages").find("regularpackages")
+          ET.SubElement(regs,"package",{"path":"LocalMods/QYZ_NTCS_AI_TEST/filelist.xml","enabled":"true"})
+          ET.indent(t,space="  ");t.write(p,encoding="utf-8",xml_declaration=True)
+          print("test harness appended",len(list(regs)))
+          PY
+
+      - name: Run six-bot NTCS arterial-cut treatment scenario
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/run_ai_behavior.py" <<'PY'
+          import os,pathlib,re,time,json,pexpect
+          root=pathlib.Path(os.environ["B1SERVER_DTVN"])
+          p=pexpect.spawn(str(root/"DedicatedServer"),cwd=str(root),encoding="utf-8",timeout=420,dimensions=(220,90))
+          buf=[]
+          def wait(rx,t=120):
+              end=time.monotonic()+t
+              while time.monotonic()<end and p.isalive():
+                  try:
+                      i=p.expect([rx,r"\x1b\[6n",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1.0,max(.05,end-time.monotonic())))
+                      buf.append(p.before or "")
+                      if i==0:
+                          buf.append(p.after or "")
+                          return True
+                      if i==1:
+                          buf.append(p.after or "")
+                          p.send("\x1b[1;1R")
+                          continue
+                      if i==2:
+                          return False
+                  except Exception:
+                      continue
+              return False
+          def send(s): p.sendline(s);buf.append("\n>>> "+s+"\n")
+          started=wait(r"Server started",420)
+          if started:
+              send("botcount 6");time.sleep(1)
+              send('sub "Dugong"');time.sleep(1)
+              send("gamemode campaign");time.sleep(.5)
+              wait(r"Do you want to start a new campaign",10);send("y");time.sleep(.3)
+              wait(r"Enter a save name",10);send("qyz-r21-ntcs-ai");time.sleep(.5)
+              round_started=wait(r"Round started\.",120)
+              if round_started:
+                  wait(r"\[QYZ_NTCS_AI_TEST\] FINAL status=(?:TREATED|UNTREATED|NO_[A-Z_]+)[^\r\n]*",150)
+                  time.sleep(2)
+              else: round_started=False
+          else: round_started=False
+          try:
+              send("exit");time.sleep(.5)
+          except:pass
+          try:
+              while p.isalive(): buf.append(p.read_nonblocking(8192,timeout=.2))
+          except:pass
+          text="".join(buf)
+          outdir=pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_bot_ai_behavior_v1");outdir.mkdir(parents=True,exist_ok=True)
+          markers=[x for x in text.splitlines() if "[QYZ_NTCS_AI_TEST]" in x]
+          kubek=[x for x in text.splitlines() if re.search(r"Kubek|NeurotraumaTreatment|MedicRescue|KAIO|NtcsBotAi|NTCS Bot AI",x,re.I)]
+          hard=[x for x in text.splitlines() if re.search(r"Unhandled Exception|Fatal Error|failed to load content|Compilation failed|error CS\d{4}|Lua error|attempt to (?:index|call|concatenate|perform)",x,re.I)]
+          m=re.search(r"\[QYZ_NTCS_AI_TEST\] BOTS count=(\d+)",text)
+          final=re.findall(r"\[QYZ_NTCS_AI_TEST\] FINAL status=([A-Z_]+)(?: arterialcut=([-0-9.]+) tourniqueted=([-0-9.]+) bloodloss=([-0-9.]+))?",text)
+          result={"schema":"qyz.b1-r21-ntcs-bot-ai-exact-combo-behavior.v1","server_started":started,"round_started":round_started,
+                  "process_alive_after_probe":p.isalive(),"exitstatus":p.exitstatus,"signalstatus":p.signalstatus,
+                  "bot_count":int(m.group(1)) if m else None,"markers":markers,"kubek_signals":kubek[-120:],"hard_errors":hard[-100:],
+                  "diagnostic_tail":text.splitlines()[-220:],
+                  "final":final[-1] if final else None}
+          status=final[-1][0] if final else None
+          result["pass"]=bool(started and round_started and (result["bot_count"] or 0)>=2 and status=="TREATED" and not hard)
+          (outdir/"RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"server_started":started,"round_started":round_started,"process_alive_after_probe":result["process_alive_after_probe"],"exitstatus":result["exitstatus"],"signalstatus":result["signalstatus"],"bot_count":result["bot_count"],"final":result["final"],"hard_errors":hard[-10:],"markers":markers[-15:],"diagnostic_tail":result["diagnostic_tail"][-80:]},ensure_ascii=False,indent=2))
+          raise SystemExit(0 if result["pass"] else 2)
+          PY
+          python "$RUNNER_TEMP/run_ai_behavior.py"
+
+      - name: Commit behavior evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+Su-long-ai@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_r21_ntcs_bot_ai_behavior_v1/RESULT.json 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 r21] Exercise upstream NTCS Bot AI in exact compact combo"
+            for i in 1 2 3 4; do
+              git pull --rebase origin agent/b1-r21-ntcs-integration-2026-12-10 || exit 1
+              git push origin HEAD:agent/b1-r21-ntcs-integration-2026-12-10 && exit 0
+              sleep $((i*2))
+            done
+            exit 1
+          fi
