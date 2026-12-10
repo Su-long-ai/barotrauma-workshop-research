@@ -1,4 +1,4 @@
-name: RESEARCH B1 MCFE-for-TSM native testmaps
+name: RESEARCH B1 MCFE-for-TSM H&H testmapsdlc
 
 on:
   workflow_dispatch:
@@ -136,40 +136,40 @@ jobs:
           print(json.dumps({"profile":j["profile_sha256"],"packages":len(j["packages"]),"mcfe_tree":rs[0].get("tree_sha256")},indent=2))
           '@ | python -
 
-      - name: Run native 30-map campaign generator stress
+      - name: Run Home and Harbor native world-spread stress
         shell: pwsh
         run: |
-          python scripts/probe_native_testmaps.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_FOR_TSM_TESTMAPS.txt" 30 300
+          python scripts/probe_hh_testmapsdlc.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_FOR_TSM_TESTMAPSDLC.txt" 20 8 100 360
 
-      - name: Summarize native map stress
+      - name: Summarize H&H world-spread stress
         if: always()
         shell: pwsh
         run: |
           @'
           import json,os,pathlib
           td=pathlib.Path(os.environ["RUNNER_TEMP"])
-          p=td/"MCFE_FOR_TSM_TESTMAPS.json"
+          p=td/"MCFE_FOR_TSM_TESTMAPSDLC.json"
           out={"profile_sha256":os.environ.get("SPIKE_HASH"),"mcfe_id":"3696204435","replacement":"T.S.M -> MCFE"}
           if p.exists():
               r=json.loads(p.read_text(encoding="utf-8"))
-              for k in ("pass","requested_maps","ok_map_count","finished_marker","map_errors","severe"):
+              for k in ("pass","command","server_started","requested_maps","ok_map_count","result_line_count","finished_marker","map_errors","usage_errors","severe"):
                   out[k]=r.get(k)
-          q=td/"B1_MCFE_FOR_TSM_TESTMAPS_RESULT.json"
+          q=td/"B1_MCFE_FOR_TSM_TESTMAPSDLC_RESULT.json"
           q.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=True,indent=2))
-          if not out.get("pass",False): raise SystemExit("native testmaps gate failed")
+          if not out.get("pass",False): raise SystemExit("H&H testmapsdlc gate failed")
           '@ | python -
 
-      - name: Upload MCFE-for-TSM native-map evidence
+      - name: Upload MCFE-for-TSM H&H world-spread evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: b1-mcfe-for-tsm-testmaps-${{ github.run_id }}-${{ github.run_attempt }}
+          name: b1-mcfe-for-tsm-testmapsdlc-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/identity.json
             ${{ runner.temp }}/MCFE_IDENTITY.json
-            ${{ runner.temp }}/MCFE_FOR_TSM_TESTMAPS.txt
-            ${{ runner.temp }}/MCFE_FOR_TSM_TESTMAPS.json
-            ${{ runner.temp }}/B1_MCFE_FOR_TSM_TESTMAPS_RESULT.json
+            ${{ runner.temp }}/MCFE_FOR_TSM_TESTMAPSDLC.txt
+            ${{ runner.temp }}/MCFE_FOR_TSM_TESTMAPSDLC.json
+            ${{ runner.temp }}/B1_MCFE_FOR_TSM_TESTMAPSDLC_RESULT.json
           retention-days: 14
           if-no-files-found: warn
