@@ -55,16 +55,18 @@
     {
       "id": "hostile-counterbalance",
       "stage": "RUNTIME_PASS",
-      "intent": "Raise hostile ecology with Barotraumatic + AVP alongside player military growth, while excluding Enhanced Pirates until its current-version fixes are deliverable without mutating third-party Workshop bytes.",
+      "intent": "Own the combined hostile-world product surface: keep Barotraumatic + AVP for combat counterbalance and replace the narrower T.S.M baseline slot with More Content for Europa for broader outpost, beacon, wreck, enemy-sub, faction, mission and player-sub world content.",
       "registry_ids": [
         "workshop:2518816103",
-        "workshop:2510534927"
+        "workshop:2510534927",
+        "workshop:3696204435",
+        "support:QYZ More Content for Europa CN Runtime 1.1"
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_HOSTILE_COUNTERBALANCE_V1.xml",
         "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+          "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/COMPONENT_BINDING.json",
+          "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json"
         ],
         "client_evidence": []
       },
@@ -90,10 +92,21 @@
       "revalidation_reset": {
         "from_stage": "RUNTIME_PASS",
         "to_stage": "COMPOSED",
-        "reason": "hostile-counterbalance is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
-        "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged.",
-        "evidence": "docs/governance/B1_R18_GAME_VERSION_MIGRATION.json"
-      }
+        "reason": "Revision 20 replaces the T.S.M baseline world slot with exact-qualified More Content for Europa and its runtime Chinese support.",
+        "trigger": "The hostile-world batch composition changed, so MCFE natural behavior, G4, G5, localization and exact final runtime were rebound on 1.15.38.1.",
+        "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/COMPONENT_BINDING.json",
+        "achieved_stage": "RUNTIME_PASS"
+      },
+      "baseline_replacements": [
+        {
+          "remove": "W:2852411866",
+          "add": "W:3696204435"
+        },
+        {
+          "remove": "L:QYZ T.S.M CN Delta 1.0",
+          "add": "L:QYZ More Content for Europa CN Runtime 1.1"
+        }
+      ]
     },
     {
       "id": "fleet-expansion",
@@ -105,8 +118,8 @@
       "artifacts": {
         "composition": "projects/product_candidate/B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml",
         "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
+          "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/COMPONENT_BINDING.json",
+          "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json"
         ],
         "client_evidence": []
       },
@@ -123,9 +136,10 @@
       "revalidation_reset": {
         "from_stage": "RUNTIME_PASS",
         "to_stage": "COMPOSED",
-        "reason": "fleet-expansion is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
-        "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged.",
-        "evidence": "docs/governance/B1_R18_GAME_VERSION_MIGRATION.json"
+        "reason": "Fleet expansion inherits the hostile-world baseline replacement, so its exact DTV-N composition was rebound with MCFE in revision 20.",
+        "trigger": "The inherited world package identity changed while DTV-N itself stayed frozen.",
+        "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/COMPONENT_BINDING.json",
+        "achieved_stage": "RUNTIME_PASS"
       }
     },
     {
@@ -207,17 +221,21 @@
       ]
     },
     "curation_exception": {
-      "status": "APPROVED_REPLACEMENT",
-      "type": "ONE_FOR_ONE_NO_PACKAGE_GROWTH",
-      "removed": [
-        "workshop:2852411866",
-        "support:QYZ T.S.M CN Delta 1.0"
+      "status": "ACTIVE",
+      "kind": "HIGH_VALUE_LARGE_MOD",
+      "candidate": "More Content for Europa replacing the narrower T.S.M baseline world slot",
+      "quality_dimensions": [
+        "COVERAGE",
+        "DEPTH",
+        "MATURITY",
+        "MAINTENANCE",
+        "UNIQUENESS"
       ],
-      "added": [
-        "workshop:3696204435",
-        "support:QYZ More Content for Europa CN Runtime 1.1"
-      ],
-      "rationale": "MCFE provides broader world/outpost/beacon/wreck/enemy-sub/faction/mission/player-sub content while preserving the 26 Workshop + 13 support package budget and adding no new required external Workshop dependency."
+      "coverage_gain": "Adds outposts, beacon stations, wrecks, enemy submarines, factions, missions and player submarines in one maintained public root.",
+      "uniqueness": "Consolidates several world-content categories in a single package rather than adding multiple narrow Workshop roots to the final collection.",
+      "maintenance_delta": "Package count remains 26 Workshop plus 13 support; the change removes one public root and one local support while adding one public root and one local support.",
+      "consolidation_plan": "Retire T.S.M and its CN delta from B1 revision 20, keep B0 only as rollback, and avoid adding overlapping narrow world packages unless they replace existing coverage.",
+      "review_trigger": "Re-review only on MCFE payload drift, a major Barotrauma compatibility change, or a reproduced client/runtime regression."
     },
     "revalidation_reset": {
       "from_stage": "RUNTIME_PASS",
