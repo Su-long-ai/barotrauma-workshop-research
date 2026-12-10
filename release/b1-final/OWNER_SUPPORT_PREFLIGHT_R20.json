@@ -1,0 +1,30 @@
+{
+  "schema": "qyz.b1-r20-owner-support-preflight.v1",
+  "product_revision": 20,
+  "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+  "collection_id": "3852311895",
+  "collection_must_remain_unchanged_during_support_prep": true,
+  "pending_supports": [
+    {
+      "name": "QYZ DTV-N CN Runtime 1.0",
+      "tree_sha256": "185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64",
+      "qualification": "existing r19 frozen owner preflight"
+    },
+    {
+      "name": "QYZ More Content for Europa CN Runtime 1.1",
+      "tree_sha256": "0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167",
+      "qualification": "run 48519745346 + frozen identity run 48521649116"
+    }
+  ],
+  "required_owner_flow": [
+    "publish/bind each exact verified payload as one Private Workshop item",
+    "DownloadAsync without changing collection membership",
+    "byte-compare downloaded payload tree to the frozen tree_sha256",
+    "record private IDs only in owner-private evidence, not public plan",
+    "do not update collection 3852311895 until Windows graphical CLIENT_PASS"
+  ],
+  "reused_existing_supports": 11,
+  "pending_new_supports": 2,
+  "steam_write_authorized": false,
+  "pass_for_preparation": true
+}
