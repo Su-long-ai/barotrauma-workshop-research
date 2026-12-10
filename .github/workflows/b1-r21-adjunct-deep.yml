@@ -51,9 +51,9 @@ jobs:
       - name: Build exact challenger profile
         shell: pwsh
         env:
-          CANDIDATE_ID: \${{ matrix.id }}
-          CANDIDATE_NAME: \${{ matrix.name }}
-          CANDIDATE_KEY: \${{ matrix.key }}
+          CANDIDATE_ID: ${{ matrix.id }}
+          CANDIDATE_NAME: ${{ matrix.name }}
+          CANDIDATE_KEY: ${{ matrix.key }}
         run: |
           @'
           import os,pathlib,xml.etree.ElementTree as ET,hashlib,json
@@ -112,12 +112,12 @@ jobs:
             "docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2"
           )
           $lr=@();foreach($r in $roots){$lr+=@("--local-root",$r)}
-          python scripts/materialize_fleet_military_profile.py --profile "candidate-\${{ matrix.key }}.xml" --server-source C:\baroserver --workshop-root C:\workshop @lr --out-root C:\candidate --identity-out "$env:RUNNER_TEMP\identity.json" --server-name "QYZ \${{ matrix.key }} deep"
+          python scripts/materialize_fleet_military_profile.py --profile "candidate-${{ matrix.key }}.xml" --server-source C:\baroserver --workshop-root C:\workshop @lr --out-root C:\candidate --identity-out "$env:RUNNER_TEMP\identity.json" --server-name "QYZ ${{ matrix.key }} deep"
 
       - name: Four-cycle lifecycle
         continue-on-error: true
         shell: pwsh
-        run: python scripts/probe_fleet_military_g7_lifecycle.py C:\candidate "$env:RUNNER_TEMP\g7.json" 4 "DTV-N" "" "qyz-\${{ matrix.key }}-g7"
+        run: python scripts/probe_fleet_military_g7_lifecycle.py C:\candidate "$env:RUNNER_TEMP\g7.json" 4 "DTV-N" "" "qyz-${{ matrix.key }}-g7"
 
       - name: 60-second heavy-vessel SP1
         continue-on-error: true
@@ -144,7 +144,7 @@ jobs:
         if: always()
         shell: pwsh
         env:
-          CANDIDATE_KEY: \${{ matrix.key }}
+          CANDIDATE_KEY: ${{ matrix.key }}
         run: |
           @'
           import json,pathlib,os
@@ -162,11 +162,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: b1-r21-adjunct-\${{ matrix.key }}-\${{ github.run_id }}
+          name: b1-r21-adjunct-${{ matrix.key }}-${{ github.run_id }}
           path: |
-            evidence/\${{ matrix.key }}.json
-            \${{ runner.temp }}\g7.json
-            \${{ runner.temp }}\sp1.json
-            \${{ runner.temp }}\identity.json
-            candidate-\${{ matrix.key }}.xml
+            evidence/${{ matrix.key }}.json
+            ${{ runner.temp }}\g7.json
+            ${{ runner.temp }}\sp1.json
+            ${{ runner.temp }}\identity.json
+            candidate-${{ matrix.key }}.xml
           retention-days: 30
