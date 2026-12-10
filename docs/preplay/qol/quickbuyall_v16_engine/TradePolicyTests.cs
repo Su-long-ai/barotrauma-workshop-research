@@ -116,6 +116,18 @@ static class TradePolicyTests
             stationIndex:10);
         assert(quickShared.CashReserve==600 && quickShared.SpendableBudget==100, "shared budget preserves quick profile reserve after earlier stages");
 
+        var finalBuyContext=SmartTradePolicy.BuyContextFromSharedBudget(
+            standardSharedBuyContext,
+            currentBalance:800);
+        assert(finalBuyContext.CashReserveOverride==300, "final v1.6 replan pins the same absolute reserve");
+        assert(finalBuyContext.SpendableBudget==500, "final v1.6 replan can spend sale proceeds only above pinned reserve");
+        assert(finalBuyContext.DelegateDurableExecutionToTradePolicy, "final v1.6 replan keeps durable execution delegated");
+
+        var finalBelowReserve=SmartTradePolicy.BuyContextFromSharedBudget(
+            standardSharedBuyContext,
+            currentBalance:250);
+        assert(finalBelowReserve.CashReserveOverride==300 && finalBelowReserve.SpendableBudget==0, "final v1.6 replan cannot move reserve downward when live cash falls");
+
         var context=new SmartTradeContext{Balance=1000,CashReserve=200,StoreBalance=1000,StationIndex=10};
 
         var durableSignal=new StockSignal
@@ -428,6 +440,11 @@ static class TradePolicyTests
             int expectedSharedReserve=sharedBuyContext.Balance-sharedBuyContext.SpendableBudget;
             assert(sharedTradeContext.CashReserve==expectedSharedReserve, "trade fuzz "+caseNo+" shared reserve exact");
             assert(sharedTradeContext.SpendableBudget==Math.Max(0,sharedLiveBalance-expectedSharedReserve), "trade fuzz "+caseNo+" shared spendable exact");
+
+            var sharedFinalBuyContext=SmartTradePolicy.BuyContextFromSharedBudget(sharedBuyContext,sharedLiveBalance);
+            assert(sharedFinalBuyContext.CashReserveOverride==expectedSharedReserve, "trade fuzz "+caseNo+" final replan reserve pinned");
+            assert(sharedFinalBuyContext.SpendableBudget==Math.Max(0,sharedLiveBalance-expectedSharedReserve), "trade fuzz "+caseNo+" final replan spendable exact");
+            assert(sharedFinalBuyContext.DelegateDurableExecutionToTradePolicy, "trade fuzz "+caseNo+" final replan durable delegation preserved");
 
             var ctx=new SmartTradeContext
             {
