@@ -18,6 +18,7 @@ static class TradePolicyTests
             bool sellable=true,
             bool protect=false,
             string caps="",
+            double confidence=1.0,
             EquipmentOrigin origin=EquipmentOrigin.Submarine)
         {
             return new EquipmentAsset
@@ -26,6 +27,7 @@ static class TradePolicyTests
                 ItemId=key,
                 Family=family,
                 Utility=utility,
+                UtilityConfidence=confidence,
                 SellValue=sell,
                 AcquiredStation=acquired,
                 AmmoFamily=ammo,
@@ -47,6 +49,7 @@ static class TradePolicyTests
             int available=1,
             string ammo="",
             string caps="",
+            double confidence=1.0,
             double switchPenalty=0)
         {
             return new EquipmentOffer
@@ -55,6 +58,7 @@ static class TradePolicyTests
                 ItemId=key,
                 Family=family,
                 Utility=utility,
+                UtilityConfidence=confidence,
                 UnitPrice=price,
                 Available=available,
                 AmmoFamily=ammo,
@@ -186,6 +190,33 @@ static class TradePolicyTests
             new[]{R("weapon",1,1,0.05)});
         assert(specialtyCoveredUpgrade.Lines.Any(x=>x.Reason=="upgrade"), "trade allows upgrade when specialty capability remains covered elsewhere");
 
+        var uncertainUpgrade=SmartTradePolicy.BuildAcquisitionPlan(
+            new SmartTradeContext{Balance=1000,CashReserve=0,StationIndex=20,MinAutoUpgradeConfidence=0.70},
+            new[]{A("known-rifle","weapon",50,acquired:1,confidence:1.0)},
+            new[]{O("mystery-supergun","weapon",120,price:100,confidence:0.40)},
+            new[]{R("weapon",1,0,0.05)});
+        assert(uncertainUpgrade.Lines.Count==0, "trade low-confidence apparent upgrade is not auto-bought as replacement");
+        assert(uncertainUpgrade.Diagnostics.Any(x=>x.Code=="HOLD_UNCERTAIN" && x.OfferKey=="mystery-supergun"), "trade preview explains uncertain upgrade hold");
+
+        var uncertainSale=SmartTradePolicy.BuildSalePlan(
+            new SmartTradeContext{StoreBalance=1000,StationIndex=20,MinAutoSellConfidence=0.60},
+            new[]{
+                A("known-main","weapon",100,acquired:1,confidence:1.0),
+                A("mystery-item","weapon",5,acquired:1,confidence:0.30)
+            },
+            new[]{R("weapon",1)});
+        assert(!uncertainSale.Lines.Any(x=>x.InstanceKey=="mystery-item"), "trade low-confidence extra is not auto-sold");
+        assert(uncertainSale.Diagnostics.Any(x=>x.Code=="KEEP_UNCERTAIN" && x.InstanceKey=="mystery-item"), "trade preview explains uncertain sale keep");
+
+        var certainSale=SmartTradePolicy.BuildSalePlan(
+            new SmartTradeContext{StoreBalance=1000,StationIndex=20,MinAutoSellConfidence=0.60},
+            new[]{
+                A("known-main","weapon",100,acquired:1,confidence:1.0),
+                A("known-junk","weapon",5,acquired:1,confidence:0.90)
+            },
+            new[]{R("weapon",1)});
+        assert(certainSale.Lines.Any(x=>x.InstanceKey=="known-junk"), "trade high-confidence redundant item can be auto-sold");
+
         var ammoSwitch=SmartTradePolicy.BuildAcquisitionPlan(
             new SmartTradeContext{Balance=1000,CashReserve=0,StationIndex=10},
             new[]{A("smg","weapon",50,acquired:1,ammo:"smg")},
@@ -262,6 +293,7 @@ static class TradePolicyTests
                         sellable:rng.NextDouble()>=0.08,
                         protect:rng.NextDouble()<0.06,
                         caps:rng.NextDouble()<0.35 ? "cap"+rng.Next(0,5) : "",
+                        confidence:rng.NextDouble(),
                         origin:rng.Next(0,2)==0 ? EquipmentOrigin.Character : EquipmentOrigin.Submarine));
                 }
 
@@ -276,6 +308,7 @@ static class TradePolicyTests
                         available:rng.Next(1,5),
                         ammo:rng.NextDouble()<0.45 ? "ammo"+rng.Next(0,4) : "",
                         caps:rng.NextDouble()<0.35 ? "cap"+rng.Next(0,5) : "",
+                        confidence:rng.NextDouble(),
                         switchPenalty:rng.NextDouble()*25));
                 }
             }
@@ -319,7 +352,7 @@ static class TradePolicyTests
             assert(sale.Lines.All(x=>ownedByKey.ContainsKey(x.InstanceKey)), "trade fuzz "+caseNo+" sale references real instance");
             assert(sale.Lines.All(x=>{
                 var a=ownedByKey[x.InstanceKey];
-                return a.NativeSellable && !a.Protected && !a.UsedRecently && ctx.StationIndex-a.AcquiredStation>=ctx.SellCooldownStations && a.SellValue>0;
+                return a.NativeSellable && !a.Protected && !a.UsedRecently && a.UtilityConfidence>=ctx.MinAutoSellConfidence && ctx.StationIndex-a.AcquiredStation>=ctx.SellCooldownStations && a.SellValue>0;
             }), "trade fuzz "+caseNo+" protected and cooldown invariants");
 
             var soldKeys=new HashSet<string>(sale.Lines.Select(x=>x.InstanceKey),StringComparer.Ordinal);
