@@ -166,24 +166,25 @@
       "steam_write_allowed_while_other_gates_pending": false
     },
     "live_steam_required_items": {
-      "status": "PENDING_REAUDIT",
+      "status": "PASS_EXACT",
       "required": true,
       "evidence": "release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json",
       "transport": "anonymous Steam CM PublishedFile.GetDetails#1 includechildren=true",
       "explicit_workshop_count": 27,
       "recursive_workshop_count": 27,
       "missing_required_items": [],
-      "blocker": "Re-audit the 26 active roots plus subscription-only 2772926011 over Steam CM; runtime composition remains unchanged.",
+      "blocker": null,
       "active_workshop_count": 26,
       "subscription_only_ids": [
         "2772926011"
       ],
-      "subscription_only_count": 1
+      "subscription_only_count": 1,
+      "source_run_id": "48553165159"
     }
   },
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 20 runtime remains unchanged. Live Steam Required Item 2772926011 is now modeled as subscription-only; re-audit must confirm the 27-root subscription closure before owner/client release gates continue."
+    "reason": "Revision 20 runtime remains machine-qualified and unchanged. Live Steam Required Items closure is PASS_EXACT with 26 active Workshop roots plus subscription-only 2772926011. Remaining blockers are two owner/private support bindings, owner Windows graphical-client acceptance, then collection update/double readback."
   }
 }
