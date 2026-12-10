@@ -22,6 +22,24 @@ namespace QYZ.QuickBuyAll.V16
         Other
     }
 
+    public sealed class RouteRiskInput
+    {
+        /// <summary>Selected connection difficulty on the game's 0..100 scale, if already selected.</summary>
+        public double? SelectedConnectionDifficulty { get; set; }
+
+        /// <summary>
+        /// Difficulties (0..100) of currently reachable/unlocked outgoing connections.
+        /// The adapter filters locked/ineligible routes before passing this list.
+        /// </summary>
+        public List<double> ReachableConnectionDifficulties { get; } = new List<double>();
+
+        /// <summary>Current/fallback level difficulty on the game's 0..100 scale.</summary>
+        public double? CurrentLevelDifficulty { get; set; }
+
+        /// <summary>Known high-risk environmental flag for the selected/forecast route.</summary>
+        public bool HasHuntingGrounds { get; set; }
+    }
+
     public sealed class SmartBuyContext
     {
         public SupplyProfile Profile { get; set; }
@@ -130,6 +148,44 @@ namespace QYZ.QuickBuyAll.V16
 
     public static class SmartBuyPolicy
     {
+        /// <summary>
+        /// Estimate next-route risk before mission acceptance. Barotrauma's campaign
+        /// connection/level difficulty uses a 0..100 scale. If no route is selected,
+        /// use the 75th percentile of reachable connections to avoid under-supplying
+        /// while still avoiding a worst-case/max-only overbuy bias.
+        /// </summary>
+        public static double EstimateRouteRisk(RouteRiskInput input)
+        {
+            if (input == null) { return 0.0; }
+
+            double difficulty;
+            if (input.SelectedConnectionDifficulty.HasValue)
+            {
+                difficulty = input.SelectedConnectionDifficulty.Value;
+            }
+            else if (input.ReachableConnectionDifficulties.Count > 0)
+            {
+                double[] sorted = input.ReachableConnectionDifficulties
+                    .Select(x => Math.Max(0.0, Math.Min(100.0, x)))
+                    .OrderBy(x => x)
+                    .ToArray();
+
+                int index = Math.Max(0, (int)Math.Ceiling(sorted.Length * 0.75) - 1);
+                difficulty = sorted[index];
+            }
+            else
+            {
+                difficulty = input.CurrentLevelDifficulty ?? 0.0;
+            }
+
+            double risk = Math.Max(0.0, Math.Min(1.0, difficulty / 100.0));
+            if (input.HasHuntingGrounds)
+            {
+                risk = Math.Min(1.0, risk + 0.15);
+            }
+            return risk;
+        }
+
         public static PurchasePlan BuildPlan(SmartBuyContext context, IEnumerable<StockSignal> source)
         {
             if (context == null) { throw new ArgumentNullException(nameof(context)); }
