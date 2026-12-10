@@ -18,6 +18,7 @@ v1.6 remains the supply-demand authority for learned targets, inventory pressure
 
 ### Completed this round
 
+- Removed the stale pre-purchase mission/selected-route dependency: v1.6 now derives only a secondary `EnvironmentRisk` from all outgoing connection difficulties at the current location.
 - Added active-slot + reserve-slot equipment coverage.
 - Added upgrade scoring and minimum improvement threshold.
 - Added ammo/ecosystem switch cost to reject marginal sidegrades.
