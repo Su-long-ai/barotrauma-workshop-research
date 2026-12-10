@@ -395,8 +395,8 @@ public sealed class Plugin : IAssemblyPlugin, IEventPluginPreInitialize,
 
     private static string Token(ItemPrefab prefab)
     {
-        string tags = string.Join(" ", prefab.Tags.Select(t => t.Value));
-        return (prefab.Identifier.ToString() + " " + prefab.Name.Value + " " + tags + " " + prefab.Category).ToLowerInvariant();
+        string tags = string.Join(" ", prefab.Tags.Select(t => t.ToString()));
+        return (prefab.Identifier.ToString() + " " + prefab.Name.ToString() + " " + tags + " " + prefab.Category).ToLowerInvariant();
     }
 
     private static bool HasAny(string token, params string[] needles) => needles.Any(token.Contains);
