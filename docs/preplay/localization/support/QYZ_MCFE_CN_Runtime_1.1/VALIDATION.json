@@ -20,13 +20,43 @@
     "intentionally_preserved_corrupted_display_literals": 7,
     "scope": "exact MCFE submarine name + exact source literal",
     "global_replacement": false,
-    "runtime_hooks": ["roundStart", "item.created", "signalReceived:set_text"],
+    "runtime_hooks": [
+      "roundStart",
+      "item.created",
+      "signalReceived:set_text"
+    ],
     "state": "RUNTIME_GATE_REQUIRED"
   },
   "remaining_client_surfaces": [
-    "CircuitBox headers",
-    "submarine selection names/descriptions where actually player-visible"
+    "final Windows graphical readback of MCFE text/UI"
   ],
   "package_count_impact": 0,
-  "note": "Replaces the prior pure-Text MCFE support one-for-one; it does not add another B1 package."
+  "note": "Replaces the prior pure-Text MCFE support one-for-one; it does not add another B1 package.",
+  "player_submarine_metadata": {
+    "resolution_rule": "SubmarineInfo.Init -> TextManager.Get(Submarine.Name/Description.<Name>).Fallback(raw .sub)",
+    "campaign_compatible_player_submarines": 33,
+    "simplified_chinese_name_keys_present": 33,
+    "simplified_chinese_description_keys_present": 33,
+    "missing_name_keys": [],
+    "missing_description_keys": [],
+    "result": "CLOSED",
+    "note": "Raw .sub Spanish/English descriptions are fallback only and are not the Simplified Chinese client result when these keys exist."
+  },
+  "circuitbox_layer": {
+    "current_mcfe_submarines_with_labels": 80,
+    "raw_unique_headers": 21,
+    "raw_unique_bodies": 13,
+    "vanilla_localized_body_keys_reused": [
+      "label.automateddockinghatch.signal1",
+      "label.automateddockinghatch.signal2",
+      "label.automateddockinghatch.signal3",
+      "label.automateddockinghatch.signalout1",
+      "label.automateddockinghatch.signalout2",
+      "label.automateddockinghatch.closehatch",
+      "label.automateddockinghatch.openhatch"
+    ],
+    "patch_scope": "exact MCFE submarine whitelist + exact literal header/body",
+    "network_or_wiring_change": false,
+    "state": "RUNTIME_GATE_RUNNING"
+  }
 }
