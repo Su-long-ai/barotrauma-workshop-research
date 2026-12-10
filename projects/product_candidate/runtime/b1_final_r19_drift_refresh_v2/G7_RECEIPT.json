@@ -1,0 +1,65 @@
+{
+  "schema": "qyz.b1-r19-drift-refresh-v2-g7.v1",
+  "product_revision": 19,
+  "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+  "source_run_id": "48370713491",
+  "source_run_attempt": 3,
+  "advancedarmor_tree_sha256": "db5d6d4648cd2405a49d3ed13b8f4a1e99292eeda0c3983a43e33356045e1110",
+  "d15_tree_sha256": "e3de6edc00bd2a1fe7bcc034d8f472a4387f796fa1d36932b5221e0d673712fe",
+  "requested_cycles": 8,
+  "observed_round_started_lines": 8,
+  "hard_errors": [],
+  "resource_trend": {
+    "rss_start_bytes": [
+      2256048128,
+      2403577856,
+      2266103808,
+      2414030848,
+      2361430016,
+      2093010944,
+      2158673920,
+      2226831360
+    ],
+    "rss_growth_first_to_last": -29216768,
+    "rss_slope_bytes_per_cycle": -23820434.285714287,
+    "rss_first3_mean": 2308576597.3333335,
+    "rss_last3_mean": 2159505408,
+    "cooldown_rss_bytes": [
+      2262773760,
+      2344148992,
+      2265284608,
+      2354073600,
+      2101678080,
+      2021933056,
+      2069458944,
+      2117324800
+    ],
+    "cooldown_rss_slope_bytes_per_cycle": -40167180.190476194,
+    "threads_at_start": [
+      30,
+      28,
+      29,
+      30,
+      30,
+      27,
+      28,
+      27
+    ],
+    "handles_at_start": [
+      813,
+      818,
+      813,
+      803,
+      825,
+      810,
+      796,
+      816
+    ],
+    "strictly_increasing_rss": false,
+    "strictly_increasing_threads": false,
+    "signal": "NO_MONOTONIC_RESIDUE_SIGNAL"
+  },
+  "lifecycle_pass": true,
+  "pass": true,
+  "evidence_boundary": "The eight-cycle lifecycle test itself passed on the current AdvancedArmor + D-15 payloads. The historical workflow job concluded failure only because its final persistence step targets the old execution branch; this receipt binds the successful artifact directly."
+}
