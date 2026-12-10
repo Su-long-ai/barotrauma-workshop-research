@@ -6,6 +6,7 @@
 - Current target: v1.7 in-place upgrade over the existing v1.5 production package and v1.6 cloud decision engine.
 - Target Barotrauma version: 1.15.38.1.
 - Branch: `agent/quickbuy-smart-trade-v17-2026-12-11`.
+- Draft PR: `#186` (HOLD until local integration/client acceptance).
 - Baseline: v1.6 cloud-engine head `4dddf19d494f08c451272ccba72460a5d278a67d`.
 - No new LocalMods package, Workshop item, or Steam collection member is created.
 
