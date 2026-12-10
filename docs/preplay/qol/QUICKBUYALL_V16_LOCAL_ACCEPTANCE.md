@@ -35,15 +35,17 @@ With a disposable campaign/save copy or controlled test state:
 
 1. no deficit -> repeated F8 buys nothing;
 2. real inventory decline -> adaptive demand rises;
-3. high-risk mission -> relevant medical/ammo target rises;
-4. manual target remains exact;
-5. high inventory pressure -> novel materials are blocked and novel ammo is sharply limited;
-6. installed equipment-compatible ammo outranks unrelated modded ammo;
-7. no compatible novel ammo -> at most one conservative fallback;
-8. low funds -> critical stock wins;
-9. duplicate store offers -> cheaper valid offer wins;
-10. 6500/3500/1200/2500 protections remain intact;
-11. restart -> learning state survives.
+3. before accepting any mission, a high-difficulty selected route -> relevant medical/ammo target rises;
+4. with no selected route/mission, high recent real consumption/near-empty history -> forecast still rises;
+5. mission hint, when available, changes risk less than an equivalent route signal;
+6. manual target remains exact;
+7. high inventory pressure -> novel materials are blocked and novel ammo is sharply limited;
+8. installed equipment-compatible ammo outranks unrelated modded ammo;
+9. no compatible novel ammo -> at most one conservative fallback;
+10. low funds -> critical stock wins;
+11. duplicate store offers -> cheaper valid offer wins;
+12. 6500/3500/1200/2500 protections remain intact;
+13. restart -> learning state survives.
 
 ## Phase E — activation
 
