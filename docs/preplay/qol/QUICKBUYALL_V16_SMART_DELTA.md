@@ -25,26 +25,34 @@ Preserve all proven v1.5 behavior:
 
 ## v1.6 additions
 
-### 1. Route-independent preparedness risk
+### 1. Dock-time environment + operational-stress forecast
 
-Shopping happens before mission acceptance and before a route is selected, so the smart buyer must not depend on either of them.
+Shopping happens while docked, before the player normally chooses the departure route and before mission acceptance. Therefore **neither selected route nor selected mission is a normal purchasing input**.
 
-Keep v1.5's learned/manual `ExistingTarget` as the primary demand signal. Add only a bounded secondary environment signal that is available at the current station:
+Primary forecast inputs:
 
-- read all outgoing connections from `GameMain.GameSession.Map.CurrentLocation.Connections`;
-- read each connection's `LevelData.Difficulty`;
-- compute `EnvironmentRisk = clamp01((0.70 * averageDifficulty + 0.30 * maximumDifficulty) / 100)`;
-- if no outgoing connection is available, use 0;
-- do not inspect a selected mission;
-- do not require `Map.SelectedLocation` or any chosen route.
+1. **Recent operational stress (60%)**
+   - use richer round telemetry if v1.5/local integration can obtain it safely;
+   - always retain a no-new-telemetry fallback derived from data v1.5 already owns:
+     learned average consumption, recent peak consumption and near-empty frequency;
+   - emphasize critical, medical and ammunition pressure; tools count less; unrelated materials count very little.
 
-Use the signal only as a preparedness modifier:
-- medical target boost up to about +30%;
-- ammunition target boost up to about +40%;
-- critical repair/fuel target boost up to about +15%;
-- no automatic expansion of unrelated materials.
+2. **Dock-time departure-environment baseline (40%)**
+   - inspect all currently reachable/unlocked outgoing connections from `Map.CurrentLocation.Connections`;
+   - use a conservative upper-middle estimate of their difficulties (target: ~75th percentile);
+   - blend that with current local/level difficulty;
+   - treat reachable Hunting Grounds only as an aggregate fraction of possible exits, never as if the player has chosen that route;
+   - fall back to current level difficulty if no outgoing route set is available.
 
-This keeps real consumption history dominant while still carrying a modest reserve when the surrounding map is generally dangerous.
+Composite:
+`forecastRisk = clamp(recentOperationalStress*0.60 + departureEnvironmentRisk*0.40)`
+
+The forecast remains a multiplier/priority signal, not a replacement for learned demand:
+- medical target boost up to about +55% at maximum forecast;
+- ammunition target boost up to about +75%;
+- critical repair/fuel target boost up to about +20%;
+- no automatic expansion of unrelated materials;
+- manual targets remain authoritative and are not rewritten by the forecast.
 
 ### 2. Inventory-bloat pressure
 
@@ -81,7 +89,32 @@ Rules:
 - if no compatible novel ammo exists, allow at most one conservative fallback in Standard/Combat
 - never buy every new modded ammo/material type merely because it exists in the store
 
-### 4. Profiles remain one-click
+### 4. Durable / non-consumable coverage model
+
+Non-consumables do **not** use the consumable EMA/peak/near-empty target model.
+
+For durable goods the adapter provides:
+- `CoverageTarget`: required working coverage from crew/roles/ship safety needs;
+- `FixedSpareTarget`: small fixed redundancy;
+- `EffectiveOwned`: condition-weighted usable count; raw count is the fallback;
+- `DurableLossEma`: slow EMA of confirmed whole-ship losses only.
+
+Target:
+`durableTarget = coverage + boundedFixedSpare + min(3, ceil(lossEma*2))`
+
+Rules:
+- if no explicit coverage exists, auto target is **0**; stale consumable-learning targets are ignored;
+- manual target remains authoritative;
+- environment/combat forecast does not inflate durable quantities;
+- extreme inventory bloat may remove optional fixed spares but never required coverage;
+- moving an item between crew/cabinets is not a loss;
+- empty batteries/oxygen tanks/refillable gear remain durable physical items: charge/fill depletion must not reduce `EffectiveOwned`;
+- new/modded durable gear may bypass novelty suppression only when it has an explicit coverage need;
+- confirmed durable loss reserve is slow and capped, preventing repeated disappearance from creating runaway stock.
+
+The local adapter can compute `EffectiveOwned` from the game's `Item.ConditionPercentage`; exact condition weighting is a client-integration detail and must be regression-tested before activation.
+
+### 5. Profiles remain one-click
 
 Map the existing profile mechanism to three intent levels rather than adding another UI package:
 
@@ -91,7 +124,7 @@ Map the existing profile mechanism to three intent levels rather than adding ano
 
 Keep F8 one-click behavior. Do not force a preview/confirmation step unless the existing QuickBuyAll already exposes one.
 
-### 5. Price and scarcity ranking
+### 6. Price and scarcity ranking
 
 Keep the existing cheapest-offer cross-store behavior.
 
@@ -101,11 +134,11 @@ Within the same deficit class, rank by:
 3. shortage ratio
 4. learned average/peak consumption
 5. near-empty frequency
-6. route-independent environment-risk relevance
+6. dock-time environment/history relevance
 7. sale/price advantage
 8. low novelty / low inventory-bloat cost
 
-### 6. Fail-closed behavior
+### 7. Fail-closed behavior
 
 On API drift or ambiguous classification:
 - preserve the existing v1.5 purchase path
@@ -120,10 +153,12 @@ Before making v1.6 active:
 2. existing v1.5 commands remain callable;
 3. repeated F8 without consumption does not inflate targets;
 4. current-stock deficits are bought, surplus items are not;
-5. a high-risk current-location neighborhood modestly increases relevant medical/ammo preparedness without any selected mission/route and still respects caps/budget;
+5. high local departure-environment risk or recent operational stress increases relevant medical/ammo demand while still docked, without requiring route or mission selection;
 6. bloated inventory suppresses novel/low-priority purchases;
-7. installed ship ammo loaders cause compatible ammunition to outrank unrelated modded ammo;
-8. insufficient funds still purchase the highest-priority subset;
-9. state file survives restart;
-10. keep v1.5 DLL/config available for rollback.
+7. durable tools/suits/gear use explicit coverage + condition-weighted effective count rather than consumable history;
+8. durable stock at coverage does not rebuy, confirmed losses add only a bounded reserve, and stale learned consumable targets cannot resurrect durable purchases;
+9. installed ship ammo loaders cause compatible ammunition to outrank unrelated modded ammo;
+10. insufficient funds still purchase the highest-priority subset;
+11. state file survives restart;
+12. keep v1.5 DLL/config available for rollback.
 
