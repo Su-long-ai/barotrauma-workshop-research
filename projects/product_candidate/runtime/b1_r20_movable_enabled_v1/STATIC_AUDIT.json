@@ -1,0 +1,178 @@
+{
+  "schema": "qyz.b1-r20-movable-enabled-audit.v1",
+  "generated_utc": "2026-12-10T14:02:29.547438+00:00",
+  "packages": {
+    "NEW_WRECKS": {
+      "name": "New Wrecks For Barotrauma (With sellable wrecks)",
+      "modversion": "3.15",
+      "gameversion": "1.13.4.0",
+      "dependencies": []
+    },
+    "MOVABLE": {
+      "name": "Movable and Sellable Wrecks",
+      "modversion": "1.8",
+      "gameversion": "1.15.34.1",
+      "dependencies": []
+    },
+    "LUACS": {
+      "name": "LuaCsForBarotrauma",
+      "modversion": "1.0.123",
+      "gameversion": "1.15.38.1",
+      "dependencies": []
+    }
+  },
+  "scan": {
+    "NEW_WRECKS": {
+      "xml_files": 6,
+      "lua_files": 0,
+      "cs_files": 0,
+      "text_files": 0,
+      "top_identifiers": [
+        "invisibleholder",
+        "spawner"
+      ],
+      "file_extensions": {
+        ".xml": 6,
+        ".png": 1,
+        ".sub": 29
+      }
+    },
+    "MOVABLE": {
+      "xml_files": 9,
+      "lua_files": 3,
+      "cs_files": 5,
+      "text_files": 4,
+      "top_identifiers": [
+        "salvagewreck_lift",
+        "salvagewreck_rescue",
+        "wreckrescue_survivors"
+      ],
+      "file_extensions": {
+        ".xml": 9,
+        ".cs": 5,
+        ".lua": 3,
+        ".png": 2
+      }
+    },
+    "LUACS": {
+      "xml_files": 18,
+      "lua_files": 10,
+      "cs_files": 0,
+      "text_files": 4,
+      "top_identifiers": [],
+      "file_extensions": {
+        ".xml": 18,
+        ".png": 1,
+        ".txt": 1,
+        ".dll": 75,
+        ".pdb": 21,
+        ".json": 6,
+        ".lua": 10
+      }
+    }
+  },
+  "new_wrecks_movable_top_identifier_overlap": [],
+  "movable_code_files": [
+    {
+      "path": "CSharp/Client/ClientMain.cs",
+      "sha256": "50276b6e631bb8447f7afb23ae0bb71276ec41ddfbec52f08c1ce3272158de82",
+      "bytes": 376,
+      "signals": {
+        "sell": false,
+        "move": false,
+        "client": false,
+        "server": false,
+        "network": false
+      }
+    },
+    {
+      "path": "CSharp/Shared/Plugin.cs",
+      "sha256": "8934dace034809ed59124bc4578c9c4c6756f3baf2b0e1249fff2201fd7548ee",
+      "bytes": 15101,
+      "signals": {
+        "sell": true,
+        "move": true,
+        "client": true,
+        "server": false,
+        "network": true
+      }
+    },
+    {
+      "path": "CSharp/Shared/SalvageWreckLift.cs",
+      "sha256": "a8b71669c8e04f81f2589b3b0fe59583a5e28b6439805b4e2b75bddc326d8095",
+      "bytes": 6398,
+      "signals": {
+        "sell": true,
+        "move": true,
+        "client": false,
+        "server": false,
+        "network": false
+      }
+    },
+    {
+      "path": "CSharp/Shared/SubmarineMakeWreckPatch.cs",
+      "sha256": "702f65550ca64433a336e0624c914e5d4a29eb95f4ff99d7ba4fa86a567265b1",
+      "bytes": 3088,
+      "signals": {
+        "sell": true,
+        "move": true,
+        "client": false,
+        "server": false,
+        "network": true
+      }
+    },
+    {
+      "path": "CSharp/Shared/WreckRescue.cs",
+      "sha256": "c60c23735410c4ab9ec4110b642d03d8bd6c521a664f594cbc5bfe3738a9551b",
+      "bytes": 12420,
+      "signals": {
+        "sell": false,
+        "move": true,
+        "client": false,
+        "server": false,
+        "network": true
+      }
+    },
+    {
+      "path": "Lua/Autorun/movablewrecks.lua",
+      "sha256": "284bca05852f8c795a7bd0b29e82dfa1df65e7bd0cd2e6b05458fcde69c447c3",
+      "bytes": 2047,
+      "signals": {
+        "sell": false,
+        "move": true,
+        "client": false,
+        "server": false,
+        "network": false
+      }
+    },
+    {
+      "path": "Lua/Autorun/sellablewrecks.lua",
+      "sha256": "2e03fbcf77f106dd76b2062bf1c24f346cdc7ab83d6d875a8574057d23da02ab",
+      "bytes": 10471,
+      "signals": {
+        "sell": true,
+        "move": true,
+        "client": true,
+        "server": true,
+        "network": false
+      }
+    },
+    {
+      "path": "Lua/Autorun/unlockedwrecks.lua",
+      "sha256": "38247097c1faa4b1e9144db993b74d5653a93ff129c3840f3d855717709c4b77",
+      "bytes": 6957,
+      "signals": {
+        "sell": false,
+        "move": true,
+        "client": true,
+        "server": true,
+        "network": true
+      }
+    }
+  ],
+  "movable_has_client_logic": true,
+  "movable_has_server_logic": true,
+  "movable_has_network_logic": true,
+  "movable_has_sell_logic": true,
+  "movable_has_move_logic": true
+}
