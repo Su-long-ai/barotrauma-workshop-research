@@ -628,3 +628,37 @@ Desktop now contains only:
 Rejected generated versions are archived under local development storage instead of being presented as finished ships.
 
 No runtime test was performed during these visual iterations.
+
+
+## QYZ-OMEGA R18 OWNER REVIEW
+
+State: **OWNER_REVIEW_READY / STATIC_MASTER_PASS / NO_RUNTIME_TESTS**
+
+Current owner-review artifact:
+- `QYZ-OMEGA_OWNER_REVIEW_R18.sub`
+- local desktop and game-submarine-directory copies are identical
+- SHA256 `82314f301a8479587f9768d70993b751ebb9c58458c48750e1667abe76cbee9d`
+- physical envelope **103.69 m × 16.80 m**
+- Tier 3 Attack, 8–16 crew
+- Vanilla + Home & Harbor Expansion
+
+Static evidence:
+- `evidence/QYZ_OMEGA_R18_MASTER_RECEIPT.json`
+- scope-aware ID/reference integrity PASS
+- all main-sub and linked-turret wires exactly two endpoints
+- 40 ULD / 480 cargo
+- >=2556 known fixed storage
+- 16 actual weapons
+- conventional + Singularity reactor architecture
+- 12 batteries / 4 O2 / 2 large engines + plasma
+- 24 suits / 12 O2 shelves / 24 extinguishers
+- 4 docking interfaces
+- manual mutually exclusive main/backup helm failover
+- central AI graph connected to both mother-hull ends
+- no custom-core invulnerability
+
+Owner-review note:
+- `OWNER_REVIEW_QYZ-OMEGA-R18.md`
+
+**Runtime remains blocked until explicit owner acceptance.**
+The official >80 m Endgame warning is expected for this 103.69 m flagship; Endgame Fit is not yet tested and is not claimed.
