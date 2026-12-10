@@ -39,6 +39,21 @@ jobs:
         shell: pwsh
         run: python -m pip install --disable-pip-version-check pywinpty psutil
 
+      - name: Emit compact public root list
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/product_candidate/spikes/B1_R21_NTCS_COMPACT_V1.xml")
+          ids=[]
+          for e in ET.parse(p).getroot():
+              if e.tag.split("}")[-1]=="Workshop": ids.append(e.attrib["id"])
+          ids=list(dict.fromkeys(ids))
+          if len(ids)!=27: raise SystemExit(f"compact Workshop roots {len(ids)} != 27")
+          pathlib.Path("r21_roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          print("compact Workshop roots",len(ids))
+          '@ | python -
+
       - name: Install current server and Workshop dependency closure
         shell: pwsh
         run: |
