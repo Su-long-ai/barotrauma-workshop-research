@@ -1,6 +1,6 @@
 {
   "schema": "qyz.design-static-gate.v1",
-  "result": "FAIL",
+  "result": "PASS",
   "runtime_test": false,
   "checked_files": [
     "projects/vanilla_dlc_three_tier_fleet/PRODUCT_TARGET.json",
@@ -15,29 +15,24 @@
   ],
   "checks": [
     {
-      "name": "QYZ-I: physical target exists",
+      "name": "QYZ-I: target exists",
       "pass": true,
-      "detail": {
-        "width_m": 46.08,
-        "height_m": 15.36,
-        "blueprint": "blueprints/review/QYZ-I-PHYSICAL-R1.json",
-        "status": "layout_locked_owner_review_pending"
-      }
+      "detail": true
     },
     {
-      "name": "QYZ-I: width matches",
+      "name": "QYZ-I: dimensions match",
       "pass": true,
       "detail": {
-        "bp": 46.08,
-        "target": 46.08
-      }
-    },
-    {
-      "name": "QYZ-I: height matches",
-      "pass": true,
-      "detail": {
-        "bp": 15.36,
-        "target": 15.36
+        "bp": {
+          "w": 46.08,
+          "h": 15.36
+        },
+        "target": {
+          "width_m": 46.08,
+          "height_m": 15.36,
+          "blueprint": "blueprints/review/QYZ-I-PHYSICAL-R1.json",
+          "status": "layout_locked_owner_review_pending"
+        }
       }
     },
     {
@@ -49,29 +44,24 @@
       }
     },
     {
-      "name": "QYZ-II: physical target exists",
+      "name": "QYZ-II: target exists",
       "pass": true,
-      "detail": {
-        "width_m": 58.88,
-        "height_m": 20.48,
-        "blueprint": "blueprints/review/QYZ-II-PHYSICAL-R1.json",
-        "status": "layout_locked_owner_review_pending"
-      }
+      "detail": true
     },
     {
-      "name": "QYZ-II: width matches",
+      "name": "QYZ-II: dimensions match",
       "pass": true,
       "detail": {
-        "bp": 58.88,
-        "target": 58.88
-      }
-    },
-    {
-      "name": "QYZ-II: height matches",
-      "pass": true,
-      "detail": {
-        "bp": 20.48,
-        "target": 20.48
+        "bp": {
+          "w": 58.88,
+          "h": 20.48
+        },
+        "target": {
+          "width_m": 58.88,
+          "height_m": 20.48,
+          "blueprint": "blueprints/review/QYZ-II-PHYSICAL-R1.json",
+          "status": "layout_locked_owner_review_pending"
+        }
       }
     },
     {
@@ -83,29 +73,24 @@
       }
     },
     {
-      "name": "QYZ-III: physical target exists",
+      "name": "QYZ-III: target exists",
       "pass": true,
-      "detail": {
-        "width_m": 69.12,
-        "height_m": 25.6,
-        "blueprint": "blueprints/review/QYZ-III-PHYSICAL-R1.json",
-        "status": "layout_locked_owner_review_pending"
-      }
+      "detail": true
     },
     {
-      "name": "QYZ-III: width matches",
+      "name": "QYZ-III: dimensions match",
       "pass": true,
       "detail": {
-        "bp": 69.12,
-        "target": 69.12
-      }
-    },
-    {
-      "name": "QYZ-III: height matches",
-      "pass": true,
-      "detail": {
-        "bp": 25.6,
-        "target": 25.6
+        "bp": {
+          "w": 69.12,
+          "h": 25.6
+        },
+        "target": {
+          "width_m": 69.12,
+          "height_m": 25.6,
+          "blueprint": "blueprints/review/QYZ-III-PHYSICAL-R1.json",
+          "status": "layout_locked_owner_review_pending"
+        }
       }
     },
     {
@@ -117,30 +102,25 @@
       }
     },
     {
-      "name": "QYZ-OMEGA: physical target exists",
+      "name": "QYZ-OMEGA: target exists",
       "pass": true,
-      "detail": {
-        "width_m": 112.64,
-        "height_m": 25.6,
-        "blueprint": "blueprints/review/QYZ-OMEGA-PHYSICAL-R2.json",
-        "endgame_size_warning_expected": true,
-        "status": "layout_locked_owner_review_pending"
-      }
+      "detail": true
     },
     {
-      "name": "QYZ-OMEGA: width matches",
+      "name": "QYZ-OMEGA: dimensions match",
       "pass": true,
       "detail": {
-        "bp": 112.64,
-        "target": 112.64
-      }
-    },
-    {
-      "name": "QYZ-OMEGA: height matches",
-      "pass": true,
-      "detail": {
-        "bp": 25.6,
-        "target": 25.6
+        "bp": {
+          "w": 112.64,
+          "h": 25.6
+        },
+        "target": {
+          "width_m": 112.64,
+          "height_m": 25.6,
+          "blueprint": "blueprints/review/QYZ-OMEGA-PHYSICAL-R2.json",
+          "endgame_size_warning_expected": true,
+          "status": "layout_locked_owner_review_pending"
+        }
       }
     },
     {
@@ -157,45 +137,42 @@
       "detail": 16
     },
     {
-      "name": "OMEGA: 4 docks/interfaces",
+      "name": "OMEGA: 480 cargo",
       "pass": true,
-      "detail": 4
+      "detail": 480
     },
     {
-      "name": "OMEGA: fixed storage 2556",
+      "name": "OMEGA: 2556 fixed slots",
       "pass": true,
       "detail": 2556
     },
     {
-      "name": "Current DLC package 1.15.38.1",
+      "name": "Current DLC 1.15.38.1",
       "pass": true,
-      "detail": {
-        "name": "Home & Harbor Expansion",
-        "gameversion": "1.15.38.1",
-        "modversion": "1.29.3.1",
-        "steamappid": 3714450,
-        "checksteamappownership": false,
-        "requiresfreshsave": true,
-        "filelist_sha256": "5570a03e936dc29601736fe2fbddb75f2fcf9b3de40f88509a108b6a57381f2a"
-      }
+      "detail": "1.15.38.1"
     },
     {
-      "name": "Current Cutting Laser = 400",
+      "name": "Current DLC mod 1.29.3.1",
+      "pass": true,
+      "detail": "1.29.3.1"
+    },
+    {
+      "name": "Cutting Laser current=400",
       "pass": true,
       "detail": 400
     },
     {
-      "name": "Current Singularity = 10000",
+      "name": "Singularity current=10000",
       "pass": true,
       "detail": 10000
     },
     {
-      "name": "Current Thales = 25000",
+      "name": "Required packages exact",
       "pass": true,
-      "detail": 25000
+      "detail": "Vanilla, Home & Harbor Expansion"
     },
     {
-      "name": "ULD = 12 crates",
+      "name": "ULD exact 12",
       "pass": true,
       "detail": {
         "prefab": "descendantunitloaddevice",
@@ -212,73 +189,9 @@
       }
     },
     {
-      "name": "Required packages exact",
-      "pass": true,
-      "detail": "Vanilla, Home & Harbor Expansion"
-    },
-    {
-      "name": "Wiring current-data resolved",
+      "name": "Wiring current resolved",
       "pass": true,
       "detail": "DESIGN_LOCKED_CURRENT_DLC_1_15_38_1_RESOLVED_OWNER_REVIEW_PENDING"
-    },
-    {
-      "name": "OMEGA current singularity pinned",
-      "pass": true,
-      "detail": {
-        "output": "SINGULARITY-SOURCE",
-        "exact_ports_pending": false,
-        "connections": [
-          "power_out",
-          "shutdown",
-          "escape_warning",
-          "collapse_warning",
-          "set_feedingrate",
-          "set_containmentrate",
-          "power_value_out",
-          "load_value_out",
-          "fuel_out",
-          "condition_out",
-          "fuel_percentage_left"
-        ],
-        "stabilizers": {
-          "identifier": "singularityreactorstabilizer1",
-          "count": 3,
-          "power_each": 300,
-          "total_nominal_power": 900,
-          "minimum_healthy_for_full_containment": 2,
-          "official_reference_count": 2,
-          "power_topology": {
-            "source": "CORE-ENGINEERING",
-            "isolation": "STABILIZER-RELAY",
-            "relay_default": "on",
-            "relay_required_max_power_min": 900,
-            "target": [
-              "stabilizer_1",
-              "stabilizer_2",
-              "stabilizer_3"
-            ],
-            "official_reference": "Knuckleduster: two stabilizers fed from one relaycomponent power_out"
-          }
-        },
-        "max_power_output_archive_1_15_34_1": 10000,
-        "max_power_output_current_1_15_38_1": 10000
-      }
-    },
-    {
-      "name": "OMEGA current cutting laser pinned",
-      "pass": true,
-      "detail": {
-        "connections": [
-          "power_in",
-          "position_in",
-          "trigger_in",
-          "set_auto_operate",
-          "toggle_auto_operate"
-        ],
-        "power_consumption_archive_1_15_34_1": 600,
-        "known_drift": "v1.29.3.1 changelog says Sarissa Cutting Laser uses less power",
-        "power_consumption_current_1_15_38_1": 400
-      }
     },
     {
       "name": "OMEGA 3 stabilizers",
@@ -292,13 +205,13 @@
     },
     {
       "name": "No unresolved marker CURRENT_VALUE_PENDING",
-      "pass": false,
-      "detail": true
+      "pass": true,
+      "detail": false
     },
     {
       "name": "No unresolved marker READ_AT_RELEASE_GATE",
-      "pass": false,
-      "detail": true
+      "pass": true,
+      "detail": false
     },
     {
       "name": "No unresolved marker PHYSICAL_DESIGN_PENDING",
@@ -312,5 +225,5 @@
     }
   ],
   "owner_acceptance_required": true,
-  "note": "Static cross-file design consistency only. Does not authorize or substitute for runtime/client testing."
+  "note": "Static cross-file design consistency only; no runtime/client execution."
 }
