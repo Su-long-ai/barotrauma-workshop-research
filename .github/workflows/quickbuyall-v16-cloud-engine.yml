@@ -8,6 +8,9 @@ on:
     paths:
       - 'docs/preplay/qol/quickbuyall_v16_engine/**'
       - 'docs/preplay/qol/QUICKBUYALL_V16_SMART_DELTA.md'
+      - 'docs/preplay/qol/QUICKBUYALL_V15_LOCAL_HANDOFF.md'
+      - 'docs/preplay/qol/QUICKBUYALL_V16_LOCAL_ACCEPTANCE.md'
+      - 'scripts/quickbuyall_v16_local_recon.ps1'
       - '.github/workflows/quickbuyall-v16-cloud-engine.yml'
 
 permissions:
@@ -26,6 +29,44 @@ jobs:
           set -euo pipefail
           cd docs/preplay/qol/quickbuyall_v16_engine
           dotnet run -c Release -p QuickBuyAllV16PolicyTests.csproj
+
+      - name: Parse local recon PowerShell
+        shell: pwsh
+        run: |
+          $tokens=$null
+          $errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path "scripts/quickbuyall_v16_local_recon.ps1"),
+            [ref]$tokens,
+            [ref]$errors
+          )
+          if($errors.Count -gt 0){
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host "PASS: local recon PowerShell parses"
+
+      - name: Validate local recon is inventory-only toward QuickBuyAll
+        shell: python
+        run: |
+          from pathlib import Path
+          src=Path("scripts/quickbuyall_v16_local_recon.ps1").read_text(encoding="utf-8")
+          assert 'LocalMods\\QuickBuyAll' in src
+          assert 'Get-FileHash' in src
+          assert 'Select-String' in src
+          forbidden=[
+              'Remove-Item',
+              'Move-Item',
+              'Copy-Item',
+              'Rename-Item',
+              'Start-Process',
+              'Invoke-WebRequest',
+              'Set-ItemProperty',
+          ]
+          for token in forbidden:
+              assert token not in src, token
+          assert 'Set-Content -LiteralPath $OutFile' in src
+          print("PASS: recon reads local mod and only writes its temp report")
 
       - name: Validate no parallel mod package was created
         shell: python
