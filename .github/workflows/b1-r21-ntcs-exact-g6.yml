@@ -2,6 +2,11 @@ name: B1 r21 NTCS exact G6
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - agent/b1-r21-ntcs-integration-2026-12-10
+    paths:
+      - .github/workflows/b1-r21-ntcs-exact-g6.yml
 
 permissions:
   contents: read
