@@ -1,4 +1,4 @@
-name: RESEARCH B1 MCFE H&H natural generation
+name: RESEARCH B1 MCFE H&H G5 persistence
 
 on:
   workflow_dispatch:
@@ -139,94 +139,57 @@ jobs:
           print(json.dumps({"profile":j["profile_sha256"],"packages":len(j["packages"]),"mcfe_tree":rs[0].get("tree_sha256")},indent=2))
           '@ | python -
 
-      - name: Build MCFE target map and inject CI-only natural-generation probe
+      - name: Create exact MCFE campaign and persist marker
         shell: pwsh
         run: |
-          @'
-          import pathlib,gzip,xml.etree.ElementTree as ET,json,re,os
-          root=pathlib.Path("C:/b1-rs-spike")
-          md=root/"LocalMods"/"3696204435"
-          fl=ET.parse(md/"filelist.xml").getroot()
-          targets={}
-          for e in fl.iter():
-              fp=e.attrib.get("file")
-              if not fp or not fp.lower().endswith(".sub"): continue
-              rel=re.sub(r"^%ModDir%[\\/]?","",fp,flags=re.I).replace("\\","/")
-              p=md/pathlib.PurePosixPath(rel)
-              if not p.exists(): continue
-              b=p.read_bytes()
-              if b[:2]==b"\x1f\x8b":
-                  try: b=gzip.decompress(b)
-                  except Exception: pass
-              try: r=ET.fromstring(b)
-              except Exception: continue
-              n=r.attrib.get("name")
-              if n: targets[n]=e.tag.split("}")[-1]
-          if not targets: raise SystemExit("no MCFE .sub targets discovered")
-          probe=root/"LocalMods"/"QYZ_MC_HH_Natural_Probe_1.0"
-          (probe/"Lua/Autorun").mkdir(parents=True,exist_ok=True)
-          table=",\n".join('    ["'+k.replace("\\","\\\\").replace('"','\\"')+'"] = "'+v+'"' for k,v in targets.items())
-          (probe/"filelist.xml").write_text(
-              '<?xml version="1.0" encoding="utf-8"?>\n'
-              '<contentpackage name="QYZ MC H&amp;H Natural Probe 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.38.1">\n'
-              '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n'
-              '</contentpackage>\n',encoding="utf-8")
-          (probe/"Lua/Autorun/probe.lua").write_text(
-              'local TARGETS={\n'+table+'\n}\n'
-              'local function inspect() local count=0 local names={}\n'
-              ' for _,sub in pairs(Submarine.Loaded) do if sub~=nil and sub.Info~=nil then local n=tostring(sub.Info.Name) local cat=TARGETS[n] if cat then count=count+1 table.insert(names,n) print("[QYZ MC Probe] target="..n.." category="..cat) end end end\n'
-              ' print("[QYZ MC Probe] summary count="..tostring(count).." names="..table.concat(names,",")) end\n'
-              'print("[QYZ MC Probe] loaded")\n'
-              'Hook.Add("roundStart","qyz.mc.hh.generation",function() Timer.Wait(inspect,1800) end)\n',
-              encoding="utf-8")
-          cfg=root/"config_player.xml"
-          tree=ET.parse(cfg); cr=tree.getroot()
-          regular=cr.find("./contentpackages/regularpackages")
-          if regular is None: raise SystemExit("regularpackages missing")
-          regular.insert(0,ET.Element("package",{"path":"LocalMods/QYZ_MC_HH_Natural_Probe_1.0/filelist.xml","enabled":"true"}))
-          tree.write(cfg,encoding="utf-8",xml_declaration=True)
-          out=pathlib.Path(os.environ["RUNNER_TEMP"])/"MCFE_TARGETS.json"
-          out.write_text(json.dumps(targets,ensure_ascii=False,indent=2),encoding="utf-8")
-          cats={}
-          for v in targets.values(): cats[v]=cats.get(v,0)+1
-          print(json.dumps({"target_count":len(targets),"categories":cats},ensure_ascii=True,indent=2))
-          '@ | python -
+          python scripts/probe_fleet_military_campaign_create.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_G5_CREATE.txt" "Bastion F 1.06" "qyz-mcfe-hh-g5"
 
-      - name: Run 12 deterministic current-version real rounds
+      - name: Reload exact MCFE campaign in independent server process
         shell: pwsh
         run: |
-          python scripts/probe_mcfe_hh_natural.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_HH_NATURAL.txt"
+          python scripts/probe_fleet_military_campaign_reload.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_G5_RELOAD.txt"
 
-      - name: Summarize current H&H MCFE replacement signal
+      - name: Summarize MCFE current-version G5 persistence
         if: always()
         shell: pwsh
         run: |
           @'
           import json,os,pathlib
           td=pathlib.Path(os.environ["RUNNER_TEMP"])
-          p=td/"MCFE_HH_NATURAL.json"
+          cp=td/"MCFE_G5_CREATE.json"; rp=td/"MCFE_G5_RELOAD.json"
           out={"profile_sha256":os.environ.get("SPIKE_HASH"),"mcfe_id":"3696204435"}
-          if p.exists():
-              r=json.loads(p.read_text(encoding="utf-8"))
-              for k in ("pass","rounds_started","mcfe_loaded","natural_mcfe_seen","replacement_roots_absent","category_hit_counts","severe"):
-                  out[k]=r.get(k)
-          q=td/"B1_MCFE_HH_NATURAL_RESULT.json"
+          if cp.exists():
+              a=json.loads(cp.read_text(encoding="utf-8"))
+              out["create_pass"]=a.get("pass")
+              out["create_hard_errors"]=a.get("hard_errors")
+              out["create_marker_lines"]=a.get("marker_lines")
+              out["create_campaign_status"]=a.get("campaign_status")
+          if rp.exists():
+              b=json.loads(rp.read_text(encoding="utf-8"))
+              out["reload_pass"]=b.get("pass")
+              out["reload_hard_errors"]=b.get("hard_errors")
+              out["reload_marker_lines"]=b.get("marker_lines")
+              out["reload_location"]=b.get("current_location")
+              out["reload_campaign_status"]=b.get("campaign_status")
+          out["pass"]=bool(out.get("create_pass") and out.get("reload_pass") and not out.get("create_hard_errors") and not out.get("reload_hard_errors"))
+          q=td/"B1_MCFE_HH_G5_RESULT.json"
           q.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=True,indent=2))
-          if not out.get("pass",False): raise SystemExit("MCFE H&H natural-generation gate did not pass")
+          if not out["pass"]: raise SystemExit("MCFE exact current-version G5 did not pass")
           '@ | python -
 
-      - name: Upload MCFE H&H evidence
+      - name: Upload MCFE G5 evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: b1-mcfe-hh-natural-${{ github.run_id }}-${{ github.run_attempt }}
+          name: b1-mcfe-hh-g5-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/identity.json
             ${{ runner.temp }}/MCFE_IDENTITY.json
-            ${{ runner.temp }}/MCFE_TARGETS.json
-            ${{ runner.temp }}/MCFE_HH_NATURAL.txt
-            ${{ runner.temp }}/MCFE_HH_NATURAL.json
-            ${{ runner.temp }}/B1_MCFE_HH_NATURAL_RESULT.json
+            ${{ runner.temp }}/MCFE_G5_CREATE.txt
+            ${{ runner.temp }}/MCFE_G5_CREATE.json
+            ${{ runner.temp }}/MCFE_G5_RELOAD.txt
+            ${{ runner.temp }}/MCFE_G5_RELOAD.json
+            ${{ runner.temp }}/B1_MCFE_HH_G5_RESULT.json
           retention-days: 14
           if-no-files-found: warn
