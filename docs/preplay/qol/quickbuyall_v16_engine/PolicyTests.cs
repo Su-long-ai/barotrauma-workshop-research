@@ -70,6 +70,24 @@ static class T
         Assert(new SmartBuyContext{Profile=SupplyProfile.Standard,Balance=100000}.SpendableBudget==70000, "standard reserves 30%");
         Assert(new SmartBuyContext{Profile=SupplyProfile.Combat,Balance=100000}.SpendableBudget==90000, "combat reserves 10%");
 
+
+        Assert(Math.Abs(SmartBuyPolicy.EstimateRouteRisk(new RouteRiskInput{
+            SelectedConnectionDifficulty=80
+        })-0.80)<1e-9, "selected route difficulty is used directly");
+
+        var unselectedRoute=new RouteRiskInput{CurrentLevelDifficulty=20};
+        foreach(var d in new[]{10.0,30.0,50.0,70.0}) unselectedRoute.ReachableConnectionDifficulties.Add(d);
+        Assert(Math.Abs(SmartBuyPolicy.EstimateRouteRisk(unselectedRoute)-0.50)<1e-9, "unselected route uses 75th percentile reachable risk");
+
+        Assert(Math.Abs(SmartBuyPolicy.EstimateRouteRisk(new RouteRiskInput{
+            CurrentLevelDifficulty=40
+        })-0.40)<1e-9, "current level is final route-risk fallback");
+
+        Assert(Math.Abs(SmartBuyPolicy.EstimateRouteRisk(new RouteRiskInput{
+            SelectedConnectionDifficulty=80,
+            HasHuntingGrounds=true
+        })-0.95)<1e-9, "hunting grounds adds bounded environmental pressure");
+
         var noDeficit=Plan(SupplyProfile.Standard,10000,100,0,new[]{S("fuel",SupplyKind.Critical,10,10)});
         Assert(noDeficit.Lines.Count==0, "repeated invocation without consumption buys nothing");
 
