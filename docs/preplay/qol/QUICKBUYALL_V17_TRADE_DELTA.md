@@ -4,7 +4,9 @@ v1.7 is an in-place extension of the v1.6 cloud engine, not a second mod.
 
 ## Why this exists
 
-v1.6 can decide how much stock is worth buying. It does not answer two durable-equipment questions:
+v1.6 remains the quantity-policy authority. For consumables it can still execute purchases directly; for durable equipment it supplies coverage/spare/loss targets but v1.7 is the sole concrete buy/upgrade/sell executor. This avoids duplicate durable purchasing.
+
+v1.6 does not answer two durable-equipment questions:
 
 1. when a shop offers a better long-lived item, is it worth replacing what we already own?
 2. after replacing/accumulating equipment, what can be sold without harming crew capability or causing buy/sell churn?
@@ -18,6 +20,10 @@ Each durable-equipment family has:
 - active coverage count;
 - reserve count;
 - minimum upgrade ratio.
+
+`SmartTradePolicy.RequirementFromDurableSignal` bridges the mature v1.6 durable model into these fields. It calls the same public `SmartBuyPolicy.ComputeDurableTarget` formula, so inventory-bloat spare suppression and bounded confirmed-loss reserve cannot drift between the two layers.
+
+When v1.7 is active, production must not separately execute v1.6 durable purchase lines for the same family.
 
 The policy first fills genuine coverage shortages. Once coverage exists, an offer is treated as an upgrade only when its effective utility exceeds the weakest active item by the threshold.
 
@@ -108,4 +114,6 @@ The production adapter must use Barotrauma's own current sellability and store s
 
 ## Route-independent preparedness
 
-Supply buying does not depend on an accepted mission or a selected route. v1.6 computes a secondary environment signal from all outgoing connection difficulties at the current location using a bounded 70% average + 30% maximum aggregate. The learned v1.5 target remains the primary signal.
+Supply buying does not depend on an accepted mission or a selected route. Mature v1.6 computes a dock-time departure-environment baseline from the reachable outgoing connection distribution (about the 75th percentile), current local/level difficulty, and only the aggregate fraction of reachable Hunting Grounds. It then combines **60% recent operational stress + 40% departure environment** into `ForecastRisk`.
+
+Recent operational stress can use richer telemetry later, but already has a no-new-telemetry fallback from v1.5 learned average consumption, recent peak consumption and near-empty frequency. The learned/manual v1.5 target remains authoritative; the forecast is a bounded multiplier/priority signal.
