@@ -433,7 +433,7 @@ Runtime testing remains locked until explicit owner design acceptance.
 
 ## Final owner design review ready
 
-State: **DESIGN_COMPLETE / OWNER_REVIEW_READY / NO_RUNTIME_TESTS**
+State: **OWNER_REVIEW_PREVIEW_READY / OMEGA_R3_CARGO_FIT_CORRECTED / NO_RUNTIME_TESTS**
 
 Final review:
 - `FINAL_DESIGN_OWNER_REVIEW_R1.md`
@@ -476,3 +476,36 @@ Validated:
 
 This is static design validation only.
 Owner acceptance is still required before implementation/runtime validation.
+
+
+## QYZ-OMEGA in-game owner-review preview
+
+A real Barotrauma `.sub` owner-review file has been generated locally:
+
+- `D:\Steam\steamapps\common\Barotrauma\Submarines\QYZ-OMEGA_OWNER_REVIEW_R3.sub`
+- root display name: `乾元·极 [OWNER REVIEW R3]`
+- gameversion: 1.15.38.1
+- required content: `Vanilla, Home & Harbor Expansion`
+- dimensions: 11264 × 2560 = 112.64 × 25.60 m
+- cargo: 40 real `descendantunitloaddevice` instances = 480 crates
+- hardpoints: 16
+- preview entities: 432
+- this is an editor/design review artifact, **not runtime accepted**
+
+### R2 -> R3 correction discovered by physical instantiation
+
+The current official ULD is 288 × 224 units.
+
+R2 allocated each 96-crate cargo room only 1536 × 256 units, which cannot physically fit 8 ULDs.
+
+R3 corrects every QYZ-OMEGA cargo room to **2560 × 256 units**:
+- 8 × 288 = 2304 occupied width
+- 256 units total spare width
+- cargo capacity remains 5 × 96 = 480
+- hull overall dimensions remain 112.64 × 25.60 m
+- main longitudinal corridors remain separate
+
+Authoritative review blueprint is now:
+- `blueprints/review/QYZ-OMEGA-PHYSICAL-R3.json`
+
+The previous `DESIGN_STATIC_GATE_R1.json PASS` is superseded for physical-layout acceptance because it predated this real-item cargo-fit correction. No runtime tests were triggered.
