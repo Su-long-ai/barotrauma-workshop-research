@@ -22,22 +22,22 @@ namespace QYZ.QuickBuyAll.V16
         Other
     }
 
-    public sealed class RouteRiskInput
+    public sealed class DepartureEnvironmentInput
     {
-        /// <summary>Selected connection difficulty on the game's 0..100 scale, if already selected.</summary>
-        public double? SelectedConnectionDifficulty { get; set; }
-
         /// <summary>
         /// Difficulties (0..100) of currently reachable/unlocked outgoing connections.
-        /// The adapter filters locked/ineligible routes before passing this list.
+        /// These are available while docked, before the player chooses a departure route.
         /// </summary>
         public List<double> ReachableConnectionDifficulties { get; } = new List<double>();
 
-        /// <summary>Current/fallback level difficulty on the game's 0..100 scale.</summary>
-        public double? CurrentLevelDifficulty { get; set; }
+        /// <summary>
+        /// Number of reachable outgoing connections known to be Hunting Grounds.
+        /// Used only as an aggregate local-environment pressure, never as a selected-route assumption.
+        /// </summary>
+        public int ReachableHuntingGroundConnections { get; set; }
 
-        /// <summary>Known high-risk environmental flag for the selected/forecast route.</summary>
-        public bool HasHuntingGrounds { get; set; }
+        /// <summary>Current/fallback local level difficulty on the game's 0..100 scale.</summary>
+        public double? CurrentLevelDifficulty { get; set; }
     }
 
     public sealed class SmartBuyContext
@@ -47,23 +47,16 @@ namespace QYZ.QuickBuyAll.V16
         public int CrewCount { get; set; } = 1;
         public double ShipScale { get; set; } = 1.0;
         /// <summary>
-        /// 0..1 estimate of the next route/environment before mission acceptance.
-        /// Adapter priority: selected connection difficulty; otherwise a conservative
-        /// percentile of currently reachable connections; then current level difficulty.
+        /// 0..1 dock-time environment baseline derived without choosing a route:
+        /// reachable outgoing difficulty distribution plus current local difficulty.
         /// </summary>
-        public double RouteRisk { get; set; }
+        public double DepartureEnvironmentRisk { get; set; }
 
         /// <summary>
         /// 0..1 recent operational stress learned from actual prior-round outcomes
         /// (consumption, near-empty events, repairs/medical pressure when available).
         /// </summary>
         public double RecentOperationalStress { get; set; }
-
-        /// <summary>
-        /// Optional 0..1 mission signal. Purchases must remain useful when this is zero,
-        /// because station shopping commonly happens before mission acceptance.
-        /// </summary>
-        public double MissionRisk { get; set; }
 
         public int ManagedOwnedTotal { get; set; }
 
@@ -139,9 +132,8 @@ namespace QYZ.QuickBuyAll.V16
         public int TotalCost { get; set; }
         public int RemainingSpendableBudget { get; set; }
         public double InventoryPressure { get; set; }
-        public double RouteRisk { get; set; }
+        public double DepartureEnvironmentRisk { get; set; }
         public double RecentOperationalStress { get; set; }
-        public double MissionRisk { get; set; }
         public double ForecastRisk { get; set; }
         public List<PurchasePlanLine> Lines { get; } = new List<PurchasePlanLine>();
     }
@@ -149,21 +141,17 @@ namespace QYZ.QuickBuyAll.V16
     public static class SmartBuyPolicy
     {
         /// <summary>
-        /// Estimate next-route risk before mission acceptance. Barotrauma's campaign
-        /// connection/level difficulty uses a 0..100 scale. If no route is selected,
-        /// use the 75th percentile of reachable connections to avoid under-supplying
-        /// while still avoiding a worst-case/max-only overbuy bias.
+        /// Estimate dock-time departure-environment risk without assuming the player has
+        /// selected a route. Use the 75th percentile of reachable outgoing connections,
+        /// blended with current local difficulty. Hunting Grounds contributes only as
+        /// an aggregate fraction of reachable exits.
         /// </summary>
-        public static double EstimateRouteRisk(RouteRiskInput input)
+        public static double EstimateDepartureEnvironmentRisk(DepartureEnvironmentInput input)
         {
             if (input == null) { return 0.0; }
 
-            double difficulty;
-            if (input.SelectedConnectionDifficulty.HasValue)
-            {
-                difficulty = input.SelectedConnectionDifficulty.Value;
-            }
-            else if (input.ReachableConnectionDifficulties.Count > 0)
+            double reachableRisk = 0.0;
+            if (input.ReachableConnectionDifficulties.Count > 0)
             {
                 double[] sorted = input.ReachableConnectionDifficulties
                     .Select(x => Math.Max(0.0, Math.Min(100.0, x)))
@@ -171,19 +159,25 @@ namespace QYZ.QuickBuyAll.V16
                     .ToArray();
 
                 int index = Math.Max(0, (int)Math.Ceiling(sorted.Length * 0.75) - 1);
-                difficulty = sorted[index];
+                reachableRisk = sorted[index] / 100.0;
+            }
+
+            double currentRisk = Math.Max(0.0, Math.Min(1.0, (input.CurrentLevelDifficulty ?? 0.0) / 100.0));
+
+            double environment;
+            if (input.ReachableConnectionDifficulties.Count > 0)
+            {
+                environment = reachableRisk * 0.75 + currentRisk * 0.25;
+                double huntingFraction = Math.Max(0.0, Math.Min(1.0,
+                    input.ReachableHuntingGroundConnections / (double)input.ReachableConnectionDifficulties.Count));
+                environment += huntingFraction * 0.10;
             }
             else
             {
-                difficulty = input.CurrentLevelDifficulty ?? 0.0;
+                environment = currentRisk;
             }
 
-            double risk = Math.Max(0.0, Math.Min(1.0, difficulty / 100.0));
-            if (input.HasHuntingGrounds)
-            {
-                risk = Math.Min(1.0, risk + 0.15);
-            }
-            return risk;
+            return Math.Max(0.0, Math.Min(1.0, environment));
         }
 
         public static PurchasePlan BuildPlan(SmartBuyContext context, IEnumerable<StockSignal> source)
@@ -196,11 +190,10 @@ namespace QYZ.QuickBuyAll.V16
                 .Select(CloneAndNormalize)
                 .ToList();
 
-            double routeRisk = Clamp01(context.RouteRisk);
+            double environmentRisk = Clamp01(context.DepartureEnvironmentRisk);
             double learnedStress = EstimateOperationalStress(input);
             double recentStress = Math.Max(Clamp01(context.RecentOperationalStress), learnedStress);
-            double missionRisk = Clamp01(context.MissionRisk);
-            double forecastRisk = ComposeForecastRisk(routeRisk, recentStress, missionRisk);
+            double forecastRisk = ComposeForecastRisk(environmentRisk, recentStress);
             double inventoryPressure = context.InventoryPressure;
             int spendable = context.SpendableBudget;
 
@@ -261,9 +254,8 @@ namespace QYZ.QuickBuyAll.V16
                 InitialSpendableBudget = spendable,
                 RemainingSpendableBudget = spendable,
                 InventoryPressure = inventoryPressure,
-                RouteRisk = routeRisk,
+                DepartureEnvironmentRisk = environmentRisk,
                 RecentOperationalStress = recentStress,
-                MissionRisk = missionRisk,
                 ForecastRisk = forecastRisk
             };
 
@@ -287,7 +279,7 @@ namespace QYZ.QuickBuyAll.V16
                     UnitPrice = candidate.Signal.UnitPrice,
                     TotalCost = cost,
                     Score = candidate.Score,
-                    Reason = BuildReason(candidate.Signal, candidate.Target, candidate.Deficit, routeRisk, recentStress, missionRisk, forecastRisk, inventoryPressure)
+                    Reason = BuildReason(candidate.Signal, candidate.Target, candidate.Deficit, environmentRisk, recentStress, forecastRisk, inventoryPressure)
                 });
                 result.TotalCost += cost;
                 result.RemainingSpendableBudget -= cost;
@@ -297,16 +289,15 @@ namespace QYZ.QuickBuyAll.V16
         }
 
         /// <summary>
-        /// Compose the pre-purchase forecast. Route is primary, real recent stress is
-        /// secondary, and mission is only a small optional hint because missions may
-        /// not have been accepted yet at shopping time.
+        /// Compose the dock-time forecast using only information available before
+        /// route/mission selection. Recent real usage is primary; the current station's
+        /// surrounding environment is a conservative secondary baseline.
         /// </summary>
-        private static double ComposeForecastRisk(double routeRisk, double recentStress, double missionRisk)
+        private static double ComposeForecastRisk(double environmentRisk, double recentStress)
         {
             return Clamp01(
-                Clamp01(routeRisk) * 0.55 +
-                Clamp01(recentStress) * 0.35 +
-                Clamp01(missionRisk) * 0.10);
+                Clamp01(recentStress) * 0.60 +
+                Clamp01(environmentRisk) * 0.40);
         }
 
         /// <summary>
@@ -515,9 +506,8 @@ namespace QYZ.QuickBuyAll.V16
             StockSignal x,
             int target,
             int deficit,
-            double routeRisk,
+            double environmentRisk,
             double recentStress,
-            double missionRisk,
             double forecastRisk,
             double inventoryPressure)
         {
@@ -530,9 +520,8 @@ namespace QYZ.QuickBuyAll.V16
             if (forecastRisk > 0 && (x.Kind == SupplyKind.Ammo || x.Kind == SupplyKind.Medical || x.Kind == SupplyKind.Critical))
             {
                 reasons.Add("forecast-risk=" + forecastRisk.ToString("0.00"));
-                if (routeRisk > 0) { reasons.Add("route-risk=" + routeRisk.ToString("0.00")); }
+                if (environmentRisk > 0) { reasons.Add("departure-environment=" + environmentRisk.ToString("0.00")); }
                 if (recentStress > 0) { reasons.Add("recent-stress=" + recentStress.ToString("0.00")); }
-                if (missionRisk > 0) { reasons.Add("mission-risk(optional)=" + missionRisk.ToString("0.00")); }
             }
             if (inventoryPressure > 0) { reasons.Add("inventory-pressure=" + inventoryPressure.ToString("0.00")); }
             if (x.NearEmptyRate > 0) { reasons.Add("near-empty=" + x.NearEmptyRate.ToString("0.00")); }
