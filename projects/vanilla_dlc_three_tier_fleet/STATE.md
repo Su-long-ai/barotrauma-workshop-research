@@ -453,3 +453,26 @@ All known design-time inputs are now closed:
 
 Remaining gate is owner acceptance, not missing design data.
 No new runtime tests have been authorized or triggered.
+
+
+## Final design static gate
+
+Receipt:
+- `DESIGN_STATIC_GATE_R1.json`
+
+Result: **PASS**
+
+Validated:
+- QYZ-I/II/III/OMEGA dimensions match product target
+- all cargo totals match 120 / 192 / 288 / 480
+- OMEGA has 16 hardpoints and 2556 planned fixed storage slots
+- current local Home & Harbor = 1.15.38.1 / 1.29.3.1
+- current Cutting Laser = 400 power
+- current Singularity Reactor prefab = 10000 max output
+- ULD = 12 crates
+- required content packages = `Vanilla, Home & Harbor Expansion`
+- OMEGA has 3 singularity stabilizers
+- no unresolved `DLC_PENDING`, `CURRENT_VALUE_PENDING`, `READ_AT_RELEASE_GATE`, `PHYSICAL_DESIGN_PENDING`, or `TBD` markers remain in the checked machine design set
+
+This is static design validation only.
+Owner acceptance is still required before implementation/runtime validation.
