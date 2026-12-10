@@ -8,7 +8,10 @@
   "support_name": "QYZ More Content for Europa CN Runtime 1.1",
   "support_modversion": "1.1.0",
   "support_gameversion": "1.15.38.1",
-  "dependency_ids": ["3696204435", "2559634234"],
+  "dependency_ids": [
+    "3696204435",
+    "2559634234"
+  ],
   "ordinary_text": {
     "english_keys": 1205,
     "native_chinese_keys": 1200,
@@ -23,15 +26,17 @@
     "auto_localized_unique": 88,
     "raw_unresolved_instances_before_classification": 205,
     "raw_unresolved_unique_before_classification": 75,
-    "runtime_exact_translation_entries": 48,
+    "runtime_exact_translation_entries": 49,
     "excluded_from_translation": [
       "dynamic tokens such as [CurrentBiomeName], [CurrentLocationName], [CurrentSubName]",
       "numeric/status markers",
       "proper names such as R-30 and Alpha Spark",
       "intentional corrupted-wreck ERROR strings"
-    ]
+    ],
+    "runtime_exact_translation_instances": 148,
+    "remaining_known_hardcoded_human_labels": 0
   },
   "runtime_strategy": "Patch only exact known hardcoded ItemLabel sources on submarines whose SubmarineInfo.FilePath contains Workshop ID 3696204435. Do not copy or rewrite third-party .sub files.",
   "remaining_gate": "CLIENT_METADATA_AND_RENDERING",
-  "note": "Submarine selection names/descriptions and real graphical rendering remain owner/client work. This support is intentionally bounded and does not claim those surfaces closed."
+  "note": "Current payload static audit: all 49 exact hardcoded player-facing ItemLabel sources are covered (148 instances). Dynamic tokens, numeric/status markers, proper names and intentional corrupted-wreck strings remain intentionally untouched. Submarine selection names/descriptions and real graphical rendering remain owner/client work."
 }
