@@ -36,6 +36,7 @@ send("qyz-mcfe-g4",1)
 round_pos=len("".join(buf))
 round_ok=wait_for(r"Round started\.",120,round_pos)
 if round_ok:
+    send("enablecheats",2)
     send("triggerevent "+event_id,12)
     send("debugevent "+event_id,6)
 if p.isalive(): send("exit",2)
