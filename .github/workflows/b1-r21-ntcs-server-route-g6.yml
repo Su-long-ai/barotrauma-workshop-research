@@ -541,17 +541,28 @@ jobs:
             --expected-submarine "DTV-N" \
             --result "$OUT/RESULT.json" \
             --out "$OUT/RUNTIME_IDENTITY.json"
-          python g6-source/scripts/pack_g6_receipt.py \
-            --result "$OUT/RESULT.json" \
-            --identity "projects/product_candidate/runtime/b1_r21_ntcs_server_route_g6_v1/IDENTITY.json" \
-            --runtime-log-identity "$OUT/RUNTIME_IDENTITY.json" \
-            --game-version "1.15.38.1" \
-            --variant "B1_R21_NTCS_COMPACT_DTVN" \
-            --submarine "DTV-N" \
-            --vessel-workshop-id "3851090051" \
-            --source-commit "$GITHUB_SHA" \
-            --evidence-status PASS_SERVER_ROUTE_ONLY \
-            --out "$OUT/ACCEPTANCE.json"
+          python - <<'PY'
+          import json,pathlib,os
+          out=pathlib.Path("projects/product_candidate/runtime/b1_r21_ntcs_server_route_g6_v1/dtvn")
+          run=json.loads((out/"RESULT.json").read_text(encoding="utf-8"))
+          runtime=json.loads((out/"RUNTIME_IDENTITY.json").read_text(encoding="utf-8"))
+          acc={
+              "schema":"qyz.g6.server-route-only.acceptance.v1",
+              "evidence_status":"PASS_SERVER_ROUTE_ONLY",
+              "source_commit":os.environ.get("GITHUB_SHA"),
+              "game_version":"1.15.38.1",
+              "variant":"B1_R21_NTCS_COMPACT_DTVN",
+              "submarine":"DTV-N",
+              "vessel_workshop_id":"3851090051",
+              "route_probe_pass":run.get("pass") is True,
+              "runtime_identity_pass":runtime.get("pass") is True,
+              "pass":run.get("pass") is True and runtime.get("pass") is True,
+              "boundary":"Server-authoritative route/save/reload evidence only; not a real modded-client acceptance."
+          }
+          (out/"ACCEPTANCE.json").write_text(json.dumps(acc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(acc,ensure_ascii=False,indent=2))
+          raise SystemExit(0 if acc["pass"] else 2)
+          PY
 
       - name: Aggregate exact r21 NTCS DTV-N G6 receipt
         if: always()
