@@ -128,6 +128,58 @@ static class TradePolicyTests
             currentBalance:250);
         assert(finalBelowReserve.CashReserveOverride==300 && finalBelowReserve.SpendableBudget==0, "final v1.6 replan cannot move reserve downward when live cash falls");
 
+        var normalCycle=new StationTradeCycle(10);
+        var normalCycleBuy=normalCycle.OpenConsumablePurchase(new SmartBuyContext
+        {
+            Profile=SupplyProfile.Standard,
+            Balance=1000
+        });
+        assert(normalCycle.Phase==StationTradePhase.ConsumablePurchase, "cycle opens consumable stage after pre-sale");
+        assert(normalCycleBuy.CashReserveOverride==300 && normalCycleBuy.DelegateDurableExecutionToTradePolicy, "cycle pins profile reserve and delegates durables");
+
+        var normalCycleDurable=normalCycle.OpenDurablePurchase(700,900);
+        assert(normalCycle.Phase==StationTradePhase.DurablePurchase, "cycle advances to durable purchase after consumables");
+        assert(normalCycleDurable.CashReserve==300 && normalCycleDurable.SpendableBudget==400, "cycle durable stage shares pinned reserve");
+
+        normalCycle.OpenPostPurchaseSale();
+        assert(normalCycle.Phase==StationTradePhase.PostPurchaseSale, "cycle allows post-purchase sale only after durable stage");
+        normalCycle.CompleteWithoutFinalReplan();
+        assert(normalCycle.Phase==StationTradePhase.Complete, "cycle can finish without final replan");
+
+        var finalCycle=new StationTradeCycle(11);
+        finalCycle.OpenConsumablePurchase(new SmartBuyContext{Profile=SupplyProfile.Standard,Balance=1000});
+        finalCycle.OpenDurablePurchase(650,800);
+        finalCycle.OpenPostPurchaseSale();
+        var finalConsumable=finalCycle.OpenFinalConsumableReplan(850);
+        assert(finalCycle.FinalReplanUsed && finalCycle.Phase==StationTradePhase.FinalConsumableReplan, "cycle permits one final consumable replan");
+        assert(finalConsumable.CashReserveOverride==300 && finalConsumable.SpendableBudget==550, "cycle final consumable replan uses sale proceeds above same reserve");
+        var finalDurable=finalCycle.OpenFinalDurableReplan(750,600);
+        assert(finalCycle.Phase==StationTradePhase.FinalDurableReplan && finalDurable.SpendableBudget==450, "cycle final durable replan follows final consumables with same reserve");
+        finalCycle.CompleteFinalReplan();
+        assert(finalCycle.Phase==StationTradePhase.Complete, "cycle final replan terminates");
+
+        bool invalidSkip=false;
+        try
+        {
+            new StationTradeCycle(12).OpenDurablePurchase(1000,1000);
+        }
+        catch(InvalidOperationException)
+        {
+            invalidSkip=true;
+        }
+        assert(invalidSkip, "cycle rejects skipping pre-sale/consumable stages");
+
+        bool invalidSecondFinal=false;
+        try
+        {
+            finalCycle.OpenFinalConsumableReplan(900);
+        }
+        catch(InvalidOperationException)
+        {
+            invalidSecondFinal=true;
+        }
+        assert(invalidSecondFinal, "cycle rejects a second final replan after completion");
+
         var context=new SmartTradeContext{Balance=1000,CashReserve=200,StoreBalance=1000,StationIndex=10};
 
         var durableSignal=new StockSignal
