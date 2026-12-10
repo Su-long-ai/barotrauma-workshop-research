@@ -83,3 +83,46 @@ No Real Sonar result may be promoted merely from server-start. The exact compari
 - EK Mods Definitive remains a poor current replacement for Enhanced Armaments: upstream explicitly warns EA and EK do not play well together, and post-H&H comments still show DLC-era issues.
 - Artifacts and Ruins Enhanced and S.A.F.S remain high-value research roots, but both have current H&H regression evidence and therefore cannot displace the more stable B1 roots today.
 
+
+
+## Live current-version result update
+
+The calibration no longer treats all challengers equally.
+
+### Real Sonar Community Update
+
+Exact B1 + Real Sonar Community Update was materialized as 40 non-Vanilla packages and both Bastion F and DTV-N reached real 1.15.38.1 rounds with zero hard errors. This proves load/runtime compatibility, but not whole-product value.
+
+Local read-only submarine inspection shows Bastion uses custom navigation/sonar identifiers (`bf31_nav`, `bf37_gunnery_sonar`). D-15 mostly uses standard navigation terminal identifiers but also has custom sonar structures. The Home & Harbor DTV reference ship uses `descendantnavigationterminal`. Real Sonar's own compatibility contract requires custom terminal identifiers to be explicitly bound for full behavior. Therefore Real Sonar is **not a zero-maintenance +1** for the selected fleet. It remains HOLD unless its gameplay benefit later justifies a fleet-specific compatibility layer and graphical/audio client gate.
+
+### MCFE current Home & Harbor evidence
+
+MCFE has now passed several current 1.15.38.1 tests using the fresh Workshop payload tree `d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949`.
+
+1. **34-package consolidation runtime:** exact materialization succeeded; Bastion F and DTV-N both reached real rounds with correct identity and zero hard errors. The outer historical SP1 validator reported failure only because the intentionally short research sample did not meet formal SP1 duration/sample-count minima; the runtime smoke itself passed.
+2. **Current campaign persistence:** create + independent-process reload is PASS, zero hard errors.
+3. **Current natural generation:** the 12-seed harness only started 8 rounds before its rapid restart loop stopped progressing, so its strict 12/12 wrapper marked failure. However those real 8 rounds naturally observed **7 MCFE Wrecks, 4 MCFE BeaconStations and 1 MCFE Submarine**, with `severe=[]`. This is positive G3/content-generation evidence, not an MCFE failure.
+
+### T.S.M vs MCFE product structure
+
+A local read-only payload comparison strengthens the replacement case:
+
+- T.S.M current payload: about 439 MB / 1882 files; 483 XML files; 11 XML files contain override constructs touching broad surfaces including location types, map generation, biome, missions, NPCs, UI/style and sound.
+- MCFE current payload: about 55 MB / 619 files; 97 XML files; no override token was found in those XMLs.
+- T.S.M also adds a large weapons/armor layer, which overlaps the selected Enhanced Armaments + AdvancedArmor military core.
+- MCFE concentrates more strongly on currently underrepresented world coverage: 135 OutpostModules, 44 EnemySubmarines, 45 Submarines, 43 BeaconStations, 35 Wrecks, missions/events/factions and NPCs.
+
+This makes **T.S.M -> MCFE** the best replacement hypothesis, rather than deleting New Wrecks and the beacon roots.
+
+### 39-package MCFE-for-TSM candidate
+
+A same-size research profile was created: B1 with only T.S.M + its private CN delta replaced by MCFE + the existing QYZ MCFE CN delta.
+
+- non-Vanilla package count: **39**, unchanged from canonical B1
+- profile SHA-256: `db25f3e13fc36bf69ccce0424a52a347bd3590463f98e6ac5706494788af5e9a`
+- run `48498905941`: **SUCCESS**
+- Bastion F: round started, identity confirmed, 1.15.38.1, hard errors = []
+- DTV-N: round started, identity confirmed, 1.15.38.1, hard errors = []
+- DTV-N Chinese runtime audit: zero unresolved labels/descriptions
+
+This is the first challenger in the calibration that has demonstrated enough product-level net value to justify deeper exact-composition testing. Canonical B1 remains unchanged until the native map stress, retained-world-content coexistence, G4 scripted-event, exact G5 and later lifecycle/client gates are closed.
