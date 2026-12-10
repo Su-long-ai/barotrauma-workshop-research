@@ -2,40 +2,47 @@
 
 ## Scope
 
-Single existing private Steam collection `3852311895`; release preparation for revision-13 exact `B1_FINAL` on Barotrauma `1.15.34.1`. This route does not create another collection, change visibility, mutate the live game configuration, or expose private support Workshop IDs.
+Single existing private Steam collection `3852311895`. B0 remains the rollback baseline and is not mutated by revision-20 preparation.
 
 ## Current decision
 
-**BLOCKED / RUNTIME_PASS_PREPARED.** The direct-delivery final composition is SHA-256 `701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155`: 47 nodes including Vanilla, 30 active public Workshop entries and 16 active owner-support entries. Steam write authorization remains false.
+**BLOCKED / RUNTIME_PASS.** B1 revision 20 is the exact 39-package MCFE-for-TSM composition SHA-256 `12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d` on Barotrauma `1.15.38.1`: 26 public Workshop packages + 13 owner-support packages.
 
-Revision 13 removes Enhanced Pirates and `QYZ Hostile Military Bridge V1` rather than shipping a CI-only mutation of third-party Workshop bytes. The one-click membership for this candidate is therefore 48 members: 30 active public Workshop items, 16 private owner-support items, and 2 public subscribe-only Required Items. Subscribe-only items are downloaded but not enabled.
+Revision 20 is a one-for-one replacement: T.S.M + its CN delta are removed; More Content for Europa + QYZ More Content for Europa CN Runtime 1.1 are added. Package count does not grow.
 
-## Exact evidence now bound
+## Machine gates closed
 
-- Exact no-EP Windows runtime: Actions run `48268602506`, job `148180305252`, tested head `5d4ce329d87267de11eb5a126d9425ef00fbd0ed`.
-- Exact 46-package materialization, military G3, and Haiyequ two-cycle lifecycle all passed with zero hard errors.
-- Dependency closure is a strict removal-only projection of the prior exact owner-session readback: the Enhanced Pirates / Better Submarine Upgrades cycle disappears and no new Required Item is introduced.
-- The 16 surviving private support payloads are an unchanged strict subset of the previously owner-downloaded and per-file-SHA256-verified 17-support ledger. No fresh private ID or payload is claimed.
-- The frozen 23-member B0 receipt remains the rollback anchor. The existing Private collection has now been synchronized to the exact 48-member revision-13 target: 25 additions, 0 removals, followed by two independent owner-session readbacks with 48 unique / missing=0 / extra=0 and the same member-set SHA. No game config or visibility change was made.
+- MCFE natural coexistence: Actions run `48499841614` PASS.
+- MCFE scripted G4 event: run `48501679614` PASS.
+- MCFE G5 persistence: run `48500047087` PASS.
+- MCFE CN runtime: run `48519745346` PASS; ItemLabel residual=0, CircuitBox residual=0.
+- Frozen exact runtime + 8-cycle G7 + canonical SP1: run `48521649116` PASS.
+- Frozen exact DTV-N G6 A→B→save→independent reload B→B→C: run `48521699003` PASS.
+- Machine G8: `projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/G8_RESULT.json` PASS_EXACT_MACHINE.
+- Dependency delta: 26 active public roots remain 26; MCFE introduces no Required Item.
 
-## Evidence
+Frozen changed payload trees:
+- MCFE `d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949`
+- MCFE CN Runtime 1.1 `0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167`
+- DTV-N `e5a6f7845fd10becf727ae20bcf3db908326f75a23c81bcf0a687101ec2c7afe`
+- DTV-N CN Runtime 1.0 `185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64`
+
+## Remaining release blockers
+
+1. Regenerate the fail-closed public Workshop byte lock/readback for the new revision-20 26-public set.
+2. Owner/private bind the exact DTV-N CN Runtime 1.0 and MCFE CN Runtime 1.1 payloads; verify both by DownloadAsync exact tree comparison without changing the collection.
+3. Owner Windows graphical-client acceptance for the same exact revision-20 composition.
+4. Only then authorize mutation of existing private collection `3852311895` to the 39-member target and perform double owner readback.
+
+Steam write authorization is **false** until these gates close. No new collection is allowed.
+
+## Canonical evidence
 
 - Composition: `projects/product_candidate/B1_FINAL_V1.xml`
 - Binding: `projects/product_candidate/B1_FINAL_V1_BINDING.json`
-- Runtime: `projects/product_candidate/runtime/b1_final_no_ep_v1/RESULT.json`
-- Runtime Actions receipt: `projects/product_candidate/runtime/b1_final_no_ep_v1/ACTIONS_RECEIPT.json`
-- Public release plan: `release/b1-final/PUBLIC_RELEASE_PLAN.json`
-- Dependency closure: `release/b1-final/DEPENDENCY_CLOSURE_PUBLIC.json`
-- Owner-support public receipt: `release/b1-final/OWNER_SUPPORT_BINDING_PUBLIC.json`
-- B0 rollback receipt: `docs/preplay/collection/B0-final-owner.json`
-- Exact collection sync + double readback: `release/b1-final/PREGRAPHICAL_COLLECTION_SYNC_PUBLIC.json`
-- Preflight: `python scripts/validate_b1_release_plan.py`
-
-## Remaining blockers
-
-1. Machine-side exact revision-13 G8 closure, including current performance/protocol/G6 evidence and remaining hostile behavior evidence.
-2. Owner Windows graphical acceptance of this same `701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155` payload.
-
-Collection membership synchronization and its double owner readback are already closed; they are not a remaining READY blocker.
-
-No graphical CLIENT_PASS is claimed by automation.
+- Qualification: `projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json`
+- G8: `projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/G8_RESULT.json`
+- Dependency closure: `projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/DEPENDENCY_CLOSURE.json`
+- Release plan: `release/b1-final/PUBLIC_RELEASE_PLAN.json`
+- Owner-support preflight: `release/b1-final/OWNER_SUPPORT_PREFLIGHT_R20.json`
+- B0 rollback: `projects/product_candidate/B0_BASELINE_V1.xml`
