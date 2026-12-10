@@ -45,20 +45,28 @@ sell A -> see slightly better A -> rebuy -> sell again
 
 from oscillating across stations.
 
-## Sale is a separate transaction phase
+## Sale uses two safe transaction windows
 
 The engine deliberately exposes `BuildSalePlan` separately from acquisition.
 
+A sale plan built **before shopping** can contain only items that are already outside active+reserve coverage. Those are independent true surplus and may be sold first after preview/confirmation, so their proceeds can increase the same-station purchasing budget.
+
+An incumbent that is still required for active/reserve coverage is never a pre-shopping sale candidate merely because a better shop offer exists.
+
 Production sequence:
 
-1. snapshot inventory and store;
-2. build/execute purchases;
-3. wait for game confirmation/delivery;
-4. re-snapshot exact inventory;
-5. call sale planner;
-6. submit only those concrete instances.
+1. snapshot exact inventory/store;
+2. build a pre-shopping sale plan;
+3. execute only confirmed independent-surplus sales;
+4. refresh inventory, player balance and merchant balance;
+5. build/execute purchases using the refreshed balance;
+6. wait for game confirmation/delivery;
+7. re-snapshot exact inventory;
+8. build the post-purchase sale plan;
+9. only now may an old incumbent that became redundant after the confirmed replacement be sold;
+10. optionally run one bounded final acquisition replan with the new balance, then stop the cycle.
 
-A queued purchase never makes the old item sellable by itself.
+A queued purchase never makes the old item sellable by itself, and the cycle is bounded so sale proceeds cannot cause an endless buy/sell loop.
 
 ## Forced keep
 
