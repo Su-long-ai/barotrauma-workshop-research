@@ -1,0 +1,117 @@
+name: B1 challenger localization audit
+
+on:
+  push:
+    branches: [agent/b1-global-value-challenge-2026-12-10]
+    paths: [.github/workflows/b1-challenger-localization-audit.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Download current candidate payloads
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\lib | Out-Null
+          Invoke-WebRequest "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          @"
+          @ShutdownOnFailedCommand 0
+          force_install_dir C:\lib
+          login anonymous
+          workshop_download_item 602960 3744761298 validate
+          workshop_download_item 602960 3153737715 validate
+          workshop_download_item 602960 2772926011 validate
+          workshop_download_item 602960 3852535391 validate
+          quit
+          "@ | Set-Content C:\dl.txt
+          $old=$PSNativeCommandUseErrorActionPreference;$PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+          & C:\steamcmd\steamcmd.exe +runscript C:\dl.txt
+          $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+          foreach($id in @("3744761298","3153737715","2772926011","3852535391")){
+            if(-not(Test-Path "C:\lib\steamapps\workshop\content\602960\$id\filelist.xml")){throw "missing $id"}
+          }
+
+      - name: Audit localization surfaces
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,re,json,xml.etree.ElementTree as ET,collections
+          root=pathlib.Path("C:/lib/steamapps/workshop/content/602960")
+          items={"ntcs":"3744761298","soundproof":"3153737715","movable":"2772926011","outpost_fixes":"3852535391"}
+          lang_alias={"simplifiedchinese":["simplifiedchinese","schinese","chinese"],"english":["english"]}
+          def filelang(p):
+              s=p.as_posix().lower()
+              for lang,als in lang_alias.items():
+                  if any(a in s for a in als):return lang
+              return None
+          def xml_keys(p):
+              try:r=ET.parse(p).getroot()
+              except:return set()
+              out=set()
+              for e in r.iter():
+                  for k in ("identifier","tag"):
+                      v=e.attrib.get(k)
+                      if v:out.add(v.lower())
+                  if len(e)==0 and isinstance(e.tag,str) and e.tag.lower() not in {"text","texts","textpack","override"}:
+                      out.add(e.tag.lower())
+              return out
+          def hard_strings(p):
+              try:s=p.read_text(encoding="utf-8",errors="ignore")
+              except:return []
+              vals=[]
+              if p.suffix.lower()==".cs":
+                  vals+=re.findall(r'"([^"\n]{8,120})"',s)
+              elif p.suffix.lower()==".lua":
+                  vals+=re.findall(r'["\']([^"\'\n]{8,120})["\']',s)
+              return [x for x in vals if re.search(r"[A-Za-z]{4,}\s+[A-Za-z]{3,}",x) and not re.search(r"https?://|^[A-Za-z0-9_.:/\\-]+$",x)]
+          out={}
+          for key,wid in items.items():
+              d=root/wid;fl=ET.parse(d/"filelist.xml").getroot()
+              loc={"english":set(),"simplifiedchinese":set()};locfiles=collections.defaultdict(list)
+              codefiles=[];hard=[]
+              for p in d.rglob("*"):
+                  if not p.is_file():continue
+                  if p.suffix.lower()==".xml":
+                      lang=filelang(p)
+                      if lang:
+                          loc[lang]|=xml_keys(p);locfiles[lang].append(p.relative_to(d).as_posix())
+                  if p.suffix.lower() in {".cs",".lua"}:
+                      codefiles.append(p.relative_to(d).as_posix())
+                      for x in hard_strings(p):
+                          if len(hard)<120:hard.append({"file":p.relative_to(d).as_posix(),"text":x})
+              en=loc["english"];zh=loc["simplifiedchinese"]
+              out[key]={
+                "workshop_id":wid,"name":fl.attrib.get("name"),"modversion":fl.attrib.get("modversion"),"gameversion":fl.attrib.get("gameversion"),
+                "english_files":locfiles["english"],"simplified_chinese_files":locfiles["simplifiedchinese"],
+                "english_key_count":len(en),"simplified_chinese_key_count":len(zh),
+                "english_keys_missing_in_zh_count":len(en-zh),
+                "english_keys_missing_in_zh_sample":sorted(en-zh)[:120],
+                "code_file_count":len(codefiles),"code_files":codefiles[:120],
+                "hardcoded_english_candidate_count_capped":len(hard),"hardcoded_english_candidates":hard
+              }
+          p=pathlib.Path("projects/product_candidate/runtime/b1_global_value_challenge_v1/LOCALIZATION_AUDIT.json")
+          p.parent.mkdir(parents=True,exist_ok=True);p.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({k:{x:v[x] for x in ("modversion","gameversion","english_key_count","simplified_chinese_key_count","english_keys_missing_in_zh_count","code_file_count","hardcoded_english_candidate_count_capped")} for k,v in out.items()},ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Commit evidence
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/runtime/b1_global_value_challenge_v1/LOCALIZATION_AUDIT.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[B1 value] Audit challenger localization surfaces"
+            git push origin HEAD:agent/b1-global-value-challenge-2026-12-10
+          fi
