@@ -25,30 +25,27 @@ Preserve all proven v1.5 behavior:
 
 ## v1.6 additions
 
-### 1. Pre-mission route + operational-stress forecast
+### 1. Dock-time environment + operational-stress forecast
 
-Shopping commonly happens **before** mission acceptance, so mission state is not a primary input.
+Shopping happens while docked, before the player normally chooses the departure route and before mission acceptance. Therefore **neither selected route nor selected mission is a normal purchasing input**.
 
 Primary forecast inputs:
 
-1. **Route/environment risk (55%)**
-   - if a destination/connection is already selected, use `Map.SelectedConnection.Difficulty / 100`;
-   - otherwise inspect currently reachable, unlocked connections from `Map.CurrentLocation` and use a conservative upper-middle estimate (target: ~75th percentile);
-   - fall back to current `LevelData.Difficulty / 100` when no useful route set exists;
-   - the local adapter may add bounded environmental pressure for known route flags such as `HasHuntingGrounds`, but must keep the final route risk in 0..1.
-
-2. **Recent operational stress (35%)**
+1. **Recent operational stress (60%)**
    - use richer round telemetry if v1.5/local integration can obtain it safely;
    - always retain a no-new-telemetry fallback derived from data v1.5 already owns:
      learned average consumption, recent peak consumption and near-empty frequency;
    - emphasize critical, medical and ammunition pressure; tools count less; unrelated materials count very little.
 
-3. **Mission hint (10%, optional)**
-   - only use when a mission selection is already known at shopping time;
-   - absence of a mission must not make the planner under-supply.
+2. **Dock-time departure-environment baseline (40%)**
+   - inspect all currently reachable/unlocked outgoing connections from `Map.CurrentLocation.Connections`;
+   - use a conservative upper-middle estimate of their difficulties (target: ~75th percentile);
+   - blend that with current local/level difficulty;
+   - treat reachable Hunting Grounds only as an aggregate fraction of possible exits, never as if the player has chosen that route;
+   - fall back to current level difficulty if no outgoing route set is available.
 
 Composite:
-`forecastRisk = clamp(routeRisk*0.55 + recentOperationalStress*0.35 + optionalMissionRisk*0.10)`
+`forecastRisk = clamp(recentOperationalStress*0.60 + departureEnvironmentRisk*0.40)`
 
 The forecast remains a multiplier/priority signal, not a replacement for learned demand:
 - medical target boost up to about +55% at maximum forecast;
@@ -112,7 +109,7 @@ Within the same deficit class, rank by:
 3. shortage ratio
 4. learned average/peak consumption
 5. near-empty frequency
-6. route/history forecast relevance
+6. dock-time environment/history relevance
 7. sale/price advantage
 8. low novelty / low inventory-bloat cost
 
@@ -131,7 +128,7 @@ Before making v1.6 active:
 2. existing v1.5 commands remain callable;
 3. repeated F8 without consumption does not inflate targets;
 4. current-stock deficits are bought, surplus items are not;
-5. high-risk route or recent operational stress increases relevant medical/ammo demand before mission acceptance; optional mission hints remain secondary;
+5. high local departure-environment risk or recent operational stress increases relevant medical/ammo demand while still docked, without requiring route or mission selection;
 6. bloated inventory suppresses novel/low-priority purchases;
 7. installed ship ammo loaders cause compatible ammunition to outrank unrelated modded ammo;
 8. insufficient funds still purchase the highest-priority subset;
