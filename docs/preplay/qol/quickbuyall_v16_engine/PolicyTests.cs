@@ -200,6 +200,8 @@ static class T
             Assert(sig1==sig2,"fuzz "+caseNo+" deterministic");
         }
 
-        TradePolicyTests.Run(Assert);\n\n        if (failures>0) Environment.Exit(1);
+        TradePolicyTests.Run(Assert);
+
+        if (failures>0) Environment.Exit(1);
     }
 }
