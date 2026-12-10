@@ -513,7 +513,7 @@ The previous `DESIGN_STATIC_GATE_R1.json PASS` is superseded for physical-layout
 
 ## QYZ-OMEGA FULL DESIGN R1
 
-State: **FULL_DESIGN_GENERATED / STATIC_PASS / OWNER_VISUAL_REVIEW_PENDING / NO_RUNTIME_TESTS**
+State: **VISUAL_ITERATION_ACTIVE / R1-R4_REJECTED / R5_PENDING_EDITOR_REVIEW / NO_RUNTIME_TESTS**
 
 Local outputs:
 - `C:\Users\33086\Desktop\QYZ-OMEGA_FULL_DESIGN_R1.sub`
@@ -544,3 +544,50 @@ Full-design counts:
 The former `OWNER_REVIEW_R3` blockout is superseded. The full design uses a stepped/tapered pressure hull, three physical vertical shafts, multiple longitudinal corridor layers, real doors/hatches/ladders, distributed life-support/power/flood-control systems, actual weapons/loaders/control wiring, storage, lighting, signage and DLC/Vanilla decoration.
 
 No Barotrauma runtime, Dedicated Server, campaign, Endgame, or ClientGate was executed. Owner visual review remains the next gate.
+
+
+## Visual owner-review correction 2026-12-10
+
+Static schema/ID/gate PASS is **not** sufficient to call a submarine design complete.
+
+Direct Barotrauma Submarine Editor screenshots were reviewed for QYZ-OMEGA:
+
+- **FULL DESIGN R1 — REJECTED**
+  - looked like an elongated rectangular rack
+  - stretched structures produced vertical "chimneys"
+  - ULD/cabinet repetition dominated the whole vessel
+  - no coherent bow/stern or command/reactor/propulsion hierarchy
+
+- **FULL DESIGN R2 — REJECTED**
+  - removed R1 stretching defects
+  - 4 main decks were clearer
+  - still read as industrial shelving rather than a coherent submarine
+  - ballast blocks and ULD blocks remained visually dominant
+
+- **FULL DESIGN R3 — REJECTED**
+  - 112.64 m × 30.72 m
+  - first version with a real dorsal citadel and continuous keel concept
+  - direct screenshot still showed warehouse-like cargo dominance
+  - exterior curves remained attached pieces instead of a unified armor envelope
+
+- **FULL DESIGN R4 — REJECTED**
+  - official current Knuckleduster exterior shell/decor grammar was reused only for bow/stern structure modules
+  - orthogonal deck/shaft wire routing replaced diagonal wire spaghetti
+  - bow/stern coherence improved
+  - still looked like an armored train/warehouse because cargo was spread through several decks and roof/belly armor repeated too mechanically
+
+- **FULL DESIGN R5 — VISUAL REVIEW PENDING**
+  - all 40 ULD moved to one dedicated lower logistics deck
+  - upper decks are now battle/command/medical/fabrication/engineering focused
+  - smooth continuous top/bottom armor bands replace repeated scalloped armor
+  - static integrity PASS only; not owner-approved until direct editor screenshot review
+
+New mandatory gate:
+1. generate candidate
+2. static integrity PASS
+3. **direct full-ship editor screenshot review by assistant**
+4. reject/revise until visually coherent
+5. owner visual review
+6. only after explicit owner acceptance may runtime/campaign testing begin
+
+No R1–R4 artifact is an accepted final design.
