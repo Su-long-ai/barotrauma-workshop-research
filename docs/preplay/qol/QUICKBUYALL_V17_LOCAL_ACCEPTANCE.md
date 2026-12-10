@@ -20,7 +20,8 @@ Merge, in place:
 Execution ownership after merge:
 - consumables: v1.6 purchase plan remains executable;
 - durables: v1.6 supplies quantity policy only; v1.7 is the sole concrete durable buy/upgrade/sell executor;
-- build v1.7 family requirements through `RequirementFromDurableSignal`; do not execute the same v1.6 durable line separately.
+- set `SmartBuyContext.DelegateDurableExecutionToTradePolicy = true` for the v1.7-integrated F8 path;
+- build v1.7 family requirements through `RequirementFromDurableSignal`; the v1.6 plan must contain no durable purchase line in this mode.
 
 Keep F8 and all existing commands/profile/state compatibility.
 
