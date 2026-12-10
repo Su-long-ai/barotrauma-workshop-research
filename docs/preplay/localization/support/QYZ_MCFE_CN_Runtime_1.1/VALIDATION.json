@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-10T09:40:00Z",
+  "root_workshop_id": "3696204435",
+  "root_title": "More Content for Europa",
+  "root_tree_sha256": "d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949",
+  "support_name": "QYZ More Content for Europa CN Runtime 1.1",
+  "support_modversion": "1.1.0",
+  "support_gameversion": "1.15.38.1",
+  "ordinary_text_layer": {
+    "inherited_from": "QYZ More Content for Europa CN Delta 1.0",
+    "override_keys": 7,
+    "missing_visible_after": 0,
+    "placeholder_mismatches_after": 0,
+    "result": "CLOSED"
+  },
+  "sub_itemlabel_layer": {
+    "current_hardcoded_unique_candidates": 56,
+    "translated_exact_literals": 49,
+    "intentionally_preserved_corrupted_display_literals": 7,
+    "scope": "exact MCFE submarine name + exact source literal",
+    "global_replacement": false,
+    "runtime_hooks": ["roundStart", "item.created", "signalReceived:set_text"],
+    "state": "RUNTIME_GATE_REQUIRED"
+  },
+  "remaining_client_surfaces": [
+    "CircuitBox headers",
+    "submarine selection names/descriptions where actually player-visible"
+  ],
+  "package_count_impact": 0,
+  "note": "Replaces the prior pure-Text MCFE support one-for-one; it does not add another B1 package."
+}
