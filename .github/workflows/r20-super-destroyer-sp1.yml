@@ -7,6 +7,7 @@ on:
     paths:
       - projects/product_candidate/fleet_library/R20_SUPER_DESTROYER_SP1.json
       - .github/workflows/r20-super-destroyer-sp1.yml
+      - scripts/probe_heavy_vessel_server_perf.py
 
 permissions:
   contents: write
@@ -140,12 +141,12 @@ jobs:
           out=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_super-destroyer_sp1_v1")
           out.mkdir(parents=True,exist_ok=True)
           root=pathlib.Path("C:/r20-super-destroyer")
-          ref=run_case(root,"Bastion F 1.06","qyz-super-destroyer-ref",15,120,0.5)
+          ref=run_case(root,"Bastion F 1.06","qyz-super-destroyer-ref",15,120,0.5,primary_command="campaigninfo",primary_pattern=r"CAMPAIGN STATUS")
           results=[]
           for i,x in enumerate([m["candidate"]],1):
               name=x["submarine"]
               print(json.dumps({"event":"SP1_START","i":i,"n":len([m["candidate"]]),"name":name},ensure_ascii=True),flush=True)
-              cand=run_case(root,name,f"qyz-super-destroyer-{i}",15,120,0.5)
+              cand=run_case(root,name,f"qyz-super-destroyer-{i}",15,120,0.5,primary_command="campaigninfo",primary_pattern=r"CAMPAIGN STATUS")
               doc={"schema":"qyz.performance.server-sp1-heavy-vessel.v1","composition_sha256":"R20_SUPER_DESTROYER_SP1","game_version":"1.15.38.1","reference":ref,"candidate":cand,"pass":True}
               verdict=validate_document(doc,"R20_SUPER_DESTROYER_SP1",name,"1.15.38.1")
               doc["pass"]=not verdict["errors"];doc["validation"]=verdict
@@ -161,6 +162,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: r20-super-destroyer-sp1
-          path: projects/product_candidate/fleet_library/runtime/r20-super-destroyer_sp1_v1
+          path: projects/product_candidate/fleet_library/runtime/r20_super-destroyer_sp1_v1
           if-no-files-found: warn
 
