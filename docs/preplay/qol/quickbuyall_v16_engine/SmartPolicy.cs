@@ -73,6 +73,14 @@ namespace QYZ.QuickBuyAll.V16
         /// </summary>
         public bool DelegateDurableExecutionToTradePolicy { get; set; }
 
+        /// <summary>
+        /// New discretionary item types may be introduced only during the first
+        /// successful restock of a station visit. Repeated F8 / save-reload at
+        /// the same station may top up already chosen types but cannot expand
+        /// the portfolio indefinitely.
+        /// </summary>
+        public bool AllowNewNovelTypes { get; set; } = true;
+
         public double InventoryPressure
         {
             get
@@ -299,6 +307,27 @@ namespace QYZ.QuickBuyAll.V16
                 novelAmmoLimit = Math.Min(novelAmmoLimit, 1);
                 novelMaterialLimit = 0;
             }
+
+            if (!context.AllowNewNovelTypes)
+            {
+                novelAmmoLimit = 0;
+                novelMaterialLimit = 0;
+            }
+
+            // Novelty limits are portfolio limits, not per-button-press limits.
+            // An unproven novel type that is already onboard/pending continues to
+            // occupy one slot until real observed use graduates it from novelty.
+            int stockedNovelAmmoTypes = input.Count(x =>
+                x.IsNovelType &&
+                x.Kind == SupplyKind.Ammo &&
+                (x.Owned + x.InCart) > 0);
+            int stockedNovelMaterialTypes = input.Count(x =>
+                x.IsNovelType &&
+                x.Kind == SupplyKind.Material &&
+                (x.Owned + x.InCart) > 0);
+
+            novelAmmoLimit = Math.Max(0, novelAmmoLimit - stockedNovelAmmoTypes);
+            novelMaterialLimit = Math.Max(0, novelMaterialLimit - stockedNovelMaterialTypes);
 
             var candidates = new List<Candidate>();
             foreach (StockSignal signal in input)
@@ -584,6 +613,7 @@ namespace QYZ.QuickBuyAll.V16
 
             foreach (Candidate c in candidates.Where(c =>
                 !c.Signal.IsNovelType ||
+                (c.Signal.Owned + c.Signal.InCart) > 0 ||
                 c.Signal.Kind == SupplyKind.Critical ||
                 c.Signal.Kind == SupplyKind.Medical ||
                 c.Signal.Kind == SupplyKind.Tool ||
@@ -593,7 +623,10 @@ namespace QYZ.QuickBuyAll.V16
             }
 
             IEnumerable<Candidate> novelAmmo = candidates
-                .Where(c => c.Signal.IsNovelType && c.Signal.Kind == SupplyKind.Ammo);
+                .Where(c =>
+                    c.Signal.IsNovelType &&
+                    c.Signal.Kind == SupplyKind.Ammo &&
+                    (c.Signal.Owned + c.Signal.InCart) <= 0);
 
             if (compatibleNovelAmmoExists)
             {
@@ -609,7 +642,10 @@ namespace QYZ.QuickBuyAll.V16
             }
 
             foreach (Candidate c in candidates
-                .Where(c => c.Signal.IsNovelType && c.Signal.Kind == SupplyKind.Material)
+                .Where(c =>
+                    c.Signal.IsNovelType &&
+                    c.Signal.Kind == SupplyKind.Material &&
+                    (c.Signal.Owned + c.Signal.InCart) <= 0)
                 .OrderByDescending(c => c.Score)
                 .ThenBy(c => c.Signal.UnitPrice)
                 .Take(novelMaterialLimit))
