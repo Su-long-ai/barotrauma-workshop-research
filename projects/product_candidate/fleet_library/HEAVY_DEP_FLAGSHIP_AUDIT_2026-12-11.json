@@ -1,0 +1,83 @@
+{
+  "schema": "qyz.r20-fleet-heavy-dependency-flagship-audit.v1",
+  "observed_at_utc": "2026-12-11T09:50:00Z",
+  "policy": "OPTIONAL_HEAVY_DEPENDENCY_PROFILE_NOT_DEFAULT_R20",
+  "common_required_items": [
+    {
+      "id": "2995424153",
+      "name": "EK Armory 重制版",
+      "size_bytes": 25965299
+    },
+    {
+      "id": "3000949045",
+      "name": "EK Gunnery 重制版",
+      "size_bytes": 33105466
+    },
+    {
+      "id": "3008781099",
+      "name": "EK Utilities 重制版",
+      "size_bytes": 12257496
+    },
+    {
+      "id": "3012187347",
+      "name": "EK Dockyard 重制版",
+      "size_bytes": 76002500
+    }
+  ],
+  "candidates": [
+    {
+      "id": "3492526661",
+      "name": "Project Tidebreaker // AAFS-V2 Emberfall",
+      "dimensions_m": "128x25",
+      "steam_required_items": [
+        "2995424153",
+        "3000949045",
+        "3008781099",
+        "3012187347",
+        "3516482057"
+      ],
+      "extra_required_item": {
+        "id": "3516482057",
+        "name": "Tidebreaker Arsenals",
+        "size_bytes": 12431263
+      },
+      "chinese_item": {
+        "id": "3582738667",
+        "name": "AAFS-V2 黑龙 CN",
+        "also_requires_parent": true
+      }
+    },
+    {
+      "id": "3404628764",
+      "name": "Project Dragoon - ADAS-117 Dragoon",
+      "steam_required_items": [
+        "2995424153",
+        "3000949045",
+        "3008781099",
+        "3012187347"
+      ],
+      "chinese_item": {
+        "id": "3530171870",
+        "name": "ADAS-117 Dragoon 龙骑兵 CN",
+        "also_requires_parent": true
+      }
+    },
+    {
+      "id": "3439052125",
+      "name": "Project Dragoon - ALCS-178 St. Ecclesia",
+      "steam_required_items": [
+        "2995424153",
+        "3000949045",
+        "3008781099",
+        "3012187347"
+      ],
+      "chinese_item": {
+        "id": "3532227089",
+        "name": "ALCS-178 圣艾莱克希亚 CN",
+        "also_requires_parent": true
+      }
+    }
+  ],
+  "rationale": "These ships remain high-value large/strong candidates, but their Steamworks Required Items introduce a separate EK military-content stack. Keep as an optional flagship profile unless a later exact compatibility run proves the system-stack expansion has enough net value to justify default R20 maintenance cost.",
+  "default_collection_mutation": false
+}
