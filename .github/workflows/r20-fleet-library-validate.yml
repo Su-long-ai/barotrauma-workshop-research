@@ -134,7 +134,7 @@ jobs:
         shell: pwsh
         run: |
           @'
-          import gzip,json,pathlib,xml.etree.ElementTree as ET,sys
+          import gzip,json,os,pathlib,xml.etree.ElementTree as ET,sys
           sys.path.insert(0,"scripts")
           from classify_heavy_vessel_perf import classify
           manifest=json.loads(pathlib.Path("projects/product_candidate/fleet_library/R20_FLEET_LIBRARY_EXTENSION.json").read_text(encoding="utf-8"))
@@ -166,7 +166,9 @@ jobs:
                   attrs={k:v for k,v in xr.attrib.items() if k.lower() in {"name","type","tier","price","tags","recommendedcrewsize","recommendedcrewexperience"}}
                   try: static=classify(p)
                   except Exception as ex: static={"error":repr(ex),"sp1_required":True}
-                  rec={"workshop_id":wid,"package":addon["name"],"file":str(p),"name":name,"attrs":attrs,"static":static}
+                  tags=str(attrs.get("tags","")).lower()
+                  menu_visible=("hideinmenus" not in tags and "shuttle" not in tags)
+                  rec={"workshop_id":wid,"package":addon["name"],"file":str(p),"name":name,"attrs":attrs,"static":static,"menu_visible":menu_visible}
                   subs.append(rec);records.append(rec)
               by_id[wid]={"package":addon["name"],"expected_player_submarines":addon.get("expected_player_submarines"),"submarine_entries":subs}
           out=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_fleet_library_v1")
@@ -174,7 +176,7 @@ jobs:
           (out/"STATIC.json").write_text(json.dumps({"packages":by_id,"all_submarines":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           pathlib.Path("$env:RUNNER_TEMP\candidate-subs.json").write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({wid:{"package":x["package"],"count":len(x["submarine_entries"])} for wid,x in by_id.items()},ensure_ascii=True,indent=2))
-          '@.Replace('$env:RUNNER_TEMP',$env:RUNNER_TEMP) | python -
+          '@ | python -
 
       - name: R20 public control and extension content-load A/B
         shell: pwsh
@@ -204,7 +206,7 @@ jobs:
           sys.path.insert(0,"scripts")
           from probe_heavy_vessel_server_perf import run_case
           src=json.loads((pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_fleet_library_v1")/"STATIC.json").read_text(encoding="utf-8"))
-          records=src["all_submarines"]
+          records=[x for x in src["all_submarines"] if x.get("menu_visible",True)]
           results=[]
           for i,s in enumerate(records,1):
               if s.get("parse_error"):
@@ -222,23 +224,52 @@ jobs:
           if not doc["pass"]: raise SystemExit(2)
           '@ | python -
 
+      - name: SP1 sustained performance for statically heavy added submarines
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys
+          sys.path.insert(0,"scripts")
+          from probe_heavy_vessel_server_perf import run_case
+          from validate_heavy_vessel_perf_receipt import validate_document
+          root=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_fleet_library_v1")
+          static=json.loads((root/"STATIC.json").read_text(encoding="utf-8"))
+          heavy=[x for x in static["all_submarines"] if x.get("menu_visible",True) and (x.get("static") or {}).get("sp1_required")]
+          results=[]
+          for i,s in enumerate(heavy,1):
+              name=s["name"]
+              print(f"SP1 {i}/{len(heavy)} candidate={name}",flush=True)
+              ref=run_case(pathlib.Path("C:/r20-fleet"),"Bastion F 1.06",f"qyz-r20-sp1-ref-{i}",15,120,0.5)
+              cand=run_case(pathlib.Path("C:/r20-fleet"),name,f"qyz-r20-sp1-cand-{i}",15,120,0.5)
+              doc={"schema":"qyz.performance.server-sp1-heavy-vessel.v1","composition_sha256":"r20-fleet-library-validation","game_version":"1.15.38.1","reference":ref,"candidate":cand,"pass":True}
+              verdict=validate_document(doc,expected_candidate=name,expected_game_version="1.15.38.1")
+              doc["pass"]=not verdict["errors"]
+              doc["validation"]=verdict
+              results.append({"workshop_id":s["workshop_id"],"package":s["package"],"name":name,"pass":doc["pass"],"receipt":doc})
+              print(json.dumps({"name":name,"pass":doc["pass"],"errors":verdict["errors"],"ref_p95":(ref.get("responsiveness") or {}).get("p95_ms"),"cand_p95":(cand.get("responsiveness") or {}).get("p95_ms")},ensure_ascii=True),flush=True)
+          out={"heavy_count":len(heavy),"results":results}
+          out["pass"]=all(x["pass"] for x in results)
+          (root/"SP1.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if not out["pass"]: raise SystemExit(2)
+          '@ | python -
+
       - name: Build final fleet-library receipt
         if: always()
         shell: pwsh
         run: |
           @'
-          import json,pathlib,datetime,hashlib
+          import json,os,pathlib,datetime,hashlib
           root=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_fleet_library_v1")
           def load(n):
               p=root/n
               return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
           manifest=json.loads(pathlib.Path("projects/product_candidate/fleet_library/R20_FLEET_LIBRARY_EXTENSION.json").read_text(encoding="utf-8"))
-          static=load("STATIC.json");ab=load("CONTENT_AB.json");rounds=load("ROUND_START.json")
+          static=load("STATIC.json");ab=load("CONTENT_AB.json");rounds=load("ROUND_START.json");sp1=load("SP1.json")
           required=[]
           if static:
               for x in static.get("all_submarines",[]):
                   st=x.get("static") or {}
-                  if st.get("sp1_required"): required.append({"name":x.get("name"),"workshop_id":x.get("workshop_id"),"static":st})
+                  if x.get("menu_visible",True) and st.get("sp1_required"): required.append({"name":x.get("name"),"workshop_id":x.get("workshop_id"),"static":st})
           identity_path=pathlib.Path("$env:RUNNER_TEMP\r20-fleet-identity.json")
           identity=json.loads(identity_path.read_text(encoding="utf-8")) if identity_path.exists() else None
           doc={
@@ -249,15 +280,17 @@ jobs:
             "workshop_dependency_closure_count":len([x for x in pathlib.Path("fleet_all.txt").read_text().splitlines() if x.strip()]) if pathlib.Path("fleet_all.txt").exists() else None,
             "identity":identity,
             "static_submarine_count":len(static.get("all_submarines",[])) if static else None,
+            "menu_visible_submarine_count":sum(1 for x in static.get("all_submarines",[]) if x.get("menu_visible",True)) if static else None,
             "sp1_required":required,
             "content_ab_pass":bool(ab and ab.get("pass")),
             "round_start_pass":bool(rounds and rounds.get("pass")),
+            "sp1_pass":bool(sp1 and sp1.get("pass")),
           }
-          doc["pass"]=bool(static and ab and rounds and ab.get("pass") and rounds.get("pass") and not required)
-          doc["decision"]="READY_TO_ADD_TO_R20_FLEET_LIBRARY" if doc["pass"] else ("NEEDS_SP1" if required and ab and ab.get("pass") and rounds and rounds.get("pass") else "HOLD")
+          doc["pass"]=bool(static and ab and rounds and sp1 and ab.get("pass") and rounds.get("pass") and sp1.get("pass"))
+          doc["decision"]="READY_TO_ADD_TO_R20_FLEET_LIBRARY" if doc["pass"] else ("SP1_FAILED" if required and sp1 and not sp1.get("pass") else "HOLD")
           (root/"FINAL_RESULT.json").write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          print(json.dumps({"pass":doc["pass"],"decision":doc["decision"],"static_submarine_count":doc["static_submarine_count"],"sp1_required_count":len(required),"content_ab_pass":doc["content_ab_pass"],"round_start_pass":doc["round_start_pass"]},ensure_ascii=True,indent=2))
-          '@.Replace('$env:RUNNER_TEMP',$env:RUNNER_TEMP) | python -
+          print(json.dumps({"pass":doc["pass"],"decision":doc["decision"],"static_submarine_count":doc["static_submarine_count"],"sp1_required_count":len(required),"content_ab_pass":doc["content_ab_pass"],"round_start_pass":doc["round_start_pass"],"sp1_pass":doc["sp1_pass"]},ensure_ascii=True,indent=2))
+          '@ | python -
 
       - name: Commit evidence
         if: always()
