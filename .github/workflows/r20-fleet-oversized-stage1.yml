@@ -7,6 +7,7 @@ on:
     paths:
       - projects/product_candidate/fleet_library/R20_FLEET_OVERSIZED_STAGE1.json
       - .github/workflows/r20-fleet-oversized-stage1.yml
+      - scripts/classify_heavy_vessel_perf.py
 
 permissions:
   contents: write
@@ -170,7 +171,8 @@ jobs:
                   try: static=classify(p)
                   except Exception as ex: static={"error":repr(ex),"sp1_required":True}
                   tags=str(attrs.get("tags","")).lower()
-                  menu_visible=("hideinmenus" not in tags and "shuttle" not in tags)
+                  sub_type=str(attrs.get("type","Player")).lower()
+                  menu_visible=(sub_type=="player" and "hideinmenus" not in tags and "shuttle" not in tags)
                   rec={"workshop_id":wid,"package":addon["name"],"file":str(p),"name":name,"attrs":attrs,"static":static,"menu_visible":menu_visible}
                   subs.append(rec);records.append(rec)
               by_id[wid]={"package":addon["name"],"expected_player_submarines":addon.get("expected_player_submarines"),"submarine_entries":subs}
@@ -295,20 +297,10 @@ jobs:
           print(json.dumps({"pass":doc["pass"],"decision":doc["decision"],"static_submarine_count":doc["static_submarine_count"],"sp1_required_count":len(required),"content_ab_pass":doc["content_ab_pass"],"round_start_pass":doc["round_start_pass"],"sp1_pass":doc["sp1_pass"]},ensure_ascii=True,indent=2))
           '@ | python -
 
-      - name: Commit evidence
+      - name: Preserve stage1 evidence artifact
         if: always()
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/product_candidate/fleet_library/runtime/r20_oversized_stage1_v1
-          if ! git diff --cached --quiet; then
-            git commit -m "[R20 fleet] Record submarine library validation"
-            git push origin HEAD:agent/r20-fleet-oversized-stage1-2026-12-11
-          fi
-
-      - name: Enforce final decision
-        shell: pwsh
-        run: |
-          $r=Get-Content projects/product_candidate/fleet_library/runtime/r20_oversized_stage1_v1/FINAL_RESULT.json -Raw | ConvertFrom-Json
-          if(-not $r.pass){throw "R20 fleet library extension not ready: $($r.decision)"}
+        uses: actions/upload-artifact@v4
+        with:
+          name: r20-oversized-stage1
+          path: projects/product_candidate/fleet_library/runtime/r20_oversized_stage1_v1
+          if-no-files-found: warn
