@@ -1,0 +1,239 @@
+name: R20 fleet narrow finish
+
+on:
+  push:
+    branches:
+      - agent/r20-fleet-narrow-finish-2026-12-11
+    paths:
+      - projects/product_candidate/fleet_library/R20_FLEET_NARROW_FINISH.json
+      - .github/workflows/r20-fleet-narrow-finish.yml
+
+permissions:
+  contents: write
+
+jobs:
+  finish:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install probe dependencies
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check psutil pywinpty
+
+      - name: Build narrow R20 public profile
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,pathlib,xml.etree.ElementTree as ET
+          m=json.loads(pathlib.Path("projects/product_candidate/fleet_library/R20_FLEET_NARROW_FINISH.json").read_text(encoding="utf-8"))
+          raw=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml").read_bytes().replace(b"\r\n",b"\n")
+          got=hashlib.sha256(raw).hexdigest()
+          exp=m["base_release"]["composition_sha256"]
+          if got!=exp: raise SystemExit(f"R20 hash drift {got} != {exp}")
+          src=ET.fromstring(raw)
+          root=ET.Element("mods",{"name":"QYZ R20 narrow fleet finish"})
+          ET.SubElement(root,"Vanilla")
+          existing=set()
+          for e in src:
+              if e.tag.split("}")[-1]=="Workshop":
+                  ET.SubElement(root,"Workshop",dict(e.attrib))
+                  existing.add(e.attrib["id"])
+          for x in m["package_roots"]:
+              if x["id"] not in existing:
+                  ET.SubElement(root,"Workshop",{"id":x["id"],"name":x["name"]})
+                  existing.add(x["id"])
+          ET.indent(root,space="  ")
+          pathlib.Path("r20_narrow.xml").write_bytes(ET.tostring(root,encoding="utf-8",xml_declaration=True))
+          pathlib.Path("fleet_roots.txt").write_text("\n".join(sorted(existing))+"\n",encoding="utf-8")
+          print({"base_hash":got,"root_count":len(existing)})
+          '@ | python -
+
+      - name: Install current dedicated server and close Workshop dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+          Copy-Item fleet_roots.txt fleet_all.txt
+          Copy-Item fleet_roots.txt fleet_pending.txt
+          foreach($round in 1..8){
+            $pending=@(Get-Content fleet_pending.txt | Where-Object{$_.Trim()})
+            if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\fleet-dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\fleet-dl.txt
+            "login anonymous"|Add-Content C:\fleet-dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\fleet-dl.txt}
+            "quit"|Add-Content C:\fleet-dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\fleet-dl.txt
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("fleet_all.txt").read_text().splitlines() if x.strip()]
+          seen=set();q=list(ids)
+          while q:
+              wid=q.pop(0)
+              if wid in seen: continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  raw=(e.attrib.get("ids","")+" "+e.attrib.get("id",""))
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",raw):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen)
+          missing=[x for x in allids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("fleet_all.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("fleet_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content fleet_pending.txt -ErrorAction SilentlyContinue | Where-Object{$_.Trim()})
+          if($left.Count -gt 0){throw "unclosed dependencies: $($left -join ',')"}
+          Get-Content fleet_all.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+      - name: Materialize narrow environment
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile r20_narrow.xml --server-source C:\baroserver --workshop-root C:\workshop --out-root C:\r20-narrow --identity-out "$env:RUNNER_TEMP\r20-narrow.json" --server-name "QYZ R20 narrow finish"
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+
+      - name: Diagnose Medusa identity
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,os,sys,xml.etree.ElementTree as ET
+          sys.path.insert(0,"scripts")
+          from probe_heavy_vessel_server_perf import run_case
+          out=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_narrow_finish_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          rec=run_case(pathlib.Path("C:/r20-narrow"),"Medusa","qyz-medusa-original",3,6,1)
+          sd=pathlib.Path(os.environ["LOCALAPPDATA"])/"Daedalic Entertainment GmbH"/"Barotrauma"/"Multiplayer"
+          inspect={}
+          xs=sorted(sd.glob("qyz-medusa-original*.sp1.inspect.json"),key=lambda p:p.stat().st_mtime,reverse=True)
+          if xs:
+              inspect=json.loads(xs[0].read_text(encoding="utf-8"))
+          result={"original":{k:v for k,v in rec.items() if k!="samples"},"original_save_inspection":inspect}
+          # If the exact Workshop package fails identity, test the one obvious stale author path
+          # only as diagnosis; this does NOT promote a modified package.
+          if not rec.get("identity_confirmed"):
+              fl=pathlib.Path("C:/r20-narrow/LocalMods/2808778764/filelist.xml")
+              if fl.exists():
+                  tree=ET.parse(fl);root=tree.getroot();removed=[]
+                  for e in list(root):
+                      if e.tag.split("}")[-1].lower()=="submarine":
+                          f=e.attrib.get("file","")
+                          if ":/" in f or ":\\" in f:
+                              removed.append(f);root.remove(e)
+                  if removed:
+                      tree.write(fl,encoding="utf-8",xml_declaration=True)
+                      fixed=run_case(pathlib.Path("C:/r20-narrow"),"Medusa","qyz-medusa-sanitized",3,6,1)
+                      ys=sorted(sd.glob("qyz-medusa-sanitized*.sp1.inspect.json"),key=lambda p:p.stat().st_mtime,reverse=True)
+                      insp2=json.loads(ys[0].read_text(encoding="utf-8")) if ys else {}
+                      result["sanitized_removed_paths"]=removed
+                      result["sanitized"]={k:v for k,v in fixed.items() if k!="samples"}
+                      result["sanitized_save_inspection"]=insp2
+          orig_ok=bool(rec.get("server_started") and rec.get("round_started") and rec.get("identity_confirmed") and not rec.get("hard_errors"))
+          san=result.get("sanitized") or {}
+          san_ok=bool(san.get("server_started") and san.get("round_started") and san.get("identity_confirmed") and not san.get("hard_errors"))
+          result["decision"]="PASS_EXACT_WORKSHOP" if orig_ok else ("EXACT_FAIL_SANITIZED_PASS" if san_ok else "HOLD_MEDUSA")
+          (out/"MEDUSA_IDENTITY.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"decision":result["decision"],"original_identity":rec.get("identity_confirmed"),"original_save_sub":inspect.get("submarine"),"sanitized_identity":san.get("identity_confirmed"),"sanitized_save_sub":(result.get("sanitized_save_inspection") or {}).get("submarine")},ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Run shared-reference SP1 for unresolved heavy ships
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys
+          sys.path.insert(0,"scripts")
+          from probe_heavy_vessel_server_perf import run_case
+          from validate_heavy_vessel_perf_receipt import validate_document
+          m=json.loads(pathlib.Path("projects/product_candidate/fleet_library/R20_FLEET_NARROW_FINISH.json").read_text(encoding="utf-8"))
+          out=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_narrow_finish_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          root=pathlib.Path("C:/r20-narrow")
+          ref=run_case(root,"Bastion F 1.06","qyz-narrow-sp1-ref",15,120,0.5)
+          results=[]
+          for i,x in enumerate(m["sp1_candidates"],1):
+              name=x["submarine"]
+              print(json.dumps({"event":"SP1_START","i":i,"n":len(m["sp1_candidates"]),"name":name},ensure_ascii=True),flush=True)
+              cand=run_case(root,name,f"qyz-narrow-sp1-{i}",15,120,0.5)
+              doc={"schema":"qyz.performance.server-sp1-heavy-vessel.v1","composition_sha256":"R20_NARROW_FINISH","game_version":"1.15.38.1","reference":ref,"candidate":cand,"pass":True}
+              verdict=validate_document(doc,"R20_NARROW_FINISH",name,"1.15.38.1")
+              doc["pass"]=not verdict["errors"];doc["validation"]=verdict
+              results.append({"workshop_id":x["workshop_id"],"package":x["package"],"name":name,"pass":doc["pass"],"receipt":doc})
+              print(json.dumps({"event":"SP1_RESULT","name":name,"pass":doc["pass"],"errors":verdict["errors"],"candidate_p95_ms":(cand.get("responsiveness") or {}).get("p95_ms"),"candidate_p99_ms":(cand.get("responsiveness") or {}).get("p99_ms"),"slow_warnings":cand.get("native_slow_warning_count"),"hard_errors":cand.get("hard_errors")},ensure_ascii=True),flush=True)
+          doc={"reference":ref,"results":results,"pass":all(x["pass"] for x in results)}
+          (out/"SP1.json").write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"pass":doc["pass"],"passed":sum(1 for x in results if x["pass"]),"count":len(results)},ensure_ascii=True))
+          '@ | python -
+
+      - name: Build narrow finish receipt
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,datetime
+          root=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_narrow_finish_v1")
+          def load(n):
+              p=root/n
+              return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+          med=load("MEDUSA_IDENTITY.json");sp1=load("SP1.json")
+          doc={
+            "schema":"qyz.r20-fleet-narrow-finish-result.v1",
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "medusa":med,
+            "sp1":sp1,
+            "heavy_pass_ids":sorted(set(x["workshop_id"] for x in (sp1 or {}).get("results",[]) if x.get("pass"))),
+            "heavy_hold_ids":sorted(set(x["workshop_id"] for x in (sp1 or {}).get("results",[]) if not x.get("pass"))),
+          }
+          doc["medusa_promotable_exact"]=bool(med and med.get("decision")=="PASS_EXACT_WORKSHOP")
+          doc["complete"]=bool(med and sp1)
+          (root/"FINAL_RESULT.json").write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"complete":doc["complete"],"medusa_promotable_exact":doc["medusa_promotable_exact"],"heavy_pass_ids":doc["heavy_pass_ids"],"heavy_hold_ids":doc["heavy_hold_ids"]},ensure_ascii=True,indent=2))
+          '@ | python -
+
+      - name: Commit narrow evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/fleet_library/runtime/r20_narrow_finish_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "[R20 fleet] Record narrow identity and SP1 finish"
+            git fetch origin agent/r20-fleet-narrow-finish-2026-12-11
+            git rebase origin/agent/r20-fleet-narrow-finish-2026-12-11
+            git push origin HEAD:agent/r20-fleet-narrow-finish-2026-12-11
+          fi
