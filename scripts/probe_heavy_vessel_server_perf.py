@@ -13,7 +13,9 @@ def pct(vals,q):
     s=sorted(vals); i=(len(s)-1)*q; lo=int(i); hi=min(lo+1,len(s)-1); f=i-lo
     return s[lo]*(1-f)+s[hi]*f
 
-def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, duration:float, interval:float):
+def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, duration:float, interval:float, primary_command:str="showseed", primary_pattern:str=r"Level seed:", fallback_command:str|None=None, fallback_pattern:str|None=None):
+    if fallback_command is None: fallback_command = "campaigninfo" if primary_command.lower() != "campaigninfo" else "showseed"
+    if fallback_pattern is None: fallback_pattern = r"CAMPAIGN STATUS" if fallback_command.lower() == "campaigninfo" else r"Level seed:"
     p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(220,90))
     proc=psutil.Process(p.pid); buf=[]; lock=threading.Lock(); stop=False
     def reader():
@@ -47,8 +49,8 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
     measure_mark=len(snap())
     lat=[]; timeouts=0; liveness_lat=[]; fallback_successes=0; double_timeouts=0; samples=[]; measure_start=time.perf_counter()
     while round_started and time.perf_counter()-measure_start<duration:
-        loop=time.perf_counter(); st=len(snap()); t0=time.perf_counter(); write("showseed")
-        ok=wait(r"Level seed:",1.5,st)
+        loop=time.perf_counter(); st=len(snap()); t0=time.perf_counter(); write(primary_command)
+        ok=wait(primary_pattern,1.5,st)
         dt=(time.perf_counter()-t0)*1000.0
         fallback_ok=False; fallback_dt=None
         if ok:
@@ -58,8 +60,8 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
             # showseed has historically stopped emitting after a while on otherwise-live rounds.
             # Distinguish command-specific silence from an actually unresponsive server by asking
             # for campaign status within the same nominal 2 s probe slot.
-            fst=len(snap()); ft0=time.perf_counter(); write("campaigninfo")
-            fallback_ok=wait(r"CAMPAIGN STATUS",0.35,fst)
+            fst=len(snap()); ft0=time.perf_counter(); write(fallback_command)
+            fallback_ok=wait(fallback_pattern,0.35,fst)
             fallback_dt=(time.perf_counter()-ft0)*1000.0
             if fallback_ok:
                 fallback_successes+=1; liveness_lat.append(fallback_dt)
@@ -130,7 +132,7 @@ def run_case(root:pathlib.Path, submarine:str, save_name:str, warmup:float, dura
     return {"submarine":submarine,"server_started":server_started,"round_started":round_started,
             "identity_confirmed":identity,"observed_game_version":observed_game_version,
             "warmup_seconds":warmup,"measured_seconds":measured,
-            "probe_interval_seconds":interval,"responsiveness":resp,"liveness":liveness,
+            "probe_interval_seconds":interval,"primary_probe_command":primary_command,"primary_probe_pattern":primary_pattern,"responsiveness":resp,"liveness":liveness,
             "native_slow_warning_count":len(slow),"native_slow_warnings":slow[-50:],
             "hard_errors":hard[-200:],"dtvn_cn_markers":dtvn_cn_markers[-50:],"samples":samples}
 
