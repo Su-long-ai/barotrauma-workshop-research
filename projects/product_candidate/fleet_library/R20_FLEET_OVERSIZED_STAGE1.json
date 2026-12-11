@@ -1,0 +1,36 @@
+{
+  "schema": "qyz.r20-fleet-oversized-stage1.v1",
+  "base_release": {
+    "product_revision": 20,
+    "game_version": "1.15.38.1",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+    "core_composition_unchanged": true
+  },
+  "workshop_additions": [
+    {
+      "id": "3672201004",
+      "name": "Endoutpost resize XL",
+      "role": "oversized_endgame_geometry_support"
+    },
+    {
+      "id": "2987005010",
+      "name": "Malachite",
+      "role": "108x24 mobile outpost",
+      "expected_player_submarines": 1
+    },
+    {
+      "id": "3434199737",
+      "name": "Super Destroyer",
+      "role": "113x22 large attack submarine",
+      "expected_player_submarines": 1
+    }
+  ],
+  "acceptance": {
+    "current_r20_public_content_ab": true,
+    "exact_round_start_each_menu_visible_player_sub": true,
+    "sp1_for_heavy": true,
+    "final_endgame_geometry_required_for_promotion": true
+  },
+  "note": "Stage1 proves current-version load/round-start/performance only. It MUST NOT promote XL or oversized ships until a real final/end-outpost route test is complete.",
+  "status": "STAGE1_VALIDATING"
+}
