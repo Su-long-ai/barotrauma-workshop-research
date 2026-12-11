@@ -1,0 +1,119 @@
+{
+  "schema": "qyz.r20-fleet-library-batch5-campaign.v1",
+  "base_release": {
+    "product_revision": 20,
+    "game_version": "1.15.38.1",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+    "core_composition_unchanged": true
+  },
+  "intent": "Broaden R20 campaign fleet across early/mid game, transport, mining, patrol and specialized combat without adding gameplay-system dependencies.",
+  "candidates": [
+    {
+      "id": "2846538903",
+      "name": "FDF-Vortex",
+      "role": "tier2_attack"
+    },
+    {
+      "id": "2782233361",
+      "name": "FDF-Vulture",
+      "role": "tier2_patrol_scout"
+    },
+    {
+      "id": "3601770486",
+      "name": "TER-M5",
+      "role": "tier2_mining_transport"
+    },
+    {
+      "id": "3454508011",
+      "name": "Pr.955s «Borei»",
+      "role": "tier3_strategic_attack"
+    },
+    {
+      "id": "3582727087",
+      "name": "M-65 «Marlin»",
+      "role": "tier1_attack"
+    },
+    {
+      "id": "3466332623",
+      "name": "[KVR] PROTOCETUS 原鲸",
+      "role": "tier1_transport"
+    },
+    {
+      "id": "3756243869",
+      "name": "KRR Isura - Prototype",
+      "role": "tier1_transport_variants"
+    },
+    {
+      "id": "3789905638",
+      "name": "[KVR] MICRORAPTOR 小盗龙",
+      "role": "tier1_fast_attack"
+    },
+    {
+      "id": "2912530417",
+      "name": "Coffin",
+      "role": "tier1_extreme_scout"
+    },
+    {
+      "id": "3367089231",
+      "name": "EK Revuk Mk-I",
+      "role": "tier1_freighter"
+    },
+    {
+      "id": "3513831622",
+      "name": "EK Ilbis Mk-III",
+      "role": "tier2_mobile_ore_processor"
+    }
+  ],
+  "static_payload_probe": {
+    "observed_at_utc": "2026-12-11T08:57:45Z",
+    "roots_downloaded": 11,
+    "parsed_subs": 26,
+    "player_candidates": 17,
+    "parse_failures": 0,
+    "required_workshop_dependencies_count": 0,
+    "external_mod_refs_count": 0,
+    "sp1_required": [
+      {
+        "id": "3454508011",
+        "name": "Pr.955s «Borei»",
+        "visible_variants": 2,
+        "max_items": 2846,
+        "max_wires": 1540,
+        "max_logic": 607
+      },
+      {
+        "id": "3601770486",
+        "name": "TER-M5",
+        "visible_variants": 1,
+        "max_items": 2782,
+        "max_wires": 1428,
+        "max_logic": 707
+      }
+    ],
+    "below_sp1": [
+      "2846538903",
+      "2782233361",
+      "3582727087",
+      "3466332623",
+      "3756243869",
+      "3789905638",
+      "2912530417",
+      "3367089231",
+      "3513831622"
+    ],
+    "notable": {
+      "3454508011": "two visible language variants plus eight nuclear-torpedo sub payloads",
+      "3513831622": "one visible main plus hidden Tuco/baydoor auxiliaries; despite EK naming no external refs or Required Items were found",
+      "3756243869": "four visible variants (Vanilla/ER/HE/NT); every visible variant must round-start before package can promote"
+    }
+  },
+  "acceptance": {
+    "current_dedicated_server_runtime": true,
+    "per_menu_visible_main_round_start": true,
+    "exact_identity": true,
+    "hard_error_scan": true,
+    "sp1_if_threshold_triggered": true,
+    "no_new_system_dependencies": true
+  },
+  "status": "READY_FOR_RUNTIME_GATE"
+}
