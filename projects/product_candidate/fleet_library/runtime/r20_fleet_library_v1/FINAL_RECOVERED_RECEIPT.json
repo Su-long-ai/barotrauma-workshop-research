@@ -1,0 +1,60 @@
+{
+  "schema": "qyz.r20-fleet-library-validation.final-recovered.v1",
+  "source_run_id": 48742953510,
+  "source_job_id": 149839438415,
+  "base_r20_composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+  "game_version": "1.15.38.1",
+  "decision": "READY_TO_ADD_TO_R20_FLEET_LIBRARY",
+  "pass": true,
+  "additions": [
+    {
+      "id": "3498416053",
+      "name": "Ultimate Sub Pack"
+    },
+    {
+      "id": "3315444132",
+      "name": "Prometheus"
+    },
+    {
+      "id": "3227816257",
+      "name": "Bicksborg II"
+    },
+    {
+      "id": "3659708320",
+      "name": "LIVYATAN - Attack Ship"
+    }
+  ],
+  "dependency_closure": {
+    "public_roots": 30,
+    "missing": []
+  },
+  "content_ab": {
+    "pass": true,
+    "new_hard_errors": []
+  },
+  "round_start": {
+    "pass": true,
+    "menu_visible_main_count": 16,
+    "passed": 16
+  },
+  "sp1": {
+    "pass": true,
+    "results": [
+      {
+        "name": "Prometheus",
+        "pass": true,
+        "errors": [],
+        "reference_p95_ms": 67.56532500000958,
+        "candidate_p95_ms": 71.47878000009769
+      },
+      {
+        "name": "Bicksborg II",
+        "pass": true,
+        "errors": [],
+        "reference_p95_ms": 67.13921000009577,
+        "candidate_p95_ms": 49.66706500010785
+      }
+    ]
+  },
+  "note": "Original workflow final receipt was PASS; evidence commit push alone failed non-fast-forward after later branch commits. No runtime/gate step failed."
+}
