@@ -156,16 +156,10 @@ jobs:
           print(json.dumps({"pass":doc["pass"],"passed":sum(1 for x in results if x["pass"]),"count":len(results)},ensure_ascii=True))
           '@ | python -
 
-      - name: Commit evidence
+      - name: Preserve SP1 evidence artifact
         if: always()
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/product_candidate/fleet_library/runtime/r20_malachite_sp1_v1
-          if ! git diff --cached --quiet; then
-            git commit -m "[R20 fleet] Record Malachite SP1"
-            git fetch origin agent/r20-fleet-malachite-sp1-2026-12-11
-            git rebase origin/agent/r20-fleet-malachite-sp1-2026-12-11
-            git push origin HEAD:agent/r20-fleet-malachite-sp1-2026-12-11
-          fi
+        uses: actions/upload-artifact@v4
+        with:
+          name: r20-malachite-sp1
+          path: projects/product_candidate/fleet_library/runtime/r20_malachite_sp1_v1
+          if-no-files-found: warn
