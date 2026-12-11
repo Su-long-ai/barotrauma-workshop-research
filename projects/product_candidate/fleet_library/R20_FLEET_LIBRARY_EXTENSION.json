@@ -1,0 +1,53 @@
+{
+  "schema": "qyz.r20-fleet-library-extension.v1",
+  "base_release": {
+    "product_revision": 20,
+    "game_version": "1.15.38.1",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+    "core_composition_unchanged": true
+  },
+  "extension_kind": "FLEET_LIBRARY_ONLY",
+  "intent": "Add high-quality player submarines without changing the R20 gameplay/system mod core or adding new external dependency stacks.",
+  "workshop_additions": [
+    {
+      "id": "3498416053",
+      "name": "Ultimate Sub Pack",
+      "role": "vanilla-like progression fleet pack",
+      "expected_player_submarines": 13,
+      "priority": 1
+    },
+    {
+      "id": "3315444132",
+      "name": "Prometheus",
+      "role": "complex tier-3 attack submarine",
+      "expected_player_submarines": 1,
+      "priority": 2
+    },
+    {
+      "id": "3227816257",
+      "name": "Bicksborg II",
+      "role": "late-game heavy flagship",
+      "expected_player_submarines": 1,
+      "priority": 3,
+      "performance_watch": true
+    },
+    {
+      "id": "3659708320",
+      "name": "LIVYATAN - Attack Ship",
+      "role": "large tier-3 combat submarine",
+      "expected_player_submarines": 1,
+      "priority": 4
+    }
+  ],
+  "acceptance": {
+    "must_download_exact_workshop_payload": true,
+    "must_have_no_required_dependency_gap": true,
+    "must_load_with_all_r20_public_workshop_roots": true,
+    "must_have_no_material_content_errors": true,
+    "must_static_classify_every_submarine": true,
+    "must_round_start_each_player_submarine": true,
+    "sp1_required_if_static_threshold_triggered": true,
+    "steam_collection_mutation_before_pass": false
+  },
+  "status": "VALIDATING"
+}
