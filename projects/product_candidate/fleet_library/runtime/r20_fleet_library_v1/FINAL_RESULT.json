@@ -1,0 +1,94 @@
+{
+  "schema": "qyz.r20-fleet-library-validation.v1",
+  "generated_utc": "2026-12-11T08:11:39.795851+00:00",
+  "base_release": {
+    "product_revision": 20,
+    "game_version": "1.15.38.1",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+    "core_composition_unchanged": true
+  },
+  "additions": [
+    {
+      "id": "3498416053",
+      "name": "Ultimate Sub Pack",
+      "role": "vanilla-like progression fleet pack",
+      "expected_player_submarines": 13,
+      "priority": 1
+    },
+    {
+      "id": "3315444132",
+      "name": "Prometheus",
+      "role": "complex tier-3 attack submarine",
+      "expected_player_submarines": 1,
+      "priority": 2
+    },
+    {
+      "id": "3227816257",
+      "name": "Bicksborg II",
+      "role": "late-game heavy flagship",
+      "expected_player_submarines": 1,
+      "priority": 3,
+      "performance_watch": true
+    },
+    {
+      "id": "3659708320",
+      "name": "LIVYATAN - Attack Ship",
+      "role": "large tier-3 combat submarine",
+      "expected_player_submarines": 1,
+      "priority": 4
+    }
+  ],
+  "workshop_dependency_closure_count": 30,
+  "identity": null,
+  "static_submarine_count": 21,
+  "sp1_required": [
+    {
+      "name": "Prometheus",
+      "workshop_id": "3315444132",
+      "static": {
+        "schema": "qyz.performance.sp1-static-classification.v1",
+        "submarine_file": "C:\\workshop\\3315444132\\Prometheus.sub",
+        "item_count": 5558,
+        "wire_count": 2555,
+        "logic_component_count": 1099,
+        "thresholds": {
+          "items": 3000,
+          "wires": 1500,
+          "logic_components": 500
+        },
+        "sp1_required": true,
+        "reasons": [
+          "ITEMS>=3000",
+          "WIRES>=1500",
+          "LOGIC>=500"
+        ]
+      }
+    },
+    {
+      "name": "Bicksborg II",
+      "workshop_id": "3227816257",
+      "static": {
+        "schema": "qyz.performance.sp1-static-classification.v1",
+        "submarine_file": "C:\\workshop\\3227816257\\Bicksborg II.sub",
+        "item_count": 3887,
+        "wire_count": 2012,
+        "logic_component_count": 1069,
+        "thresholds": {
+          "items": 3000,
+          "wires": 1500,
+          "logic_components": 500
+        },
+        "sp1_required": true,
+        "reasons": [
+          "ITEMS>=3000",
+          "WIRES>=1500",
+          "LOGIC>=500"
+        ]
+      }
+    }
+  ],
+  "content_ab_pass": false,
+  "round_start_pass": false,
+  "pass": false,
+  "decision": "HOLD"
+}
