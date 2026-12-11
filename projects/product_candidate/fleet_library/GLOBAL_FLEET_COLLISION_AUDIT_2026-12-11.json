@@ -1,0 +1,12 @@
+{
+  "schema": "qyz.r20-fleet-library-global-collision-audit.v1",
+  "observed_at_utc": "2026-12-11T09:05:31Z",
+  "scope": "fleet batches 1-5 downloaded candidate roots",
+  "missing_roots": [],
+  "submarine_name_collision_count": 0,
+  "contentpackage_name_collision_count": 0,
+  "top_level_prefab_definition_collision_count": 0,
+  "result": "PASS_NO_CROSS_BATCH_STATIC_IDENTITY_COLLISIONS",
+  "methodology": "Declared/packaged submarine names, contentpackage names and true top-level prefab identifiers only; nested RequiredItem/SkillHint/material references are intentionally excluded as non-definition false positives.",
+  "note": "Runtime/current-version and cumulative-content loading remain authoritative for promotion."
+}
