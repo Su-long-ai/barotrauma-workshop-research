@@ -1,0 +1,35 @@
+{
+  "schema": "qyz.r20-fleet-super-destroyer-sp1.v1",
+  "base_release": {
+    "product_revision": 20,
+    "game_version": "1.15.38.1",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d"
+  },
+  "package_roots": [
+    {
+      "id": "3672201004",
+      "name": "Endoutpost resize XL"
+    },
+    {
+      "id": "2987005010",
+      "name": "Malachite"
+    },
+    {
+      "id": "3434199737",
+      "name": "Super Destroyer"
+    }
+  ],
+  "candidate": {
+    "workshop_id": "3434199737",
+    "package": "Super Destroyer",
+    "submarine": "Super Destroyer"
+  },
+  "reused_stage1_evidence": {
+    "source_run": 48756571705,
+    "r20_content_ab_pass": true,
+    "round_start_identity": true,
+    "hard_errors": []
+  },
+  "promotion_rule": "Promote only after independent SP1 PASS and real EndLocation/final-outpost docking gate. This SP1 is a performance sub-gate, not final-route acceptance.",
+  "status": "READY_FOR_SP1"
+}
