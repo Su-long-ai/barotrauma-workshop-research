@@ -38,13 +38,14 @@ static class T
         double effectiveOwned=-1,
         int coverage=0,
         int spare=0,
-        double loss=0)
+        double loss=0,
+        int inCart=0)
     {
         return new StockSignal
         {
             ItemId=id, Kind=kind, Behavior=behavior, Owned=owned, ExistingTarget=target,
             EffectiveOwned=effectiveOwned, CoverageTarget=coverage, FixedSpareTarget=spare,
-            DurableLossEma=loss,
+            DurableLossEma=loss, InCart=Math.Max(0,inCart),
             Available=available, UnitPrice=price, RegularPrice=regular,
             IsNovelType=novel, EquipmentCompatible=compat, IsManualTarget=manual,
             LearnedAverageConsumption=avg, RecentPeakConsumption=peak, NearEmptyRate=near
@@ -58,7 +59,8 @@ static class T
         double environmentRisk,
         StockSignal[] signals,
         double recentStress=0,
-        bool delegateDurable=false)
+        bool delegateDurable=false,
+        bool allowNewNovelTypes=true)
     {
         return SmartBuyPolicy.BuildPlan(new SmartBuyContext
         {
@@ -67,7 +69,8 @@ static class T
             ManagedOwnedTotal=ownedTotal,
             DepartureEnvironmentRisk=environmentRisk,
             RecentOperationalStress=recentStress,
-            DelegateDurableExecutionToTradePolicy=delegateDurable
+            DelegateDurableExecutionToTradePolicy=delegateDurable,
+            AllowNewNovelTypes=allowNewNovelTypes
         }, signals);
     }
 
@@ -223,6 +226,34 @@ static class T
         });
         Assert(fallback.Lines.Count(x=>x.ItemId.StartsWith("fallback"))<=1, "no equipment match allows at most one conservative novel ammo fallback");
 
+        var frozenNovelty=Plan(SupplyProfile.Standard,100000,100,0,new[]{
+            S("existing-novel-mat",SupplyKind.Material,0,10,novel:true,inCart:3),
+            S("new-novel-mat",SupplyKind.Material,0,10,novel:true),
+            S("existing-novel-ammo",SupplyKind.Ammo,1,4,novel:true),
+            S("new-novel-ammo",SupplyKind.Ammo,0,4,novel:true)
+        },allowNewNovelTypes:false);
+        Assert(frozenNovelty.Lines.Any(x=>x.ItemId=="existing-novel-mat"), "station-frozen novelty still tops up already chosen material");
+        Assert(frozenNovelty.Lines.Any(x=>x.ItemId=="existing-novel-ammo"), "station-frozen novelty still tops up already chosen ammo");
+        Assert(!frozenNovelty.Lines.Any(x=>x.ItemId=="new-novel-mat"), "station-frozen novelty blocks new material type on repeated F8");
+        Assert(!frozenNovelty.Lines.Any(x=>x.ItemId=="new-novel-ammo"), "station-frozen novelty blocks new ammo type on repeated F8");
+
+        var materialPortfolioCap=Plan(SupplyProfile.Standard,100000,100,0,new[]{
+            S("mat-a",SupplyKind.Material,1,2,novel:true),
+            S("mat-b",SupplyKind.Material,1,2,novel:true),
+            S("mat-c",SupplyKind.Material,1,2,novel:true),
+            S("mat-d",SupplyKind.Material,1,2,novel:true),
+            S("mat-new",SupplyKind.Material,0,2,novel:true)
+        });
+        Assert(materialPortfolioCap.Lines.Any(x=>x.ItemId=="mat-a"), "existing novel material remains top-up eligible at portfolio cap");
+        Assert(!materialPortfolioCap.Lines.Any(x=>x.ItemId=="mat-new"), "four stocked novel material types consume standard portfolio cap");
+
+        var ammoPortfolioCap=Plan(SupplyProfile.Standard,100000,100,0,new[]{
+            S("ammo-existing",SupplyKind.Ammo,1,4,novel:true,compat:false),
+            S("ammo-new",SupplyKind.Ammo,0,4,novel:true,compat:false)
+        });
+        Assert(ammoPortfolioCap.Lines.Any(x=>x.ItemId=="ammo-existing"), "existing unmatched novel ammo remains top-up eligible");
+        Assert(!ammoPortfolioCap.Lines.Any(x=>x.ItemId=="ammo-new"), "stocked unmatched novel ammo consumes conservative fallback slot");
+
         var poverty=Plan(SupplyProfile.Standard,1000,100,0,new[]{
             S("critical",SupplyKind.Critical,0,5,price:100),
             S("material",SupplyKind.Material,0,5,price:100)
@@ -297,12 +328,14 @@ static class T
                     loss:durable?rng.NextDouble()*1.5:0));
             }
 
+            bool allowNewNovelTypes=rng.NextDouble()>=0.30;
             var ctx=new SmartBuyContext{
                 Profile=profile,
                 Balance=balance,
                 ManagedOwnedTotal=ownedTotal,
                 DepartureEnvironmentRisk=environment,
-                RecentOperationalStress=recent
+                RecentOperationalStress=recent,
+                AllowNewNovelTypes=allowNewNovelTypes
             };
             var p=SmartBuyPolicy.BuildPlan(ctx,signals);
             Assert(p.ForecastRisk>=0 && p.ForecastRisk<=1,"fuzz "+caseNo+" forecast risk bounded");
@@ -315,6 +348,16 @@ static class T
             Assert(p.Lines.All(x=>byId.ContainsKey(x.ItemId) && x.Quantity<=byId[x.ItemId].Available),"fuzz "+caseNo+" stock availability respected");
             Assert(p.Lines.Where(x=>byId[x.ItemId].IsManualTarget).All(x=>x.Target==byId[x.ItemId].ExistingTarget),"fuzz "+caseNo+" manual targets preserved");
             Assert(p.Lines.Where(x=>byId[x.ItemId].Behavior==StockBehavior.Durable && !byId[x.ItemId].IsManualTarget).All(x=>x.Target>=byId[x.ItemId].CoverageTarget),"fuzz "+caseNo+" durable required coverage never undercut");
+
+            if(!ctx.AllowNewNovelTypes)
+            {
+                Assert(!p.Lines.Any(x=>{
+                    var z=byId[x.ItemId];
+                    return z.IsNovelType &&
+                           (z.Owned+z.InCart)<=0 &&
+                           (z.Kind==SupplyKind.Material || z.Kind==SupplyKind.Ammo);
+                }),"fuzz "+caseNo+" station-frozen novelty blocks fresh ammo/material types");
+            }
 
             if(profile==SupplyProfile.Quick)
             {
