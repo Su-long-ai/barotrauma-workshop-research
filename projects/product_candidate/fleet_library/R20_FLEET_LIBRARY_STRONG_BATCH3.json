@@ -168,5 +168,105 @@
     "oversized": "Endoutpost resize XL current-version load + A→B→Final route + save/reload + geometry clearance",
     "heavy_deps": "dependency stack isolated; no promotion if it expands R20 maintenance cost disproportionately without clear fleet value"
   },
-  "status": "STAGED_FOR_VALIDATION"
+  "status": "STATIC_PAYLOAD_PASS_RUNTIME_PENDING",
+  "static_payload_probe": {
+    "observed_at": "2026-12-11T08:34:49Z",
+    "roots_downloaded": 11,
+    "sub_files_parsed": 36,
+    "player_candidates": 19,
+    "parse_failures": 0,
+    "required_workshop_dependencies": {
+      "count": 0,
+      "all_eleven_self_contained": true
+    },
+    "sp1_required_packages": [
+      {
+        "id": "3683561250",
+        "name": "BlackFangXLR",
+        "max_items": 3766,
+        "max_wires": 1124,
+        "max_logic": 456
+      },
+      {
+        "id": "3719602536",
+        "name": "CM-248 «Dominus»",
+        "max_items": 4286,
+        "max_wires": 2573,
+        "max_logic": 845
+      },
+      {
+        "id": "3721915138",
+        "name": "Project ATLAS - ADFS-II Eclipse",
+        "max_items": 3148,
+        "max_wires": 1135,
+        "max_logic": 419
+      },
+      {
+        "id": "3776559916",
+        "name": "SHINANO",
+        "max_items": 10330,
+        "max_wires": 3161,
+        "max_logic": 1436
+      }
+    ],
+    "below_sp1_static_threshold": [
+      {
+        "id": "2788841831",
+        "name": "Týr-提尔号",
+        "max_items": 2035,
+        "max_wires": 770,
+        "max_logic": 372
+      },
+      {
+        "id": "2804745599",
+        "name": "Alicorn2",
+        "max_items": 1219,
+        "max_wires": 519,
+        "max_logic": 206
+      },
+      {
+        "id": "2780656898",
+        "name": "Navalon",
+        "max_items": 1453,
+        "max_wires": 577,
+        "max_logic": 265
+      },
+      {
+        "id": "3055500324",
+        "name": "DA-Maelstrom Remade",
+        "max_items": 1075,
+        "max_wires": 467,
+        "max_logic": 184
+      },
+      {
+        "id": "3261594520",
+        "name": "剑脊鲸号",
+        "max_items": 2254,
+        "max_wires": 714,
+        "max_logic": 224
+      },
+      {
+        "id": "3845510546",
+        "name": "Contender",
+        "max_items": 1052,
+        "max_wires": 475,
+        "max_logic": 186
+      },
+      {
+        "id": "3536573812",
+        "name": "CSTO VOSTOK",
+        "max_items": 1797,
+        "max_wires": 630,
+        "max_logic": 280
+      }
+    ],
+    "notable": {
+      "SHINANO": "10330-item main carrier; package contains 12 hidden carrier craft/shuttles",
+      "Eclipse": "CN and EN main-sub variants plus drone; heavy SP1 candidate",
+      "Dominus": "heavy flagship with two linked craft; heavy SP1 candidate",
+      "Maelstrom": "current-line self-contained package with attack-drone variants",
+      "Týr": "CN/EN variants plus shuttle and drone"
+    },
+    "note": "Declared gameversion is not a rejection signal; exact target-version runtime is authoritative."
+  }
 }
