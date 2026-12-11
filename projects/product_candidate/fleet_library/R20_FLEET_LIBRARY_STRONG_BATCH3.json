@@ -168,7 +168,7 @@
     "oversized": "Endoutpost resize XL current-version load + A→B→Final route + save/reload + geometry clearance",
     "heavy_deps": "dependency stack isolated; no promotion if it expands R20 maintenance cost disproportionately without clear fleet value"
   },
-  "status": "STATIC_PAYLOAD_PASS_RUNTIME_PENDING",
+  "status": "STATIC_PAYLOAD_PASS_RUNTIME_AND_OVERSIZED_ROUTE_PENDING",
   "static_payload_probe": {
     "observed_at": "2026-12-11T08:34:49Z",
     "roots_downloaded": 11,
@@ -268,5 +268,41 @@
       "Týr": "CN/EN variants plus shuttle and drone"
     },
     "note": "Declared gameversion is not a rejection signal; exact target-version runtime is authoritative."
+  },
+  "oversized_route": {
+    "endoutpost_resize_xl": {
+      "id": "3672201004",
+      "name": "Endoutpost resize XL",
+      "updated_utc": "2026-07-11T12:20:23Z",
+      "required_dependencies": [],
+      "payload_size_bytes": 165501,
+      "role": "optional geometry compatibility layer for oversized fleet"
+    },
+    "candidates": [
+      {
+        "id": "2987005010",
+        "name": "Malachite",
+        "dimensions_m": "108x24",
+        "item_count": 5160,
+        "wire_count": 2121,
+        "logic_count": 1018,
+        "sp1_required": true,
+        "required_dependencies": [],
+        "linked_craft_count": 4,
+        "status": "PAYLOAD_PASS_NEEDS_SP1_AND_ENDGAME_ROUTE"
+      },
+      {
+        "id": "3434199737",
+        "name": "Super Destroyer",
+        "dimensions_m": "113x22",
+        "item_count": 2253,
+        "wire_count": 895,
+        "logic_count": 379,
+        "sp1_required": false,
+        "required_dependencies": [],
+        "linked_craft_count": 2,
+        "status": "PAYLOAD_PASS_NEEDS_ENDGAME_ROUTE"
+      }
+    ]
   }
 }
