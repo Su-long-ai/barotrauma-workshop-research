@@ -1,0 +1,77 @@
+{
+  "schema": "qyz.r20-endoutpost-xl-geometry-diff.v1",
+  "observed_at_utc": "2026-12-11T10:09:42Z",
+  "xl_item": {
+    "id": "3672201004",
+    "name": "Endoutpost resize XL"
+  },
+  "stage1_run": 48756571705,
+  "stage1_actual_ship_results": {
+    "2987005010": {
+      "name": "Malachite",
+      "round_started": true,
+      "identity_confirmed": true,
+      "hard_errors": []
+    },
+    "3434199737": {
+      "name": "Super Destroyer",
+      "round_started": true,
+      "identity_confirmed": true,
+      "hard_errors": []
+    }
+  },
+  "stage1_false_fail_reason": "Generic fleet enumerator treated three type=OutpostModule EndOutpost files as player submarines; all three naturally failed sub-selection identity. Actual player ships passed 2/2.",
+  "malachite_sp1": {
+    "source_run": 48759114430,
+    "pass": true,
+    "p95_ms": 51.203799999996136,
+    "p99_ms": 69.96775999995214,
+    "slow_warnings": 1,
+    "hard_errors": []
+  },
+  "vanilla_vs_xl": {
+    "Entrance": {
+      "vanilla_dimensions": "27344,34704",
+      "xl_dimensions": "35552,36208",
+      "vanilla_structure_bbox": [
+        -2624,
+        -10760,
+        27092,
+        34704
+      ],
+      "xl_structure_bbox": [
+        -2608,
+        -12296,
+        35300,
+        36208
+      ],
+      "vanilla_largest_vertical_gap": 1638,
+      "xl_largest_vertical_gap": 2457
+    },
+    "Mid": {
+      "vanilla_dimensions": "156000,42862",
+      "xl_dimensions": "177616,42862",
+      "vanilla_hull_bbox": [
+        -64240,
+        -18512,
+        128480,
+        37008
+      ],
+      "xl_hull_bbox": [
+        -77232,
+        -18528,
+        144080,
+        37024
+      ],
+      "vanilla_largest_vertical_gap": 2048,
+      "xl_largest_vertical_gap": 2662
+    },
+    "Final": {
+      "vanilla_dimensions": "84128,46222",
+      "xl_dimensions": "84128,46222",
+      "note": "Outer dimensions unchanged; internal structures/gaps are repositioned, so final clearance change is layout-level rather than bounding-box enlargement."
+    }
+  },
+  "promotion_boundary": "NOT_PROMOTABLE_YET",
+  "remaining_gate": "real EndLocation/final-outpost generation and oversized-sub docking/transition"
+}
