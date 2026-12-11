@@ -2,74 +2,141 @@
 
 ### Scope
 
-- Product: existing local-only QuickBuyAll / Buy All mod.
-- Current target: v1.7 in-place upgrade over the existing v1.5 production package.
+- Product: existing local-only QuickBuyAll / Buy All mod, upgraded in place.
+- Current target: v1.7 over the preserved v1.5 production package.
 - Target Barotrauma version: 1.15.38.1.
 - Branch: `agent/quickbuy-smart-trade-v17-2026-12-11`.
-- Draft PR: `#186` (HOLD until local integration/client acceptance).
-- Mature v1.6 lineage recovered from `agent/quickbuy-smart-v1-2026-12-11@fbfad82836e795cfb9ab31ec69094e342f9422eb`, which was 35 commits ahead of the earlier v1.6 base.
-- No new LocalMods package, Workshop item, or Steam collection member is created.
+- Draft PR: `#186`.
+- No second LocalMods package, Workshop item, or Steam collection member was created.
+- Mature v1.6 lineage was recovered from `agent/quickbuy-smart-v1-2026-12-11@fbfad82836e795cfb9ab31ec69094e342f9422eb`.
 
 ### Current decision
 
-**CLOUD_ENGINE_PASS / LOCAL_INTEGRATION_PENDING**
+**CLOUD_ENGINE_PASS / LOCAL_INTEGRATION_PASS / CLIENT_LOAD_PASS / RUNTIME_TRANSACTION_PENDING**
 
-Execution ownership is now explicit:
+The actual configured v1.5 production source/project was recovered locally, merged with mature v1.6 + v1.7, compiled into a new v1.7 DLL, activated in the same package, approved through Barotrauma's native plugin-approval mechanism, and successfully initialized by the Windows client.
 
-- v1.5 remains authoritative for persisted `smart_stock_state.json`, EMA/recent-peak/near-empty learning, anomaly protection, manual targets, store discovery, commands/F8 and existing hard caps.
-- mature v1.6 is the consumable purchase executor and the single durable-quantity-policy authority.
-- v1.7 is the sole concrete durable-equipment buy/upgrade/keep/sell executor.
+Automatic selling remains intentionally **PREVIEW ONLY** until exact concrete-instance sale commit can be proven safe.
 
-### Mature v1.6 behavior retained
+### Production source is now preserved in cloud
 
-- Shopping does not depend on an accepted mission or a selected route.
-- Dock-time forecast:
-  - recent operational stress: 60%;
-  - departure environment: 40%.
-- Recent operational stress can use richer telemetry later, but already derives from v1.5 learned average consumption, recent peak consumption and near-empty frequency.
-- Departure environment uses the reachable outgoing connection distribution (about the 75th percentile), current/fallback level difficulty, and only the aggregate fraction of reachable Hunting Grounds.
-- Inventory bloat pressure suppresses low-priority/novel stock while preserving critical/medical safety stock.
-- Installed-equipment compatibility favors ammo/consumables accepted by the current ship's equipment.
-- Durable goods use coverage + bounded spare + bounded confirmed-loss reserve, not consumable EMA.
-- Condition-weighted durable ownership is supported; refill/charge depletion is not treated as physical item loss.
-- Quick/Standard/Combat cash reserve and deterministic priority behavior remain intact.
+Exact locally compiled production source is stored under:
 
-### v1.7 behavior added
+`projects/quickbuyall_v17_production/`
 
-- Active-slot + reserve-slot equipment portfolio.
-- Minimum improvement threshold for upgrades.
-- Ammo/ecosystem switching cost to reject marginal sidegrades.
-- Recent-sale repurchase hysteresis.
-- Utility-confidence gates:
-  - uncertain apparent upgrade -> `HOLD_UNCERTAIN`;
-  - uncertain surplus -> `KEEP_UNCERTAIN`.
-- Specialty capability preservation:
-  - the last provider of a capability cannot be auto-sold;
-  - a generic high-score item cannot replace the sole specialty provider.
-- Explainable preview diagnostics: BUY/HOLD/KEEP/SELL reason codes.
-- Native sellability remains authoritative; protected, recently used and recently acquired assets are conservatively kept.
-- Merchant balance is respected.
-- Exact concrete instance identity and Character/Submarine sale origin are preserved.
-- Two safe sale windows:
-  1. independent true surplus may be sold before shopping;
-  2. replacement-dependent old gear may be sold only after the new item is game-confirmed.
-- v1.6 consumables and v1.7 durables share one absolute Quick/Standard/Combat cash reserve; sale proceeds only increase money above that fixed safety line.
-- `StationTradeCycle` enforces the confirmed order: pre-sale -> consumables -> durables -> post-purchase sale -> optional one final consumable+durable replan -> complete.
-- Invalid phase skips are rejected and the final acquisition replan can be used only once.
+including:
+- `QuickBuyAll.cs`
+- `QuickBuyAllV17Adapter.cs`
+- `QuickBuyAll.csproj`
+- `SmartPolicy.cs`
+- `SmartTradePolicy.cs`
+- `StationTradeCycle.cs`
+- `PluginInfo.xml`
+- `filelist.xml`
+- `LOCAL_V17_RESULT.md`
 
-### Durable single-owner bridge
+This closes the previous historical gap where the real QuickBuyAll production source existed only on the owner's PC.
 
-`SmartBuyPolicy.ComputeDurableTarget` is the one quantity formula.
+### Rollback
 
-`SmartTradePolicy.RequirementFromDurableSignal` converts that quantity policy into v1.7 active/reserve requirements.
+- Full pre-v1.7 package backup:
+  `D:\steam\steamapps\common\Barotrauma\LocalMods\QuickBuyAll_backup_pre_v17_2026-12-11`
+- Preserved rollback DLL:
+  `bin\QuickBuyAll_v15.dll`
+- v1.5 SHA-256:
+  `e33d1c0270180ce67193f1f84290ef45ca5ba57d8490f6acd4518c0a60a9df38`
+- The active pre-upgrade v1.5 DLL and backup v1.5 DLL were hash-identical before activation.
 
-When the v1.7 F8 path is active, production sets:
+### Local v1.7 build / activation
 
-`SmartBuyContext.DelegateDurableExecutionToTradePolicy = true`
+- Assembly: `QuickBuyAll_v17`
+- Assembly version: `1.7.0.0`
+- Build command: `dotnet build QuickBuyAll.csproj -c Release`
+- Build result: **0 errors**
+- Activated DLL: `bin\QuickBuyAll_v17.dll`
+- SHA-256:
+  `e84b65360e6adc69bf221c9f50cea045c39ef7a7e5600b5fbc89dcc418c5f857`
+- Barotrauma byte-perfect MD5 approval hash:
+  `804141BC6249974F47D03EB5A153F7D1`
+- `PluginInfo.xml` points to `QuickBuyAll_v17.dll`.
+- `filelist.xml` is version `1.7.0`.
+- Quick Buy All remains enabled in `config_player.xml`.
+- v1.7 was approved in `Data/approvedassemblies.xml` using the exact native Barotrauma format; earlier v13/v14/v15 approvals remain.
 
-Then v1.6 emits no durable purchase lines while consumable purchasing remains active. This prevents the same durable deficit from being bought once by v1.6 and again by v1.7.
+### Client load evidence
 
-### Evidence
+**PASS**
+
+`loaded.txt` readback:
+
+`QuickBuyAll 1.7 smart logistics loaded successfully at 2026-12-11T08:38:30.7525711+08:00`
+
+The client reached v1.7 `Init()` successfully. No campaign/save was opened and F8 was not triggered during this main-menu load acceptance.
+
+The direct non-Steam test launch also produced the expected Steam IPC warning because Steam was not running for that direct executable launch; this is unrelated to QuickBuyAll.
+
+### v1.5 authority retained
+
+- F8 / `buyall` / `buyallstation`
+- `buyallstore`
+- `buystatus`
+- `buyprofile`
+- `buytarget`
+- `buyresetlearning`
+- persisted v1.5 state format
+- EMA / recent peak / near-empty learning
+- anomaly/submarine-change protection
+- cheapest valid store routing
+- insufficient-funds priority
+- hard caps 6500 / 3500 / 1200 / 2500
+- proven v1.5 `ExecuteAdaptiveRestock` remains available as fail-closed fallback
+
+### mature v1.6 production behavior
+
+- Shopping does not require an accepted mission or selected route.
+- Forecast combines:
+  - 60% recent operational stress;
+  - 40% dock-time departure environment.
+- Recent stress derives from v1.5 consumption/peak/near-empty history when richer telemetry is unavailable.
+- Environment uses reachable outgoing connection distribution, current/fallback level difficulty, and aggregate Hunting Grounds fraction.
+- Inventory-bloat pressure suppresses low-value/novel overstock.
+- Installed-equipment-compatible consumables are preferred.
+- Consumables continue through native `PurchaseItems`.
+- Durable quantity policy is separate from consumable learning.
+- Recognized durable IDs are excluded from v1.5 consumable-use learning.
+
+### v1.7 production behavior
+
+- v1.7 is the sole concrete durable buy/upgrade executor.
+- `DelegateDurableExecutionToTradePolicy = true` prevents v1.6 from double-buying durable deficits.
+- `ComputeDurableTarget` remains the single durable quantity formula.
+- `RequirementFromDurableSignal` bridges that target into v1.7 active/reserve requirements.
+- pending durable deliveries are represented as protected virtual owned assets, preventing repeated F8 reorders before delivery.
+- already-owned durable families remain in coverage even if the current store has no matching offer.
+- active + reserve portfolio.
+- upgrade threshold.
+- ammo/ecosystem switch penalty.
+- repurchase hysteresis.
+- utility-confidence fail-closed behavior.
+- specialty capability preservation.
+- explainable BUY/HOLD/KEEP/SELL diagnostics.
+- manual `buytarget <id> 0` is protected from sell interpretation.
+- v1.6 and v1.7 share one absolute cash reserve.
+- `StationTradeCycle` enforces bounded stage order and at most one final replan.
+
+### Selling status
+
+**PREVIEW ONLY**
+
+Commands:
+- `buytradepreview`
+- `buysellpreview`
+
+The adapter reads Barotrauma's native sellable-item set and current sell values, but it has **no production call to `SellItems(...)`**.
+
+Reason: current client `CargoManager.SellItems` accepts prefab/count requests and internally selects concrete instances. That does not prove the exact v1.7-planned instance will be sold, which is required for safe protected/specialty/condition-aware selling.
+
+### Cloud engine evidence
 
 - Workflow: `QuickBuyAll v1.7 cloud engine`
 - Run: `48622730347`
@@ -77,50 +144,23 @@ Then v1.6 emits no durable purchase lines while consumable purchasing remains ac
 - Result: **PASS**
 - mature v1.6 fixed regressions + 2000 seeded randomized purchase/inventory/store/risk/budget states: PASS.
 - v1.7 fixed regressions + 2000 seeded randomized replacement/sale states: PASS.
-- Shared durable quantity bridge and enforced v1.7 durable execution delegation: PASS.
-- Shared absolute cash reserve across v1.6/v1.7 and fixed-reserve final replan: PASS.
-- Bounded `StationTradeCycle` phase ordering and one-final-replan invariant: PASS.
-- Route/mission-independent 60/40 forecast, inventory-bloat control, installed-equipment compatibility and durable coverage model: PASS.
-- Specialty capability preservation, confidence gating, explainable decisions and two-window safe sale invariants: PASS.
-- Current Barotrauma buy/sell/native-sellability, Item.ConditionPercentage, Map/LocationConnection/LevelData/Hunting Grounds API contract at `FakeFishGames/Barotrauma@7a1781da463d2cb955f56aa212e5ae047459745f`: PASS.
-- Local recon PowerShell parse + read-only/inventory-only constraints: PASS.
-- No parallel QuickBuyAll mod package: PASS.
-- This is a cloud decision-engine/API-contract PASS only; no Barotrauma runtime/client PASS is claimed.
+- shared durable quantity bridge/delegation: PASS.
+- shared absolute cash reserve/final replan: PASS.
+- bounded `StationTradeCycle`: PASS.
+- upstream Barotrauma buy/sell/native-sellability/condition/map API contract: PASS.
 
-### Cloud source recovery result
+### Remaining acceptance
 
-All visible repository branches plus account-wide default-branch code search were checked for production signatures such as `buyallstation`, `smart_stock_state.json`, `buyresetlearning` and `QuickBuyAll`.
+1. Use a disposable copy of a real campaign/save.
+2. Verify F8 purchase round-trip at a station.
+3. Verify pending-delivery + repeated-F8 does not duplicate durable purchases.
+4. Verify save/reload keeps v1.5 learning/state compatibility.
+5. Run `buysellpreview` against real mixed inventory and inspect protected/specialty/low-confidence decisions.
+6. Resolve exact-instance sale commit semantics before enabling automatic selling.
+7. After transaction acceptance, update PR #186 from HOLD/draft toward merge.
 
-The mature cloud policy/test lineage was recovered, but the actual configured v1.5 production source/project/DLL source tree is still local-only. No second cloud production copy was found.
+### Current blocker
 
-### Blockers
+There is no remaining cloud/build/client-load blocker.
 
-- The owner PC/tunnel is currently unavailable, so the configured local QuickBuyAll v1.5 source/project/DLL cannot be re-read or rebuilt.
-- The production adapter still needs real Item/ItemPrefab/component data for equipment family, utility, utility confidence, capability tags, ammo family, native sellability and concrete sale origin.
-- Automatic selling remains preview/confirm until a Windows client round-trip proves exact identity/origin/balance synchronization.
-
-### Next actions
-
-1. When the local tunnel returns, run `scripts/quickbuyall_v16_local_recon.ps1`.
-2. Recover the exact v1.5 source/project/build path and preserve the current DLL/config/state rollback snapshot.
-3. Merge mature v1.6 `SmartPolicy.cs` + v1.7 `SmartTradePolicy.cs` into the existing package.
-4. Set `DelegateDurableExecutionToTradePolicy = true` on the integrated v1.7 F8 path.
-5. Build the real Barotrauma adapter, including utility-confidence and specialty-capability extraction.
-6. Drive it through `StationTradeCycle`, using the shared absolute reserve helpers for every refreshed balance.
-7. Wire native CargoManager sellability/adjusted prices and exact Character/Submarine sale origin.
-8. Run dry-run diagnostics, then disposable-save two-window transaction acceptance.
-9. After Windows client PASS, enable the bounded automatic trade cycle.
-
-### Changed files
-
-- `docs/preplay/qol/quickbuyall_v16_engine/SmartPolicy.cs`
-- `docs/preplay/qol/quickbuyall_v16_engine/SmartTradePolicy.cs`
-- `docs/preplay/qol/quickbuyall_v16_engine/PolicyTests.cs`
-- `docs/preplay/qol/quickbuyall_v16_engine/TradePolicyTests.cs`
-- `docs/preplay/qol/quickbuyall_v16_engine/StationTradeCycle.cs`
-- `docs/preplay/qol/quickbuyall_v16_engine/README.md`
-- `docs/preplay/qol/QUICKBUYALL_V16_SMART_DELTA.md`
-- `docs/preplay/qol/QUICKBUYALL_V16_LOCAL_ACCEPTANCE.md`
-- `docs/preplay/qol/QUICKBUYALL_V17_TRADE_DELTA.md`
-- `docs/preplay/qol/QUICKBUYALL_V17_LOCAL_ACCEPTANCE.md`
-- `.github/workflows/quickbuyall-v17-cloud-engine.yml`
+The only product blocker is **runtime transaction acceptance**, especially exact-instance-safe sale commit.
