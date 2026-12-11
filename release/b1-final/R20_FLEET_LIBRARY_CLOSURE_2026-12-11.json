@@ -1,0 +1,43 @@
+{
+  "schema": "qyz.r20-fleet-library-closure.v1",
+  "observed_at_utc": "2026-12-11T12:13:00Z",
+  "collection_id": "3852311895",
+  "visibility": "Private",
+  "owner_instruction": "Stop fleet expansion and close out the current R20 fleet library.",
+  "decision": "FROZEN_NO_FURTHER_EXPANSION",
+  "base_r20_core_composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+  "core_composition_unchanged": true,
+  "enabled_core_non_vanilla_packages": 39,
+  "collection_member_count": 81,
+  "last_promoted": [
+    {
+      "id": "3760308113",
+      "name": "XH-Star-繁星母舰"
+    },
+    {
+      "id": "3721915138",
+      "name": "Project ATLAS - ADFS-II 日蚀"
+    }
+  ],
+  "evidence": [
+    "release/b1-final/R20_FLEET_LIBRARY_UPDATE_2026-12-11.json",
+    "release/b1-final/R20_FLEET_SAFE11_UPDATE_2026-12-11.json",
+    "release/b1-final/R20_FLEET_SAFE16_UPDATE_2026-12-11.json",
+    "release/b1-final/R20_FLEET_SP1_PASS2_UPDATE_2026-12-11.json",
+    "release/b1-final/R20_FLEET_BOREI_UPDATE_2026-12-11.json",
+    "release/b1-final/R20_FLEET_BLACKFANGXLR_UPDATE_2026-12-11.json",
+    "release/b1-final/R20_FLEET_HEAVY4_UPDATE_2026-12-11.json",
+    "release/b1-final/R20_FLEET_XHSTAR_ECLIPSE_UPDATE_2026-12-11.json"
+  ],
+  "residual_policy": {
+    "existing_hold_candidates": "RETIRED_FROM_ACTIVE_EXPANSION",
+    "medusa": "HOLD_NOT_PROMOTED",
+    "new_ship_discovery": "DISABLED_BY_OWNER",
+    "reopen_only_for": [
+      "reproduced regression in an already shipped vessel",
+      "Workshop removal or incompatibility requiring replacement",
+      "explicit owner request to resume fleet expansion"
+    ]
+  },
+  "maintenance_policy": "Keep the current fleet library stable. Fix or remove broken shipped vessels when evidence requires it; do not add new vessels by default."
+}
