@@ -69,7 +69,7 @@ def patch_save_to_terminal_approach(path: pathlib.Path):
         approach.set("TimesVisited", "1")
     rows[gi] = (rows[gi][0], ET.tostring(root, encoding="utf-8", xml_declaration=True))
     temp = path.with_suffix(path.suffix + ".terminal.tmp")
-    with gzip.open(temp, "wb", compresslevel=6, mtime=0) as out:
+    with temp.open("wb") as raw_file, gzip.GzipFile(fileobj=raw_file, mode="wb", compresslevel=6, mtime=0) as out:
         for name, data in rows:
             encoded = name.encode("utf-16le")
             out.write(struct.pack("<i", len(name)))
