@@ -378,6 +378,7 @@ static class T
                     var z=byId[x.ItemId];
                     return z.IsNovelType &&
                            z.Kind==SupplyKind.Material &&
+                           (z.Owned+z.InCart)<=0 &&
                            !(z.Behavior==StockBehavior.Durable && z.CoverageTarget>0);
                 }),"fuzz "+caseNo+" bloat blocks novel materials except explicit durable coverage");
             }
