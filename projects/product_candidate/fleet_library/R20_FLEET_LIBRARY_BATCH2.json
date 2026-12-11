@@ -1,0 +1,37 @@
+{
+  "schema": "qyz.r20-fleet-library-batch2.v1",
+  "base_release": {
+    "product_revision": 20,
+    "game_version": "1.15.38.1",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+    "core_composition_unchanged": true
+  },
+  "cumulative_after_batch1": true,
+  "batch1_manifest": "projects/product_candidate/fleet_library/R20_FLEET_LIBRARY_EXTENSION.json",
+  "extension_kind": "FLEET_LIBRARY_ONLY",
+  "workshop_additions": [
+    {"id":"2808778764","name":"Medusa","role":"solo-AI-friendly balanced campaign attack submarine","priority":1},
+    {"id":"3463800949","name":"BASILOSAURUS - Transport Ship","role":"large tier-3 armed transport","priority":2},
+    {"id":"3441055254","name":"DORUDON - Transport Ship","role":"tier-2 vanilla-like transport","priority":3},
+    {"id":"2888671244","name":"Humpback Großreinigung","role":"bot-friendly modernized vanilla Humpback","priority":4},
+    {"id":"3357384886","name":"Iron Guard II AT-III","role":"bot-friendly tier-3 attack submarine","priority":5},
+    {"id":"3708047051","name":"BlackFangV2","role":"compact tier-2 scout/utility submarine","priority":6},
+    {"id":"3582719302","name":"M-108 «Leviathan»","role":"large multilingual tier-3 combat submarine with auxiliaries","priority":7}
+  ],
+  "excluded_from_default_batch": [
+    {"id":"2987005010","name":"Malachite","reason":"108m mobile outpost; documented endgame passage size risk"},
+    {"id":"3434199737","name":"Super Destroyer","reason":"113m hull; keep in oversized optional pool until endgame geometry gate"},
+    {"id":"3015943424","name":"FDF-Eternity","reason":"author notes locked doors are not AI-openable; poor fit for solo+AI default"}
+  ],
+  "acceptance": {
+    "must_download_exact_workshop_payload": true,
+    "must_have_no_required_dependency_gap": true,
+    "must_load_cumulatively_with_r20_and_batch1": true,
+    "must_have_no_material_content_errors": true,
+    "must_static_classify_every_submarine": true,
+    "must_round_start_each_menu_visible_player_submarine": true,
+    "sp1_required_if_static_threshold_triggered": true,
+    "steam_collection_mutation_before_pass": false
+  },
+  "status": "VALIDATING"
+}
