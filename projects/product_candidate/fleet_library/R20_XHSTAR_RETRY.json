@@ -1,0 +1,41 @@
+{
+  "schema": "qyz.r20-fleet-xhstar-retry.v1",
+  "base_release": {
+    "game_version": "1.15.38.1",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d"
+  },
+  "package_roots": [
+    {
+      "id": "3760308113",
+      "name": "XH-Star-繁星母舰"
+    }
+  ],
+  "candidates": [
+    {
+      "workshop_id": "3760308113",
+      "package": "XH-Star-繁星母舰",
+      "submarine": "XH-Star-繁星母舰",
+      "attempt": 1
+    },
+    {
+      "workshop_id": "3760308113",
+      "package": "XH-Star-繁星母舰",
+      "submarine": "XH-Star-繁星母舰",
+      "attempt": 2
+    }
+  ],
+  "reused_evidence": {
+    "prior_round_start_identity": true,
+    "source_run": 48754719453,
+    "prior_sp1": {
+      "p95_ms": 44.06199999993987,
+      "p99_ms": 49.670995999995284,
+      "errors": [
+        "CANDIDATE_MAX"
+      ],
+      "hard_errors": []
+    }
+  },
+  "promotion_rule": "Promote only if both retries pass; a single prior max spike is not enough to reject a high-value carrier.",
+  "status": "READY_TO_RUN"
+}
