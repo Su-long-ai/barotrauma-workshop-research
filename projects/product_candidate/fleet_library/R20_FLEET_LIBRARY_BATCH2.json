@@ -10,18 +10,67 @@
   "batch1_manifest": "projects/product_candidate/fleet_library/R20_FLEET_LIBRARY_EXTENSION.json",
   "extension_kind": "FLEET_LIBRARY_ONLY",
   "workshop_additions": [
-    {"id":"2808778764","name":"Medusa","role":"solo-AI-friendly balanced campaign attack submarine","priority":1},
-    {"id":"3463800949","name":"BASILOSAURUS - Transport Ship","role":"large tier-3 armed transport","priority":2},
-    {"id":"3441055254","name":"DORUDON - Transport Ship","role":"tier-2 vanilla-like transport","priority":3},
-    {"id":"2888671244","name":"Humpback Großreinigung","role":"bot-friendly modernized vanilla Humpback","priority":4},
-    {"id":"3357384886","name":"Iron Guard II AT-III","role":"bot-friendly tier-3 attack submarine","priority":5},
-    {"id":"3708047051","name":"BlackFangV2","role":"compact tier-2 scout/utility submarine","priority":6},
-    {"id":"3582719302","name":"M-108 «Leviathan»","role":"large multilingual tier-3 combat submarine with auxiliaries","priority":7}
+    {
+      "id": "2808778764",
+      "name": "Medusa",
+      "role": "solo-AI-friendly balanced campaign attack submarine",
+      "priority": 1
+    },
+    {
+      "id": "3463800949",
+      "name": "BASILOSAURUS - Transport Ship",
+      "role": "large tier-3 armed transport",
+      "priority": 2
+    },
+    {
+      "id": "3441055254",
+      "name": "DORUDON - Transport Ship",
+      "role": "tier-2 vanilla-like transport",
+      "priority": 3
+    },
+    {
+      "id": "2888671244",
+      "name": "Humpback Großreinigung",
+      "role": "bot-friendly modernized vanilla Humpback",
+      "priority": 4
+    },
+    {
+      "id": "3357384886",
+      "name": "Iron Guard II AT-III",
+      "role": "bot-friendly tier-3 attack submarine",
+      "priority": 5
+    },
+    {
+      "id": "3708047051",
+      "name": "BlackFangV2",
+      "role": "compact tier-2 scout/utility submarine",
+      "priority": 6
+    },
+    {
+      "id": "3582719302",
+      "name": "M-108 «Leviathan»",
+      "role": "large multilingual tier-3 combat submarine with auxiliaries",
+      "priority": 7
+    },
+    {
+      "id": "3015943424",
+      "name": "FDF-Eternity",
+      "role": "colossal campaign transport/utility submarine with player-controlled lockable doors",
+      "priority": 8,
+      "ai_lock_policy": "ALLOW_LOCKS_IF_NO_AI_SELF_LOCK_AND_CRITICAL_MAINTENANCE_PATHS_REMAIN_REACHABLE_WHEN_UNLOCKED"
+    }
   ],
   "excluded_from_default_batch": [
-    {"id":"2987005010","name":"Malachite","reason":"108m mobile outpost; documented endgame passage size risk"},
-    {"id":"3434199737","name":"Super Destroyer","reason":"113m hull; keep in oversized optional pool until endgame geometry gate"},
-    {"id":"3015943424","name":"FDF-Eternity","reason":"author notes locked doors are not AI-openable; poor fit for solo+AI default"}
+    {
+      "id": "2987005010",
+      "name": "Malachite",
+      "reason": "108m mobile outpost; documented endgame passage size risk"
+    },
+    {
+      "id": "3434199737",
+      "name": "Super Destroyer",
+      "reason": "113m hull; keep in oversized optional pool until endgame geometry gate"
+    }
   ],
   "acceptance": {
     "must_download_exact_workshop_payload": true,
@@ -31,7 +80,44 @@
     "must_static_classify_every_submarine": true,
     "must_round_start_each_menu_visible_player_submarine": true,
     "sp1_required_if_static_threshold_triggered": true,
-    "steam_collection_mutation_before_pass": false
+    "steam_collection_mutation_before_pass": false,
+    "ai_lock_gate": {
+      "default_state_must_not_trap_bots": true,
+      "bots_must_not_self_lock": true,
+      "critical_repair_rescue_paths_must_be_reachable_when_doors_unlocked": true,
+      "player_intentional_locking_is_allowed": true
+    }
   },
-  "status": "VALIDATING"
+  "status": "VALIDATING_WITH_AI_LOCK_AND_ENDGAME_GEOMETRY_POLICY",
+  "endgame_geometry_strategy": {
+    "status": "INVESTIGATE_EXISTING_MOD_FIRST",
+    "rationale": "Do not reject oversized submarines solely because vanilla endgame geometry is narrow when a maintained end-outpost resize can solve it without disturbing the R20 core.",
+    "candidates": [
+      {
+        "name": "Endoutpost resize",
+        "capacity": "up to about 90m x 30m",
+        "use": "normal large-sub profile"
+      },
+      {
+        "name": "Endoutpost resize XL",
+        "capacity": "up to about 130m x 45m",
+        "use": "oversized profile; sufficient on paper for Malachite 108x24 and Super Destroyer 113x22"
+      }
+    ],
+    "oversized_pool": [
+      {
+        "id": "2987005010",
+        "name": "Malachite",
+        "dimensions_m": "108x24",
+        "required_profile": "XL"
+      },
+      {
+        "id": "3434199737",
+        "name": "Super Destroyer",
+        "dimensions_m": "113x22",
+        "required_profile": "XL"
+      }
+    ],
+    "promotion_rule": "Promote oversized ships if endgame-resize package passes current-version load, R20 conflict, save-transition and endgame route checks."
+  }
 }
