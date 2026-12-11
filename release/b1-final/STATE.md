@@ -16,16 +16,26 @@ On 2026-12-10 the owner explicitly authorized immediate revision-20 collection r
 
 The existing private collection `3852311895` was updated in place; no new collection was created.
 
-- Before: 48 members.
-- Mutation: +4 / -12.
-- After: **40 members**.
+- Core release shape: 40 members at R20 release time.
 - Enabled product: 39 non-vanilla packages.
 - Subscription-only Required Item: 1 (`2772926011`, Movable and Sellable Wrecks); it is not present in the enabled profile.
-- Visibility after mutation: **Private**.
-- Owner readback #1: count=40, missing=0, extra=0, duplicate=0.
-- Owner readback #2: count=40, missing=0, extra=0, duplicate=0.
+- Visibility: **Private**.
+- Core release owner readback: missing=0, extra=0, duplicate=0 on both readbacks.
 
 Public release receipt: `release/b1-final/OWNER_RELEASE_R20_PUBLIC.json`.
+
+## Post-release fleet library
+
+**FROZEN / OWNER_CLOSEOUT.** After R20 release, the existing collection was expanded with validated playable submarines while keeping the 39-package core composition unchanged.
+
+- Final collection member count: **81**.
+- Core composition SHA-256 remains `12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d`.
+- Latest promoted vessels: XH-Star-繁星母舰 and Project ATLAS - ADFS-II 日蚀, both with repeated SP1 PASS evidence.
+- Remaining HOLD/unpromoted candidates are retired from active expansion.
+- New vessel discovery/promotion is stopped by owner instruction.
+- Reopen fleet expansion only for a reproduced regression requiring replacement, a Workshop removal/incompatibility, or an explicit owner request.
+
+Closure receipt: `release/b1-final/R20_FLEET_LIBRARY_CLOSURE_2026-12-11.json`.
 
 ## Owner/private support binding
 
@@ -67,4 +77,5 @@ Frozen changed payload trees:
 - Public byte proof: `projects/product_candidate/runtime/b1_final_r20_public_byte_v1/RESULT.json`
 - Release plan: `release/b1-final/PUBLIC_RELEASE_PLAN.json`
 - Owner release receipt: `release/b1-final/OWNER_RELEASE_R20_PUBLIC.json`
+- Fleet closeout: `release/b1-final/R20_FLEET_LIBRARY_CLOSURE_2026-12-11.json`
 - B0 rollback: `projects/product_candidate/B0_BASELINE_V1.xml`
