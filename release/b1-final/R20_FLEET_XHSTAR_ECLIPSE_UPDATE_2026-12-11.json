@@ -1,0 +1,84 @@
+{
+  "schema": "qyz.r20-fleet-library.xhstar-eclipse-promotion.v1",
+  "observed_at_utc": "2026-12-11T11:08:00Z",
+  "collection_id": "3852311895",
+  "visibility": "Private",
+  "owner_verified": true,
+  "base_r20_core_composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+  "core_composition_unchanged": true,
+  "additions": [
+    {
+      "id": "3760308113",
+      "name": "XH-Star-繁星母舰",
+      "evidence": {
+        "run_id": 48760600866,
+        "round_start_identity": true,
+        "retry_sp1": [
+          {
+            "pass": true,
+            "p95_ms": 51.607549999971525,
+            "p99_ms": 60.871090000068776,
+            "slow_warnings": 1,
+            "hard_errors": []
+          },
+          {
+            "pass": true,
+            "p95_ms": 48.45004000001154,
+            "p99_ms": 58.65555800002994,
+            "slow_warnings": 1,
+            "hard_errors": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "3721915138",
+      "name": "Project ATLAS - ADFS-II 日蚀",
+      "evidence": {
+        "run_id": 48759718948,
+        "round_start_identity": true,
+        "chinese_variant_prior_sp1": {
+          "pass": true,
+          "p95_ms": 60.25233499998418,
+          "p99_ms": 119.51997699997499
+        },
+        "english_retry_sp1": [
+          {
+            "pass": true,
+            "p95_ms": 47.39140000003772,
+            "p99_ms": 53.72457200004193,
+            "slow_warnings": 1,
+            "hard_errors": []
+          },
+          {
+            "pass": true,
+            "p95_ms": 49.19930000007753,
+            "p99_ms": 55.39028400004554,
+            "slow_warnings": 1,
+            "hard_errors": []
+          }
+        ]
+      }
+    }
+  ],
+  "source_workflow_commit_failures": {
+    "xhstar": "CI runtime tests passed 2/2; final evidence commit failed because the workflow attempted to rebase with unstaged changes.",
+    "eclipse": "CI runtime tests passed 2/2; final evidence commit failed because the workflow attempted to rebase with unstaged changes."
+  },
+  "collection_readback": {
+    "actual_count": 81,
+    "present": 2,
+    "missing": 0,
+    "synced": true
+  },
+  "local_subscription": {
+    "both_subscribed": true,
+    "both_installed": true
+  },
+  "local_fleet_modlist": {
+    "workshop_count": 80,
+    "unique": 80,
+    "both_present": true
+  },
+  "mutation_mode": "ADD_MISSING_ONLY"
+}
