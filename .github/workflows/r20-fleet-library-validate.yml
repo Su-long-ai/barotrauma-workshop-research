@@ -174,7 +174,7 @@ jobs:
           out=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_fleet_library_v1")
           out.mkdir(parents=True,exist_ok=True)
           (out/"STATIC.json").write_text(json.dumps({"packages":by_id,"all_submarines":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-          pathlib.Path("$env:RUNNER_TEMP\candidate-subs.json").write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
+          (pathlib.Path(os.environ["RUNNER_TEMP"])/"candidate-subs.json").write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
           print(json.dumps({wid:{"package":x["package"],"count":len(x["submarine_entries"])} for wid,x in by_id.items()},ensure_ascii=True,indent=2))
           '@ | python -
 
@@ -270,7 +270,7 @@ jobs:
               for x in static.get("all_submarines",[]):
                   st=x.get("static") or {}
                   if x.get("menu_visible",True) and st.get("sp1_required"): required.append({"name":x.get("name"),"workshop_id":x.get("workshop_id"),"static":st})
-          identity_path=pathlib.Path("$env:RUNNER_TEMP\r20-fleet-identity.json")
+          identity_path=pathlib.Path(os.environ["RUNNER_TEMP"])/"r20-fleet-identity.json"
           identity=json.loads(identity_path.read_text(encoding="utf-8")) if identity_path.exists() else None
           doc={
             "schema":"qyz.r20-fleet-library-validation.v1",
