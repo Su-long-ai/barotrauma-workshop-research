@@ -1,0 +1,172 @@
+{
+  "schema": "qyz.r20-fleet-library-strong-batch3.v1",
+  "base_release": {
+    "product_revision": 20,
+    "game_version": "1.15.38.1",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+    "core_composition_unchanged": true
+  },
+  "intent": "Expand R20 with high-quality large/strong submarines. Strong is allowed; reject only cheat-only designs, known instability, unrecoverable AI failures, or unacceptable dependency/maintenance cost.",
+  "policy": {
+    "size_hard_cap": null,
+    "strength_policy": "ALLOW_STRONG_AND_VERY_STRONG",
+    "oversized_requires_endgame_geometry_gate": true,
+    "heavy_dependency_candidates_must_be_isolated": true,
+    "known_unstable_candidates_remain_hold": true
+  },
+  "priority_candidates": [
+    {
+      "id": "2788841831",
+      "name": "Týr-提尔号 [cn][en]",
+      "bucket": "INDEPENDENT_STRONG",
+      "notes": "popular bilingual battleship; 63x25m; heavy armament; shuttle+drone"
+    },
+    {
+      "id": "2804745599",
+      "name": "Alicorn2 Stealth Light Cruiser",
+      "bucket": "INDEPENDENT_VERY_STRONG",
+      "notes": "all-language; explicitly very strong; vanilla-content design"
+    },
+    {
+      "id": "2780656898",
+      "name": "Navalon Class Prototype Combat Cruiser 纳瓦隆级试做型战斗巡洋舰",
+      "bucket": "INDEPENDENT_STRONG",
+      "notes": "CN+EN; designed for high-difficulty play; 69x20m"
+    },
+    {
+      "id": "3055500324",
+      "name": "DA-Maelstrom (Remade)",
+      "bucket": "INDEPENDENT_STRONG",
+      "notes": "same author family; refreshed 2026-12-06"
+    },
+    {
+      "id": "3261594520",
+      "name": "剑脊鲸号 大型巡洋舰",
+      "bucket": "CN_STRONG",
+      "notes": "Chinese; T3; 64m; single-player viable via automation; one small dependency expected"
+    },
+    {
+      "id": "3845510546",
+      "name": "Contender Class Abyssal Cruiser",
+      "bucket": "INDEPENDENT_STRONG",
+      "notes": "fresh 2026-11-29; T3 abyssal combat cruiser with core-seal system"
+    },
+    {
+      "id": "3536573812",
+      "name": "CSTO VOSTOK CLASS CRUISER",
+      "bucket": "INDEPENDENT_HEAVY",
+      "notes": "fresh 2026-11-15; superheavy combat cruiser"
+    },
+    {
+      "id": "3719602536",
+      "name": "CM-248 «Dominus»",
+      "bucket": "INDEPENDENT_FLAGSHIP",
+      "notes": "fresh 2026-09-22; flagship search hit"
+    },
+    {
+      "id": "3721915138",
+      "name": "Project ATLAS - ADFS-II 日蚀",
+      "bucket": "INDEPENDENT_FLAGSHIP",
+      "notes": "fresh 2026-05-28; flagship candidate"
+    },
+    {
+      "id": "3776559916",
+      "name": "Fleet Carrier SHINANO",
+      "bucket": "CARRIER",
+      "notes": "fresh 2026-08-08; carrier-class candidate"
+    },
+    {
+      "id": "3683561250",
+      "name": "BlackFangXLR",
+      "bucket": "HEAVY_PERFORMANCE",
+      "notes": "heavily armed extended BlackFang; over 6K structures; mandatory SP1"
+    },
+    {
+      "id": "2987005010",
+      "name": "Malachite",
+      "bucket": "OVERSIZED_XL",
+      "dimensions_m": "108x24",
+      "notes": "mobile outpost / experimental weapons platform; requires endgame-resize XL validation"
+    },
+    {
+      "id": "3434199737",
+      "name": "Super Destroyer",
+      "bucket": "OVERSIZED_XL",
+      "dimensions_m": "113x22",
+      "notes": "bot-friendly T3; requires endgame-resize XL validation"
+    },
+    {
+      "id": "3492526661",
+      "name": "Project Tidebreaker // AAFS-V2 Emberfall",
+      "bucket": "OVERSIZED_HEAVY_DEPS",
+      "dimensions_m": "128x25",
+      "notes": "singleplayer-capable behemoth; Chinese version exists; EK Remastered + Tidebreaker dependency stack"
+    },
+    {
+      "id": "3404628764",
+      "name": "Project Dragoon - ADAS-117 Dragoon",
+      "bucket": "HEAVY_DEPS",
+      "dimensions_m": "78x22",
+      "notes": "dreadnought; Chinese available; EK dependency stack"
+    },
+    {
+      "id": "3439052125",
+      "name": "Project Dragoon - ALCS-178 St. Ecclesia",
+      "bucket": "HEAVY_DEPS",
+      "dimensions_m": "71x17",
+      "notes": "light cruiser; Chinese available; EK dependency stack"
+    }
+  ],
+  "secondary_fresh_pool": [
+    {
+      "id": "3821564946",
+      "name": "宇宙战舰大和号 BBY-01",
+      "updated_utc": "2026-12-02T16:20:42Z"
+    },
+    {
+      "id": "3497631777",
+      "name": "无畏级轻巡洋舰",
+      "updated_utc": "2026-11-21T12:08:53Z"
+    },
+    {
+      "id": "3010994346",
+      "name": "Brine Cruiser",
+      "updated_utc": "2026-11-27T04:23:34Z"
+    },
+    {
+      "id": "3802450550",
+      "name": "Speartip Battlecruiser",
+      "updated_utc": "2026-11-13T03:42:42Z"
+    },
+    {
+      "id": "3715125120",
+      "name": "Enterprise 战列巡洋舰",
+      "updated_utc": "2026-08-22T06:12:43Z"
+    },
+    {
+      "id": "3754872900",
+      "name": "Malevolence",
+      "updated_utc": "2026-06-30T11:14:53Z"
+    }
+  ],
+  "explicit_hold": [
+    {
+      "id": "3449626520",
+      "name": "NIDHOGGR Dreadnought",
+      "reason": "existing project evidence includes AI/tracking-missile stability risk; strength is not the blocker"
+    },
+    {
+      "id": "2368076897",
+      "name": "The Wolfshammer",
+      "reason": "146x46m but obsolete dependencies, known leaks/command-console issues and performance problems; salvage/remaster candidate only"
+    }
+  ],
+  "gates": {
+    "all": "exact Workshop payload + dependency closure + R20 cumulative load + per-main-sub round start + identity + hard-error scan",
+    "ai": "default state must not trap bots; no AI self-lock; repair/rescue paths reachable unless player intentionally locks them",
+    "heavy": "SP1 sustained responsiveness versus Bastion reference",
+    "oversized": "Endoutpost resize XL current-version load + A→B→Final route + save/reload + geometry clearance",
+    "heavy_deps": "dependency stack isolated; no promotion if it expands R20 maintenance cost disproportionately without clear fleet value"
+  },
+  "status": "STAGED_FOR_VALIDATION"
+}
