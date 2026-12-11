@@ -1,0 +1,178 @@
+name: R20 cumulative 43 fleet-package load gate
+
+on:
+  push:
+    branches:
+      - agent/r20-fleet-library-cumulative-2026-12-11
+    paths:
+      - projects/product_candidate/fleet_library/R20_FLEET_CUMULATIVE_43_GATE.json
+      - .github/workflows/r20-fleet-cumulative-43.yml
+
+permissions:
+  contents: write
+
+jobs:
+  cumulative-load:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install probe dependencies
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check psutil pywinpty
+
+      - name: Build R20 public control and cumulative fleet profiles
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,pathlib,xml.etree.ElementTree as ET
+          m=json.loads(pathlib.Path("projects/product_candidate/fleet_library/R20_FLEET_CUMULATIVE_43_GATE.json").read_text(encoding="utf-8"))
+          raw=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml").read_bytes().replace(b"\r\n",b"\n")
+          got=hashlib.sha256(raw).hexdigest()
+          exp=m["base_release"]["composition_sha256"]
+          if got!=exp: raise SystemExit(f"R20 hash drift: {got} != {exp}")
+          r=ET.fromstring(raw)
+          base=ET.Element("mods",{"name":"QYZ R20 public cumulative control"})
+          ET.SubElement(base,"Vanilla")
+          for e in r:
+              if e.tag.split("}")[-1]=="Workshop":
+                  ET.SubElement(base,"Workshop",dict(e.attrib))
+          ext=ET.fromstring(ET.tostring(base))
+          ext.set("name","QYZ R20 cumulative fleet 43")
+          existing={e.attrib.get("id") for e in ext if e.tag.split("}")[-1]=="Workshop"}
+          for wid in m["fleet_packages"]:
+              if wid not in existing:
+                  ET.SubElement(ext,"Workshop",{"id":wid,"name":"Fleet "+wid})
+                  existing.add(wid)
+          for tree,path in [(base,pathlib.Path("r20_public_control.xml")),(ext,pathlib.Path("r20_cumulative_fleet.xml"))]:
+              ET.indent(tree,space="  ")
+              path.write_bytes(ET.tostring(tree,encoding="utf-8",xml_declaration=True))
+          ids=[e.attrib["id"] for e in ext if e.tag.split("}")[-1]=="Workshop"]
+          pathlib.Path("fleet_roots.txt").write_text("\n".join(dict.fromkeys(ids))+"\n",encoding="utf-8")
+          print(json.dumps({"base_hash":got,"base_public_workshops":sum(1 for e in base if e.tag.split("}")[-1]=="Workshop"),"cumulative_public_workshops":len(dict.fromkeys(ids)),"fleet_packages_requested":len(m["fleet_packages"])},indent=2))
+          '@ | python -
+
+      - name: Install current dedicated server and close Workshop dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+          Copy-Item fleet_roots.txt fleet_all.txt
+          Copy-Item fleet_roots.txt fleet_pending.txt
+          foreach($round in 1..8){
+            $pending=@(Get-Content fleet_pending.txt | Where-Object{$_.Trim()})
+            if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\fleet-dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\fleet-dl.txt
+            "login anonymous"|Add-Content C:\fleet-dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\fleet-dl.txt}
+            "quit"|Add-Content C:\fleet-dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\fleet-dl.txt
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("fleet_all.txt").read_text().splitlines() if x.strip()]
+          seen=set();q=list(ids)
+          while q:
+              wid=q.pop(0)
+              if wid in seen: continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  raw=(e.attrib.get("ids","")+" "+e.attrib.get("id",""))
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",raw):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen)
+          missing=[x for x in allids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("fleet_all.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("fleet_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content fleet_pending.txt -ErrorAction SilentlyContinue | Where-Object{$_.Trim()})
+          if($left.Count -gt 0){throw "unclosed dependencies: $($left -join ',')"}
+          Get-Content fleet_all.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+      - name: Materialize control and cumulative environments
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile r20_public_control.xml --server-source C:\baroserver --workshop-root C:\workshop --out-root C:\r20-control --identity-out "$env:RUNNER_TEMP\r20-control.json" --server-name "QYZ R20 cumulative control"
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          python scripts/materialize_fleet_military_profile.py --profile r20_cumulative_fleet.xml --server-source C:\baroserver --workshop-root C:\workshop --out-root C:\r20-cumulative --identity-out "$env:RUNNER_TEMP\r20-cumulative.json" --server-name "QYZ R20 cumulative fleet 43"
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+
+      - name: Cumulative R20 A/B round-start and hard-error gate
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys,datetime
+          sys.path.insert(0,"scripts")
+          from probe_heavy_vessel_server_perf import run_case
+          out=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_cumulative_43_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          base=run_case(pathlib.Path("C:/r20-control"),"Bastion F 1.06","qyz-r20-cumulative-control",3,10,1)
+          ext=run_case(pathlib.Path("C:/r20-cumulative"),"Bastion F 1.06","qyz-r20-cumulative-43",3,10,1)
+          norm=lambda xs:sorted(set(x.strip() for x in xs if x.strip()))
+          b=norm(base.get("hard_errors",[])); e=norm(ext.get("hard_errors",[]))
+          new=sorted(set(e)-set(b))
+          m=json.loads(pathlib.Path("projects/product_candidate/fleet_library/R20_FLEET_CUMULATIVE_43_GATE.json").read_text(encoding="utf-8"))
+          doc={
+            "schema":"qyz.r20-fleet-library-cumulative-load-result.v1",
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "game_version":m["base_release"]["game_version"],
+            "ship_package_count":len(m["fleet_packages"]),
+            "dependency_closure_count":len([x for x in pathlib.Path("fleet_all.txt").read_text().splitlines() if x.strip()]),
+            "base":{k:v for k,v in base.items() if k!="samples"},
+            "cumulative":{k:v for k,v in ext.items() if k!="samples"},
+            "new_hard_errors":new
+          }
+          doc["pass"]=bool(base.get("round_started") and base.get("identity_confirmed") and ext.get("round_started") and ext.get("identity_confirmed") and not new)
+          doc["decision"]="PASS_CUMULATIVE_43_LOAD" if doc["pass"] else "FAIL_CUMULATIVE_43_LOAD"
+          (out/"RESULT.json").write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"pass":doc["pass"],"decision":doc["decision"],"closure":doc["dependency_closure_count"],"base_round":base.get("round_started"),"cumulative_round":ext.get("round_started"),"new_hard_errors":new},ensure_ascii=True,indent=2))
+          if not doc["pass"]: raise SystemExit(2)
+          '@ | python -
+
+      - name: Commit cumulative evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/fleet_library/runtime/r20_cumulative_43_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "[R20 fleet] Record cumulative 43-package load gate"
+            git fetch origin agent/r20-fleet-library-cumulative-2026-12-11
+            git rebase origin/agent/r20-fleet-library-cumulative-2026-12-11
+            git push origin HEAD:agent/r20-fleet-library-cumulative-2026-12-11
+          fi
