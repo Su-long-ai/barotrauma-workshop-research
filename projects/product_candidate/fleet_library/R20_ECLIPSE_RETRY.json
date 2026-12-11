@@ -1,0 +1,40 @@
+{
+  "schema": "qyz.r20-fleet-eclipse-retry.v1",
+  "base_release": {
+    "game_version": "1.15.38.1",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d"
+  },
+  "package_roots": [
+    {
+      "id": "3721915138",
+      "name": "Project ATLAS - ADFS-II 日蚀"
+    }
+  ],
+  "candidates": [
+    {
+      "workshop_id": "3721915138",
+      "package": "Project ATLAS - ADFS-II 日蚀",
+      "submarine": "ADFS-II Eclipse",
+      "attempt": 1
+    },
+    {
+      "workshop_id": "3721915138",
+      "package": "Project ATLAS - ADFS-II 日蚀",
+      "submarine": "ADFS-II Eclipse",
+      "attempt": 2
+    }
+  ],
+  "reused_evidence": {
+    "cn_variant": {
+      "submarine": "ADFS-II 日蚀",
+      "source_run": 48755384958,
+      "sp1_pass": true,
+      "p95_ms": 60.25233499998418,
+      "p99_ms": 119.51997699997499
+    },
+    "prior_en_smoke_round_start": true,
+    "prior_en_sp1_failure": "no round start / no probes in run 48755384958"
+  },
+  "promotion_rule": "Promote Workshop package only if both English retry SP1 attempts pass; Chinese SP1 is already PASS.",
+  "status": "READY_TO_RUN"
+}
