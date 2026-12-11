@@ -1,0 +1,1084 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using System.Reflection;
+using System.Text.Json;
+using Barotrauma;
+using Barotrauma.Plugins;
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
+
+[assembly: AssemblyTitle("QuickBuyAll")]
+[assembly: AssemblyProduct("QuickBuyAll")]
+[assembly: AssemblyCompany("OpenAI")]
+[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyFileVersion("1.7.0.0")]
+[assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
+
+namespace QuickBuyAllMod
+{
+    public sealed partial class QuickBuyAllPlugin : IBarotraumaPlugin
+    {
+        // Two independent guardrails:
+        // 1) absolute world-item ceiling on the player submarine(s);
+        // 2) ceiling for items that can normally be bought/carried.
+        // A large submarine therefore gets room for its installed equipment without
+        // allowing purchased cargo to grow forever.
+        private const int MaxTotalSubItems = 6500;
+        private const int MaxManagedBuyableItems = 3500;
+
+        // Adaptive targets can become very large when the player genuinely burns
+        // through one category, but a corrupted learning record cannot claim the
+        // entire cargo budget.
+        private const int MaxAdaptiveTarget = 1200;
+        private const int MaxManualTarget = 2500;
+        private const int MaxObservedUsePerCycle = 250;
+
+        private const string StateFileName = "smart_stock_state.json";
+        private const int StateVersion = 1;
+
+        private ISimpleHookService hookService;
+        private IDebugConsole consoleService;
+        private PropertyInfo activeStoreProperty;
+        private bool hotkeyWasDown;
+        private SmartState state;
+
+        private static readonly MethodInfo reputationRequirementsMetMethod =
+            typeof(Store).GetMethod("ReputationRequirementsMet", BindingFlags.Static | BindingFlags.NonPublic);
+
+        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
+        {
+            WriteIndented = true
+        };
+
+        private static readonly HashSet<string> BulkMaterials = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "iron", "steel", "plastic", "rubber", "lead", "copper", "aluminum", "aluminium",
+            "titanium", "tin", "zinc", "silicon", "carbon", "elastin", "physicorium", "uranium",
+            "thorium", "fulgurium", "incendium", "dementonite", "sulphurite", "sulfurite"
+        };
+
+        public void Init()
+        {
+            hookService = PluginServiceProvider.GetService<ISimpleHookService>();
+            consoleService = PluginServiceProvider.GetService<IDebugConsole>();
+            activeStoreProperty = typeof(Store).GetProperty("ActiveStore", BindingFlags.Instance | BindingFlags.NonPublic);
+            state = LoadState();
+
+            File.WriteAllText(
+                Path.Combine("LocalMods", "QuickBuyAll", "loaded.txt"),
+                "QuickBuyAll 1.7 smart logistics loaded successfully at " + DateTime.Now.ToString("O"));
+
+            hookService.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
+
+            consoleService.RegisterCommand(
+                "buyall|buyallstation",
+                "Adaptive smart-restock from all merchants. Learns actual consumption and prioritizes urgent demand.",
+                CommandFlags.DoNotRelayToServer,
+                _ => SmartRestockStation());
+
+            consoleService.RegisterCommand(
+                "buyallstore",
+                "Adaptive smart-restock from the currently selected merchant only.",
+                CommandFlags.DoNotRelayToServer,
+                _ => SmartRestockCurrentStore());
+
+            consoleService.RegisterCommand(
+                "buystockstatus|buystatus",
+                "Shows total/buyable item counts, pending deliveries, headroom, and learned demand.",
+                CommandFlags.DoNotRelayToServer,
+                _ => ShowStockStatus());
+
+            consoleService.RegisterCommand(
+                "buystockprofile|buyprofile",
+                "Shows the highest learned stock targets and consumption rates.",
+                CommandFlags.DoNotRelayToServer,
+                _ => ShowLearningProfile());
+
+            consoleService.RegisterCommand(
+                "buystocktarget|buytarget",
+                "Optional override: buytarget <identifier> <count|auto>. 0 disables auto-buy for that item.",
+                CommandFlags.DoNotRelayToServer,
+                args => SetManualTarget(args));
+
+            consoleService.RegisterCommand(
+                "buystockreset|buyresetlearning",
+                "Resets adaptive learning only. Does not delete inventory or alter the campaign save.",
+                CommandFlags.DoNotRelayToServer,
+                _ => ResetLearning());
+
+            consoleService.RegisterCommand(
+                "buytradepreview|buysellpreview",
+                "Shows v1.7 durable keep/upgrade/sell preview without committing any sale.",
+                CommandFlags.DoNotRelayToServer,
+                _ => ShowV17TradePreview());
+
+            consoleService.NewMessage(
+                "Quick Buy All 1.7 loaded: mature adaptive supply + durable portfolio planning are active; " +
+                "automatic selling remains preview-only until exact-instance runtime acceptance.",
+                Color.LightGreen);
+        }
+
+        public void OnContentLoaded() { }
+
+        public void Dispose()
+        {
+            SaveState();
+        }
+
+        private void OnPreUpdate(float deltaTime)
+        {
+            bool down = Keyboard.GetState().IsKeyDown(Keys.F8);
+            if (down && !hotkeyWasDown)
+            {
+                var campaign = GameMain.GameSession?.Campaign;
+                if (campaign?.Map?.CurrentLocation?.Stores != null &&
+                    campaign.Map.CurrentLocation.Stores.Count > 0)
+                {
+                    File.WriteAllText(
+                        Path.Combine("LocalMods", "QuickBuyAll", "last_action.txt"),
+                        "F8 adaptive restock detected at " + DateTime.Now.ToString("O"));
+                    SmartRestockStation();
+                }
+            }
+            hotkeyWasDown = down;
+        }
+
+        private sealed class SmartState
+        {
+            public int Version { get; set; } = StateVersion;
+            public Dictionary<string, LearningRecord> Items { get; set; } = new Dictionary<string, LearningRecord>();
+            public int LastTotalItems { get; set; } = -1;
+            public int LastManagedItems { get; set; } = -1;
+        }
+
+        private sealed class LearningRecord
+        {
+            public double EmaUse { get; set; }
+            public double PeakUse { get; set; }
+            public double DepletionScore { get; set; }
+            public int LearnedTarget { get; set; }
+            public int ManualTarget { get; set; } = -1;
+            public int LastEffectiveCount { get; set; } = -1;
+            public int Observations { get; set; }
+            public long TotalObservedUse { get; set; }
+            public string LastSeenUtc { get; set; }
+        }
+
+        private sealed class Offer
+        {
+            public Location.StoreInfo Store;
+            public ItemPrefab Prefab;
+            public string Id;
+            public int UnitPrice;
+            public int Available;
+        }
+
+        private sealed class Need
+        {
+            public string Id;
+            public ItemPrefab Prefab;
+            public LearningRecord Learning;
+            public List<Offer> Offers = new List<Offer>();
+            public int Current;
+            public int BaseTarget;
+            public int Target;
+            public int Planned;
+            public double BaseScore;
+            public double AdaptiveScore;
+        }
+
+        private sealed class PurchaseBucket
+        {
+            public Location.StoreInfo Store;
+            public Dictionary<ItemPrefab, int> Quantities = new Dictionary<ItemPrefab, int>();
+        }
+
+        private string StatePath => Path.Combine("LocalMods", "QuickBuyAll", StateFileName);
+
+        private SmartState LoadState()
+        {
+            try
+            {
+                if (!File.Exists(StatePath)) { return new SmartState(); }
+                var loaded = JsonSerializer.Deserialize<SmartState>(File.ReadAllText(StatePath), JsonOptions);
+                if (loaded == null) { return new SmartState(); }
+                loaded.Version = StateVersion;
+                loaded.Items ??= new Dictionary<string, LearningRecord>();
+                return NormalizeState(loaded);
+            }
+            catch (Exception ex)
+            {
+                consoleService?.AddWarning("Quick Buy All: failed to load adaptive state, starting fresh: " + ex.Message);
+                return new SmartState();
+            }
+        }
+
+        private static SmartState NormalizeState(SmartState source)
+        {
+            var normalized = new SmartState
+            {
+                LastTotalItems = source.LastTotalItems,
+                LastManagedItems = source.LastManagedItems
+            };
+            foreach (var pair in source.Items ?? new Dictionary<string, LearningRecord>())
+            {
+                string key = NormalizeId(pair.Key);
+                if (string.IsNullOrWhiteSpace(key) || pair.Value == null) { continue; }
+                normalized.Items[key] = pair.Value;
+            }
+            return normalized;
+        }
+
+        private void SaveState()
+        {
+            try
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(StatePath));
+                string temp = StatePath + ".tmp";
+                File.WriteAllText(temp, JsonSerializer.Serialize(state, JsonOptions));
+                File.Move(temp, StatePath, true);
+            }
+            catch (Exception ex)
+            {
+                consoleService?.AddWarning("Quick Buy All: failed to save adaptive state: " + ex.Message);
+            }
+        }
+
+        private static string NormalizeId(string id)
+            => (id ?? string.Empty).Trim().ToLowerInvariant();
+
+        private LearningRecord GetLearning(string id)
+        {
+            id = NormalizeId(id);
+            if (!state.Items.TryGetValue(id, out var record) || record == null)
+            {
+                record = new LearningRecord();
+                state.Items[id] = record;
+            }
+            return record;
+        }
+
+        private static void Increment(Dictionary<string, int> counts, string key, int amount = 1)
+        {
+            key = NormalizeId(key);
+            if (string.IsNullOrWhiteSpace(key) || amount <= 0) { return; }
+            if (counts.TryGetValue(key, out int old)) { counts[key] = old + amount; }
+            else { counts[key] = amount; }
+        }
+
+        private static int GetCount(Dictionary<string, int> counts, string key)
+            => counts.TryGetValue(NormalizeId(key), out int value) ? value : 0;
+
+        private static bool ContainsAny(string value, params string[] needles)
+        {
+            foreach (string needle in needles)
+            {
+                if (value.IndexOf(needle, StringComparison.OrdinalIgnoreCase) >= 0) { return true; }
+            }
+            return false;
+        }
+
+        private static int GetBaseTarget(ItemPrefab prefab)
+        {
+            string id = NormalizeId(prefab?.Identifier.ToString());
+            if (string.IsNullOrWhiteSpace(id)) { return 0; }
+
+            if (BulkMaterials.Contains(id)) { return 32; }
+
+            if (ContainsAny(id,
+                "antibleeding", "antibloodloss", "stabilozine", "antibiotic", "antidama",
+                "calyxanide", "antinarc", "antirad", "antipsychosis", "morphine", "opium",
+                "adrenaline", "ethanol", "tonic", "bloodpack", "saline"))
+            {
+                return 24;
+            }
+
+            if (ContainsAny(id, "oxygentank", "weldingfueltank", "fuelrod", "batterycell"))
+            {
+                return 24;
+            }
+
+            if (ContainsAny(id, "ammobox", "ammo", "round", "shell", "bolt", "harpoon"))
+            {
+                return 16;
+            }
+
+            if (ContainsAny(id,
+                "wire", "relaycomponent", "orcomponent", "andcomponent", "notcomponent",
+                "memorycomponent", "signalcheckcomponent", "waterdetector", "motiondetector",
+                "button", "lever", "switch"))
+            {
+                return 12;
+            }
+
+            if (ContainsAny(id,
+                "wrench", "screwdriver", "weldingtool", "plasmacutter", "crowbar",
+                "toolbelt", "toolbox", "divingsuit", "divingmask", "goggles", "uniform",
+                "helmet", "healthscanner", "underwaterscooter"))
+            {
+                return 8;
+            }
+
+            return 8;
+        }
+
+        private static double GetCriticality(ItemPrefab prefab)
+        {
+            string id = NormalizeId(prefab?.Identifier.ToString());
+            if (ContainsAny(id,
+                "oxygentank", "weldingfueltank", "fuelrod", "batterycell",
+                "antibleeding", "antibloodloss", "stabilozine", "antibiotic", "antidama",
+                "calyxanide", "bloodpack", "saline"))
+            {
+                return 6.0;
+            }
+
+            if (ContainsAny(id, "ammobox", "ammo", "round", "shell", "bolt", "harpoon"))
+            {
+                return 5.0;
+            }
+
+            if (BulkMaterials.Contains(id)) { return 3.0; }
+
+            if (ContainsAny(id, "wrench", "screwdriver", "weldingtool", "plasmacutter", "divingsuit"))
+            {
+                return 2.5;
+            }
+
+            return 1.0;
+        }
+
+        private int ComputeAdaptiveTarget(ItemPrefab prefab, LearningRecord record)
+        {
+            int baseTarget = GetBaseTarget(prefab);
+
+            if (record.ManualTarget >= 0)
+            {
+                record.LearnedTarget = Math.Clamp(record.ManualTarget, 0, MaxManualTarget);
+                return record.LearnedTarget;
+            }
+
+            double depletionBoost = Math.Min(3.0, record.DepletionScore) * Math.Max(2.0, baseTarget * 0.20);
+            int raw = baseTarget + (int)Math.Ceiling(
+                record.EmaUse * 2.20 +
+                record.PeakUse * 0.80 +
+                depletionBoost);
+
+            raw = Math.Clamp(raw, baseTarget, MaxAdaptiveTarget);
+
+            int previous = record.LearnedTarget > 0 ? record.LearnedTarget : baseTarget;
+
+            // Rise immediately when real usage spikes; fall slowly so a temporary quiet
+            // route does not erase an established combat/logistics preference.
+            int next = raw >= previous
+                ? raw
+                : Math.Max(raw, (int)Math.Ceiling(previous * 0.90));
+
+            record.LearnedTarget = Math.Clamp(next, baseTarget, MaxAdaptiveTarget);
+            return record.LearnedTarget;
+        }
+
+        private static Dictionary<string, int> GetCurrentSubCounts(
+            out int totalItems,
+            out int managedBuyableItems)
+        {
+            var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            totalItems = 0;
+            managedBuyableItems = 0;
+
+            var mainSub = Submarine.MainSub;
+            if (mainSub == null) { return counts; }
+
+            foreach (Item item in mainSub.GetItems(alsoFromConnectedSubs: true))
+            {
+                if (item?.Prefab == null) { continue; }
+
+                totalItems++;
+                string id = NormalizeId(item.Prefab.Identifier.ToString());
+                Increment(counts, id);
+
+                try
+                {
+                    if (item.Prefab.CanCharacterBuy()) { managedBuyableItems++; }
+                }
+                catch
+                {
+                    // A malformed modded prefab should not break the entire restock pass.
+                }
+            }
+
+            return counts;
+        }
+
+        private static Dictionary<string, int> GetPendingCounts(
+            Location location,
+            CargoManager cargo,
+            out int totalPending)
+        {
+            var pending = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            totalPending = 0;
+            if (location?.Stores == null) { return pending; }
+
+            foreach (var store in location.Stores.Values)
+            {
+                if (store == null) { continue; }
+
+                foreach (var stockItem in store.Stock)
+                {
+                    ItemPrefab prefab = stockItem?.ItemPrefab;
+                    if (prefab == null) { continue; }
+
+                    int count = cargo.GetPurchasedItemCount(store, prefab);
+                    if (count <= 0) { continue; }
+
+                    Increment(pending, prefab.Identifier.ToString(), count);
+                    totalPending += count;
+                }
+            }
+
+            return pending;
+        }
+
+        private void ObserveConsumption(
+            Dictionary<string, int> onboard,
+            Dictionary<string, int> pending,
+            int totalItems,
+            int managedItems,
+            int pendingItems)
+        {
+            int effectiveManaged = managedItems + pendingItems;
+            if (state.LastManagedItems >= 0)
+            {
+                int globalDrop = state.LastManagedItems - effectiveManaged;
+                int anomalyThreshold = Math.Max(500, (int)Math.Ceiling(state.LastManagedItems * 0.25));
+                if (globalDrop >= anomalyThreshold)
+                {
+                    // Mass cleanup, submarine swap or bulk transfer: rebuild the baseline,
+                    // do not mislearn it as extraordinary consumption.
+                    return;
+                }
+            }
+            var keys = new HashSet<string>(state.Items.Keys, StringComparer.OrdinalIgnoreCase);
+            foreach (string key in onboard.Keys) { keys.Add(key); }
+            foreach (string key in pending.Keys) { keys.Add(key); }
+
+            bool meaningfulCycle = false;
+            foreach (string id in keys)
+            {
+                if (IsV17LikelyDurableId(id)) { continue; }
+                var record = GetLearning(id);
+                int current = GetCount(onboard, id) + GetCount(pending, id);
+                if (record.LastEffectiveCount >= 0 && current < record.LastEffectiveCount)
+                {
+                    meaningfulCycle = true;
+                    break;
+                }
+            }
+
+            // Repeated F8 presses at the same station do not decay the model.
+            if (!meaningfulCycle) { return; }
+
+            foreach (string id in keys)
+            {
+                if (IsV17LikelyDurableId(id)) { continue; }
+                var record = GetLearning(id);
+                int current = GetCount(onboard, id) + GetCount(pending, id);
+
+                if (record.LastEffectiveCount < 0)
+                {
+                    continue;
+                }
+
+                int rawUsed = Math.Max(0, record.LastEffectiveCount - current);
+                int used = Math.Min(rawUsed, MaxObservedUsePerCycle);
+
+                if (used > 0)
+                {
+                    record.EmaUse = record.Observations == 0
+                        ? used
+                        : record.EmaUse * 0.55 + used * 0.45;
+
+                    record.PeakUse = Math.Max(used, record.PeakUse * 0.85);
+
+                    double depletionRatio = record.LastEffectiveCount <= 0
+                        ? 0.0
+                        : 1.0 - (double)current / record.LastEffectiveCount;
+
+                    record.DepletionScore = Math.Min(
+                        10.0,
+                        record.DepletionScore * 0.82 + (depletionRatio >= 0.60 ? 1.0 : 0.25));
+
+                    record.TotalObservedUse += used;
+                }
+                else
+                {
+                    record.EmaUse *= 0.92;
+                    record.PeakUse *= 0.90;
+                    record.DepletionScore *= 0.85;
+                }
+
+                record.Observations++;
+                record.LastSeenUtc = DateTime.UtcNow.ToString("O");
+            }
+        }
+
+        private void CommitExpectedCounts(
+            Dictionary<string, int> onboard,
+            Dictionary<string, int> pending,
+            Dictionary<string, int> planned,
+            int totalItems,
+            int managedItems,
+            int pendingItems)
+        {
+            var keys = new HashSet<string>(state.Items.Keys, StringComparer.OrdinalIgnoreCase);
+            foreach (string key in onboard.Keys) { keys.Add(key); }
+            foreach (string key in pending.Keys) { keys.Add(key); }
+            foreach (string key in planned.Keys) { keys.Add(key); }
+
+            foreach (string id in keys)
+            {
+                var record = GetLearning(id);
+                record.LastEffectiveCount =
+                    GetCount(onboard, id) +
+                    GetCount(pending, id) +
+                    GetCount(planned, id);
+                record.LastSeenUtc = DateTime.UtcNow.ToString("O");
+            }
+
+            int plannedTotal = planned.Values.Sum();
+            state.LastTotalItems = totalItems + pendingItems + plannedTotal;
+            state.LastManagedItems = managedItems + pendingItems + plannedTotal;
+            SaveState();
+        }
+
+        private bool IsPurchasable(Location.StoreInfo store, ItemPrefab prefab, out PriceInfo priceInfo)
+        {
+            priceInfo = null;
+            if (store == null || prefab == null) { return false; }
+            if (!prefab.CanBeBoughtFrom(store, out priceInfo)) { return false; }
+            if (!prefab.CanCharacterBuy()) { return false; }
+
+            if (reputationRequirementsMetMethod != null)
+            {
+                var faction = store.GetMerchantOrLocationFactionIdentifier();
+                bool reputationMet = (bool)reputationRequirementsMetMethod.Invoke(
+                    null, new object[] { priceInfo, faction });
+                if (!reputationMet) { return false; }
+            }
+
+            if (prefab.DefaultPrice.RequiresUnlock && !CargoManager.HasUnlockedStoreItem(prefab))
+            {
+                return false;
+            }
+
+            return true;
+        }
+
+        private List<Need> BuildNeeds(
+            Location location,
+            CargoManager cargo,
+            Dictionary<string, int> onboard,
+            Dictionary<string, int> pending,
+            Location.StoreInfo onlyStore = null)
+        {
+            var byId = new Dictionary<string, Need>(StringComparer.OrdinalIgnoreCase);
+            IEnumerable<Location.StoreInfo> stores = onlyStore != null
+                ? new[] { onlyStore }
+                : location.Stores.Values.Where(s => s != null);
+
+            foreach (var store in stores)
+            {
+                if (store == null) { continue; }
+
+                foreach (var stockItem in store.Stock)
+                {
+                    ItemPrefab prefab = stockItem?.ItemPrefab;
+                    if (prefab == null || stockItem.Quantity <= 0) { continue; }
+                    if (!IsPurchasable(store, prefab, out var priceInfo)) { continue; }
+
+                    int alreadyPurchased = cargo.GetPurchasedItemCount(store, prefab);
+                    int available = Math.Max(0, stockItem.Quantity - alreadyPurchased);
+                    if (available <= 0) { continue; }
+
+                    string id = NormalizeId(prefab.Identifier.ToString());
+                    if (!byId.TryGetValue(id, out var need))
+                    {
+                        var learning = GetLearning(id);
+                        int baseTarget = GetBaseTarget(prefab);
+                        int target = ComputeAdaptiveTarget(prefab, learning);
+                        int current = GetCount(onboard, id) + GetCount(pending, id);
+
+                        need = new Need
+                        {
+                            Id = id,
+                            Prefab = prefab,
+                            Learning = learning,
+                            Current = current,
+                            BaseTarget = baseTarget,
+                            Target = target
+                        };
+
+                        double baseShortage = Math.Max(0, baseTarget - current) / (double)Math.Max(1, baseTarget);
+                        need.BaseScore =
+                            GetCriticality(prefab) +
+                            baseShortage * 4.0 +
+                            learning.EmaUse / Math.Max(1.0, baseTarget);
+
+                        double adaptiveShortage = Math.Max(0, target - current) / (double)Math.Max(1, target);
+                        need.AdaptiveScore =
+                            adaptiveShortage * 5.0 +
+                            learning.EmaUse / Math.Max(1.0, baseTarget) * 2.0 +
+                            learning.PeakUse / Math.Max(1.0, baseTarget) +
+                            learning.DepletionScore * 0.5 +
+                            GetCriticality(prefab) * 0.25;
+
+                        byId[id] = need;
+                    }
+
+                    need.Offers.Add(new Offer
+                    {
+                        Store = store,
+                        Prefab = prefab,
+                        Id = id,
+                        UnitPrice = store.GetAdjustedItemBuyPrice(prefab, priceInfo: priceInfo),
+                        Available = available
+                    });
+                }
+            }
+
+            foreach (var need in byId.Values)
+            {
+                need.Offers.Sort((a, b) => a.UnitPrice.CompareTo(b.UnitPrice));
+            }
+
+            return byId.Values.ToList();
+        }
+
+        private static PurchaseBucket GetBucket(
+            Dictionary<Location.StoreInfo, PurchaseBucket> buckets,
+            Location.StoreInfo store)
+        {
+            if (!buckets.TryGetValue(store, out var bucket))
+            {
+                bucket = new PurchaseBucket { Store = store };
+                buckets[store] = bucket;
+            }
+            return bucket;
+        }
+
+        private static void AddPurchase(
+            Dictionary<Location.StoreInfo, PurchaseBucket> buckets,
+            Location.StoreInfo store,
+            ItemPrefab prefab,
+            int quantity)
+        {
+            if (quantity <= 0) { return; }
+            var bucket = GetBucket(buckets, store);
+            if (bucket.Quantities.TryGetValue(prefab, out int old))
+            {
+                bucket.Quantities[prefab] = old + quantity;
+            }
+            else
+            {
+                bucket.Quantities[prefab] = quantity;
+            }
+        }
+
+        private static int AllocateNeed(
+            Need need,
+            int desired,
+            Dictionary<Location.StoreInfo, PurchaseBucket> buckets,
+            ref int capacityBudget,
+            ref long moneyBudget,
+            Dictionary<string, int> planned)
+        {
+            if (desired <= 0 || capacityBudget <= 0 || moneyBudget <= 0) { return 0; }
+
+            int allocated = 0;
+
+            foreach (var offer in need.Offers)
+            {
+                if (desired <= 0 || capacityBudget <= 0 || moneyBudget <= 0) { break; }
+                if (offer.Available <= 0) { continue; }
+
+                int affordable = offer.UnitPrice <= 0
+                    ? desired
+                    : (int)Math.Min(int.MaxValue, moneyBudget / offer.UnitPrice);
+
+                int quantity = Math.Min(
+                    desired,
+                    Math.Min(offer.Available, Math.Min(capacityBudget, affordable)));
+
+                if (quantity <= 0) { continue; }
+
+                AddPurchase(buckets, offer.Store, offer.Prefab, quantity);
+                offer.Available -= quantity;
+                desired -= quantity;
+                allocated += quantity;
+                capacityBudget -= quantity;
+                moneyBudget -= (long)offer.UnitPrice * quantity;
+                need.Planned += quantity;
+                Increment(planned, need.Id, quantity);
+            }
+
+            return allocated;
+        }
+
+        private int ComputeHeadroom(
+            int totalItems,
+            int managedBuyableItems,
+            int pendingItems)
+        {
+            int totalHeadroom = MaxTotalSubItems - totalItems - pendingItems;
+            int managedHeadroom = MaxManagedBuyableItems - managedBuyableItems - pendingItems;
+            return Math.Max(0, Math.Min(totalHeadroom, managedHeadroom));
+        }
+
+        private bool TryCreateContext(
+            out CampaignMode campaign,
+            out Location location,
+            out CargoManager cargo,
+            out Dictionary<string, int> onboard,
+            out Dictionary<string, int> pending,
+            out int totalItems,
+            out int managedItems,
+            out int pendingItems,
+            out int headroom)
+        {
+            campaign = GameMain.GameSession?.Campaign;
+            location = campaign?.Map?.CurrentLocation;
+            cargo = campaign?.CargoManager;
+            onboard = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            pending = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            totalItems = 0;
+            managedItems = 0;
+            pendingItems = 0;
+            headroom = 0;
+
+            if (campaign == null || location == null || cargo == null)
+            {
+                consoleService.AddWarning("No active campaign station.");
+                return false;
+            }
+
+            if (location.Stores == null || location.Stores.Count == 0)
+            {
+                consoleService.AddWarning("This station has no stores.");
+                return false;
+            }
+
+            onboard = GetCurrentSubCounts(out totalItems, out managedItems);
+            pending = GetPendingCounts(location, cargo, out pendingItems);
+
+            ObserveConsumption(onboard, pending, totalItems, managedItems, pendingItems);
+            headroom = ComputeHeadroom(totalItems, managedItems, pendingItems);
+
+            if (headroom <= 0)
+            {
+                CommitExpectedCounts(
+                    onboard,
+                    pending,
+                    new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase),
+                    totalItems,
+                    managedItems,
+                    pendingItems);
+                consoleService.AddWarning(
+                    $"Adaptive restock blocked by anti-bloat guardrail. " +
+                    $"Total items: {totalItems:N0}/{MaxTotalSubItems:N0}; " +
+                    $"buyable/manageable items: {managedItems:N0}/{MaxManagedBuyableItems:N0}; " +
+                    $"pending: {pendingItems:N0}. Reduce old inventory before buying more.");
+                return false;
+            }
+
+            return true;
+        }
+
+        private void ExecuteAdaptiveRestock(Location.StoreInfo onlyStore)
+        {
+            if (!TryCreateContext(
+                out var campaign,
+                out var location,
+                out var cargo,
+                out var onboard,
+                out var pending,
+                out int totalItems,
+                out int managedItems,
+                out int pendingItems,
+                out int headroom))
+            {
+                return;
+            }
+
+            var needs = BuildNeeds(location, cargo, onboard, pending, onlyStore);
+            var planned = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var buckets = new Dictionary<Location.StoreInfo, PurchaseBucket>();
+
+            int startingHeadroom = headroom;
+            long startingBalance = campaign.GetBalance();
+            long moneyBudget = startingBalance;
+
+            // Phase 1: protect baseline survival/logistics stock for every available product.
+            foreach (var need in needs
+                .Where(n => n.Current < n.BaseTarget)
+                .OrderByDescending(n => n.BaseScore))
+            {
+                int desired = Math.Max(0, need.BaseTarget - need.Current - need.Planned);
+                AllocateNeed(need, desired, buckets, ref headroom, ref moneyBudget, planned);
+                if (headroom <= 0 || moneyBudget <= 0) { break; }
+            }
+
+            // Phase 2: learned preference. High-use categories get the remaining capacity,
+            // so a player who burns huge quantities of one ammo/medicine can legitimately
+            // end up with a very large target.
+            if (headroom > 0 && moneyBudget > 0)
+            {
+                foreach (var need in needs
+                    .Where(n => n.Current + n.Planned < n.Target)
+                    .OrderByDescending(n => n.AdaptiveScore))
+                {
+                    int desired = Math.Max(0, need.Target - need.Current - need.Planned);
+                    AllocateNeed(need, desired, buckets, ref headroom, ref moneyBudget, planned);
+                    if (headroom <= 0 || moneyBudget <= 0) { break; }
+                }
+            }
+
+            int totalPlanned = planned.Values.Sum();
+            if (totalPlanned <= 0)
+            {
+                CommitExpectedCounts(onboard, pending, planned, totalItems, managedItems, pendingItems);
+                consoleService.NewMessage(
+                    $"Adaptive stock already satisfied. Total: {totalItems:N0}/{MaxTotalSubItems:N0}; " +
+                    $"buyable: {managedItems:N0}/{MaxManagedBuyableItems:N0}; pending: {pendingItems:N0}; " +
+                    $"headroom: {startingHeadroom:N0}.",
+                    Color.LightGray);
+                return;
+            }
+
+            foreach (var bucket in buckets.Values)
+            {
+                var purchased = bucket.Quantities
+                    .Where(p => p.Value > 0)
+                    .Select(p => new PurchasedItem(p.Key, p.Value) { DeliverImmediately = false })
+                    .ToList();
+
+                if (purchased.Count > 0)
+                {
+                    cargo.PurchaseItems(bucket.Store.Identifier, purchased, removeFromCrate: true);
+                }
+            }
+
+            GameMain.Client?.SendCampaignState();
+            CommitExpectedCounts(onboard, pending, planned, totalItems, managedItems, pendingItems);
+
+            long spent = startingBalance - moneyBudget;
+            int productTypes = planned.Count(p => p.Value > 0);
+
+            var top = needs
+                .Where(n => n.Planned > 0)
+                .OrderByDescending(n => n.Planned)
+                .Take(4)
+                .Select(n => $"{n.Id} +{n.Planned} -> target {n.Target}")
+                .ToArray();
+
+            string topText = top.Length > 0 ? " Top: " + string.Join("; ", top) : string.Empty;
+
+            consoleService.NewMessage(
+                $"Adaptive restock complete: {totalPlanned:N0} items / {productTypes:N0} product types, " +
+                $"{buckets.Count:N0} stores, {spent:N0} Mk. " +
+                $"Capacity used {startingHeadroom - headroom:N0}/{startingHeadroom:N0}.{topText}",
+                Color.LightGreen);
+        }
+
+        private void SmartRestockStation()
+        {
+            try
+            {
+                ExecuteV17Restock(null);
+            }
+            catch (Exception ex)
+            {
+                consoleService?.ThrowError("Quick Buy All v1.7 station restock failed.", ex);
+            }
+        }
+
+        private void SmartRestockCurrentStore()
+        {
+            try
+            {
+                var campaign = GameMain.GameSession?.Campaign;
+                if (campaign == null)
+                {
+                    consoleService.AddWarning("No active campaign.");
+                    return;
+                }
+
+                var storeUi = campaign.CampaignUI?.Store;
+                if (storeUi == null)
+                {
+                    consoleService.AddWarning("Open a merchant store first.");
+                    return;
+                }
+
+                var store = activeStoreProperty?.GetValue(storeUi) as Location.StoreInfo;
+                if (store == null)
+                {
+                    consoleService.AddWarning("No merchant is currently selected.");
+                    return;
+                }
+
+                ExecuteV17Restock(store);
+            }
+            catch (Exception ex)
+            {
+                consoleService?.ThrowError("Quick Buy All v1.7 current-store restock failed.", ex);
+            }
+        }
+
+        private void ShowStockStatus()
+        {
+            try
+            {
+                var campaign = GameMain.GameSession?.Campaign;
+                var location = campaign?.Map?.CurrentLocation;
+                if (campaign == null || location == null)
+                {
+                    consoleService.AddWarning("No active campaign station.");
+                    return;
+                }
+
+                var onboard = GetCurrentSubCounts(out int totalItems, out int managedItems);
+                var pending = GetPendingCounts(location, campaign.CargoManager, out int pendingItems);
+                int headroom = ComputeHeadroom(totalItems, managedItems, pendingItems);
+
+                var learned = state.Items
+                    .Where(p => p.Value != null && (p.Value.EmaUse > 0.1 || p.Value.ManualTarget >= 0))
+                    .OrderByDescending(p => p.Value.ManualTarget >= 0 ? p.Value.ManualTarget : p.Value.LearnedTarget)
+                    .Take(5)
+                    .Select(p =>
+                        $"{p.Key}: target {(p.Value.ManualTarget >= 0 ? p.Value.ManualTarget : p.Value.LearnedTarget)}, " +
+                        $"use {p.Value.EmaUse:F1}/cycle")
+                    .ToArray();
+
+                string learnedText = learned.Length > 0
+                    ? " Learned: " + string.Join("; ", learned)
+                    : " Learning profile is still warming up.";
+
+                consoleService.NewMessage(
+                    $"Adaptive stock: total {totalItems:N0}/{MaxTotalSubItems:N0}; " +
+                    $"buyable/manageable {managedItems:N0}/{MaxManagedBuyableItems:N0}; " +
+                    $"pending {pendingItems:N0}; purchase headroom {headroom:N0}.{learnedText}",
+                    headroom <= 0 ? Color.Orange : Color.LightGreen);
+            }
+            catch (Exception ex)
+            {
+                consoleService?.ThrowError("Quick Buy All stock status failed.", ex);
+            }
+        }
+
+        private void ShowLearningProfile()
+        {
+            try
+            {
+                var rows = state.Items
+                    .Where(p => p.Value != null)
+                    .OrderByDescending(p => p.Value.ManualTarget >= 0
+                        ? p.Value.ManualTarget
+                        : Math.Max(p.Value.LearnedTarget, (int)Math.Ceiling(p.Value.EmaUse * 3.0)))
+                    .Take(12)
+                    .ToList();
+
+                if (rows.Count == 0)
+                {
+                    consoleService.NewMessage(
+                        "Adaptive profile is empty. Use F8 after at least one real consumption cycle to start learning.",
+                        Color.LightGray);
+                    return;
+                }
+
+                consoleService.NewMessage("Quick Buy All adaptive profile (top 12):", Color.LightGreen);
+                foreach (var pair in rows)
+                {
+                    var r = pair.Value;
+                    string mode = r.ManualTarget >= 0 ? $"manual={r.ManualTarget}" : $"learned={r.LearnedTarget}";
+                    consoleService.NewMessage(
+                        $"{pair.Key}: {mode}, EMA use={r.EmaUse:F1}, peak={r.PeakUse:F1}, " +
+                        $"depletion={r.DepletionScore:F2}, observed use={r.TotalObservedUse:N0}",
+                        Color.LightGray);
+                }
+            }
+            catch (Exception ex)
+            {
+                consoleService?.ThrowError("Quick Buy All profile display failed.", ex);
+            }
+        }
+
+        private void SetManualTarget(string[] args)
+        {
+            try
+            {
+                if (args == null || args.Length < 2)
+                {
+                    consoleService.AddWarning("Usage: buytarget <item_identifier> <count|auto>. Use 0 to disable auto-buy.");
+                    return;
+                }
+
+                string id = NormalizeId(args[0]);
+                if (string.IsNullOrWhiteSpace(id))
+                {
+                    consoleService.AddWarning("Invalid item identifier.");
+                    return;
+                }
+
+                var record = GetLearning(id);
+                string value = args[1].Trim();
+
+                if (value.Equals("auto", StringComparison.OrdinalIgnoreCase))
+                {
+                    record.ManualTarget = -1;
+                    SaveState();
+                    consoleService.NewMessage($"{id}: returned to adaptive target learning.", Color.LightGreen);
+                    return;
+                }
+
+                if (!int.TryParse(value, out int target))
+                {
+                    consoleService.AddWarning("Target must be an integer or 'auto'.");
+                    return;
+                }
+
+                target = Math.Clamp(target, 0, MaxManualTarget);
+                record.ManualTarget = target;
+                record.LearnedTarget = target;
+                SaveState();
+
+                consoleService.NewMessage(
+                    target == 0
+                        ? $"{id}: automatic purchasing disabled."
+                        : $"{id}: manual target set to {target:N0}. Use 'buytarget {id} auto' to resume learning.",
+                    Color.LightGreen);
+            }
+            catch (Exception ex)
+            {
+                consoleService?.ThrowError("Quick Buy All manual target update failed.", ex);
+            }
+        }
+
+        private void ResetLearning()
+        {
+            try
+            {
+                state = new SmartState();
+                SaveState();
+                consoleService.NewMessage(
+                    "Adaptive stock learning reset. Inventory and campaign save were not modified.",
+                    Color.LightGreen);
+            }
+            catch (Exception ex)
+            {
+                consoleService?.ThrowError("Quick Buy All learning reset failed.", ex);
+            }
+        }
+    }
+}
