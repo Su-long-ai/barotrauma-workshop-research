@@ -1,0 +1,278 @@
+name: R20 fleet library extension validation
+
+on:
+  push:
+    branches:
+      - agent/r20-fleet-library-2026-12-11
+    paths:
+      - projects/product_candidate/fleet_library/R20_FLEET_LIBRARY_EXTENSION.json
+      - .github/workflows/r20-fleet-library-validate.yml
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: windows-2025
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python probe dependencies
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check psutil pywinpty
+
+      - name: Build base and fleet public profiles
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,pathlib,xml.etree.ElementTree as ET
+          manifest=json.loads(pathlib.Path("projects/product_candidate/fleet_library/R20_FLEET_LIBRARY_EXTENSION.json").read_text(encoding="utf-8"))
+          base=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml")
+          raw=base.read_bytes().replace(b"\r\n",b"\n")
+          got=hashlib.sha256(raw).hexdigest()
+          exp=manifest["base_release"]["composition_sha256"]
+          if got!=exp: raise SystemExit(f"R20 base hash drift: {got} != {exp}")
+          root=ET.fromstring(raw)
+          public=ET.Element("mods",{"name":"QYZ R20 public control","role":"fleet-validation-control"})
+          ET.SubElement(public,"Vanilla")
+          for e in root:
+              if e.tag.split("}")[-1]=="Workshop":
+                  ET.SubElement(public,"Workshop",dict(e.attrib))
+          ext=ET.fromstring(ET.tostring(public))
+          ext.set("name","QYZ R20 Fleet Library Extension")
+          for x in manifest["workshop_additions"]:
+              ET.SubElement(ext,"Workshop",{"id":x["id"],"name":x["name"]})
+          for tree,path in [(public,pathlib.Path("r20_public_control.xml")),(ext,pathlib.Path("r20_fleet_public.xml"))]:
+              ET.indent(tree,space="  ")
+              path.write_bytes(ET.tostring(tree,encoding="utf-8",xml_declaration=True))
+          ids=[]
+          for e in ext:
+              if e.tag.split("}")[-1]=="Workshop": ids.append(e.attrib["id"])
+          pathlib.Path("fleet_roots.txt").write_text("\n".join(dict.fromkeys(ids))+"\n",encoding="utf-8")
+          print(json.dumps({"base_hash":got,"public_roots":sum(1 for e in public if e.tag.split("}")[-1]=="Workshop"),"fleet_roots":len(dict.fromkeys(ids))},indent=2))
+          '@ | python -
+
+      - name: Install current dedicated server and close Workshop dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+          Copy-Item fleet_roots.txt fleet_all.txt
+          Copy-Item fleet_roots.txt fleet_pending.txt
+          foreach($round in 1..7){
+            $pending=@(Get-Content fleet_pending.txt | Where-Object{$_.Trim()})
+            if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\fleet-dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\fleet-dl.txt
+            "login anonymous"|Add-Content C:\fleet-dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\fleet-dl.txt}
+            "quit"|Add-Content C:\fleet-dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\fleet-dl.txt
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("fleet_all.txt").read_text().splitlines() if x.strip()]
+          seen=set();q=list(ids)
+          while q:
+              wid=q.pop(0)
+              if wid in seen: continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",e.attrib.get("ids","")):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen)
+          missing=[x for x in allids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("fleet_all.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("fleet_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content fleet_pending.txt -ErrorAction SilentlyContinue | Where-Object{$_.Trim()})
+          if($left.Count -gt 0){throw "unclosed dependencies: $($left -join ',')"}
+          Get-Content fleet_all.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            if(-not(Test-Path "$src\filelist.xml")){throw "Workshop $id missing"}
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+      - name: Materialize R20 public control and fleet extension
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile r20_public_control.xml --server-source C:\baroserver --workshop-root C:\workshop --out-root C:\r20-control --identity-out "$env:RUNNER_TEMP\r20-control-identity.json" --server-name "QYZ R20 public control"
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+          python scripts/materialize_fleet_military_profile.py --profile r20_fleet_public.xml --server-source C:\baroserver --workshop-root C:\workshop --out-root C:\r20-fleet --identity-out "$env:RUNNER_TEMP\r20-fleet-identity.json" --server-name "QYZ R20 fleet validation"
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+
+      - name: Discover and static-classify added submarines
+        shell: pwsh
+        run: |
+          @'
+          import gzip,json,pathlib,xml.etree.ElementTree as ET,sys
+          sys.path.insert(0,"scripts")
+          from classify_heavy_vessel_perf import classify
+          manifest=json.loads(pathlib.Path("projects/product_candidate/fleet_library/R20_FLEET_LIBRARY_EXTENSION.json").read_text(encoding="utf-8"))
+          wr=pathlib.Path("C:/workshop")
+          records=[]
+          by_id={}
+          for addon in manifest["workshop_additions"]:
+              wid=addon["id"];root=wr/wid;fl=root/"filelist.xml"
+              if not fl.exists(): raise SystemExit(f"{wid}: filelist.xml missing")
+              doc=ET.parse(fl).getroot()
+              files=[]
+              for e in doc.iter():
+                  if e.tag.split("}")[-1].lower()!="submarine": continue
+                  f=e.attrib.get("file") or e.attrib.get("path") or ""
+                  f=f.replace("%ModDir%/","").replace("%ModDir%\\","")
+                  if f: files.append(f)
+              files=list(dict.fromkeys(files))
+              if not files:
+                  files=[str(p.relative_to(root)).replace("\\","/") for p in root.rglob("*.sub")]
+              subs=[]
+              for rel in files:
+                  p=root/pathlib.PurePosixPath(rel)
+                  if not p.exists(): continue
+                  try:
+                      xr=ET.fromstring(gzip.decompress(p.read_bytes()))
+                  except Exception as ex:
+                      subs.append({"file":str(p),"parse_error":repr(ex),"pass":False});continue
+                  name=xr.attrib.get("name") or p.stem
+                  attrs={k:v for k,v in xr.attrib.items() if k.lower() in {"name","type","tier","price","tags","recommendedcrewsize","recommendedcrewexperience"}}
+                  try: static=classify(p)
+                  except Exception as ex: static={"error":repr(ex),"sp1_required":True}
+                  rec={"workshop_id":wid,"package":addon["name"],"file":str(p),"name":name,"attrs":attrs,"static":static}
+                  subs.append(rec);records.append(rec)
+              by_id[wid]={"package":addon["name"],"expected_player_submarines":addon.get("expected_player_submarines"),"submarine_entries":subs}
+          out=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_fleet_library_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"STATIC.json").write_text(json.dumps({"packages":by_id,"all_submarines":records},ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          pathlib.Path("$env:RUNNER_TEMP\candidate-subs.json").write_text(json.dumps(records,ensure_ascii=False,indent=2),encoding="utf-8")
+          print(json.dumps({wid:{"package":x["package"],"count":len(x["submarine_entries"])} for wid,x in by_id.items()},ensure_ascii=True,indent=2))
+          '@.Replace('$env:RUNNER_TEMP',$env:RUNNER_TEMP) | python -
+
+      - name: R20 public control and extension content-load A/B
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys
+          sys.path.insert(0,"scripts")
+          from probe_heavy_vessel_server_perf import run_case
+          out=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_fleet_library_v1")
+          base=run_case(pathlib.Path("C:/r20-control"),"Bastion F 1.06","qyz-r20-fleet-control",3,6,2)
+          ext=run_case(pathlib.Path("C:/r20-fleet"),"Bastion F 1.06","qyz-r20-fleet-extension-control",3,6,2)
+          norm=lambda xs:sorted(set(x.strip() for x in xs if x.strip()))
+          base_err=norm(base.get("hard_errors",[]));ext_err=norm(ext.get("hard_errors",[]))
+          new_err=sorted(set(ext_err)-set(base_err))
+          result={"base":{k:v for k,v in base.items() if k!="samples"},"extension":{k:v for k,v in ext.items() if k!="samples"},"new_hard_errors":new_err}
+          result["pass"]=bool(base.get("round_started") and ext.get("round_started") and not new_err)
+          (out/"CONTENT_AB.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"base_round":base.get("round_started"),"extension_round":ext.get("round_started"),"new_hard_errors":new_err,"pass":result["pass"]},ensure_ascii=True,indent=2))
+          if not result["pass"]: raise SystemExit(2)
+          '@ | python -
+
+      - name: Round-start every added submarine
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,re,sys
+          sys.path.insert(0,"scripts")
+          from probe_heavy_vessel_server_perf import run_case
+          src=json.loads((pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_fleet_library_v1")/"STATIC.json").read_text(encoding="utf-8"))
+          records=src["all_submarines"]
+          results=[]
+          for i,s in enumerate(records,1):
+              if s.get("parse_error"):
+                  results.append({"name":s.get("name") or s.get("file"),"pass":False,"reason":"static_parse_error"});continue
+              name=s["name"]
+              save="qyz-r20-fleet-"+re.sub(r"[^A-Za-z0-9]+","-",name)[:32].strip("-")+"-"+str(i)
+              rec=run_case(pathlib.Path("C:/r20-fleet"),name,save,3,6,2)
+              passed=bool(rec.get("server_started") and rec.get("round_started") and rec.get("identity_confirmed") and not rec.get("hard_errors") and (rec.get("liveness") or {}).get("successful_probes",0)>0)
+              results.append({"workshop_id":s["workshop_id"],"package":s["package"],"name":name,"pass":passed,"result":{k:v for k,v in rec.items() if k!="samples"}})
+              print(json.dumps({"i":i,"n":len(records),"name":name,"pass":passed,"round":rec.get("round_started"),"identity":rec.get("identity_confirmed"),"hard":len(rec.get("hard_errors",[]))},ensure_ascii=True))
+          out=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_fleet_library_v1")
+          doc={"submarines":results,"count":len(results),"passed":sum(1 for x in results if x["pass"])}
+          doc["pass"]=doc["count"]>0 and doc["passed"]==doc["count"]
+          (out/"ROUND_START.json").write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          if not doc["pass"]: raise SystemExit(2)
+          '@ | python -
+
+      - name: Build final fleet-library receipt
+        if: always()
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,datetime,hashlib
+          root=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_fleet_library_v1")
+          def load(n):
+              p=root/n
+              return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+          manifest=json.loads(pathlib.Path("projects/product_candidate/fleet_library/R20_FLEET_LIBRARY_EXTENSION.json").read_text(encoding="utf-8"))
+          static=load("STATIC.json");ab=load("CONTENT_AB.json");rounds=load("ROUND_START.json")
+          required=[]
+          if static:
+              for x in static.get("all_submarines",[]):
+                  st=x.get("static") or {}
+                  if st.get("sp1_required"): required.append({"name":x.get("name"),"workshop_id":x.get("workshop_id"),"static":st})
+          identity_path=pathlib.Path("$env:RUNNER_TEMP\r20-fleet-identity.json")
+          identity=json.loads(identity_path.read_text(encoding="utf-8")) if identity_path.exists() else None
+          doc={
+            "schema":"qyz.r20-fleet-library-validation.v1",
+            "generated_utc":datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            "base_release":manifest["base_release"],
+            "additions":manifest["workshop_additions"],
+            "workshop_dependency_closure_count":len([x for x in pathlib.Path("fleet_all.txt").read_text().splitlines() if x.strip()]) if pathlib.Path("fleet_all.txt").exists() else None,
+            "identity":identity,
+            "static_submarine_count":len(static.get("all_submarines",[])) if static else None,
+            "sp1_required":required,
+            "content_ab_pass":bool(ab and ab.get("pass")),
+            "round_start_pass":bool(rounds and rounds.get("pass")),
+          }
+          doc["pass"]=bool(static and ab and rounds and ab.get("pass") and rounds.get("pass") and not required)
+          doc["decision"]="READY_TO_ADD_TO_R20_FLEET_LIBRARY" if doc["pass"] else ("NEEDS_SP1" if required and ab and ab.get("pass") and rounds and rounds.get("pass") else "HOLD")
+          (root/"FINAL_RESULT.json").write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"pass":doc["pass"],"decision":doc["decision"],"static_submarine_count":doc["static_submarine_count"],"sp1_required_count":len(required),"content_ab_pass":doc["content_ab_pass"],"round_start_pass":doc["round_start_pass"]},ensure_ascii=True,indent=2))
+          '@.Replace('$env:RUNNER_TEMP',$env:RUNNER_TEMP) | python -
+
+      - name: Commit evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/fleet_library/runtime/r20_fleet_library_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "[R20 fleet] Record submarine library validation"
+            git push origin HEAD:agent/r20-fleet-library-2026-12-11
+          fi
+
+      - name: Enforce final decision
+        shell: pwsh
+        run: |
+          $r=Get-Content projects/product_candidate/fleet_library/runtime/r20_fleet_library_v1/FINAL_RESULT.json -Raw | ConvertFrom-Json
+          if(-not $r.pass){throw "R20 fleet library extension not ready: $($r.decision)"}
