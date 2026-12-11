@@ -1,0 +1,39 @@
+{
+  "schema": "qyz.r20-fleet-library.sp1-pass2-promotion.v1",
+  "observed_at_utc": "2026-12-11T09:40:19Z",
+  "collection_id": "3852311895",
+  "visibility": "Private",
+  "owner_verified": true,
+  "base_r20_core_composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+  "core_composition_unchanged": true,
+  "additions": [
+    {
+      "id": "3719602536",
+      "name": "CM-248 «Dominus»",
+      "evidence": {
+        "run_id": 48748128300,
+        "sp1_pass": true,
+        "reference_p95_ms": 75.39304999977503,
+        "candidate_p95_ms": 61.59385000014478
+      }
+    },
+    {
+      "id": "3601770486",
+      "name": "TER-M5",
+      "evidence": {
+        "run_id": 48749751556,
+        "sp1_pass": true,
+        "reference_p95_ms": 87.7974350001978,
+        "candidate_p95_ms": 47.60301999986041
+      }
+    }
+  ],
+  "collection_readback": {
+    "actual_count": 73,
+    "present": 2,
+    "missing": 0,
+    "synced": true
+  },
+  "note": "Both legacy batch workflows subsequently failed only when printing the next non-ASCII submarine name; the recorded SP1 cases themselves completed PASS before the encoding exception.",
+  "mutation_mode": "ADD_MISSING_ONLY"
+}
