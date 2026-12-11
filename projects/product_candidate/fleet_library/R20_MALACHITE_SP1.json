@@ -1,0 +1,36 @@
+{
+  "schema": "qyz.r20-fleet-malachite-sp1.v1",
+  "base_release": {
+    "product_revision": 20,
+    "game_version": "1.15.38.1",
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d"
+  },
+  "package_roots": [
+    {
+      "id": "3672201004",
+      "name": "Endoutpost resize XL"
+    },
+    {
+      "id": "2987005010",
+      "name": "Malachite"
+    },
+    {
+      "id": "3434199737",
+      "name": "Super Destroyer"
+    }
+  ],
+  "candidate": {
+    "workshop_id": "2987005010",
+    "package": "Malachite",
+    "submarine": "Malachite"
+  },
+  "reused_stage1_evidence": {
+    "source_run": 48756571705,
+    "r20_content_ab_pass": true,
+    "new_hard_errors": [],
+    "malachite_round_start_identity": true,
+    "super_destroyer_round_start_identity": true,
+    "note": "XL's three EndOutpost modules were incorrectly enumerated as menu-visible player submarines by the generic workflow; they caused the aggregate round-start step to fail. Both actual player ships passed."
+  },
+  "status": "READY_FOR_SP1"
+}
