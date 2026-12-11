@@ -1,0 +1,286 @@
+name: R20 EndOutpost terminal route G6
+
+on:
+  push:
+    branches:
+      - agent/r20-endoutpost-terminal-2026-12-11
+    paths:
+      - projects/product_candidate/B1_FINAL_V1.xml
+      - projects/product_candidate/fleet_library/R20_FLEET_OVERSIZED_STAGE1.json
+      - scripts/probe_station_transition_g6.py
+      - scripts/probe_endoutpost_terminal_g6.py
+      - scripts/patch_g6_fakeclient.py
+      - .github/workflows/r20-endoutpost-terminal-g6.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r20-endoutpost-terminal-g6
+  cancel-in-progress: false
+
+jobs:
+  terminal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          ref: 60890d66644d370dc6e7962201cbc01f460b893e
+          path: preplay-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: NewBlackovo/mod-optimization
+          ref: 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+          path: rebound-upstream
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Install harness dependencies
+        run: pip install --disable-pip-version-check pexpect
+
+      - name: Install current Barotrauma dedicated server
+        shell: bash
+        run: |
+          set -euxo pipefail
+          SC="$RUNNER_TEMP/sc"
+          SV="$RUNNER_TEMP/sv"
+          LIB="$RUNNER_TEMP/lib"
+          mkdir -p "$SC" "$SV" "$LIB" "$HOME/.steam/sdk64"
+          curl -L --retry 3 -o "$SC/sc.tgz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$SC/sc.tgz" -C "$SC"
+          ok=0
+          for i in 1 2 3 4 5; do
+            "$SC/steamcmd.sh" +force_install_dir "$SV" +login anonymous +app_update 1026340 validate +quit && ok=1 && break
+            sleep $((i*3))
+          done
+          test "$ok" = 1
+          test -x "$SV/DedicatedServer" || chmod +x "$SV/DedicatedServer"
+          cp "$SV/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so" 2>/dev/null || cp "$SC/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x "$SV/DedicatedServer"
+          echo "SERVER=$SV" >> "$GITHUB_ENV"
+          echo "LIB=$LIB" >> "$GITHUB_ENV"
+          echo "STEAMCMD=$SC/steamcmd.sh" >> "$GITHUB_ENV"
+
+      - name: Build exact R20 plus XL and oversized-ship test profile
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import hashlib,json,pathlib,xml.etree.ElementTree as ET
+          manifest=json.loads(pathlib.Path("projects/product_candidate/fleet_library/R20_FLEET_OVERSIZED_STAGE1.json").read_text(encoding="utf-8"))
+          base=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml")
+          raw=base.read_bytes()
+          got=hashlib.sha256(raw.replace(b"\r\n",b"\n")).hexdigest()
+          expected=manifest["base_release"]["composition_sha256"]
+          if got != expected: raise SystemExit(f"R20 base composition drift: {got} != {expected}")
+          source=ET.parse(base).getroot()
+          root=ET.Element("mods",{"name":"QYZ R20 EndOutpost Terminal G6","role":"terminal-route-validation-only"})
+          ET.SubElement(root,"Vanilla")
+          seen=set()
+          for e in source:
+              tag=e.tag.split("}")[-1]
+              if tag=="Workshop":
+                  seen.add(e.attrib["id"])
+              root.append(e)
+          additions=manifest["workshop_additions"]
+          for item in additions:
+              if item["id"] not in seen:
+                  ET.SubElement(root,"Workshop",{"name":item["name"],"id":item["id"]})
+                  seen.add(item["id"])
+          ET.indent(root,space="  ")
+          profile=pathlib.Path("r20_endoutpost_terminal.xml")
+          profile.write_bytes(ET.tostring(root,encoding="utf-8",xml_declaration=True))
+          roots=sorted(seen | {"2559634234"})
+          pathlib.Path("fleet_roots.txt").write_text("\n".join(roots)+"\n",encoding="utf-8")
+          print(json.dumps({"base_sha256":got,"base_workshop_roots":sum(1 for e in source if e.tag.split("}")[-1]=="Workshop"),"local_roots":sum(1 for e in source if e.tag.split("}")[-1]=="Local"),"test_additions":additions,"download_roots":len(roots)},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Download Workshop dependency closure
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$LIB/steamapps/workshop/content/602960"
+          cp fleet_roots.txt fleet_all.txt
+          cp fleet_roots.txt fleet_pending.txt
+          for round in 1 2 3 4 5 6 7 8; do
+            python - <<'PY'
+          import pathlib,re,xml.etree.ElementTree as ET,os
+          root=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          ids=[x.strip() for x in pathlib.Path("fleet_all.txt").read_text().splitlines() if x.strip()]
+          seen=set();q=list(ids)
+          while q:
+              wid=q.pop(0)
+              if wid in seen: continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try: doc=ET.parse(fl).getroot()
+              except Exception: continue
+              for e in doc.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency": continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true": continue
+                  raw=e.attrib.get("ids","")+" "+e.attrib.get("id","")
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",raw):
+                      if dep not in seen and dep not in q: q.append(dep)
+          allids=sorted(seen)
+          missing=[x for x in allids if not (root/x/"filelist.xml").is_file()]
+          pathlib.Path("fleet_all.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("fleet_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print(json.dumps({"closure_count":len(allids),"pending":missing}))
+          PY
+            pending="$(grep -c . fleet_pending.txt || true)"
+            if [ "$pending" = "0" ]; then break; fi
+            DL="$RUNNER_TEMP/workshop-download-$round.txt"
+            {
+              echo '@ShutdownOnFailedCommand 0'
+              echo "force_install_dir $LIB"
+              echo 'login anonymous'
+              while read -r id; do
+                test -n "$id" && echo "workshop_download_item 602960 $id validate"
+              done < fleet_pending.txt
+              echo quit
+            } > "$DL"
+            "$STEAMCMD" +runscript "$DL" || true
+          done
+          python - <<'PY'
+          import pathlib,os
+          root=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          missing=[x.strip() for x in pathlib.Path("fleet_all.txt").read_text().splitlines() if x.strip() and not (root/x.strip()/"filelist.xml").is_file()]
+          if missing: raise SystemExit("unclosed Workshop dependencies: "+",".join(missing))
+          print("Workshop dependency closure PASS:",len(pathlib.Path("fleet_all.txt").read_text().splitlines()))
+          PY
+
+      - name: Materialize exact R20 plus EndOutpost XL and ship profile
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python - <<'PY'
+          import hashlib,json,pathlib,shutil,xml.etree.ElementTree as ET,os
+          sv=pathlib.Path(os.environ["SERVER"])
+          ws=pathlib.Path(os.environ["LIB"])/"steamapps/workshop/content/602960"
+          profile=ET.parse("r20_endoutpost_terminal.xml").getroot()
+          local_roots=[
+            pathlib.Path("docs/preplay/localization/support"),
+            pathlib.Path("docs/preplay/localization/upgrade-current"),
+            pathlib.Path("preplay-source/release/steam-ready-v1/workshop_packages"),
+            pathlib.Path("preplay-source/projects/latest_unrestricted_cn_2026-12-07/local_support"),
+            pathlib.Path("preplay-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging"),
+            pathlib.Path("preplay-source/projects/localization_closure_2026-12-08/support"),
+            pathlib.Path("preplay-source/projects/one_click_exact_audit_2026-12-08/generated"),
+            pathlib.Path("preplay-source/global_compat/generated_support"),
+          ]
+          localmap={}
+          for base in local_roots:
+              if not base.exists(): continue
+              for fl in base.rglob("filelist.xml"):
+                  try: name=ET.parse(fl).getroot().attrib.get("name","")
+                  except Exception: continue
+                  if name and name not in localmap: localmap[name]=fl.parent
+          lm=sv/"LocalMods"
+          if lm.exists(): shutil.rmtree(lm)
+          lm.mkdir(parents=True)
+          packages=[]
+          for i,e in enumerate(profile):
+              tag=e.tag.split("}")[-1]
+              if tag=="Vanilla": continue
+              if tag=="Workshop":
+                  wid=e.attrib["id"]; src=ws/wid; folder=wid
+                  if not (src/"filelist.xml").is_file(): raise SystemExit(f"missing Workshop package {wid}")
+              elif tag=="Local":
+                  name=e.attrib["name"]
+                  if name not in localmap: raise SystemExit(f"missing local support package {name}")
+                  src=localmap[name]; folder=src.name
+              else: continue
+              dst=lm/folder
+              if dst.exists(): shutil.rmtree(dst)
+              shutil.copytree(src,dst)
+              fl=dst/"filelist.xml"
+              if not fl.is_file(): raise SystemExit(f"missing copied filelist {dst}")
+              h=hashlib.sha256()
+              for f in sorted(x for x in src.rglob("*") if x.is_file()):
+                  h.update(f.relative_to(src).as_posix().encode());h.update(b"\0")
+                  h.update(f.read_bytes())
+              packages.append({"index":i,"type":tag,"id":e.attrib.get("id"),"name":e.attrib.get("name"),"folder":folder,"tree_sha256":h.hexdigest()})
+          cfg=['<?xml version="1.0" encoding="utf-8"?>',
+               '<config version="1.15.38.1" language="English" verboselogging="true" savedebugconsolelogs="true" autoordermodlist="false">',
+               '  <contentpackages>','    <corepackage path="Content/ContentPackages/Vanilla.xml" />','    <regularpackages>']
+          cfg += [f'      <package path="LocalMods/{x["folder"]}/filelist.xml" enabled="true" />' for x in packages]
+          cfg += ['    </regularpackages>','  </contentpackages>','</config>']
+          (sv/"config_player.xml").write_text("\n".join(cfg)+"\n",encoding="utf-8")
+          (sv/"serversettings.xml").write_text(
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            '<serversettings name="QYZ R20 EndOutpost Terminal G6" ServerName="QYZ R20 EndOutpost Terminal G6" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" RequireAuthentication="False" MaxPlayers="4" autorestart="false" StartWhenClientsReady="False" AllowSpectating="True" />\n',
+            encoding="utf-8"
+          )
+          identity={"schema":"qyz.r20.endoutpost-terminal.identity.v1","game_version":"1.15.38.1","base_composition_sha256":"12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d","profile_path":"r20_endoutpost_terminal.xml","profile_sha256":hashlib.sha256(pathlib.Path("r20_endoutpost_terminal.xml").read_bytes().replace(b"\r\n",b"\n")).hexdigest(),"active_packages":packages,"workshop_dependency_closure_count":len([x for x in pathlib.Path("fleet_all.txt").read_text().splitlines() if x.strip()])}
+          out=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_endoutpost_terminal_g6_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          (out/"IDENTITY.json").write_text(json.dumps(identity,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"active_package_count":len(packages),"workshop_closure":identity["workshop_dependency_closure_count"],"profile_sha256":identity["profile_sha256"],"local_packages":[x["name"] for x in packages if x["type"]=="Local"]},ensure_ascii=False,indent=2))
+          PY
+
+      - name: Build G6 protocol client
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python scripts/patch_g6_fakeclient.py
+          PUB="$LIB/steamapps/workshop/content/602960/2559634234/Content/Publicized/Linux"
+          test -d "$PUB"
+          dotnet build rebound-upstream/tools/fakeclients/fakeclients.csproj -c Release -o "$RUNNER_TEMP/fakeclients" \
+            -p:GameDir="$SERVER" -p:PubDir="$PUB"
+          test -f "$RUNNER_TEMP/fakeclients/fakeclients.dll"
+          echo "FAKE=$RUNNER_TEMP/fakeclients/fakeclients.dll" >> "$GITHUB_ENV"
+
+      - name: Run Malachite EndLocation and EndOutpost terminal route
+        shell: bash
+        run: |
+          set +e
+          SAVE_DIR="$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/Multiplayer"
+          rm -f "$SAVE_DIR/"*.save "$SAVE_DIR/"*.save.*
+          python scripts/probe_endoutpost_terminal_g6.py \
+            --server "$SERVER" --fake-client "$FAKE" \
+            --out projects/product_candidate/fleet_library/runtime/r20_endoutpost_terminal_g6_v1/malachite \
+            --save-name qyz-r20-endoutpost-malachite --sub "Malachite" --campaign-seed QYZG6V1-01
+          MALACHITE_RC=$?
+          rm -f "$SAVE_DIR/"*.save "$SAVE_DIR/"*.save.*
+          python scripts/probe_endoutpost_terminal_g6.py \
+            --server "$SERVER" --fake-client "$FAKE" \
+            --out projects/product_candidate/fleet_library/runtime/r20_endoutpost_terminal_g6_v1/super_destroyer \
+            --save-name qyz-r20-endoutpost-super-destroyer --sub "Super Destroyer" --campaign-seed QYZG6V1-01
+          SUPER_DESTROYER_RC=$?
+          set -e
+          python - <<'PY'
+          import json,pathlib
+          root=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_endoutpost_terminal_g6_v1")
+          rows={}
+          for key in ["malachite","super_destroyer"]:
+              p=root/key/"RESULT.json"
+              rows[key]=json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"pass":False,"missing_result":True}
+          result={"schema":"qyz.r20.endoutpost-terminal.aggregate.v1","game_version":"1.15.38.1","candidates":rows,"pass":all(x.get("pass") is True for x in rows.values())}
+          (root/"FINAL_RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"pass":result["pass"],"candidates":{k:v.get("pass") for k,v in rows.items()}},ensure_ascii=True,indent=2))
+          PY
+          if [ "$MALACHITE_RC" -ne 0 ] || [ "$SUPER_DESTROYER_RC" -ne 0 ]; then exit 2; fi
+
+      - name: Upload EndOutpost terminal evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: r20-endoutpost-terminal-g6
+          path: projects/product_candidate/fleet_library/runtime/r20_endoutpost_terminal_g6_v1
+          if-no-files-found: warn
