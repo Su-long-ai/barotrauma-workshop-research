@@ -125,6 +125,37 @@ namespace QYZ.QuickBuyAll.V17
     public static class SmartTradePolicy
     {
         /// <summary>
+        /// Barotrauma single-player SellItems sells the first N native-sellable
+        /// instances for a prefab. A planned group is exact-instance safe only
+        /// when its instance set is exactly that native prefix.
+        /// </summary>
+        public static bool IsExactNativeSalePrefix(
+            IEnumerable<string> nativeInstanceKeys,
+            IEnumerable<string> plannedInstanceKeys)
+        {
+            if (nativeInstanceKeys == null || plannedInstanceKeys == null) { return false; }
+
+            string[] native = nativeInstanceKeys
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .ToArray();
+            string[] planned = plannedInstanceKeys
+                .Where(x => !string.IsNullOrWhiteSpace(x))
+                .ToArray();
+
+            if (planned.Length == 0 || native.Length < planned.Length) { return false; }
+            if (planned.Distinct(StringComparer.Ordinal).Count() != planned.Length) { return false; }
+
+            var prefix = new HashSet<string>(
+                native.Take(planned.Length),
+                StringComparer.Ordinal);
+            var expected = new HashSet<string>(
+                planned,
+                StringComparer.Ordinal);
+
+            return prefix.Count == planned.Length && prefix.SetEquals(expected);
+        }
+
+        /// <summary>
         /// Create the v1.7 trade budget from the same absolute cash reserve used
         /// by the v1.6 profile. Call this with a v1.6 context created after the
         /// pre-shopping sale window. Later stages pass the refreshed live balance,
@@ -170,6 +201,7 @@ namespace QYZ.QuickBuyAll.V17
                 RecentOperationalStress = buyContext.RecentOperationalStress,
                 ManagedOwnedTotal = buyContext.ManagedOwnedTotal,
                 DelegateDurableExecutionToTradePolicy = true,
+                AllowNewNovelTypes = buyContext.AllowNewNovelTypes,
                 CashReserveOverride = buyContext.CashReserveAmount
             };
         }
@@ -349,19 +381,24 @@ namespace QYZ.QuickBuyAll.V17
                     if (candidateState == null) { break; }
 
                     VirtualAsset weakest = activePool
-                        .Where(x => CanReplaceWithoutCapabilityLoss(x, familyOwned, candidateState.Offer))
+                        .Where(x =>
+                            !x.Protected &&
+                            CanReplaceWithoutCapabilityLoss(x, familyOwned, candidateState.Offer))
                         .OrderBy(x => ScoreVirtual(x, currentAmmoFamilies))
                         .ThenBy(x => x.SourceKey, StringComparer.Ordinal)
                         .FirstOrDefault();
 
                     if (weakest == null)
                     {
+                        bool allActiveProtected = activePool.All(x => x.Protected);
                         result.Diagnostics.Add(new TradeDiagnosticLine
                         {
-                            Code = "HOLD_SPECIALTY",
+                            Code = allActiveProtected ? "HOLD_PROTECTED" : "HOLD_SPECIALTY",
                             Family = family,
                             OfferKey = candidateState.Offer.OfferKey,
-                            Reason = "upgrade-would-remove-unique-capability",
+                            Reason = allActiveProtected
+                                ? "all-active-assets-protected-or-pending"
+                                : "upgrade-would-remove-unique-capability",
                             Score = ScoreOffer(candidateState.Offer, currentAmmoFamilies)
                         });
                         break;
@@ -898,6 +935,7 @@ namespace QYZ.QuickBuyAll.V17
             public HashSet<string> CapabilityTags { get; set; } = new HashSet<string>(StringComparer.Ordinal);
             public double SwitchPenalty { get; set; }
             public bool UsedRecently { get; set; }
+            public bool Protected { get; set; }
             public bool IsOwned { get; set; }
 
             public static VirtualAsset FromOwned(EquipmentAsset asset)
@@ -912,6 +950,7 @@ namespace QYZ.QuickBuyAll.V17
                     CapabilityTags = NormalizeCapabilityTags(asset.CapabilityTags),
                     SwitchPenalty = 0.0,
                     UsedRecently = asset.UsedRecently,
+                    Protected = asset.Protected,
                     IsOwned = true
                 };
             }
@@ -928,6 +967,7 @@ namespace QYZ.QuickBuyAll.V17
                     CapabilityTags = NormalizeCapabilityTags(offer.CapabilityTags),
                     SwitchPenalty = offer.SwitchPenalty,
                     UsedRecently = false,
+                    Protected = false,
                     IsOwned = false
                 };
             }
