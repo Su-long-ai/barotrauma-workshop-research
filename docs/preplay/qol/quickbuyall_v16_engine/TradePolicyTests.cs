@@ -343,6 +343,24 @@ static class TradePolicyTests
         assert(specialtyUpgrade.Lines.Count==0, "trade does not replace the only specialty provider with a stronger generic item");
         assert(specialtyUpgrade.Diagnostics.Any(x=>x.Code=="HOLD_SPECIALTY" && x.OfferKey=="strong-rifle"), "trade preview explains capability-loss upgrade hold");
 
+        var protectedPendingUpgrade=SmartTradePolicy.BuildAcquisitionPlan(
+            new SmartTradeContext{Balance=1000,CashReserve=0,StationIndex=20},
+            new[]{A("pending-replacement","weapon",10,acquired:20,protect:true)},
+            new[]{O("strong-generic","weapon",100,price:100)},
+            new[]{R("weapon",1,0,0.05)});
+        assert(protectedPendingUpgrade.Lines.Count==0, "trade pending/protected active asset is never used as upgrade sacrifice");
+        assert(protectedPendingUpgrade.Diagnostics.Any(x=>x.Code=="HOLD_PROTECTED" && x.OfferKey=="strong-generic"), "trade preview explains protected/pending upgrade hold");
+
+        var protectedPlusReplaceable=SmartTradePolicy.BuildAcquisitionPlan(
+            new SmartTradeContext{Balance=1000,CashReserve=0,StationIndex=20},
+            new[]{
+                A("protected-main","weapon",10,acquired:1,protect:true),
+                A("replaceable-main","weapon",40,acquired:1)
+            },
+            new[]{O("strong-generic","weapon",100,price:100)},
+            new[]{R("weapon",2,0,0.05)});
+        assert(protectedPlusReplaceable.Lines.Any(x=>x.Reason=="upgrade" && x.ReplacesInstanceKey=="replaceable-main"), "trade upgrades only unprotected incumbent when protected asset shares active pool");
+
         var specialtyCoveredUpgrade=SmartTradePolicy.BuildAcquisitionPlan(
             new SmartTradeContext{Balance=1000,CashReserve=0,StationIndex=20},
             new[]{
@@ -418,6 +436,22 @@ static class TradePolicyTests
             new[]{R("junk",0)});
         assert(originPlan.Lines.Any(x=>x.InstanceKey=="char-item" && x.Origin==EquipmentOrigin.Character), "trade preserves character sale origin");
         assert(originPlan.Lines.Any(x=>x.InstanceKey=="sub-item" && x.Origin==EquipmentOrigin.Submarine), "trade preserves submarine sale origin");
+
+        assert(SmartTradePolicy.IsExactNativeSalePrefix(
+            new[]{"a","b","c"},
+            new[]{"b","a"}), "trade exact-prefix gate accepts same first-N instance set independent of planner order");
+        assert(!SmartTradePolicy.IsExactNativeSalePrefix(
+            new[]{"a","b","c"},
+            new[]{"b"}), "trade exact-prefix gate rejects non-prefix planned instance");
+        assert(!SmartTradePolicy.IsExactNativeSalePrefix(
+            new[]{"a","b","c"},
+            new[]{"a","c"}), "trade exact-prefix gate rejects gap inside native prefix");
+        assert(!SmartTradePolicy.IsExactNativeSalePrefix(
+            new[]{"a","b","c"},
+            new[]{"a","a"}), "trade exact-prefix gate rejects duplicate planned instance");
+        assert(!SmartTradePolicy.IsExactNativeSalePrefix(
+            new[]{"a","b","c"},
+            Array.Empty<string>()), "trade exact-prefix gate rejects empty sale group");
 
         var detOwned=new[]{A("b","tool",40,acquired:1),A("a","tool",30,acquired:1)};
         var detOffers=new[]{O("z","tool",90,price:100),O("y","tool",80,price:90)};
@@ -497,6 +531,7 @@ static class TradePolicyTests
             assert(sharedFinalBuyContext.CashReserveOverride==expectedSharedReserve, "trade fuzz "+caseNo+" final replan reserve pinned");
             assert(sharedFinalBuyContext.SpendableBudget==Math.Max(0,sharedLiveBalance-expectedSharedReserve), "trade fuzz "+caseNo+" final replan spendable exact");
             assert(sharedFinalBuyContext.DelegateDurableExecutionToTradePolicy, "trade fuzz "+caseNo+" final replan durable delegation preserved");
+            assert(sharedFinalBuyContext.AllowNewNovelTypes==sharedBuyContext.AllowNewNovelTypes, "trade fuzz "+caseNo+" final replan novelty freeze preserved");
 
             var ctx=new SmartTradeContext
             {
