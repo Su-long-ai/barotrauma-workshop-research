@@ -1,0 +1,171 @@
+name: R20 batch3 remaining heavy SP1
+
+on:
+  push:
+    branches:
+      - agent/r20-fleet-batch3-heavy-sp1-2026-12-11
+    paths:
+      - projects/product_candidate/fleet_library/R20_BATCH3_HEAVY_SP1.json
+      - .github/workflows/r20-batch3-heavy-sp1.yml
+
+permissions:
+  contents: write
+
+jobs:
+  sp1:
+    runs-on: windows-2025
+    timeout-minutes: 35
+    env:
+      PYTHONIOENCODING: utf-8
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install probe dependencies
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check psutil pywinpty
+
+      - name: Build R20 heavy profile
+        shell: pwsh
+        run: |
+          @'
+          import hashlib,json,pathlib,xml.etree.ElementTree as ET
+          m=json.loads(pathlib.Path("projects/product_candidate/fleet_library/R20_BATCH3_HEAVY_SP1.json").read_text(encoding="utf-8"))
+          raw=pathlib.Path("projects/product_candidate/B1_FINAL_V1.xml").read_bytes().replace(b"\r\n",b"\n")
+          got=hashlib.sha256(raw).hexdigest()
+          exp=m["base_release"]["composition_sha256"]
+          if got!=exp: raise SystemExit(f"R20 hash drift {got} != {exp}")
+          src=ET.fromstring(raw)
+          root=ET.Element("mods",{"name":"QYZ R20 batch3 heavy SP1"})
+          ET.SubElement(root,"Vanilla")
+          existing=set()
+          for e in src:
+              if e.tag.split("}")[-1]=="Workshop":
+                  ET.SubElement(root,"Workshop",dict(e.attrib))
+                  existing.add(e.attrib["id"])
+          for x in m["package_roots"]:
+              if x["id"] not in existing:
+                  ET.SubElement(root,"Workshop",{"id":x["id"],"name":x["name"]})
+                  existing.add(x["id"])
+          ET.indent(root,space="  ")
+          pathlib.Path("r20_heavy3.xml").write_bytes(ET.tostring(root,encoding="utf-8",xml_declaration=True))
+          pathlib.Path("fleet_roots.txt").write_text("\n".join(sorted(existing))+"\n",encoding="utf-8")
+          print({"base_hash":got,"root_count":len(existing)})
+          '@ | python -
+
+      - name: Install current dedicated server and close Workshop dependencies
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          New-Item -ItemType Directory -Force C:\steamcmd,C:\baroserver,C:\workshoplib,C:\workshop | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile C:\steamcmd.zip
+          Expand-Archive C:\steamcmd.zip C:\steamcmd -Force
+          foreach($attempt in 1..4){
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +force_install_dir C:\baroserver +login anonymous +app_update 1026340 validate +quit
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            if(Test-Path C:\baroserver\DedicatedServer.exe){break}
+            Start-Sleep -Seconds (3*$attempt)
+          }
+          if(-not(Test-Path C:\baroserver\DedicatedServer.exe)){throw "server install failed"}
+          Copy-Item fleet_roots.txt fleet_all.txt
+          Copy-Item fleet_roots.txt fleet_pending.txt
+          foreach($round in 1..8){
+            $pending=@(Get-Content fleet_pending.txt | Where-Object{$_.Trim()})
+            if($pending.Count -eq 0){break}
+            "@ShutdownOnFailedCommand 0"|Set-Content C:\fleet-dl.txt
+            "force_install_dir C:\workshoplib"|Add-Content C:\fleet-dl.txt
+            "login anonymous"|Add-Content C:\fleet-dl.txt
+            foreach($id in $pending){"workshop_download_item 602960 $($id.Trim()) validate"|Add-Content C:\fleet-dl.txt}
+            "quit"|Add-Content C:\fleet-dl.txt
+            $old=$PSNativeCommandUseErrorActionPreference
+            $PSNativeCommandUseErrorActionPreference=$false;$ErrorActionPreference="Continue"
+            & C:\steamcmd\steamcmd.exe +runscript C:\fleet-dl.txt
+            $ErrorActionPreference="Stop";$PSNativeCommandUseErrorActionPreference=$old;$global:LASTEXITCODE=0
+            @'
+          import pathlib,re,xml.etree.ElementTree as ET
+          root=pathlib.Path("C:/workshoplib/steamapps/workshop/content/602960")
+          ids=[x.strip() for x in pathlib.Path("fleet_all.txt").read_text().splitlines() if x.strip()]
+          seen=set();q=list(ids)
+          while q:
+              wid=q.pop(0)
+              if wid in seen: continue
+              seen.add(wid)
+              fl=root/wid/"filelist.xml"
+              if not fl.exists(): continue
+              try:r=ET.parse(fl).getroot()
+              except Exception:continue
+              for e in r.iter():
+                  if e.tag.split("}")[-1].lower()!="dependency":continue
+                  if str(e.attrib.get("isoptional","False")).lower()=="true":continue
+                  raw=(e.attrib.get("ids","")+" "+e.attrib.get("id",""))
+                  for dep in re.findall(r"(?<!\d)\d{9,10}(?!\d)",raw):
+                      if dep not in seen and dep not in q:q.append(dep)
+          allids=sorted(seen)
+          missing=[x for x in allids if not (root/x/"filelist.xml").exists()]
+          pathlib.Path("fleet_all.txt").write_text("\n".join(allids)+"\n",encoding="utf-8")
+          pathlib.Path("fleet_pending.txt").write_text("\n".join(missing)+("\n" if missing else ""),encoding="utf-8")
+          print("closure",len(allids),"missing",missing)
+          '@ | python -
+          }
+          $left=@(Get-Content fleet_pending.txt -ErrorAction SilentlyContinue | Where-Object{$_.Trim()})
+          if($left.Count -gt 0){throw "unclosed dependencies: $($left -join ',')"}
+          Get-Content fleet_all.txt|Where-Object{$_.Trim()}|ForEach-Object{
+            $id=$_.Trim();$src="C:\workshoplib\steamapps\workshop\content\602960\$id"
+            Copy-Item -Recurse -Force $src "C:\workshop\$id"
+          }
+
+      - name: Materialize environment
+        shell: pwsh
+        run: |
+          python scripts/materialize_fleet_military_profile.py --profile r20_heavy3.xml --server-source C:\baroserver --workshop-root C:\workshop --out-root C:\r20-heavy3 --identity-out "$env:RUNNER_TEMP\r20-heavy3.json" --server-name "QYZ R20 batch3 heavy SP1"
+          if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+
+      - name: Run shared-reference SP1
+        shell: pwsh
+        run: |
+          @'
+          import json,pathlib,sys
+          sys.path.insert(0,"scripts")
+          from probe_heavy_vessel_server_perf import run_case
+          from validate_heavy_vessel_perf_receipt import validate_document
+          m=json.loads(pathlib.Path("projects/product_candidate/fleet_library/R20_BATCH3_HEAVY_SP1.json").read_text(encoding="utf-8"))
+          out=pathlib.Path("projects/product_candidate/fleet_library/runtime/r20_batch3_heavy_sp1_v1")
+          out.mkdir(parents=True,exist_ok=True)
+          root=pathlib.Path("C:/r20-heavy3")
+          ref=run_case(root,"Bastion F 1.06","qyz-batch3-heavy-ref",15,120,0.5)
+          results=[]
+          for i,x in enumerate(m["candidates"],1):
+              name=x["submarine"]
+              print(json.dumps({"event":"SP1_START","i":i,"n":len(m["candidates"]),"name":name},ensure_ascii=True),flush=True)
+              cand=run_case(root,name,f"qyz-batch3-heavy-{i}",15,120,0.5)
+              doc={"schema":"qyz.performance.server-sp1-heavy-vessel.v1","composition_sha256":"R20_BATCH3_HEAVY_SP1","game_version":"1.15.38.1","reference":ref,"candidate":cand,"pass":True}
+              verdict=validate_document(doc,"R20_BATCH3_HEAVY_SP1",name,"1.15.38.1")
+              doc["pass"]=not verdict["errors"];doc["validation"]=verdict
+              results.append({"workshop_id":x["workshop_id"],"package":x["package"],"name":name,"pass":doc["pass"],"receipt":doc})
+              print(json.dumps({"event":"SP1_RESULT","name":name,"pass":doc["pass"],"errors":verdict["errors"],"candidate_p95_ms":(cand.get("responsiveness") or {}).get("p95_ms"),"candidate_p99_ms":(cand.get("responsiveness") or {}).get("p99_ms"),"slow_warnings":cand.get("native_slow_warning_count"),"hard_errors":cand.get("hard_errors")},ensure_ascii=True),flush=True)
+          doc={"reference":ref,"results":results,"pass":all(x["pass"] for x in results)}
+          (out/"RESULT.json").write_text(json.dumps(doc,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps({"pass":doc["pass"],"passed":sum(1 for x in results if x["pass"]),"count":len(results)},ensure_ascii=True))
+          '@ | python -
+
+      - name: Commit evidence
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/product_candidate/fleet_library/runtime/r20_batch3_heavy_sp1_v1
+          if ! git diff --cached --quiet; then
+            git commit -m "[R20 fleet] Record remaining batch3 heavy SP1"
+            git fetch origin agent/r20-fleet-batch3-heavy-sp1-2026-12-11
+            git rebase origin/agent/r20-fleet-batch3-heavy-sp1-2026-12-11
+            git push origin HEAD:agent/r20-fleet-batch3-heavy-sp1-2026-12-11
+          fi
