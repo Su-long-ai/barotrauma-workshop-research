@@ -78,5 +78,153 @@
     "ai_default_routes_required": true,
     "strong_power_level_allowed": true
   },
-  "status": "STATIC_SCREENING"
+  "status": "STATIC_PASS_9_RUNTIME_CANDIDATES",
+  "static_payload_probe": {
+    "observed_at_utc": "2026-12-11T08:52:03Z",
+    "roots_downloaded": 10,
+    "sub_files_parsed": 31,
+    "player_candidates": 11,
+    "parse_failures": 0,
+    "required_workshop_dependencies_count": 0,
+    "all_filelist_required_items_empty": true,
+    "purchasable_package_count": 9,
+    "sp1_required": [
+      {
+        "id": "3760308113",
+        "name": "XH-Star-繁星母舰",
+        "items": 3091,
+        "wires": 1120,
+        "logic": 517
+      },
+      {
+        "id": "3330701878",
+        "name": "海夜曲级洋誓歌号",
+        "items": 3207,
+        "wires": 1864,
+        "logic": 785
+      },
+      {
+        "id": "3645842806",
+        "name": "帝国级战列舰",
+        "items": 2318,
+        "wires": 1091,
+        "logic": 569
+      }
+    ],
+    "below_sp1": [
+      {
+        "id": "3247598120",
+        "name": "新紫魅级战列舰",
+        "items": 1547,
+        "wires": 685,
+        "logic": 298
+      },
+      {
+        "id": "3850542468",
+        "name": "SLY-2 伊甸高速战列舰",
+        "items": 1892,
+        "wires": 525,
+        "logic": 147
+      },
+      {
+        "id": "3803307003",
+        "name": "雅华号战列舰",
+        "items": 1860,
+        "wires": 496,
+        "logic": 176
+      },
+      {
+        "id": "3839314110",
+        "name": "同月特种巡洋舰",
+        "items": 1556,
+        "wires": 556,
+        "logic": 298
+      },
+      {
+        "id": "3624494512",
+        "name": "LL-10-Sovereign",
+        "items": 1377,
+        "wires": 676,
+        "logic": 263
+      },
+      {
+        "id": "3492716970",
+        "name": "Mothership",
+        "items": 1849,
+        "wires": 631,
+        "logic": 217
+      }
+    ],
+    "notable": {
+      "3330701878": "1 main + 4 packaged sub files; main links six drone craft instances; exact package gameversion 1.15.38.1",
+      "3615984760": "3 sub files all classified Shuttle; no menu-visible purchasable main ship",
+      "3624494512": "12 packaged sub files; main links 11 auxiliaries/modules; mobile deep-mining-base value",
+      "3760308113": "main references six distinct auxiliary gunboats; heavy SP1 candidate",
+      "3803307003": "main has EK/TSM identifiers despite no declared Required Items; runtime unresolved-prefab/content gate mandatory",
+      "3839314110": "main has EK identifiers despite no declared Required Items; runtime unresolved-prefab/content gate mandatory"
+    }
+  },
+  "hold": [
+    {
+      "id": "3615984760",
+      "name": "'赫萝克'Hlokk级重型无人机母舰",
+      "reason": "NO_MENU_VISIBLE_PLAYER_MAIN; package currently contributes shuttles only"
+    }
+  ],
+  "runtime_priority_candidates": [
+    {
+      "id": "3330701878",
+      "name": "海夜曲护航型无人机母舰",
+      "role": "drone_carrier",
+      "updated_utc": "2026-12-10T10:13:29Z"
+    },
+    {
+      "id": "3760308113",
+      "name": "XH-Star-繁星母舰",
+      "role": "mothership",
+      "updated_utc": "2026-07-09T09:08:03Z"
+    },
+    {
+      "id": "3247598120",
+      "name": "新紫魅级战列舰",
+      "role": "battleship",
+      "updated_utc": "2026-11-30T09:40:12Z"
+    },
+    {
+      "id": "3850542468",
+      "name": "SLY-2 伊甸高速战列舰",
+      "role": "fast_battleship",
+      "updated_utc": "2026-12-05T11:22:12Z"
+    },
+    {
+      "id": "3803307003",
+      "name": "雅华号战列舰",
+      "role": "battleship",
+      "updated_utc": "2026-09-29T04:39:20Z"
+    },
+    {
+      "id": "3839314110",
+      "name": "【THS】“同月”特种巡洋舰",
+      "role": "special_cruiser",
+      "updated_utc": "2026-12-04T10:37:33Z"
+    },
+    {
+      "id": "3624494512",
+      "name": "LL-10 “主权”级 移动式深渊采矿平台",
+      "role": "mobile_mining_base",
+      "updated_utc": "2025-12-16T05:28:12Z"
+    },
+    {
+      "id": "3492716970",
+      "name": "Mothership",
+      "role": "mothership",
+      "updated_utc": "2026-11-22T02:24:44Z"
+    },
+    {
+      "id": "3645842806",
+      "name": "帝国级战列舰",
+      "role": "heavy_battleship",
+      "updated_utc": "2026-01-19T09:43:08Z"
+    }
+  ]
 }
