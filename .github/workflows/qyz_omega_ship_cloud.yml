@@ -49,6 +49,15 @@ jobs:
           }
           if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "Dedicated server install failed"}
 
+          # Home & Harbor is paid DLC app 3714450. Try anonymous acquisition once.
+          # Failure is evidence, not a ship failure.
+          $dlclog=Join-Path $env:RUNNER_TEMP "home-harbor-steamcmd.txt"
+          $ErrorActionPreference="Continue"
+          & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_info_update 1 +app_update 3714450 validate +quit 2>&1 |
+            Tee-Object -FilePath $dlclog
+          $ErrorActionPreference="Stop"
+          $global:LASTEXITCODE=0
+
           $script=Join-Path $env:RUNNER_TEMP "luacs.txt"
           @"
           @ShutdownOnFailedCommand 0
@@ -104,6 +113,7 @@ jobs:
           git add projects/qyz_omega_ship_2026-12-12/evidence/cloud/latest
           if ! git diff --cached --quiet; then
             git commit -m "[FLEET][QYZ-OMEGA] Record R33 cloud validation evidence [skip ci]"
+            git reset --hard HEAD
             for i in 1 2 3 4; do
               git pull --rebase origin "$GITHUB_REF_NAME" || exit 1
               if git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
