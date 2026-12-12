@@ -1,0 +1,113 @@
+name: QYZ R20 exact support scan across all refs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan all remote refs for exact support trees
+        run: |
+          set -euxo pipefail
+          git show 795f4f0792918551b8bb8bf3781a7c6d4f56f754:docs/preplay/client_acceptance/B1_R20_CLIENT_OVERLAY.json > /tmp/r20-overlay.json
+          python3 - <<'PY'
+          import hashlib,json,pathlib,subprocess,xml.etree.ElementTree as ET
+          plan=json.load(open('/tmp/r20-overlay.json',encoding='utf-8'))
+          target_names={
+            'QYZ Barotraumatic CN Delta 1.0.282',
+            'QYZ LuaCs Settings CN 1.0',
+            'QYZ New Wrecks CN Runtime 1.0',
+            'QYZ EA CN Delta 1.45',
+            'QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1',
+          }
+          wanted={x['name']:x['tree_sha256'] for x in plan['local_supports'] if x['name'] in target_names}
+          refs=subprocess.check_output(
+              ['git','for-each-ref','--format=%(refname)','refs/remotes/origin/'],
+              text=True).splitlines()
+          refs=[r for r in refs if not r.endswith('/HEAD')]
+          print('REF_COUNT',len(refs))
+
+          def run_bytes(*args):
+              return subprocess.check_output(['git',*args],stderr=subprocess.DEVNULL)
+
+          def treehash(ref,root):
+              out=subprocess.check_output(
+                  ['git','ls-tree','-r','--name-only',ref,'--',root],
+                  text=True,stderr=subprocess.DEVNULL).splitlines()
+              h=hashlib.sha256()
+              prefix=root.rstrip('/')+'/'
+              for path in sorted(out):
+                  rel=path[len(prefix):] if path.startswith(prefix) else pathlib.PurePosixPath(path).name
+                  h.update(rel.encode()); h.update(b'\0')
+                  h.update(run_bytes('show',f'{ref}:{path}'))
+              return h.hexdigest(),len(out)
+
+          result={name:{'expected':sha,'matches':[],'candidates':{}} for name,sha in wanted.items()}
+          seen=set()
+          for idx,ref in enumerate(refs,1):
+              if idx%25==0: print('scanned refs',idx,'/',len(refs))
+              try:
+                  paths=subprocess.check_output(
+                      ['git','ls-tree','-r','--name-only',ref],
+                      text=True,stderr=subprocess.DEVNULL).splitlines()
+              except Exception:
+                  continue
+              filelists=[p for p in paths if p.lower().endswith('filelist.xml')]
+              for fl in filelists:
+                  try:
+                      raw=run_bytes('show',f'{ref}:{fl}')
+                      root_xml=ET.fromstring(raw)
+                      name=root_xml.attrib.get('name','').strip()
+                  except Exception:
+                      continue
+                  if name not in wanted: continue
+                  root=str(pathlib.PurePosixPath(fl).parent)
+                  key=(ref,root)
+                  if key in seen: continue
+                  seen.add(key)
+                  try:
+                      actual,count=treehash(ref,root)
+                  except Exception:
+                      continue
+                  rec={'ref':ref,'root':root,'hash':actual,'file_count':count}
+                  result[name]['candidates'].setdefault(actual,rec)
+                  if actual==wanted[name]:
+                      result[name]['matches'].append(rec)
+                      print('EXACT',name,ref,root,actual,count)
+
+          compact={}
+          missing=[]
+          for name,rec in result.items():
+              cands=list(rec['candidates'].values())
+              compact[name]={
+                  'expected':rec['expected'],
+                  'matches':rec['matches'],
+                  'unique_candidate_count':len(cands),
+                  'unique_candidates':cands
+              }
+              if not rec['matches']: missing.append(name)
+              print('\nTARGET',name,'expected',rec['expected'],'unique',len(cands),'exact',len(rec['matches']))
+              for x in cands[:100]:
+                  print(' ',x['hash'],x['file_count'],x['ref'],x['root'])
+          out={'targets':compact,'missing':missing,'ref_count':len(refs)}
+          pathlib.Path('/tmp/all-ref-support-scan.json').write_text(
+              json.dumps(out,indent=2,ensure_ascii=False),encoding='utf-8')
+          print('MISSING',missing)
+          PY
+
+      - name: Upload scan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-r20-exact-support-all-ref-scan
+          path: /tmp/all-ref-support-scan.json
+          if-no-files-found: warn
