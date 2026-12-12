@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "candidate": "乾元·极 [R38 RUNTIME]",
+  "sha256": "b606ad7c9c0eed70e36faefe9e407c3a6e40f1da672869e981f664a15141c28d",
+  "home_harbor_archive_sha256": "8c671ee55290af0766a0bd6f9c2f5ad086523cc11298ecbbf40bab3e44cb5c6b",
+  "environment": "Linux DedicatedServer 1.15.38.1 + LuaCs + user-provided Home & Harbor",
+  "test": "16 actual weapon Turret components, excluding plasma propulsion; hold Use every game tick until charged/fired",
+  "result": "PASS",
+  "summary": {
+    "weapon_turrets": 16,
+    "powered_turrets": 16,
+    "fired_turrets": 16,
+    "pre_oxygen_min": 99.99916076660156,
+    "post_oxygen_min": 100.0
+  },
+  "charge_gate_correction": {
+    "old_probe_false_negative": "The earlier 100 ms polling probe let charge-type turrets wind down between Use calls.",
+    "verified_source_behavior": "Turret.Use sets tryingToCharge; currentChargeTime advances during the component Update loop and winds down when not continuously held.",
+    "corrected_probe": "Use is asserted every server update/timer tick until a real launch succeeds."
+  },
+  "weapons": [
+    {"runtime_id":323,"identifier":"thalescannon","name":"泰勒斯电弧炮","max_charge_s":1.5,"attempts":93,"fired":true},
+    {"runtime_id":567,"identifier":"turrethardpoint","name":"炮塔安装点","max_charge_s":0,"attempts":1,"fired":true},
+    {"runtime_id":588,"identifier":"swarmlauncher","name":"蜂群鱼雷发射器","max_charge_s":0,"attempts":1,"fired":true},
+    {"runtime_id":643,"identifier":"torpedotube","name":"鱼雷发射管","max_charge_s":0,"attempts":1,"fired":true},
+    {"runtime_id":1569,"identifier":"chaingun","name":"连射炮","max_charge_s":1,"attempts":63,"fired":true},
+    {"runtime_id":1572,"identifier":"pulselaser","name":"脉冲激光","max_charge_s":1,"attempts":63,"fired":true},
+    {"runtime_id":1574,"identifier":"thalescannon","name":"泰勒斯电弧炮","max_charge_s":1.5,"attempts":93,"fired":true},
+    {"runtime_id":1577,"identifier":"chaingun","name":"连射炮","max_charge_s":1,"attempts":63,"fired":true},
+    {"runtime_id":1580,"identifier":"cuttinglaserturret","name":"萨里沙切割激光","max_charge_s":2.299999952316284,"attempts":140,"fired":true},
+    {"runtime_id":1582,"identifier":"pulselaser","name":"脉冲激光","max_charge_s":1,"attempts":63,"fired":true},
+    {"runtime_id":1584,"identifier":"chaingun","name":"连射炮","max_charge_s":1,"attempts":63,"fired":true},
+    {"runtime_id":1587,"identifier":"railgun","name":"轨道炮","max_charge_s":0,"attempts":1,"fired":true},
+    {"runtime_id":1590,"identifier":"coilgun","name":"电磁炮","max_charge_s":0,"attempts":2,"fired":true},
+    {"runtime_id":1593,"identifier":"railgun","name":"轨道炮","max_charge_s":0,"attempts":1,"fired":true},
+    {"runtime_id":1596,"identifier":"chaingun","name":"连射炮","max_charge_s":1,"attempts":63,"fired":true},
+    {"runtime_id":1599,"identifier":"pulselaser","name":"脉冲激光","max_charge_s":1,"attempts":63,"fired":true}
+  ],
+  "material_errors": [],
+  "public_dlc_bytes_committed": false
+}
