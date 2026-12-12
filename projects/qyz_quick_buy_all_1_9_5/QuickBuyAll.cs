@@ -16,6 +16,7 @@ using QYZ.QuickBuyAll.V18;
 [assembly: AssemblyCompany("OpenAI")]
 [assembly: AssemblyVersion("1.9.5.0")]
 [assembly: AssemblyFileVersion("1.9.5.0")]
+[assembly: AssemblyMetadata("Authors", "OpenAI")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QuickBuyAllMod
@@ -75,7 +76,7 @@ namespace QuickBuyAllMod
 
             File.WriteAllText(
                 Path.Combine("LocalMods", "QuickBuyAll", "loaded.txt"),
-                "QuickBuyAll Runtime 1.9.4 capability-family logistics controller loaded successfully at " + DateTime.Now.ToString("O"));
+                "QuickBuyAll Runtime 1.9.5 capability-family logistics controller loaded successfully at " + DateTime.Now.ToString("O"));
 
             hookService.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
 
@@ -146,7 +147,7 @@ namespace QuickBuyAllMod
                 _ => ShowV20CraftPreview());
 
             consoleService.NewMessage(
-                "Quick Buy All Runtime 1.9.4 loaded: equipment/capability-family demand + universal runtime trade coverage + exact-prefix safe durable auto-sell; " +
+                "Quick Buy All Runtime 1.9.5 loaded: equipment/capability-family demand + universal runtime trade coverage + exact-prefix safe durable auto-sell; " +
                 "crafting, deconstruction and compression remain recommendation-only.",
                 Color.LightGreen);
 
