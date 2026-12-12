@@ -293,9 +293,12 @@ internal static class TradeClassifierV192Acceptance
 
         var hiddenWaste = TradeItemClassifier.ClassifyDescriptor(
             D("scp_presowaste", modded: true, hideInMenus: true, dangerous: true, canBuy: false));
-        Check("hidden dangerous semantic hold",
+        Check("hidden dangerous nonbuyable semantic hold",
             hiddenWaste.Disposition == TradeDisposition.ProtectedHold &&
-            hiddenWaste.Reason == "explicit-hold-hidden-dangerous-item");
+            hiddenWaste.BaseTarget == 0 &&
+            !hiddenWaste.AutoBuyEnabled &&
+            !hiddenWaste.AutoSellCandidate &&
+            hiddenWaste.Reason == "explicit-hold-hidden-dangerous-internal");
 
         var creatureLoot = TradeItemClassifier.ClassifyDescriptor(
             D("guardianlifesupport", modded: true, recipe: true, canBuy: false));
