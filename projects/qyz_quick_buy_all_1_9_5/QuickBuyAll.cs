@@ -464,7 +464,11 @@ namespace QuickBuyAllMod
                 "memorycomponent", "signalcheckcomponent", "waterdetector", "motiondetector",
                 "button", "lever", "switch"))
             {
-                return 12;
+                // Electrical/building Utility is not a survival consumable. Structural
+                // count changes are not trustworthy consumption signals, and the
+                // legacy fallback must never spray-buy one reserve per SKU.
+                // Explicit manual targets still bypass this automatic zero.
+                return 0;
             }
 
             if (ContainsAny(id,
