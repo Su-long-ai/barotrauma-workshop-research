@@ -1,0 +1,366 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using QYZ.QuickBuyAll.V16;
+using QYZ.QuickBuyAll.V17;
+using QYZ.QuickBuyAll.V18;
+
+public static class QuickBuyAllFuzzAcceptance
+{
+    private static int failures;
+    private static int checks;
+
+    private static void Check(bool ok, string message)
+    {
+        checks++;
+        if (ok) { return; }
+        failures++;
+        if (failures <= 50) { Console.WriteLine("FAIL " + message); }
+    }
+
+    private static string BuySignature(PurchasePlan p) =>
+        $"{p.InitialSpendableBudget}|{p.TotalCost}|{p.RemainingSpendableBudget}|" +
+        string.Join(";", p.Lines.Select(x =>
+            $"{x.ItemId},{x.Quantity},{x.Target},{x.UnitPrice},{x.TotalCost},{x.Score:R}"));
+
+    private static string AcquisitionSignature(EquipmentAcquisitionPlan p) =>
+        $"{p.InitialSpendableBudget}|{p.TotalCost}|{p.RemainingSpendableBudget}|" +
+        string.Join(";", p.Lines.Select(x =>
+            $"{x.OfferKey},{x.ItemId},{x.Family},{x.Quantity},{x.UnitPrice},{x.TotalCost},{x.ReplacesInstanceKey},{x.GainRatio:R}"));
+
+    private static string SaleSignature(EquipmentSalePlan p) =>
+        $"{p.InitialStoreBalance}|{p.TotalValue}|{p.RemainingStoreBalance}|" +
+        string.Join(";", p.Lines.Select(x =>
+            $"{x.InstanceKey},{x.ItemId},{x.Family},{x.Value}"));
+
+    public static int Main()
+    {
+        var rng = new Random(1952026);
+
+        int buyCases = 2500;
+        for (int c = 0; c < buyCases; c++)
+        {
+            var ctx = new SmartBuyContext
+            {
+                Profile = (SupplyProfile)rng.Next(0, 3),
+                Balance = rng.Next(-1000, 500001),
+                CrewCount = rng.Next(1, 41),
+                ShipScale = 0.5 + rng.NextDouble() * 5.0,
+                DepartureEnvironmentRisk = rng.NextDouble() * 1.5 - 0.25,
+                RecentOperationalStress = rng.NextDouble() * 1.5 - 0.25,
+                ManagedOwnedTotal = rng.Next(0, 5001),
+                DelegateDurableExecutionToTradePolicy = rng.Next(0, 2) == 0,
+                AllowNewNovelTypes = rng.Next(0, 2) == 0,
+                CashReserveOverride = rng.Next(0, 5) == 0 ? rng.Next(0, 300001) : -1
+            };
+
+            int familyCount = rng.Next(1, 6);
+            var familyTarget = new int[familyCount];
+            var familyOwned = new int[familyCount];
+            for (int f = 0; f < familyCount; f++)
+            {
+                familyTarget[f] = rng.Next(0, 151);
+                familyOwned[f] = rng.Next(0, 151);
+            }
+
+            int n = rng.Next(3, 24);
+            var signals = new List<StockSignal>();
+            for (int i = 0; i < n; i++)
+            {
+                int fam = rng.Next(0, familyCount);
+                bool useFamily = rng.NextDouble() < 0.60;
+                signals.Add(new StockSignal
+                {
+                    ItemId = $"b{c}_{i}",
+                    Kind = (SupplyKind)rng.Next(0, 7),
+                    Behavior = rng.NextDouble() < 0.18 ? StockBehavior.Durable : StockBehavior.Consumable,
+                    Owned = rng.Next(-10, 201),
+                    EffectiveOwned = rng.NextDouble() < 0.3 ? -1 : rng.NextDouble() * 200,
+                    CoverageTarget = rng.Next(-5, 25),
+                    FixedSpareTarget = rng.Next(-3, 10),
+                    DurableLossEma = rng.NextDouble() * 5,
+                    InCart = rng.Next(-3, 21),
+                    ExistingTarget = rng.Next(-5, 201),
+                    Available = rng.Next(-5, 101),
+                    UnitPrice = rng.Next(-20, 3001),
+                    RegularPrice = rng.Next(0, 4001),
+                    LearnedAverageConsumption = rng.NextDouble() * 100,
+                    RecentPeakConsumption = rng.NextDouble() * 160,
+                    NearEmptyRate = rng.NextDouble() * 1.4 - 0.2,
+                    EquipmentCompatible = rng.Next(0, 2) == 0,
+                    DemandFamily = useFamily ? "fam" + fam : "",
+                    FamilyOwned = useFamily ? familyOwned[fam] : 0,
+                    FamilyTarget = useFamily ? familyTarget[fam] : -1,
+                    DemandPriorityBonus = rng.NextDouble() * 80 - 40,
+                    IsNovelType = rng.NextDouble() < 0.35,
+                    IsManualTarget = rng.NextDouble() < 0.05
+                });
+            }
+
+            PurchasePlan a = SmartBuyPolicy.BuildPlan(ctx, signals);
+            PurchasePlan b = SmartBuyPolicy.BuildPlan(ctx, signals);
+            Check(BuySignature(a) == BuySignature(b), $"buy deterministic case={c}");
+            Check(a.InitialSpendableBudget >= 0, $"buy initial budget nonnegative case={c}");
+            Check(a.TotalCost >= 0 && a.TotalCost <= a.InitialSpendableBudget, $"buy budget bounded case={c}");
+            Check(a.RemainingSpendableBudget == a.InitialSpendableBudget - a.TotalCost, $"buy budget conservation case={c}");
+            Check(a.TotalCost == a.Lines.Sum(x => x.TotalCost), $"buy cost sum case={c}");
+
+            var byId = signals.ToDictionary(x => x.ItemId, StringComparer.Ordinal);
+            foreach (PurchasePlanLine line in a.Lines)
+            {
+                Check(byId.ContainsKey(line.ItemId), $"buy line source exists case={c}");
+                if (!byId.TryGetValue(line.ItemId, out StockSignal src)) { continue; }
+                Check(line.Quantity > 0, $"buy positive qty case={c} id={line.ItemId}");
+                Check(line.UnitPrice > 0, $"buy positive price case={c} id={line.ItemId}");
+                Check(line.TotalCost == line.Quantity * line.UnitPrice, $"buy line cost case={c} id={line.ItemId}");
+                Check(line.Quantity <= Math.Max(0, src.Available), $"buy availability case={c} id={line.ItemId}");
+                Check(line.UnitPrice == Math.Max(0, src.UnitPrice), $"buy price identity case={c} id={line.ItemId}");
+                Check(line.Target >= 0, $"buy target nonnegative case={c} id={line.ItemId}");
+                if (ctx.DelegateDurableExecutionToTradePolicy && src.Behavior == StockBehavior.Durable)
+                {
+                    Check(false, $"delegated durable leaked into buy plan case={c} id={line.ItemId}");
+                }
+            }
+
+            foreach (IGrouping<string, StockSignal> group in signals
+                .Where(x => !x.IsManualTarget && !string.IsNullOrWhiteSpace(x.DemandFamily) && x.FamilyTarget >= 0)
+                .GroupBy(x => x.DemandFamily, StringComparer.OrdinalIgnoreCase))
+            {
+                int target = group.Max(x => Math.Max(0, x.FamilyTarget));
+                int owned = group.Max(x => Math.Max(0, x.FamilyOwned));
+                int bought = a.Lines
+                    .Where(x => group.Any(g => g.ItemId == x.ItemId))
+                    .Sum(x => x.Quantity);
+                Check(bought <= Math.Max(0, target - owned), $"family cap case={c} family={group.Key}");
+            }
+        }
+
+        int tradeCases = 1800;
+        for (int c = 0; c < tradeCases; c++)
+        {
+            int familyCount = rng.Next(1, 6);
+            var reqs = new List<EquipmentRequirement>();
+            var assets = new List<EquipmentAsset>();
+            var offers = new List<EquipmentOffer>();
+
+            for (int f = 0; f < familyCount; f++)
+            {
+                string fam = "tf" + f;
+                reqs.Add(new EquipmentRequirement
+                {
+                    Family = fam,
+                    Active = rng.Next(0, 6),
+                    Reserve = rng.Next(0, 4),
+                    MinUpgradeRatio = rng.NextDouble() * 0.5
+                });
+
+                int assetCount = rng.Next(0, 9);
+                for (int i = 0; i < assetCount; i++)
+                {
+                    var caps = new HashSet<string>(StringComparer.Ordinal);
+                    if (rng.NextDouble() < 0.20) { caps.Add("cap" + rng.Next(0, 4)); }
+                    assets.Add(new EquipmentAsset
+                    {
+                        InstanceKey = $"a{c}_{f}_{i}",
+                        ItemId = $"item{f}_{i % 3}",
+                        Family = fam,
+                        Utility = rng.NextDouble() * 200,
+                        UtilityConfidence = rng.NextDouble() * 1.3 - 0.15,
+                        Condition01 = rng.NextDouble() * 1.3 - 0.15,
+                        SellValue = rng.Next(-50, 2001),
+                        AmmoFamily = rng.NextDouble() < 0.25 ? "ammo" + rng.Next(0, 3) : "",
+                        CapabilityTags = caps,
+                        UsedRecently = rng.NextDouble() < 0.10,
+                        NativeSellable = rng.NextDouble() >= 0.10,
+                        NativeSaleOrdinal = i,
+                        Protected = rng.NextDouble() < 0.08,
+                        AcquiredStation = rng.Next(-20, 30),
+                        Origin = rng.Next(0, 2) == 0 ? EquipmentOrigin.Character : EquipmentOrigin.Submarine
+                    });
+                }
+
+                int offerCount = rng.Next(1, 5);
+                for (int i = 0; i < offerCount; i++)
+                {
+                    var caps = new HashSet<string>(StringComparer.Ordinal);
+                    if (rng.NextDouble() < 0.20) { caps.Add("cap" + rng.Next(0, 4)); }
+                    offers.Add(new EquipmentOffer
+                    {
+                        OfferKey = $"o{c}_{f}_{i}",
+                        ItemId = $"offeritem{f}_{i}",
+                        Family = fam,
+                        Utility = rng.NextDouble() * 260,
+                        UtilityConfidence = rng.NextDouble() * 1.3 - 0.15,
+                        UnitPrice = rng.Next(-20, 4001),
+                        Available = rng.Next(-3, 8),
+                        AmmoFamily = rng.NextDouble() < 0.25 ? "ammo" + rng.Next(0, 3) : "",
+                        CapabilityTags = caps,
+                        SwitchPenalty = rng.NextDouble() * 50
+                    });
+                }
+            }
+
+            var ctx = new SmartTradeContext
+            {
+                Balance = rng.Next(-1000, 300001),
+                CashReserve = rng.Next(-1000, 150001),
+                StoreBalance = rng.Next(-1000, 100001),
+                StationIndex = rng.Next(0, 101),
+                SellCooldownStations = rng.Next(0, 6),
+                RepurchaseCooldownStations = rng.Next(0, 6),
+                MinAutoUpgradeConfidence = rng.NextDouble(),
+                MinAutoSellConfidence = rng.NextDouble()
+            };
+
+            EquipmentAcquisitionPlan acq1 = SmartTradePolicy.BuildAcquisitionPlan(ctx, assets, offers, reqs);
+            EquipmentAcquisitionPlan acq2 = SmartTradePolicy.BuildAcquisitionPlan(ctx, assets, offers, reqs);
+            Check(AcquisitionSignature(acq1) == AcquisitionSignature(acq2), $"acq deterministic case={c}");
+            Check(acq1.TotalCost >= 0 && acq1.TotalCost <= acq1.InitialSpendableBudget, $"acq budget bounded case={c}");
+            Check(acq1.RemainingSpendableBudget == acq1.InitialSpendableBudget - acq1.TotalCost, $"acq budget conservation case={c}");
+            Check(acq1.TotalCost == acq1.Lines.Sum(x => x.TotalCost), $"acq cost sum case={c}");
+
+            var offerByKey = offers.Where(x => !string.IsNullOrWhiteSpace(x.OfferKey))
+                .ToDictionary(x => x.OfferKey, StringComparer.Ordinal);
+            foreach (IGrouping<string, EquipmentBuyLine> group in acq1.Lines.GroupBy(x => x.OfferKey, StringComparer.Ordinal))
+            {
+                Check(offerByKey.ContainsKey(group.Key), $"acq offer exists case={c} key={group.Key}");
+                if (!offerByKey.TryGetValue(group.Key, out EquipmentOffer offer)) { continue; }
+                Check(group.Sum(x => x.Quantity) <= Math.Max(0, offer.Available), $"acq availability case={c} key={group.Key}");
+                foreach (EquipmentBuyLine line in group)
+                {
+                    Check(line.Quantity > 0 && line.UnitPrice > 0, $"acq positive line case={c} key={group.Key}");
+                    Check(line.TotalCost == line.Quantity * line.UnitPrice, $"acq line cost case={c} key={group.Key}");
+                    if (!string.IsNullOrWhiteSpace(line.ReplacesInstanceKey))
+                    {
+                        EquipmentAsset replaced = assets.FirstOrDefault(x => x.InstanceKey == line.ReplacesInstanceKey);
+                        Check(replaced != null && !replaced.Protected, $"acq never replaces protected case={c} key={group.Key}");
+                    }
+                }
+            }
+
+            EquipmentSalePlan sale1 = SmartTradePolicy.BuildSalePlan(ctx, assets, reqs);
+            EquipmentSalePlan sale2 = SmartTradePolicy.BuildSalePlan(ctx, assets, reqs);
+            Check(SaleSignature(sale1) == SaleSignature(sale2), $"sale deterministic case={c}");
+            Check(sale1.TotalValue >= 0 && sale1.TotalValue <= sale1.InitialStoreBalance, $"sale merchant budget case={c}");
+            Check(sale1.RemainingStoreBalance == sale1.InitialStoreBalance - sale1.TotalValue, $"sale balance conservation case={c}");
+            Check(sale1.TotalValue == sale1.Lines.Sum(x => x.Value), $"sale value sum case={c}");
+            Check(sale1.Lines.Select(x => x.InstanceKey).Distinct(StringComparer.Ordinal).Count() == sale1.Lines.Count, $"sale keys unique case={c}");
+
+            var assetByKey = assets.ToDictionary(x => x.InstanceKey, StringComparer.Ordinal);
+            foreach (EquipmentSaleLine line in sale1.Lines)
+            {
+                Check(assetByKey.ContainsKey(line.InstanceKey), $"sale source exists case={c}");
+                if (!assetByKey.TryGetValue(line.InstanceKey, out EquipmentAsset asset)) { continue; }
+                Check(!asset.Protected, $"sale protected blocked case={c} key={line.InstanceKey}");
+                Check(asset.NativeSellable, $"sale native sellable case={c} key={line.InstanceKey}");
+                Check(!asset.UsedRecently, $"sale recent-use blocked case={c} key={line.InstanceKey}");
+                Check(Math.Max(0.0, Math.Min(1.0, asset.UtilityConfidence)) >= Math.Max(0.0, Math.Min(1.0, ctx.MinAutoSellConfidence)),
+                    $"sale confidence case={c} key={line.InstanceKey}");
+                Check(ctx.StationIndex - asset.AcquiredStation >= Math.Max(0, ctx.SellCooldownStations),
+                    $"sale cooldown case={c} key={line.InstanceKey}");
+                Check(line.Value == Math.Max(0, asset.SellValue) && line.Value > 0, $"sale value identity case={c} key={line.InstanceKey}");
+            }
+        }
+
+        int budgetCases = 5000;
+        for (int c = 0; c < budgetCases; c++)
+        {
+            int structural = rng.Next(0, 15001);
+            int slots = rng.Next(0, 3001);
+            int containers = rng.Next(0, 151);
+            EntityBudgetProfile p = DynamicEntityBudgetPolicy.Compute(new ShipCapacityMetrics
+            {
+                StructuralBaseline = structural,
+                FixedStorageSlots = slots,
+                FixedStorageContainers = containers
+            });
+            Check(p.Hard >= structural + 500, $"budget structural headroom case={c}");
+            Check(p.Soft > structural && p.Soft < p.Warning && p.Warning < p.Hard, $"budget ordering case={c}");
+            Check(p.Hard >= DynamicEntityBudgetPolicy.MinimumHardBudget, $"budget minimum case={c}");
+
+            EntityBudgetProfile moreSlots = DynamicEntityBudgetPolicy.Compute(new ShipCapacityMetrics
+            {
+                StructuralBaseline = structural,
+                FixedStorageSlots = slots + 500,
+                FixedStorageContainers = containers + 10
+            });
+            Check(moreSlots.Hard >= p.Hard, $"budget storage monotonic case={c}");
+        }
+
+        int plannerCases = 2500;
+        for (int c = 0; c < plannerCases; c++)
+        {
+            var bandInput = new BandInput
+            {
+                BaseTarget = rng.Next(-10, 300),
+                ExistingTarget = rng.Next(-10, 300),
+                ManualTarget = rng.NextDouble() < 0.12 ? 0 : (rng.NextDouble() < 0.10 ? rng.Next(1, 400) : -1),
+                EmaUse = rng.NextDouble() * 200,
+                PeakUse = rng.NextDouble() * 300,
+                DurableCoverage = rng.Next(-5, 30),
+                DurableSpare = rng.Next(-5, 10),
+                DurableLossEma = rng.NextDouble() * 8,
+                Durable = rng.Next(0, 2) == 0
+            };
+            InventoryBands bands = InventoryBands.Compute(bandInput);
+            var ledger = new LogisticsLedgerItem
+            {
+                Id = "p" + c,
+                Ready = rng.Next(-5, 250),
+                Equipped = rng.Next(-5, 30),
+                Carried = rng.Next(-5, 30),
+                Pending = rng.Next(-5, 80),
+                Protected = rng.Next(-5, 20),
+                Locked = rng.Next(-5, 20),
+                Virtual = rng.Next(-5, 80),
+                Deep = rng.Next(-5, 80),
+                IsBulk = rng.Next(0, 2) == 0,
+                Uncertain = rng.NextDouble() < 0.08
+            };
+            new LogisticsLedger(new[] { ledger });
+
+            EntityBudgetProfile eb = DynamicEntityBudgetPolicy.Compute(new ShipCapacityMetrics
+            {
+                StructuralBaseline = rng.Next(0, 5001),
+                FixedStorageSlots = rng.Next(0, 1501),
+                FixedStorageContainers = rng.Next(0, 81)
+            });
+            bool preview = rng.Next(0, 2) == 0;
+            var options = eb.ToPlannerOptions(rng.Next(0, Math.Max(1, eb.Hard + 1000)), preview);
+            var input = new PlannerInput
+            {
+                Id = ledger.Id,
+                Ledger = ledger,
+                Bands = bands,
+                Emergency = rng.Next(0, 2) == 0,
+                CanBuy = rng.Next(0, 2) == 0,
+                CanCraft = rng.Next(0, 2) == 0,
+                PreferCraft = rng.Next(0, 2) == 0,
+                CanSell = rng.Next(0, 2) == 0,
+                ExactInstanceNativePrefixSafe = rng.Next(0, 2) == 0,
+                SupportsDeconstruction = rng.Next(0, 2) == 0,
+                SupportsCompression = rng.Next(0, 2) == 0,
+                RecentlySold = rng.NextDouble() < 0.10,
+                Uncertain = rng.NextDouble() < 0.08
+            };
+            PlannedAction action = ActionPlanner.Plan(new[] { input }, options).Single();
+            Check(action.Quantity >= 0, $"planner nonnegative qty case={c}");
+            if (preview) { Check(!action.Executable, $"planner preview never executable case={c}"); }
+            if (action.Kind == PlannedActionKind.Sell ||
+                action.Kind == PlannedActionKind.Deconstruct ||
+                action.Kind == PlannedActionKind.Compress ||
+                action.Kind == PlannedActionKind.Craft ||
+                action.Kind == PlannedActionKind.Hold)
+            {
+                Check(!action.Executable, $"planner only buy can execute case={c} kind={action.Kind}");
+            }
+            if (bandInput.ManualTarget == 0)
+            {
+                Check(action.Kind == PlannedActionKind.Hold, $"planner manual zero holds case={c}");
+            }
+        }
+
+        Console.WriteLine($"FUZZ_RESULT checks={checks} failures={failures} buyCases={buyCases} tradeCases={tradeCases} budgetCases={budgetCases} plannerCases={plannerCases}");
+        return failures == 0 ? 0 : 1;
+    }
+}
