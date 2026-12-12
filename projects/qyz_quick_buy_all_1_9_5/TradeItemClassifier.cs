@@ -311,6 +311,21 @@ namespace QuickBuyAllMod
                 return c;
             }
 
+            // Hidden dangerous prefabs that are not sold anywhere are usually
+            // internal projectiles/spawn-only weapon variants. They are not a player
+            // logistics SKU. Fail closed so neither auto-buy nor durable/surplus
+            // auto-sell can ever touch an internal combat entity.
+            if (d.HideInMenus && d.IsDangerous && !d.CanBeBoughtSomewhere)
+            {
+                c.Disposition = TradeDisposition.ProtectedHold;
+                c.SupplyKind = SupplyKind.Other;
+                c.BaseTarget = 0;
+                c.Criticality = 0.0;
+                c.Confidence = 1.0;
+                c.Reason = "explicit-hold-hidden-dangerous-internal";
+                return c;
+            }
+
             // Special semantic classes must win before broad lexical matching.
             // Otherwise ids such as "advancedgenesplicerblueprint" are mistaken for
             // medical items and "mcfe_blueprint...exosuit" for diving equipment.
