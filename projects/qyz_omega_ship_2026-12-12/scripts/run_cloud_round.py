@@ -65,7 +65,7 @@ except FileNotFoundError: result=""
 hard=[x for x in clean.splitlines() if re.search(
     r"Unhandled Exception|Fatal Error|failed to load content|could not load content|duplicate identifier|Compilation failed|error CS\d+|MoonSharp.*Exception",
     x,re.I)]
-passed=("PASS=true" in result.lower()) and server_started and round_started and not hard
+passed=("pass=true" in result.lower()) and server_started and round_started and not hard
 report={
     "server_started":server_started,
     "round_started":round_started,
