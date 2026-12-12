@@ -41,6 +41,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
     private int startedCycles;
     private int completedCycles;
     private float dwellSeconds = 12.0f;
+    private bool enableClassificationDigest = true;
     private string requestedSubName = "";
     private string selectedSubName = "";
 
@@ -60,6 +61,11 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         }
 
         requestedSubName = (Environment.GetEnvironmentVariable("QYZ_QBA_SUB_NAME") ?? "").Trim();
+        string digestSetting = (Environment.GetEnvironmentVariable("QYZ_QBA_ENABLE_DIGEST") ?? "1").Trim();
+        enableClassificationDigest =
+            !string.Equals(digestSetting, "0", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(digestSetting, "false", StringComparison.OrdinalIgnoreCase) &&
+            !string.Equals(digestSetting, "off", StringComparison.OrdinalIgnoreCase);
 
         hooks = PluginServiceProvider.GetService<ISimpleHookService>();
         hooks.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
@@ -260,6 +266,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         long workingSet = 0;
         try { workingSet = Process.GetCurrentProcess().WorkingSet64; } catch { }
 
+        GCMemoryInfo gcInfo = GC.GetGCMemoryInfo();
+
         events.Add(new
         {
             utc = DateTime.UtcNow.ToString("O"),
@@ -269,8 +277,13 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             character_count = chars,
             main_sub = sub,
             main_sub_item_count = subItems,
-            classification_digest = ComputeClassificationDigest(),
+            classification_digest = enableClassificationDigest ? ComputeClassificationDigest() : "",
             gc_total_memory = GC.GetTotalMemory(forceFullCollection: false),
+            gc_heap_size = gcInfo.HeapSizeBytes,
+            gc_fragmented = gcInfo.FragmentedBytes,
+            gc_total_committed = gcInfo.TotalCommittedBytes,
+            gc_memory_load = gcInfo.MemoryLoadBytes,
+            gc_high_memory_load_threshold = gcInfo.HighMemoryLoadThresholdBytes,
             working_set = workingSet,
             gc_gen0 = GC.CollectionCount(0),
             gc_gen1 = GC.CollectionCount(1),
@@ -291,6 +304,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             started_cycles = startedCycles,
             completed_cycles = completedCycles,
             dwell_seconds = dwellSeconds,
+            classification_digest_enabled = enableClassificationDigest,
             requested_sub_name = requestedSubName,
             selected_sub_name = selectedSubName,
             event_count = events.Count,
