@@ -115,6 +115,23 @@ jobs:
             cp -a "/tmp/steamlib/steamapps/workshop/content/602960/$id" "/tmp/baroserver/LocalMods/$id"
           done < /tmp/qba-download-public-ids.txt
 
+      - name: Static Workshop ItemPrefab census
+        run: |
+          set -euxo pipefail
+          python3 scripts/qba_workshop_item_census.py \
+            --server-root /tmp/baroserver \
+            --mods-root /tmp/baroserver/LocalMods \
+            --enabled-ids /tmp/qba-enabled-public-ids.txt \
+            --out /tmp/qba-item-census.json
+          python3 - <<'PY'
+          import json
+          x=json.load(open('/tmp/qba-item-census.json',encoding='utf-8'))
+          assert x['enabled_package_count'] == 67, x
+          assert x['packages_with_item_like_ids'] > 0, x
+          assert x['mod_union_new_vs_vanilla'] > 0, x
+          print('STATIC_MOD_ITEM_CONTENT_CONFIRMED',x['mod_union_new_vs_vanilla'])
+          PY
+
       - name: Build QBA probe
         working-directory: projects/qyz_quick_buy_all_1_9_5
         run: |
@@ -272,6 +289,7 @@ jobs:
             /tmp/qba-fleet-ids.txt
             /tmp/server-install.log
             /tmp/workshop-download.log
+            /tmp/qba-item-census.json
             /tmp/public-bootstrap.log
             /tmp/public-probe-1.log
             /tmp/public-probe-2.log
