@@ -10,7 +10,7 @@ EXPECTED = "3e26de6b9930edb80a6dadb85bc70e5d91cddbb234e5c1f740c73d8c3b427584"
 OUTDIR.mkdir(parents=True, exist_ok=True)
 root = ET.fromstring(gzip.decompress(SRC.read_bytes()))
 root.set("name", "乾元·极 [R37 RUNTIME]")
-note = "R37: power legacy main engine from conventional-reactor engine bus."
+note = "R37 test: power legacy main engine from conventional reactor engine bus."
 desc = root.attrib.get("description", "")
 if note not in desc:
     root.set("description", (desc + " | " + note).strip(" |"))
