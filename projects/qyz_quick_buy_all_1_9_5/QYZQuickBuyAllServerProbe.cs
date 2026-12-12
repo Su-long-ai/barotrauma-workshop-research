@@ -34,7 +34,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
             hooks.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
         }
 
-        private void RunProbe()
+        public void OnContentLoaded()
         {
             initialPrefabCount = ItemPrefab.Prefabs.Count(p => p != null);
             delayedProbeElapsed = 0f;
@@ -48,7 +48,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
             if (delayedProbeElapsed < 5.0f) { return; }
 
             probeCompleted = true;
-            RunProbe();
+            ExecuteProbe();
         }
 
         private static string Signature(TradeItemClassification c)
@@ -72,7 +72,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
             });
         }
 
-        public void OnContentLoaded()
+        private void ExecuteProbe()
         {
             int total = 0, adaptive = 0, durable = 0, surplus = 0, hold = 0;
             int utility = 0, utilityLearnable = 0;
