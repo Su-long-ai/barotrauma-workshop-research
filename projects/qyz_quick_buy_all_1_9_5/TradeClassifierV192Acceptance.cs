@@ -422,6 +422,21 @@ internal static class TradeClassifierV192Acceptance
             roundComponent.Disposition == TradeDisposition.AdaptiveConsumable &&
             roundComponent.SupplyKind.ToString() == "Utility");
 
+        var decorationRationCollision = TradeItemClassifier.ClassifyDescriptor(
+            D("op_sepsandbag",
+              text: "op_sepsandbag separatistdecoration banditseparatist decorativewrecked",
+              stack: 1, recipe: false, canBuy: false,
+              components: new[] { "Sprite" }));
+        Check("decoration does not false-match ration food",
+            decorationRationCollision.Disposition == TradeDisposition.SurplusCommodity &&
+            decorationRationCollision.Reason == "sell-only-surplus-commodity");
+
+        var actualRation = TradeItemClassifier.ClassifyDescriptor(
+            D("emergencyration", text: "emergencyration supplies", stack: 8, recipe: true));
+        Check("ration id remains food consumable",
+            actualRation.Disposition == TradeDisposition.AdaptiveConsumable &&
+            actualRation.Reason == "runtime-food-consumable");
+
         var beer = TradeItemClassifier.ClassifyDescriptor(
             D("beerbottle1", text: "beerbottle1 beer medicalmisc", stack: 8, recipe: true));
         Check("beer recreational hold not medical stockpile",
