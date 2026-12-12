@@ -227,6 +227,8 @@ jobs:
 
           out={'server_started':wait_text('Server started',120)}
           if out['server_started']:
+              send('gamemode 0')
+              time.sleep(1)
               send('start')
               out['round1_enter']=wait_count('round_enter',1,120)
               if out['round1_enter']:
@@ -246,6 +248,8 @@ jobs:
               out['round1_enter']=out['round1_exit']=out['round2_enter']=out['round2_exit']=False
 
           out['events']=events()
+          with lock:
+              out['terminal_tail']=lines[-160:]
           out['alive_before_exit']=proc.poll() is None
           try:
               if proc.poll() is None: send('exit')
