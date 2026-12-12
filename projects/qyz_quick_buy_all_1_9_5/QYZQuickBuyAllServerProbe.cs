@@ -65,8 +65,6 @@ namespace QYZ.QuickBuyAll.ServerProbe
             var surplusIds = new List<string>();
             var holdIds = new List<string>();
             var classificationReasons = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            var adaptiveIds = new List<string>();
-            var surplusIds = new List<string>();
             var buyableIds = new List<string>();
             var recipeBackedIds = new List<string>();
             var focusDiagnostics = new List<object>();
@@ -106,9 +104,6 @@ namespace QYZ.QuickBuyAll.ServerProbe
                             learning_enabled = c.AdaptiveConsumptionLearningEnabled
                         });
                     }
-                    if (c.Disposition == TradeDisposition.AdaptiveConsumable) { adaptiveIds.Add(id); }
-                    if (c.Disposition == TradeDisposition.SurplusCommodity) { surplusIds.Add(id); }
-
                     if (!c.Accounted) { unaccounted++; }
 
                     classificationReasons[id] = c.Disposition + "|" + c.SupplyKind + "|" + c.Reason +
@@ -289,8 +284,6 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 surplus_ids = surplusIds.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
                 hold_ids = holdIds.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
                 classification_reasons = classificationReasons,
-                adaptive_ids = adaptiveIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
-                surplus_ids = surplusIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
                 buyable_ids = buyableIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
                 recipe_backed_ids = recipeBackedIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
                 focus_diagnostics = focusDiagnostics
