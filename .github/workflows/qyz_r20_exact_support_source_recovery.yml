@@ -1,0 +1,84 @@
+name: QYZ R20 exact private-support source recovery
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Reconstruct historical source roots and exact-hash match
+        run: |
+          set -euxo pipefail
+          OLD=60890d66644d370dc6e7962201cbc01f460b893e
+          OVERLAY=795f4f0792918551b8bb8bf3781a7c6d4f56f754
+          git cat-file -e "$OLD^{commit}"
+          git cat-file -e "$OVERLAY^{commit}"
+          mkdir -p /tmp/oldtree
+          git archive "$OLD"             projects/latest_unrestricted_cn_2026-12-07/local_support             projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging             release/steam-ready-v1/workshop_packages             | tar -x -C /tmp/oldtree
+          git show "$OVERLAY:docs/preplay/client_acceptance/B1_R20_CLIENT_OVERLAY.json" > /tmp/r20-overlay.json
+          python3 - <<'PY'
+          import hashlib,json,pathlib,xml.etree.ElementTree as ET
+          plan=json.load(open('/tmp/r20-overlay.json',encoding='utf-8'))
+          wanted={x['name']:x['tree_sha256'] for x in plan['local_supports']}
+          roots=[
+            pathlib.Path('docs/preplay/localization/support'),
+            pathlib.Path('docs/preplay/localization/upgrade-current'),
+            pathlib.Path('/tmp/oldtree/projects/latest_unrestricted_cn_2026-12-07/local_support'),
+            pathlib.Path('/tmp/oldtree/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging'),
+            pathlib.Path('/tmp/oldtree/release/steam-ready-v1/workshop_packages'),
+          ]
+          def treehash(root):
+              h=hashlib.sha256()
+              for f in sorted(x for x in root.rglob('*') if x.is_file()):
+                  h.update(f.relative_to(root).as_posix().encode())
+                  h.update(b'\0')
+                  h.update(f.read_bytes())
+              return h.hexdigest()
+          def package_name(fl):
+              try: return ET.parse(fl).getroot().attrib.get('name','').strip()
+              except Exception: return ''
+          found={k:[] for k in wanted}
+          for base in roots:
+              if not base.exists(): continue
+              for fl in base.rglob('filelist.xml'):
+                  name=package_name(fl)
+                  if name not in wanted: continue
+                  root=fl.parent
+                  actual=treehash(root)
+                  found[name].append({
+                    'path':str(root),
+                    'actual':actual,
+                    'expected':wanted[name],
+                    'exact':actual==wanted[name]
+                  })
+          result={}
+          missing=[]
+          for name,expected in wanted.items():
+              exact=[x for x in found[name] if x['exact']]
+              result[name]={'expected':expected,'exact_matches':exact,'all_candidates':found[name]}
+              if not exact: missing.append(name)
+              print('\nSUPPORT',name,'expected',expected)
+              for x in found[name]:
+                  print(' ', 'EXACT' if x['exact'] else 'MISS ', x['actual'], x['path'])
+          pathlib.Path('/tmp/support-recovery.json').write_text(
+              json.dumps({'result':result,'missing':missing},indent=2,ensure_ascii=False),
+              encoding='utf-8')
+          print('MISSING_EXACT',missing)
+          assert not missing, missing
+          PY
+
+      - name: Upload recovery receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-r20-support-source-recovery
+          path: /tmp/support-recovery.json
+          if-no-files-found: warn
