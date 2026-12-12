@@ -63,6 +63,34 @@ internal static class TradeClassifierV192Acceptance
             ammo.SupplyKind.ToString() == "Ammo" &&
             ammo.BaseTarget == 16);
 
+        var hiddenInternalAmmo = TradeItemClassifier.ClassifyDescriptor(
+            D("ClownheadTorpedo1", text: "ClownheadTorpedo1",
+              hideInMenus: true, dangerous: true, canBuy: false));
+        Check("hidden dangerous internal ammo fails closed",
+            hiddenInternalAmmo.Disposition == TradeDisposition.ProtectedHold &&
+            hiddenInternalAmmo.BaseTarget == 0 &&
+            !hiddenInternalAmmo.AutoBuyEnabled &&
+            !hiddenInternalAmmo.AutoSellCandidate &&
+            hiddenInternalAmmo.Reason == "explicit-hold-hidden-dangerous-internal");
+
+        var hiddenInternalWeapon = TradeItemClassifier.ClassifyDescriptor(
+            D("scp_hexshotgun", text: "scp_hexshotgun shotgun weapon",
+              components: new[] { "RangedWeapon" },
+              hideInMenus: true, dangerous: true, canBuy: false, modded: true));
+        Check("hidden dangerous internal weapon fails closed",
+            hiddenInternalWeapon.Disposition == TradeDisposition.ProtectedHold &&
+            hiddenInternalWeapon.BaseTarget == 0 &&
+            !hiddenInternalWeapon.AutoBuyEnabled &&
+            !hiddenInternalWeapon.AutoSellCandidate);
+
+        var visibleDangerousWeapon = TradeItemClassifier.ClassifyDescriptor(
+            D("visible_test_shotgun", text: "visible_test_shotgun shotgun weapon",
+              components: new[] { "RangedWeapon" },
+              hideInMenus: false, dangerous: true, canBuy: true, modded: true));
+        Check("visible purchasable dangerous weapon remains durable",
+            visibleDangerousWeapon.Disposition == TradeDisposition.DurablePortfolio &&
+            visibleDangerousWeapon.DurableFamily == "weapon");
+
         var iron = TradeItemClassifier.ClassifyDescriptor(D("iron"));
         Check("bulk material target",
             iron.Disposition == TradeDisposition.AdaptiveConsumable &&
