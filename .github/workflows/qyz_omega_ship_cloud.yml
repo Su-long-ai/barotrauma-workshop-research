@@ -1,4 +1,4 @@
-name: QYZ OMEGA R33 cloud validation
+name: QYZ OMEGA R36 cloud validation
 
 on:
   push:
@@ -13,6 +13,11 @@ on:
     inputs:
       promote_r34:
         description: 'Generate and commit deterministic R34 cold-start fix'
+        required: false
+        default: false
+        type: boolean
+      promote_r36:
+        description: 'Generate and commit deterministic R36 hatch/AI fix'
         required: false
         default: false
         type: boolean
@@ -40,7 +45,7 @@ permissions:
 
 jobs:
   validate-r33:
-    if: github.event_name != 'workflow_dispatch' || !inputs.promote_r34
+    if: github.event_name != 'workflow_dispatch' || (!inputs.promote_r34 && !inputs.promote_r36)
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -69,6 +74,11 @@ jobs:
         if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R34_RUNTIME/QYZ-OMEGA_RUNTIME_R34.sub') != ''
         shell: pwsh
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r34_startup.py
+
+      - name: R36 release static gate
+        if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R36_RUNTIME/QYZ-OMEGA_RUNTIME_R36.sub') != ''
+        shell: pwsh
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r36_release.py
 
       - name: Install SteamCMD, current dedicated server, LuaCs, and optional private DLC asset
         if: github.event_name == 'workflow_dispatch' && inputs.run_runtime
@@ -296,4 +306,35 @@ jobs:
           git add projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R34_RUNTIME
           git add projects/qyz_omega_ship_2026-12-12/evidence/cloud/latest/R34_STARTUP_STATIC_RESULT.json
           git commit -m "[FLEET][QYZ-OMEGA] Promote R34 cold-start UPS fix"
+          git push origin HEAD:"$GITHUB_REF_NAME"
+
+
+  promote-r36:
+    if: github.event_name == 'workflow_dispatch' && inputs.promote_r36
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build deterministic R36 artifact
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/build_r36.py
+
+      - name: Validate R36 release topology
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r36_release.py
+
+      - name: Commit R36 artifact and gate evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R36_RUNTIME
+          git add projects/qyz_omega_ship_2026-12-12/evidence/cloud/latest/R36_RELEASE_STATIC_RESULT.json
+          git commit -m "[FLEET][QYZ-OMEGA] Promote R36 cross-deck AI fix"
           git push origin HEAD:"$GITHUB_REF_NAME"

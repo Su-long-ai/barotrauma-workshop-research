@@ -1,0 +1,13 @@
+{
+  "candidate": "乾元·极 [R36 RUNTIME]",
+  "sha256": "47bc213c7c203a672816b237ba7dc50a3dd178d576f476acc4296cc46e945294",
+  "environment": "Linux DedicatedServer 1.15.38.1 + LuaCs + user-provided Home & Harbor",
+  "test": "90s singularity cooling regression after R36 deck/hatch geometry fix",
+  "samples": {
+    "t5": {"coolant_waterpct": 93.54804229736328, "min_condition": 100.0, "stabilizers": 3},
+    "t30": {"coolant_waterpct": 93.55296325683594, "min_condition": 100.0, "stabilizers": 3},
+    "t60": {"coolant_waterpct": 93.55117797851562, "min_condition": 100.0, "stabilizers": 3},
+    "t90": {"coolant_waterpct": 93.54938507080078, "min_condition": 100.0, "stabilizers": 3}
+  },
+  "pass": true
+}
