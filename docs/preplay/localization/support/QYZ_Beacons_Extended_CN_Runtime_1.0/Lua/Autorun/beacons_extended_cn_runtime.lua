@@ -80,7 +80,8 @@ Hook.Add("roundStart", "qyz.beacons.cn.roundstart", function()
 end)
 
 Hook.Add("item.created", "qyz.beacons.cn.itemcreated", function(item)
-    Timer.Wait(function() patchItem(item) end, 1)
+    -- item.created can run during async StartRound; do not enter LuaCsTimer here.
+    patchItem(item)
 end)
 
 Hook.Add("signalReceived", "qyz.beacons.cn.signal", function(signal, connection)

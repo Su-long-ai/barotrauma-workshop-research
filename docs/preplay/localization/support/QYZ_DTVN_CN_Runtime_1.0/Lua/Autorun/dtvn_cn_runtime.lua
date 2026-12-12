@@ -115,7 +115,10 @@ Hook.Add("roundStart", "qyz.dtvn.cn.roundstart", function()
     Timer.Wait(function() patchAll(true) end, 8000)
 end)
 Hook.Add("item.created", "qyz.dtvn.cn.itemcreated", function(item)
-    Timer.Wait(function() patchItem(item) end, 1)
+    -- Avoid LuaCsTimer from item-created callbacks during async StartRound.
+    local name = subName(item)
+    if name == nil or TARGET_SUBS[name] ~= true then return end
+    patchItem(item)
 end)
 Hook.Add("signalReceived", "qyz.dtvn.cn.signal", function(signal, connection)
     if connection == nil or connection.Item == nil then return end

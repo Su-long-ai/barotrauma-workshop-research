@@ -1,0 +1,80 @@
+{
+  "schema": "qyz.luacs-itemcreated-deadlock-fix.v1",
+  "observed_at": "2026-12-12T20:20:00+08:00",
+  "game_version": "1.15.38.1",
+  "scope": "local Windows client deadlock reproducer plus canonical localization support policy",
+  "symptom": "Campaign transition reached the destination summary but remained indefinitely on the loading/wait screen with low CPU/GPU activity.",
+  "runtime_trace_chain": [
+    "CampaignMode.SelectSummaryScreen",
+    "GameSession.StartRound",
+    "MapEntity.LoadAll",
+    "Item.Load",
+    "LuaCs Item_Ctor_Post",
+    "item.created",
+    "LuaCsTimer.AddTimer"
+  ],
+  "root_cause": {
+    "lua_script_lock": "LuaScriptManagementService.CallFunctionSafe locks _script while executing Lua callbacks.",
+    "timer_lock": "LuaCsTimer.AddTimer/OnUpdate lock timedActions.",
+    "inversion": "StartRound worker could hold _script then enter Timer.Wait; main thread could hold timedActions then execute a Lua timer callback and wait for _script.",
+    "classification": "AB-BA lock-order inversion"
+  },
+  "reproducer": {
+    "submarine": "M-65 Marlin",
+    "saved_submarine_item_count": 1836,
+    "saved_submarine_structure_count": 503,
+    "saved_submarine_wire_count": 893,
+    "pre_fix": "DEADLOCK_REPRODUCED",
+    "post_fix": "PASS_PROFILE_ENTERED_INGAME",
+    "save_identity_publicly_redacted": true
+  },
+  "client_profile": {
+    "enabled_package_count": 82,
+    "ordered_package_name_sha256": "ef3f3523b39469a0f12decf05877db97c25281268ca5462089bcc521f04af080",
+    "config_file_sha256": "9301c2e92d3daf325178c1b2fbddfd6cf4b804029c24b048717579279e05f1ce"
+  },
+  "fixed_owner_private_supports": [
+    {
+      "name": "QYZ ADV Beacon CN Runtime 1.0",
+      "lua_sha256": "2a3c46fbd3fc46d24bf346c1a78451ca066ddf20eec81b8a1a483f0655fa7fc3",
+      "staged_tree_sha256": "a7a9db85eba2793e8434b01044e33f3f95e21b50eba17a1fd9f5f634483ecdc9",
+      "workshop_submit": "OK"
+    },
+    {
+      "name": "QYZ DTV-N CN Runtime 1.0",
+      "lua_sha256": "389e8b27cb66ae66dc51e10ab3ffaf51935296ed089c0d41c9367816c2077475",
+      "staged_tree_sha256": "447acfb985c3ba3e4d0ff076f1c8fefac7580122404744ff34d5ec98ec37b111",
+      "workshop_submit": "OK"
+    },
+    {
+      "name": "QYZ More Content for Europa CN Runtime 1.1",
+      "lua_sha256": "d540c0084562056eede195d21d74ab10971ea23ddf32dde9c02040cdc871ed15",
+      "staged_tree_sha256": "7aebd33dd4ea0ddea22af91a4f442bb776aab1f284d2e99bd01ce4fa7811f650",
+      "workshop_submit": "OK"
+    }
+  ],
+  "preventive_source_fix": [
+    "QYZ ADV Beacon CN Runtime 1.4",
+    "QYZ Beacons Extended CN Runtime 1.0"
+  ],
+  "workshop_update": {
+    "owner_private_items_updated": 3,
+    "private_ids_exposed": false,
+    "submit_result": "3/3 OK",
+    "visibility_after_submit": "Private",
+    "collection_membership_changed": false,
+    "live_game_config_changed_by_publish": false,
+    "steam_content_exact_redownload": "DEFERRED_WHILE_GAME_RUNNING; local AppData runtime bytes are the verified fixed bytes"
+  },
+  "machine_gate": {
+    "validator": "scripts/validate_canonical_support_packages.py",
+    "policy": "Canonical Lua support may not call Timer.Wait or Timer.NextFrame inside Hook.Add(item.created, ...).",
+    "unit_test": "scripts/tests/test_validate_canonical_support_packages.py",
+    "result": "PASS"
+  },
+  "evidence_semantics": {
+    "new_bytes_change_exact_payload_identity": true,
+    "old_exact_runtime_evidence": "STALE where it claimed exact coverage of the changed support bytes",
+    "current_client_load": "PASS_PROFILE for the observed 82-package local profile"
+  }
+}

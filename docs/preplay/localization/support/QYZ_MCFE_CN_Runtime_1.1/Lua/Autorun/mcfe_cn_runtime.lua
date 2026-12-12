@@ -328,10 +328,9 @@ Hook.Add("roundStart","qyz.mcfe.cn.roundstart",function()
   Timer.Wait(function() patchAll(true) end,10000)
 end)
 Hook.Add("item.created","qyz.mcfe.cn.itemcreated",function(item)
-  Timer.Wait(function()
-    patchItem(item)
-    patchCircuitBox(item)
-  end,1)
+  -- Do not enqueue LuaCs timers while StartRound is constructing items.
+  if scoped(item) then patchItem(item) end
+  if isCircuitScoped(item) then patchCircuitBox(item) end
 end)
 Hook.Add("signalReceived","qyz.mcfe.cn.signal",function(signal,connection)
   if connection == nil or connection.Item == nil then return end
