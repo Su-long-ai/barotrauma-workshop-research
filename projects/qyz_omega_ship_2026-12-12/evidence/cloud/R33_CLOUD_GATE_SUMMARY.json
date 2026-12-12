@@ -1,0 +1,45 @@
+{
+  "recorded_at_utc": "2026-12-12T16:05:11Z",
+  "workflow": "QYZ OMEGA R33 cloud validation",
+  "workflow_run_id": 48995290806,
+  "job_id": 150698922560,
+  "head_sha": "b96d654c7a4de6bbc34f232d34b0c219ee8e8123",
+  "conclusion": "success",
+  "exact_static_gate": "PASS",
+  "deep_static_gate": "PASS",
+  "deep_metrics": {
+    "entity_ids_unique": true,
+    "waypoint_entity_refs_valid": true,
+    "ai_path_waypoints": 299,
+    "ai_path_components": [
+      299
+    ],
+    "main_shafts": 3,
+    "waypoints_per_main_shaft": 9,
+    "main_shaft_gap_waypoints_each": 4,
+    "referenced_wires_two_ended": true,
+    "motion_or_hatch_circuits": 12,
+    "motion_sensor_box": "200x320",
+    "or_hold_seconds": 4,
+    "coolant_stabilizer_flows": [
+      50,
+      50,
+      50
+    ],
+    "coolant_total_demand": 150,
+    "coolant_makeup_flow": 240,
+    "coolant_flow_margin": 90,
+    "coolant_initial_water": 37632,
+    "dav_coolant_gap_1141_enabled": true,
+    "oxygen_generators": 4,
+    "pumps": 28,
+    "engines": 3,
+    "batteries": 12,
+    "supercapacitors": 9,
+    "navigation_terminals": 2,
+    "turrets": 17
+  },
+  "exact_dynamic_gate": "BLOCKED_BY_CLOUD_LICENSE",
+  "dynamic_blocker": "GitHub-hosted anonymous Steam account cannot install Home & Harbor app 3714450: No subscription.",
+  "interpretation": "All exact-artifact and deep graph/circuit gates available without paid DLC passed. No claim is made that R33 runtime cooling or cross-deck repair passed."
+}
