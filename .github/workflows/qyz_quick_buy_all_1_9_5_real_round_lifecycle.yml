@@ -164,6 +164,8 @@ jobs:
           if not out['server_started']:
               out['error']='server did not reach lobby'
           else:
+              send('gamemode 0')
+              time.sleep(1)
               send('start')
               out['round1_enter']=wait_count('round_enter',1,75)
               if out['round1_enter']:
@@ -188,6 +190,8 @@ jobs:
                   out['round2_exit']=False
 
           out['events']=read_events()
+          with lock:
+              out['terminal_tail']=lines[-120:]
           out['process_alive_before_exit']=proc.poll() is None
           try:
               if proc.poll() is None: send('exit')
