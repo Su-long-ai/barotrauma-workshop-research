@@ -81,5 +81,5 @@ result = {
 result["pass"] = all(x["pass"] for x in checks)
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
-print(json.dumps(result, ensure_ascii=False, indent=2))
+print(json.dumps(result, ensure_ascii=True, indent=2))
 raise SystemExit(0 if result["pass"] else 2)
