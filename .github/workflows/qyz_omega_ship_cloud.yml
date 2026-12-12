@@ -193,7 +193,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.run_runtime && env.QYZ_DYNAMIC_AVAILABLE != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: qyz-omega-r33-runtime-base
+          name: qyz-omega-r37-runtime-base
           path: ${{ env.QYZ_SERVER }}
           if-no-files-found: error
           compression-level: 6
@@ -261,9 +261,9 @@ jobs:
           test -f "$luacs/filelist.xml"
 
           mkdir -p "$sv/LocalMods"
-          rm -rf "$sv/LocalMods/LuaCsForBarotrauma"                  "$sv/LocalMods/QYZ_OMEGA_R33_RUNTIME"                  "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE"
+          rm -rf "$sv/LocalMods/LuaCsForBarotrauma"                  "$sv/LocalMods/QYZ_OMEGA_R37_RUNTIME"                  "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE"
           cp -a "$luacs" "$sv/LocalMods/LuaCsForBarotrauma"
-          cp -a projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R33_RUNTIME                 "$sv/LocalMods/QYZ_OMEGA_R33_RUNTIME"
+          cp -a projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R37_RUNTIME                 "$sv/LocalMods/QYZ_OMEGA_R37_RUNTIME"
           cp -a projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_AI_CLOUD_PROBE                 "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE"
 
           echo "QYZ_LINUX_SERVER=$sv" >> "$GITHUB_ENV"
@@ -275,13 +275,13 @@ jobs:
           sv="$QYZ_LINUX_SERVER"
           find "$sv" -maxdepth 2 -type f \( -name '*.so' -o -name 'DedicatedServer' -o -name 'DedicatedServer.dll' \) -printf '%P\n' | sort | head -200
           test -f "$sv/LocalMods/LuaCsForBarotrauma/filelist.xml"
-          test -f "$sv/LocalMods/QYZ_OMEGA_R33_RUNTIME/filelist.xml"
+          test -f "$sv/LocalMods/QYZ_OMEGA_R37_RUNTIME/filelist.xml"
           test -f "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE/filelist.xml"
 
       - name: Upload Linux DLC-ready runtime base
         uses: actions/upload-artifact@v4
         with:
-          name: qyz-omega-r33-linux-runtime-base
+          name: qyz-omega-r37-linux-runtime-base
           path: ${{ env.QYZ_LINUX_SERVER }}
           if-no-files-found: error
           compression-level: 6
