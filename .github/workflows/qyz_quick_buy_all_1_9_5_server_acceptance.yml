@@ -234,6 +234,15 @@ jobs:
           volatile={'first_pass_ms','repeated_ms'}
           stable_a={k:v for k,v in a.items() if k not in volatile}
           stable_b={k:v for k,v in b.items() if k not in volatile}
+          if stable_a != stable_b:
+              for key in ('adaptive_ids','surplus_ids','buyable_ids','recipe_backed_ids'):
+                  aa=set(a.get(key,[])); bb=set(b.get(key,[]))
+                  if aa != bb:
+                      print(key,'only_run1=',sorted(aa-bb),'only_run2=',sorted(bb-aa))
+              scalar_keys=sorted(k for k in stable_a if not isinstance(stable_a[k], list))
+              for key in scalar_keys:
+                  if stable_a.get(key) != stable_b.get(key):
+                      print('scalar_drift',key,stable_a.get(key),stable_b.get(key))
           assert stable_a==stable_b, (stable_a,stable_b)
           assert b['status']=='PASS'
           assert a['repeated_ms'] < 15000 and b['repeated_ms'] < 15000
