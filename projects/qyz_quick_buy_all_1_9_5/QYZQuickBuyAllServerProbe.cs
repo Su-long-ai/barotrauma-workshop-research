@@ -61,6 +61,11 @@ namespace QYZ.QuickBuyAll.ServerProbe
             var badSemantic = new List<string>();
             var exceptions = new List<string>();
             var adaptiveIds = new List<string>();
+            var durableIds = new List<string>();
+            var surplusIds = new List<string>();
+            var holdIds = new List<string>();
+            var classificationReasons = new SortedDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var adaptiveIds = new List<string>();
             var surplusIds = new List<string>();
             var buyableIds = new List<string>();
             var recipeBackedIds = new List<string>();
@@ -106,12 +111,20 @@ namespace QYZ.QuickBuyAll.ServerProbe
 
                     if (!c.Accounted) { unaccounted++; }
 
+                    classificationReasons[id] = c.Disposition + "|" + c.SupplyKind + "|" + c.Reason +
+                        "|buyable=" + (d?.CanBeBoughtSomewhere == true ? "1" : "0") +
+                        "|stack=" + (d?.MaxStackSize ?? 0) +
+                        "|recipe=" + (d?.RecipeBacked == true ? "1" : "0");
                     switch (c.Disposition)
                     {
-                        case TradeDisposition.AdaptiveConsumable: adaptive++; break;
-                        case TradeDisposition.DurablePortfolio: durable++; break;
-                        case TradeDisposition.SurplusCommodity: surplus++; break;
-                        case TradeDisposition.ProtectedHold: hold++; break;
+                        case TradeDisposition.AdaptiveConsumable:
+                            adaptive++; adaptiveIds.Add(id); break;
+                        case TradeDisposition.DurablePortfolio:
+                            durable++; durableIds.Add(id); break;
+                        case TradeDisposition.SurplusCommodity:
+                            surplus++; surplusIds.Add(id); break;
+                        case TradeDisposition.ProtectedHold:
+                            hold++; holdIds.Add(id); break;
                     }
 
                     if (c.Disposition == TradeDisposition.ProtectedHold)
@@ -263,6 +276,11 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 bad_adaptive = badAdaptive.Take(50).ToArray(),
                 bad_semantic = badSemantic.Take(100).ToArray(),
                 exceptions = exceptions.Take(100).ToArray(),
+                adaptive_ids = adaptiveIds.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
+                durable_ids = durableIds.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
+                surplus_ids = surplusIds.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
+                hold_ids = holdIds.OrderBy(x => x, StringComparer.Ordinal).ToArray(),
+                classification_reasons = classificationReasons,
                 adaptive_ids = adaptiveIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
                 surplus_ids = surplusIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
                 buyable_ids = buyableIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
