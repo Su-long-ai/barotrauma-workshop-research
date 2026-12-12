@@ -77,5 +77,5 @@ report={
     "tail":clean.splitlines()[-240:],
 }
 (evidence/"ROUND_RESULT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-print(json.dumps({k:v for k,v in report.items() if k!="tail"},ensure_ascii=False,indent=2))
+print(json.dumps({k:v for k,v in report.items() if k!="tail"},ensure_ascii=True,indent=2))
 raise SystemExit(0 if passed else 2)
