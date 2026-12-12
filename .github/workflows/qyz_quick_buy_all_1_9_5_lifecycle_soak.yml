@@ -1,0 +1,186 @@
+name: QYZ Quick Buy All 1.9.5 dedicated server lifecycle soak
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lifecycle-soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: projects/qyz_quick_buy_all_1_9_5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install current Barotrauma dedicated server
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          : > /tmp/server-install.log
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            echo "=== SteamCMD attempt $i ===" | tee -a /tmp/server-install.log
+            set +e
+            /tmp/steamcmd/steamcmd.sh               +force_install_dir /tmp/baroserver               +login anonymous               +app_update 1026340 validate               +quit 2>&1 | tee -a /tmp/server-install.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" -eq 0 ] && [ -f /tmp/baroserver/DedicatedServer.dll ]; then ok=1; break; fi
+            sleep $((i * 3))
+          done
+          test "$ok" -eq 1
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma" "$HOME/.steam/sdk64"
+          if [ -f /tmp/baroserver/linux64/steamclient.so ]; then
+            cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          else
+            cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          fi
+          chmod +x /tmp/baroserver/DedicatedServer* || true
+
+      - name: Build and stage probe plugin
+        run: |
+          set -euxo pipefail
+          dotnet build QYZQuickBuyAllServerProbe.csproj -c Release -p:ServerRoot=/tmp/baroserver
+          mkdir -p /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/bin
+          cp bin_server_probe/QYZQuickBuyAllServerProbe.dll /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/bin/
+          cat > /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/filelist.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ContentPackage name="QYZ QBA Server Probe" modversion="1.9.5" corepackage="False">
+            <PluginInfo file="%ModDir%/PluginInfo.xml" />
+          </ContentPackage>
+          XML
+          cat > /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/PluginInfo.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <PluginInfo notSyncedInMultiplayer="true">
+            <MainAssemblyInfo AssemblyPath="%ModDir%/bin/QYZQuickBuyAllServerProbe.dll" Platforms="Linux" Targets="Server" />
+          </PluginInfo>
+          XML
+
+      - name: Bootstrap and enable probe
+        run: |
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 20s ./DedicatedServer > /tmp/bootstrap.log 2>&1
+          set -e
+          python3 - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          root='/tmp/baroserver'
+          cfg=os.path.join(root,'config_player.xml')
+          assert os.path.exists(cfg), cfg
+          tree=ET.parse(cfg); x=tree.getroot()
+          cp=x.find('contentpackages')
+          if cp is None: cp=ET.SubElement(x,'contentpackages')
+          rp=cp.find('regularpackages')
+          if rp is None: rp=ET.SubElement(cp,'regularpackages')
+          for n in list(rp):
+              if n.attrib.get('path','').lower().endswith('qyz_qba_serverprobe/filelist.xml'):
+                  rp.remove(n)
+          ET.SubElement(rp,'package',{'path':'LocalMods/QYZ_QBA_ServerProbe/filelist.xml'})
+          tree.write(cfg,encoding='utf-8',xml_declaration=True)
+          PY
+
+      - name: Five cold lifecycle cycles
+        run: |
+          set -euxo pipefail
+          RESULT=/tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json
+          : > /tmp/lifecycle-summary.txt
+          for i in 1 2 3 4 5; do
+            rm -f "$RESULT"
+            LOG="/tmp/lifecycle-$i.log"
+            cd /tmp/baroserver
+            ./DedicatedServer > "$LOG" 2>&1 &
+            pid=$!
+            ready=0
+            for tick in $(seq 1 35); do
+              if [ -f "$RESULT" ] && grep -q 'Server started' "$LOG"; then ready=1; break; fi
+              if ! kill -0 "$pid" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            echo "cycle=$i pid=$pid ready=$ready" | tee -a /tmp/lifecycle-summary.txt
+            test "$ready" -eq 1
+            cp "$RESULT" "/tmp/lifecycle-$i.json"
+            python3 - "$RESULT" <<'PY'
+          import json,sys
+          x=json.load(open(sys.argv[1],encoding='utf-8'))
+          assert x['status']=='PASS', x
+          assert x['classify_exceptions']==0, x
+          assert x['determinism_drift']==0, x
+          assert x['utility_learnable']==0, x
+          PY
+            ! grep -Eqi 'Failed to load plugin|MissingMetadata|QYZ QBA server probe failed|Unhandled exception|Fatal error' "$LOG"
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+          done
+          python3 - <<'PY'
+          import json
+          volatile={'first_pass_ms','repeated_ms'}
+          rows=[json.load(open(f'/tmp/lifecycle-{i}.json',encoding='utf-8')) for i in range(1,6)]
+          base={k:v for k,v in rows[0].items() if k not in volatile}
+          for i,row in enumerate(rows[1:],2):
+              stable={k:v for k,v in row.items() if k not in volatile}
+              assert stable==base, (i,base,stable)
+          print('LIFECYCLE_5X_PASS')
+          PY
+
+      - name: Sixty second idle soak with memory sampling
+        run: |
+          set -euxo pipefail
+          RESULT=/tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json
+          rm -f "$RESULT"
+          cd /tmp/baroserver
+          ./DedicatedServer > /tmp/soak.log 2>&1 &
+          pid=$!
+          : > /tmp/soak-rss-kb.txt
+          alive=1
+          for sec in $(seq 1 60); do
+            if ! kill -0 "$pid" 2>/dev/null; then alive=0; break; fi
+            if [ $((sec % 5)) -eq 0 ]; then
+              rss=$(awk '/VmRSS:/ {print $2}' "/proc/$pid/status" 2>/dev/null || echo 0)
+              echo "$sec $rss" | tee -a /tmp/soak-rss-kb.txt
+            fi
+            sleep 1
+          done
+          test "$alive" -eq 1
+          test -f "$RESULT"
+          grep -q 'Server started' /tmp/soak.log
+          python3 - <<'PY'
+          import json
+          x=json.load(open('/tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json',encoding='utf-8'))
+          assert x['status']=='PASS', x
+          rows=[]
+          for line in open('/tmp/soak-rss-kb.txt'):
+              parts=line.split()
+              if len(parts)==2: rows.append((int(parts[0]),int(parts[1])))
+          assert rows, rows
+          peak=max(v for _,v in rows)
+          assert peak < 2_000_000, peak
+          print('SOAK_PASS peak_rss_kb=',peak,'samples=',len(rows))
+          PY
+          ! grep -Eqi 'Failed to load plugin|MissingMetadata|QYZ QBA server probe failed|Unhandled exception|Fatal error' /tmp/soak.log
+          kill "$pid" 2>/dev/null || true
+          wait "$pid" 2>/dev/null || true
+          cp "$RESULT" /tmp/soak-result.json
+
+      - name: Upload lifecycle evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-quick-buy-all-1.9.5-lifecycle-soak
+          path: |
+            /tmp/server-install.log
+            /tmp/bootstrap.log
+            /tmp/lifecycle-summary.txt
+            /tmp/lifecycle-*.log
+            /tmp/lifecycle-*.json
+            /tmp/soak.log
+            /tmp/soak-rss-kb.txt
+            /tmp/soak-result.json
+          if-no-files-found: warn
