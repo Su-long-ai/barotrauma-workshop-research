@@ -372,6 +372,7 @@ jobs:
             'fatal':r'(?i)(fatal error|segmentation fault|core dumped|unhandled exception)',
             'plugin_load_failure':r'(?i)(failed to load plugin|missingmetadata)',
             'content_load_failure':r'(?i)(failed to load content package|could not load content package)',
+            'missing_dependency':r'(?i)missing dependency',
             'duplicate_identifier':r'(?i)duplicate identifier',
             'generic_error':r'(?i)\b(error|exception|failed to load|could not load)\b',
           }
@@ -385,6 +386,7 @@ jobs:
           assert out['fatal_count']==0,out['fatal_samples']
           assert out['plugin_load_failure_count']==0,out['plugin_load_failure_samples']
           assert out['content_load_failure_count']==0,out['content_load_failure_samples']
+          assert out['missing_dependency_count']==0,out['missing_dependency_samples']
           PY
 
       - name: Full-combination cold start 2 and deterministic registry check
@@ -418,7 +420,7 @@ jobs:
           assert b['status']=='PASS'
           print('FULL_RESTART_DETERMINISM_PASS total_prefabs=',b['total_prefabs'])
           PY
-          ! grep -Eqi 'fatal error|unhandled exception|failed to load plugin|missingmetadata|failed to load content package|could not load content package' /tmp/full-run2.log
+          ! grep -Eqi 'fatal error|unhandled exception|failed to load plugin|missingmetadata|failed to load content package|could not load content package|missing dependency' /tmp/full-run2.log
           kill "$pid" 2>/dev/null || true
           wait "$pid" 2>/dev/null || true
 
