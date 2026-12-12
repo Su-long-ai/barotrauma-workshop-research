@@ -467,6 +467,70 @@ internal static class TradeClassifierV192Acceptance
             flashlight.Disposition == TradeDisposition.DurablePortfolio &&
             flashlight.DurableFamily == "utility_tool");
 
+        var pollutedUtilityMigration = AdaptiveLearningStatePolicy.Evaluate(
+            wire,
+            manualTarget: -1,
+            maxManualTarget: 2500,
+            learnedTarget: 310,
+            emaUse: 84.1,
+            peakUse: 175.0,
+            depletionScore: 4.5,
+            totalObservedUse: 240,
+            observations: 26,
+            lastEffectiveCount: 79);
+        Check("v3 migration clears polluted utility learning",
+            pollutedUtilityMigration.Applies &&
+            pollutedUtilityMigration.Changed &&
+            pollutedUtilityMigration.LearnedTarget == 12 &&
+            pollutedUtilityMigration.EmaUse == 0 &&
+            pollutedUtilityMigration.PeakUse == 0 &&
+            pollutedUtilityMigration.DepletionScore == 0 &&
+            pollutedUtilityMigration.TotalObservedUse == 0 &&
+            pollutedUtilityMigration.Observations == 0 &&
+            pollutedUtilityMigration.LastEffectiveCount == -1);
+
+        var manualUtilityMigration = AdaptiveLearningStatePolicy.Evaluate(
+            wire, 42, 2500, 310, 84.1, 175.0, 4.5, 240, 26, 79);
+        Check("v3 migration preserves explicit utility manual target",
+            manualUtilityMigration.Applies &&
+            manualUtilityMigration.Changed &&
+            manualUtilityMigration.LearnedTarget == 42 &&
+            manualUtilityMigration.EmaUse == 0 &&
+            manualUtilityMigration.LastEffectiveCount == -1);
+
+        var cleanUtilityMigration = AdaptiveLearningStatePolicy.Evaluate(
+            wire, -1, 2500, 12, 0, 0, 0, 0, 0, -1);
+        Check("v3 migration is idempotent for already-clean utility",
+            cleanUtilityMigration.Applies &&
+            !cleanUtilityMigration.Changed &&
+            cleanUtilityMigration.LearnedTarget == 12);
+
+        var materialMigration = AdaptiveLearningStatePolicy.Evaluate(
+            iron, -1, 2500, 88, 12.5, 30, 2.0, 90, 8, 44);
+        Check("v3 migration preserves genuine material learning",
+            !materialMigration.Applies &&
+            !materialMigration.Changed &&
+            materialMigration.LearnedTarget == 88 &&
+            materialMigration.EmaUse == 12.5 &&
+            materialMigration.TotalObservedUse == 90 &&
+            materialMigration.LastEffectiveCount == 44);
+
+        var protectedMigration = AdaptiveLearningStatePolicy.Evaluate(
+            blueprint, -1, 2500, 500, 10, 20, 3, 50, 5, 4);
+        Check("v3 migration clears protected hold learning",
+            protectedMigration.Applies &&
+            protectedMigration.Changed &&
+            protectedMigration.LearnedTarget == 0 &&
+            protectedMigration.EmaUse == 0 &&
+            protectedMigration.LastEffectiveCount == -1);
+
+        var protectedManualMigration = AdaptiveLearningStatePolicy.Evaluate(
+            blueprint, 7, 2500, 500, 10, 20, 3, 50, 5, 4);
+        Check("v3 migration preserves explicit protected manual override",
+            protectedManualMigration.Applies &&
+            protectedManualMigration.Changed &&
+            protectedManualMigration.LearnedTarget == 7);
+
         Check("commodity hysteresis reserve",
             SurplusCommodityPolicy.ComputeHysteresisReserve(4) == 6);
         Check("commodity surplus quantity",
