@@ -64,6 +64,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
             var surplusIds = new List<string>();
             var buyableIds = new List<string>();
             var recipeBackedIds = new List<string>();
+            var focusDiagnostics = new List<object>();
             var prefabs = ItemPrefab.Prefabs.Where(p => p != null).ToList();
             var firstSignatures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -79,6 +80,27 @@ namespace QYZ.QuickBuyAll.ServerProbe
                     firstSignatures[id] = Signature(c);
                     if (d?.CanBeBoughtSomewhere == true) { buyableIds.Add(id); }
                     if (d?.RecipeBacked == true) { recipeBackedIds.Add(id); }
+                    if (string.Equals(id, "op_sepsandbag", StringComparison.OrdinalIgnoreCase))
+                    {
+                        focusDiagnostics.Add(new
+                        {
+                            id,
+                            search_text = d?.SearchText ?? "",
+                            tags = (d?.Tags ?? new HashSet<string>()).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
+                            components = (d?.ComponentNames ?? new HashSet<string>()).OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
+                            max_stack = d?.MaxStackSize ?? 0,
+                            recipe_backed = d?.RecipeBacked ?? false,
+                            is_modded = d?.IsModded ?? false,
+                            hide_in_menus = d?.HideInMenus ?? false,
+                            dangerous = d?.IsDangerous ?? false,
+                            can_be_bought = d?.CanBeBoughtSomewhere ?? false,
+                            disposition = c.Disposition.ToString(),
+                            supply_kind = c.SupplyKind.ToString(),
+                            reason = c.Reason ?? "",
+                            base_target = c.BaseTarget,
+                            learning_enabled = c.AdaptiveConsumptionLearningEnabled
+                        });
+                    }
                     if (c.Disposition == TradeDisposition.AdaptiveConsumable) { adaptiveIds.Add(id); }
                     if (c.Disposition == TradeDisposition.SurplusCommodity) { surplusIds.Add(id); }
 
@@ -244,7 +266,8 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 adaptive_ids = adaptiveIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
                 surplus_ids = surplusIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
                 buyable_ids = buyableIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
-                recipe_backed_ids = recipeBackedIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray()
+                recipe_backed_ids = recipeBackedIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
+                focus_diagnostics = focusDiagnostics
             }, new JsonSerializerOptions { WriteIndented = true }));
 
             if (!pass)
