@@ -33,6 +33,10 @@ jobs:
         shell: pwsh
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r33_deep.py
 
+      - name: R33 dual power-domain and critical wiring gate
+        shell: pwsh
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r33_systems.py
+
       - name: Install SteamCMD, current dedicated server, and LuaCs
         if: github.event_name == 'workflow_dispatch'
         shell: pwsh
