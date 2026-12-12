@@ -13,7 +13,7 @@
 
 **EXPERIMENTAL / PENDING runtime closure.**
 
-R33 是当前唯一继续验证的自制船候选，但尚未达到 READY。静态结构 Gate 已 PASS；真实专服的 R33 round-start、冷却长期稳定和跨甲板 AI 完成维修仍需精确证据。
+R33 是当前唯一继续验证的自制船候选，但尚未达到 READY。GitHub 上的精确静态 Gate 与深层图/电路 Gate 均已 PASS；真实专服的 R33 冷却长期稳定和跨甲板 AI 完成维修仍需带 Home & Harbor 许可的环境证据。
 
 ## Completed this round
 
@@ -23,6 +23,10 @@ R33 是当前唯一继续验证的自制船候选，但尚未达到 READY。静�
 - R32：12 个竖井传感器居中，近场检测框固定为 200×320。
 - R33：恢复 DAV 冷却连接和 37632 初始冷却水；专用补水泵从 120 提升到 240 flow，三个稳定器仍各 50 flow。
 - 已把 R33 精确船体、云端探针、静态 Gate 和本机既有证据迁入本路线。
+- GitHub Actions run #48995290806：Exact static PASS + Deep static PASS，完整 workflow 绿色。
+- Deep Gate 证明 299 个 Path waypoint 为单一连通分量；三条主梯井各绑定 9 个 waypoint；12 套 MotionSensor→4s OR→自动舱口 set_state 电路全部完整。
+- Deep Gate 同时确认冷却静态流量为 150 demand / 240 makeup（+90 裕量），以及 4 制氧机、28 泵、3 引擎、12 电池、9 超级电容、2 导航终端、17 炮塔的关键系统冗余。
+- GitHub 匿名 Steam 环境可安装 Dedicated Server 1026340 与 LuaCs，但 Home & Harbor App 3714450 返回 No subscription；因此公共 runner 的精确 DLC 动态 Gate 标记为 BLOCKED_BY_CLOUD_LICENSE，而不是 R33 FAIL。
 - 本机 R30 sandbox 证明：AI 能规划跨甲板路径、梯子可交互并真实攀爬、舱门可被 AI 打开；但 90 秒内仍未完成目标 D1 破口维修，故该轮为 FAIL。
 - 同一 R30 轮次发现冷却水持续下降，60 秒时三个奇点稳定器已损坏到 0 condition，因此 R31-R33 的冷却修复是必要后续，不把 R30 AI 行为扩写为 R33 PASS。
 
@@ -44,6 +48,25 @@ R33 是当前唯一继续验证的自制船候选，但尚未达到 READY。静�
   - DAV coolant gap 1141 已恢复。
 - 机器证据：`evidence/cloud/latest/STATIC_RESULT.json`。
 
+### GitHub R33 deep cloud gate
+
+- Workflow run：`48995290806`。
+- 状态：**PASS**。
+- 299 个 Path waypoint：单一连通分量 `[299]`，无坏 waypoint/gap/ladder 引用。
+- 三条主 D1-D5 梯井：每条 9 个绑定 waypoint、4 个楼层 gap waypoint。
+- 12 套竖井电路：MotionSensor → 4 秒 OR → `descendanthatchwbuttons.set_state` 全部完整，引用 wire 均为双端连接。
+- 冷却静态裕量：三个 stabilizer 共 150 flow，makeup pump 240 flow，余量 90；37632 初始冷却水与 DAV gap 1141 均存在。
+- 关键冗余：4 制氧机 / 28 泵 / 3 引擎 / 12 电池 / 9 超级电容 / 2 导航终端 / 17 炮塔。
+- 稳定证据：`evidence/cloud/R33_CLOUD_GATE_SUMMARY.json`。
+
+### GitHub public-runner dynamic limitation
+
+- Dedicated Server 1026340：PASS。
+- LuaCs Workshop 2559634234：PASS。
+- Home & Harbor App 3714450：SteamCMD 返回 `No subscription`。
+- 因此公共 GitHub-hosted runner 不能合法取得付费 DLC；精确 R33 runtime 冷却/AI 动态验证不能在该环境宣称 PASS 或 FAIL。
+- 证据：`evidence/cloud/HOME_HARBOR_ANON_LIMITATION.json`。
+
 ### Local R30 AI sandbox
 
 - 证据：`evidence/local/R30_AI_SANDBOX_RESULT_SANITIZED.txt`。
@@ -57,17 +80,17 @@ R33 是当前唯一继续验证的自制船候选，但尚未达到 READY。静�
 
 ## Blockers
 
-1. R33 需要真实 Dedicated Server round-start 证据。
-2. R33 冷却回路需要至少 90 秒持续验证，三个 stabilizer 不得再次掉 condition。
-3. AI 跨甲板维修需要新的 R33 精确测试；R30 的 90 秒 FAIL 不能忽略。
+1. R33 冷却回路仍需在拥有 Home & Harbor 许可的真实运行环境中做至少 90 秒持续验证，三个 stabilizer 不得再次掉 condition。
+2. AI 跨甲板维修仍需新的 R33 精确动态测试；R30 的 90 秒 FAIL 不能忽略。
+3. 公共 GitHub-hosted runner 因 Home & Harbor `No subscription` 无法承担上述两个 DLC 精确动态 Gate。
 4. 图形客户端/视觉与实际驾驶仍是独立 Gate，GitHub Actions 不能替代。
 
 ## Next actions
 
-1. GitHub Actions 安装当前 SteamCMD Dedicated Server 1026340，验证云端是否带 Home & Harbor。
-2. 若 DLC 可用，真实加载 R33 进入 sandbox round，并通过 LuaCs 最小冷却探针跑 90 秒。
-3. 冷却 PASS 后，将跨甲板 AI 修复探针迁入云端，定位最后的竖井/舱口停滞点。
-4. 只在发现精确船体缺陷时产生 R34；不为测试脚本问题递增船体版本。
+1. GitHub push 持续运行 exact static + deep path/circuit Gate，作为 R33 及后续 R34+ 的云端回归基线。
+2. 下一次获得带 Home & Harbor 许可的运行环境时，优先跑 90 秒冷却 probe，再跑 R33 跨甲板维修 probe。
+3. 只在动态证据定位到精确船体缺陷时产生 R34；不为测试脚本或云授权问题递增船体版本。
+4. 冷却与跨甲板 AI 均 PASS 后，再进入图形客户端、实际驾驶、武器压力、全舱排水和存档航程的最终回归。
 
 ## Changed files
 
