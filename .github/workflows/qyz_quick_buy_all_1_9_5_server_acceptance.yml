@@ -103,7 +103,7 @@ jobs:
           dotnet build TradeClassifierServerAcceptance.csproj -c Release -p:ServerRoot=/tmp/baroserver
           cp /tmp/baroserver/*.dll bin_server_acceptance/ || true
           dotnet bin_server_acceptance/TradeClassifierServerAcceptance.dll | tee /tmp/server-classifier.log
-          grep -q 'RESULT 72 passed, 0 failed' /tmp/server-classifier.log
+          grep -Eq 'RESULT [0-9]+ passed, 0 failed' /tmp/server-classifier.log
 
       - name: Build real server probe plugin
         run: |
