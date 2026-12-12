@@ -79,7 +79,8 @@ namespace QYZ.QuickBuyAll.ServerProbe
             int nonUtilityAdaptive = 0, nonUtilityNotLearnable = 0, unaccounted = 0;
             int protectedAutoBuy = 0, protectedAutoSell = 0, surplusAutoBuy = 0;
             int durableNonZeroBaseTarget = 0, utilityNonZeroBaseTarget = 0;
-            int blueprintViolations = 0, hiddenDangerousViolations = 0;
+            int blueprintCount = 0, blueprintViolations = 0, hiddenDangerousViolations = 0;
+            int steelVariants = 0, steelViolations = 0;
             int classifyExceptions = 0, determinismDrift = 0;
             int utilityWitnesses = 0, materialWitnesses = 0, ammoWitnesses = 0, medicalWitnesses = 0;
 
@@ -98,6 +99,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
             var prefabs = ItemPrefab.Prefabs.Where(p => p != null).ToList();
             var firstSignatures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             var actualUtilitySignals = new List<StockSignal>();
+            var actualBuyableUtilitySignals = new List<StockSignal>();
 
             Stopwatch firstPass = Stopwatch.StartNew();
             foreach (ItemPrefab prefab in prefabs)
@@ -176,6 +178,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
                     bool looksBlueprint =
                         (d?.SearchText?.IndexOf("blueprint", StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
                         (d?.ComponentNames?.Contains("blueprint") ?? false);
+                    if (looksBlueprint) { blueprintCount++; }
                     if (looksBlueprint && c.Disposition != TradeDisposition.ProtectedHold)
                     {
                         blueprintViolations++;
@@ -196,7 +199,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
                         {
                             utility++;
                             utilityWitnesses++;
-                            actualUtilitySignals.Add(new StockSignal
+                            var runtimeUtilitySignal = new StockSignal
                             {
                                 ItemId = id,
                                 Kind = SupplyKind.Utility,
@@ -213,7 +216,12 @@ namespace QYZ.QuickBuyAll.ServerProbe
                                 DemandPriorityBonus = -30.0,
                                 IsNovelType = false,
                                 IsManualTarget = false
-                            });
+                            };
+                            actualUtilitySignals.Add(runtimeUtilitySignal);
+                            if (d?.CanBeBoughtSomewhere == true)
+                            {
+                                actualBuyableUtilitySignals.Add(runtimeUtilitySignal);
+                            }
                             if (c.AdaptiveConsumptionLearningEnabled)
                             {
                                 utilityLearnable++;
@@ -231,6 +239,23 @@ namespace QYZ.QuickBuyAll.ServerProbe
                             if (c.SupplyKind == SupplyKind.Material) { materialWitnesses++; }
                             if (c.SupplyKind == SupplyKind.Ammo) { ammoWitnesses++; }
                             if (c.SupplyKind == SupplyKind.Medical) { medicalWitnesses++; }
+                        }
+                    }
+
+                    if (string.Equals(id, "steel", StringComparison.OrdinalIgnoreCase))
+                    {
+                        steelVariants++;
+                        bool steelOk =
+                            c.Disposition == TradeDisposition.AdaptiveConsumable &&
+                            c.SupplyKind == SupplyKind.Material &&
+                            c.BaseTarget == 32 &&
+                            c.AdaptiveConsumptionLearningEnabled &&
+                            c.AutoBuyEnabled &&
+                            !c.AutoSellCandidate;
+                        if (!steelOk)
+                        {
+                            steelViolations++;
+                            badSemantic.Add(id + ":steel-runtime-policy");
                         }
                     }
                 }
@@ -284,7 +309,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 AllowNewNovelTypes = true,
                 CashReserveOverride = 0
             };
-            List<StockSignal> orderedUtilitySignals = actualUtilitySignals
+            List<StockSignal> orderedUtilitySignals = actualBuyableUtilitySignals
                 .OrderBy(x => x.ItemId, StringComparer.Ordinal)
                 .ToList();
             PurchasePlan runtimeUtilityAutoPlan =
@@ -344,6 +369,10 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 materialWitnesses > 0 &&
                 ammoWitnesses > 0 &&
                 medicalWitnesses > 0 &&
+                blueprintCount > 0 &&
+                steelVariants > 0 &&
+                steelViolations == 0 &&
+                actualBuyableUtilitySignals.Count > 0 &&
                 runtimeUtilityAutoBuyQuantity == 0 &&
                 runtimeUtilityManualBuyQuantity == 7 &&
                 repeated.ElapsedMilliseconds < 15000;
@@ -370,7 +399,10 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 surplus_autobuy = surplusAutoBuy,
                 durable_nonzero_base_target = durableNonZeroBaseTarget,
                 utility_nonzero_base_target = utilityNonZeroBaseTarget,
+                blueprint_count = blueprintCount,
                 blueprint_violations = blueprintViolations,
+                steel_variants = steelVariants,
+                steel_violations = steelViolations,
                 hidden_dangerous_violations = hiddenDangerousViolations,
                 classify_exceptions = classifyExceptions,
                 determinism_drift = determinismDrift,
@@ -383,6 +415,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 repeat_classifications = (long)repeatPasses * prefabs.Count,
                 repeated_ms = repeated.ElapsedMilliseconds,
                 runtime_utility_signal_count = actualUtilitySignals.Count,
+                runtime_buyable_utility_signal_count = actualBuyableUtilitySignals.Count,
                 runtime_utility_auto_buy_quantity = runtimeUtilityAutoBuyQuantity,
                 runtime_utility_manual_buy_quantity = runtimeUtilityManualBuyQuantity,
                 runtime_utility_manual_witness = runtimeUtilityManualWitness,
