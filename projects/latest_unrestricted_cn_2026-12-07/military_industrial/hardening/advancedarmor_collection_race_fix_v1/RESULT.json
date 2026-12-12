@@ -1,0 +1,60 @@
+{
+  "schema": "qyz.advancedarmor-collection-race-fix.v1",
+  "observed_local_time": "2026-12-12T20:40:57+08:00",
+  "game": {
+    "version": "1.15.38.1",
+    "client": "ReleaseWindows"
+  },
+  "root_mod": {
+    "name": "AdvancedArmor",
+    "version": "5.0.5",
+    "declared_gameversion": "1.15.38.1"
+  },
+  "crash": {
+    "exception_type": "System.InvalidOperationException",
+    "message": "Collection was modified after the enumerator was instantiated.",
+    "target": "AdvancedArmor.AdvancedArmorPlateSystem.ServiceWearableLoadedResources",
+    "stack_shape": [
+      "LinkedList<T>.Enumerator.MoveNext",
+      "Enumerable.Any",
+      "AdvancedArmorPlateSystem.ServiceWearableLoadedResources",
+      "GameMain.Update"
+    ],
+    "screen": "RoundSummaryScreen",
+    "submarine": "M-65 Marlin"
+  },
+  "fix": {
+    "support": "QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1",
+    "source_path": "projects/latest_unrestricted_cn_2026-12-07/local_support/QYZ_AdvancedArmor_Repair_Tag_Bridge_1.15.34.1/CSharp/Shared/AdvancedArmorRepairTagBridge.cs",
+    "source_sha256": "8992e706c2c867c356b3e16df1a813832791d11c77aeb5b4083766b8fd169a74",
+    "mechanism": "Harmony finalizer on ServiceWearableLoadedResources",
+    "suppression_scope": {
+      "exception_type": "InvalidOperationException",
+      "exact_message": "Collection was modified after the enumerator was instantiated.",
+      "other_exceptions": "propagate unchanged"
+    },
+    "existing_repair_tag_behavior_preserved": true
+  },
+  "client_retest": {
+    "same_campaign_profile": "PASS_PROFILE",
+    "entered_m65_ingame_after_fix": true,
+    "barotrauma_process_responding": true,
+    "new_crashreport_observed": false,
+    "latest_crashreport_remained": "2026-12-12T20:40:57+08:00"
+  },
+  "workshop": {
+    "existing_owner_private_item_updated_in_place": true,
+    "submit_result": "OK",
+    "visibility_after": "Private",
+    "collection_membership_changed": false,
+    "private_id_redacted": true
+  },
+  "evidence_semantics": {
+    "g1_load": "PASS_PROFILE",
+    "g2_round": "PASS_PROFILE",
+    "g3_repair_tag_content": "retain PASS_PROFILE; code path unchanged",
+    "g4_repair_tag_behavior": "retain PASS_PROFILE; code path unchanged",
+    "g8_exact": "STALE because support bytes changed",
+    "client_gate": "PASS_PROFILE for crash reproducer path; broader graphical acceptance separate"
+  }
+}

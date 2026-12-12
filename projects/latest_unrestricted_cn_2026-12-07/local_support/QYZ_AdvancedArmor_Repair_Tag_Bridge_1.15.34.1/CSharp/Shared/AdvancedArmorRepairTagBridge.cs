@@ -3,6 +3,7 @@ using System.Linq;
 using System.Reflection;
 using Barotrauma;
 using Barotrauma.Extensions;
+using HarmonyLib;
 
 namespace QYZ.AdvancedArmorRepairTagBridge
 {
@@ -11,6 +12,10 @@ namespace QYZ.AdvancedArmorRepairTagBridge
         private const string Prefix = "[QYZ AdvancedArmor Repair Tag Bridge]";
         private static readonly FieldInfo? TagsField =
             typeof(ItemPrefab).GetField("tags", BindingFlags.Instance | BindingFlags.NonPublic);
+        private const string HarmonyId = "qyz.advancedarmor.repairbridge.collectionfix";
+        private Harmony? harmony;
+        private MethodInfo? wearableResourceService;
+        private static int swallowedWearableEnumerationFaults;
 
         public void Initialize()
         {
@@ -67,6 +72,71 @@ namespace QYZ.AdvancedArmorRepairTagBridge
             LuaCsLogger.Log(
                 $"{Prefix} SUMMARY standardAdded={standard} divingAdded={diving} exosuitAdded={exosuit} " +
                 $"ready={standardReady}/{divingReady}/{exosuitReady} failed={failed}");
+
+            InstallAdvancedArmorCollectionFix();
+        }
+
+        private void InstallAdvancedArmorCollectionFix()
+        {
+            Type? armorType = AppDomain.CurrentDomain.GetAssemblies()
+                .Select(a => a.GetType("AdvancedArmor.AdvancedArmorPlateSystem", throwOnError: false))
+                .FirstOrDefault(t => t is not null);
+
+            if (armorType is null)
+            {
+                LuaCsLogger.Log($"{Prefix} WARN AdvancedArmorPlateSystem not found; collection fix not installed");
+                return;
+            }
+
+            wearableResourceService = armorType.GetMethod(
+                "ServiceWearableLoadedResources",
+                BindingFlags.Static | BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+
+            if (wearableResourceService is null)
+            {
+                LuaCsLogger.Log($"{Prefix} WARN ServiceWearableLoadedResources not found; collection fix not installed");
+                return;
+            }
+
+            harmony = new Harmony(HarmonyId);
+            harmony.Patch(
+                wearableResourceService,
+                finalizer: new HarmonyMethod(
+                    typeof(AdvancedArmorRepairTagBridge),
+                    nameof(WearableResourceFinalizer)));
+
+            LuaCsLogger.Log(
+                $"{Prefix} PATCH AdvancedArmorPlateSystem.ServiceWearableLoadedResources finalizer installed");
+        }
+
+        private static Exception? WearableResourceFinalizer(Exception? __exception)
+        {
+            if (__exception is not InvalidOperationException invalidOperation)
+            {
+                return __exception;
+            }
+
+            const string EnumeratorMutationMessage =
+                "Collection was modified after the enumerator was instantiated.";
+
+            if (!string.Equals(
+                    invalidOperation.Message,
+                    EnumeratorMutationMessage,
+                    StringComparison.Ordinal))
+            {
+                return __exception;
+            }
+
+            int count = System.Threading.Interlocked.Increment(
+                ref swallowedWearableEnumerationFaults);
+
+            if (count <= 4 || (count & (count - 1)) == 0)
+            {
+                LuaCsLogger.Log(
+                    $"{Prefix} WARN suppressed AdvancedArmor wearable-resource enumeration race count={count}");
+            }
+
+            return null;
         }
 
         private static bool AddTag(ItemPrefab prefab, string tagText)
@@ -100,6 +170,23 @@ namespace QYZ.AdvancedArmorRepairTagBridge
 
         public void Dispose()
         {
+            try
+            {
+                if (harmony is not null && wearableResourceService is not null)
+                {
+                    harmony.Unpatch(
+                        wearableResourceService,
+                        HarmonyPatchType.Finalizer,
+                        HarmonyId);
+                }
+            }
+            catch (Exception ex)
+            {
+                LuaCsLogger.Log($"{Prefix} WARN unpatch failed: {ex.GetType().Name}: {ex.Message}");
+            }
+
+            harmony = null;
+            wearableResourceService = null;
             LuaCsLogger.Log($"{Prefix} Dispose");
         }
     }
