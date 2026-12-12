@@ -69,10 +69,10 @@ internal static class TradeClassifierV192Acceptance
             iron.BaseTarget == 32);
 
         var wire = TradeItemClassifier.ClassifyDescriptor(D("bluewire"));
-        Check("utility wire keeps static target but cannot learn consumption",
+        Check("utility wire defaults to zero auto-buy and cannot learn consumption",
             wire.Disposition == TradeDisposition.AdaptiveConsumable &&
             wire.SupplyKind.ToString() == "Utility" &&
-            wire.BaseTarget == 12 &&
+            wire.BaseTarget == 0 &&
             !wire.AdaptiveConsumptionLearningEnabled);
 
         var waterDetector = TradeItemClassifier.ClassifyDescriptor(D("waterdetector"));
@@ -481,7 +481,7 @@ internal static class TradeClassifierV192Acceptance
         Check("v3 migration clears polluted utility learning",
             pollutedUtilityMigration.Applies &&
             pollutedUtilityMigration.Changed &&
-            pollutedUtilityMigration.LearnedTarget == 12 &&
+            pollutedUtilityMigration.LearnedTarget == 0 &&
             pollutedUtilityMigration.EmaUse == 0 &&
             pollutedUtilityMigration.PeakUse == 0 &&
             pollutedUtilityMigration.DepletionScore == 0 &&
@@ -499,11 +499,11 @@ internal static class TradeClassifierV192Acceptance
             manualUtilityMigration.LastEffectiveCount == -1);
 
         var cleanUtilityMigration = AdaptiveLearningStatePolicy.Evaluate(
-            wire, -1, 2500, 12, 0, 0, 0, 0, 0, -1);
+            wire, -1, 2500, 0, 0, 0, 0, 0, 0, -1);
         Check("v3 migration is idempotent for already-clean utility",
             cleanUtilityMigration.Applies &&
             !cleanUtilityMigration.Changed &&
-            cleanUtilityMigration.LearnedTarget == 12);
+            cleanUtilityMigration.LearnedTarget == 0);
 
         var materialMigration = AdaptiveLearningStatePolicy.Evaluate(
             iron, -1, 2500, 88, 12.5, 30, 2.0, 90, 8, 44);
