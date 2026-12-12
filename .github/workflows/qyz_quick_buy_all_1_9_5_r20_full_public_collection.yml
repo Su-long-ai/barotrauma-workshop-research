@@ -128,8 +128,8 @@ jobs:
           x=json.load(open('/tmp/qba-item-census.json',encoding='utf-8'))
           assert x['enabled_package_count'] == 67, x
           assert x['packages_with_item_like_ids'] > 0, x
-          assert x['mod_union_new_vs_vanilla'] > 0, x
-          print('STATIC_MOD_ITEM_CONTENT_CONFIRMED',x['mod_union_new_vs_vanilla'])
+          assert x['declared_mod_union_new_vs_vanilla'] > 0, x
+          print('STATIC_DECLARED_MOD_ITEM_CONTENT_CONFIRMED',x['declared_mod_union_new_vs_vanilla'])
           PY
 
       - name: Build QBA probe
