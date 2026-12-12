@@ -1,4 +1,4 @@
-name: QYZ OMEGA R37 cloud validation
+name: QYZ OMEGA R38 cloud validation
 
 on:
   push:
@@ -26,6 +26,11 @@ on:
         required: false
         default: false
         type: boolean
+      promote_r38:
+        description: 'Generate and commit deterministic R38 drainage-coverage fix'
+        required: false
+        default: false
+        type: boolean
       export_linux_runtime:
         description: 'Export Linux dedicated-server runtime base artifact'
         required: false
@@ -50,7 +55,7 @@ permissions:
 
 jobs:
   validate-r33:
-    if: github.event_name != 'workflow_dispatch' || (!inputs.promote_r34 && !inputs.promote_r36 && !inputs.promote_r37)
+    if: github.event_name != 'workflow_dispatch' || (!inputs.promote_r34 && !inputs.promote_r36 && !inputs.promote_r37 && !inputs.promote_r38)
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -89,6 +94,11 @@ jobs:
         if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R37_RUNTIME/QYZ-OMEGA_RUNTIME_R37.sub') != ''
         shell: pwsh
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r37_release.py
+
+      - name: R38 drainage coverage static gate
+        if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R38_RUNTIME/QYZ-OMEGA_RUNTIME_R38.sub') != ''
+        shell: pwsh
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r38_release.py
 
       - name: Install SteamCMD, current dedicated server, LuaCs, and optional private DLC asset
         if: github.event_name == 'workflow_dispatch' && inputs.run_runtime
@@ -378,4 +388,35 @@ jobs:
           git add projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R37_RUNTIME
           git add projects/qyz_omega_ship_2026-12-12/evidence/cloud/latest/R37_RELEASE_STATIC_RESULT.json
           git commit -m "[FLEET][QYZ-OMEGA] Promote R37 propulsion-power fix"
+          git push origin HEAD:"$GITHUB_REF_NAME"
+
+
+  promote-r38:
+    if: github.event_name == 'workflow_dispatch' && inputs.promote_r38
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build deterministic R38 artifact
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/build_r38.py
+
+      - name: Validate R38 drainage topology
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r38_release.py
+
+      - name: Commit R38 artifact and gate evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R38_RUNTIME
+          git add projects/qyz_omega_ship_2026-12-12/evidence/cloud/latest/R38_RELEASE_STATIC_RESULT.json
+          git commit -m "[FLEET][QYZ-OMEGA] Promote R38 drainage-coverage fix"
           git push origin HEAD:"$GITHUB_REF_NAME"
