@@ -20,3 +20,8 @@ Latest freeze observation before sync:
 - After restart, QuickBuyAll_Loader.dll 1.9.4.0 and QuickBuyAll_Runtime.dll 1.9.4.0 were confirmed loaded; Easy Outposts was not loaded.
 
 This branch is a preservation checkpoint, not a claim that every included experimental artifact is release-ready.
+
+Incremental sweep after first push:
+- Added QuickBuyAll 1.9.5 README/server acceptance workflow generated after the first checkpoint commit.
+- Added latest QYZ-OMEGA R28 runtime submarine package.
+- Added AdvancedArmor bridge crashfix snapshot and uploader source (source only; no build cache/credentials).
