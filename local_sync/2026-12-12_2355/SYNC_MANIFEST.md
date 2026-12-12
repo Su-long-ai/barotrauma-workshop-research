@@ -25,3 +25,8 @@ Incremental sweep after first push:
 - Added QuickBuyAll 1.9.5 README/server acceptance workflow generated after the first checkpoint commit.
 - Added latest QYZ-OMEGA R28 runtime submarine package.
 - Added AdvancedArmor bridge crashfix snapshot and uploader source (source only; no build cache/credentials).
+
+Final rescue sweep:
+- Preserved all registered dirty legacy worktree files under worktree_rescue/ without altering their original branches.
+- Preserved unpushed commit 26fce076 as a binary format-patch because local OAuth lacks workflow scope.
+- Refreshed QuickBuyAll top-level files once more before final push.
