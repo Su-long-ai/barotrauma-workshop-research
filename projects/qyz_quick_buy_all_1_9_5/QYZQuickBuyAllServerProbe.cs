@@ -78,7 +78,8 @@ namespace QYZ.QuickBuyAll.ServerProbe
             int utility = 0, utilityLearnable = 0;
             int nonUtilityAdaptive = 0, nonUtilityNotLearnable = 0, unaccounted = 0;
             int protectedAutoBuy = 0, protectedAutoSell = 0, surplusAutoBuy = 0;
-            int durableNonZeroBaseTarget = 0, blueprintViolations = 0, hiddenDangerousViolations = 0;
+            int durableNonZeroBaseTarget = 0, utilityNonZeroBaseTarget = 0;
+            int blueprintViolations = 0, hiddenDangerousViolations = 0;
             int classifyExceptions = 0, determinismDrift = 0;
             int utilityWitnesses = 0, materialWitnesses = 0, ammoWitnesses = 0, medicalWitnesses = 0;
 
@@ -162,6 +163,13 @@ namespace QYZ.QuickBuyAll.ServerProbe
                     {
                         durableNonZeroBaseTarget++;
                         badSemantic.Add(id + ":durable-base-target=" + c.BaseTarget);
+                    }
+                    if (c.Disposition == TradeDisposition.AdaptiveConsumable &&
+                        c.SupplyKind == SupplyKind.Utility &&
+                        c.BaseTarget != 0)
+                    {
+                        utilityNonZeroBaseTarget++;
+                        badSemantic.Add(id + ":utility-base-target=" + c.BaseTarget);
                     }
 
                     bool looksBlueprint =
@@ -259,6 +267,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 protectedAutoSell == 0 &&
                 surplusAutoBuy == 0 &&
                 durableNonZeroBaseTarget == 0 &&
+                utilityNonZeroBaseTarget == 0 &&
                 blueprintViolations == 0 &&
                 hiddenDangerousViolations == 0 &&
                 classifyExceptions == 0 &&
@@ -290,6 +299,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 protected_autosell = protectedAutoSell,
                 surplus_autobuy = surplusAutoBuy,
                 durable_nonzero_base_target = durableNonZeroBaseTarget,
+                utility_nonzero_base_target = utilityNonZeroBaseTarget,
                 blueprint_violations = blueprintViolations,
                 hidden_dangerous_violations = hiddenDangerousViolations,
                 classify_exceptions = classifyExceptions,
