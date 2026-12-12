@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>TradeClassifierServerAcceptance</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputPath>bin_server_acceptance/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <ServerRoot Condition="'$(ServerRoot)' == ''">D:/steam/steamapps/common/Barotrauma</ServerRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="SmartPolicy.cs" />
+    <Compile Include="TradeItemClassifier.cs" />
+    <Compile Include="SurplusCommodityPolicy.cs" />
+    <Compile Include="TradeClassifierV192Acceptance.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="DedicatedServer"><HintPath>$(ServerRoot)/DedicatedServer.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BarotraumaCore"><HintPath>$(ServerRoot)/BarotraumaCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Collections.Immutable"><HintPath>$(ServerRoot)/System.Collections.Immutable.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

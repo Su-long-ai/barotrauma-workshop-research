@@ -1,0 +1,190 @@
+name: QYZ Quick Buy All 1.9.5 dedicated server acceptance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qba-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: projects/qyz_quick_buy_all_1_9_5
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Pure logistics regressions
+        run: |
+          set -euxo pipefail
+          dotnet run -c Release --project QuickBuyAllV18Acceptance.csproj | tee /tmp/v18.log
+          grep -q '"status": "PASS"' /tmp/v18.log
+          dotnet run -c Release --project QuickBuyAllV19SellAcceptance.csproj | tee /tmp/v19.log
+          grep -q 'RESULT 11/11' /tmp/v19.log
+
+      - name: Install SteamCMD and current Barotrauma dedicated server
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          /tmp/steamcmd/steamcmd.sh \
+            +force_install_dir /tmp/baroserver \
+            +login anonymous \
+            +app_update 1026340 validate \
+            +quit 2>&1 | tee /tmp/server-install.log
+          test -f /tmp/baroserver/DedicatedServer.dll
+          test -f /tmp/baroserver/BarotraumaCore.dll
+
+      - name: Compile classifier against real DedicatedServer assemblies
+        run: |
+          set -euxo pipefail
+          dotnet build TradeClassifierServerAcceptance.csproj -c Release -p:ServerRoot=/tmp/baroserver
+          cp /tmp/baroserver/*.dll bin_server_acceptance/ || true
+          dotnet bin_server_acceptance/TradeClassifierServerAcceptance.dll | tee /tmp/server-classifier.log
+          grep -q 'RESULT 72 passed, 0 failed' /tmp/server-classifier.log
+
+      - name: Build real server probe plugin
+        run: |
+          set -euxo pipefail
+          dotnet build QYZQuickBuyAllServerProbe.csproj -c Release -p:ServerRoot=/tmp/baroserver
+          mkdir -p /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/bin
+          cp bin_server_probe/QYZQuickBuyAllServerProbe.dll /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/bin/
+          cat > /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/filelist.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ContentPackage name="QYZ QBA Server Probe" modversion="1.9.5" corepackage="False">
+            <PluginInfo file="%ModDir%/PluginInfo.xml" />
+          </ContentPackage>
+          XML
+          cat > /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/PluginInfo.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <PluginInfo notSyncedInMultiplayer="true">
+            <MainAssemblyInfo AssemblyPath="%ModDir%/bin/QYZQuickBuyAllServerProbe.dll" Platforms="Linux" Targets="Server" />
+          </PluginInfo>
+          XML
+
+      - name: Bootstrap dedicated server config
+        run: |
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 25s ./DedicatedServer 2>&1 | tee /tmp/server-bootstrap.log
+          exit 0
+
+      - name: Enable probe package and approve probe assembly
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          root='/tmp/baroserver'
+          cfg=os.path.join(root,'config_player.xml')
+          if not os.path.exists(cfg):
+              raise SystemExit('config_player.xml not generated')
+          tree=ET.parse(cfg)
+          x=tree.getroot()
+          cp=x.find('contentpackages')
+          if cp is None:
+              cp=ET.SubElement(x,'contentpackages')
+          rp=cp.find('regularpackages')
+          if rp is None:
+              rp=ET.SubElement(cp,'regularpackages')
+          for n in list(rp):
+              if n.attrib.get('path','').lower().endswith('qyz_qba_serverprobe/filelist.xml'):
+                  rp.remove(n)
+          ET.SubElement(rp,'package',{'path':'LocalMods/QYZ_QBA_ServerProbe/filelist.xml'})
+          tree.write(cfg,encoding='utf-8',xml_declaration=True)
+          PY
+          if [ -f /tmp/baroserver/Data/approvedassemblies.xml ]; then
+            python3 - <<'PY'
+          import hashlib, os, xml.etree.ElementTree as ET
+          root='/tmp/baroserver'
+          dll=os.path.join(root,'LocalMods/QYZ_QBA_ServerProbe/bin/QYZQuickBuyAllServerProbe.dll')
+          ap=os.path.join(root,'Data/approvedassemblies.xml')
+          md5=hashlib.md5(open(dll,'rb').read()).hexdigest().upper()
+          tree=ET.parse(ap); x=tree.getroot()
+          path=dll.replace(chr(92),'/')
+          for n in x.findall('ApprovedAssembly'):
+              if n.attrib.get('filePath')==path and n.attrib.get('hash')==md5:
+                  break
+          else:
+              ET.SubElement(x,'ApprovedAssembly',{'filePath':path,'hash':md5})
+          tree.write(ap,encoding='utf-8',xml_declaration=True)
+          PY
+          fi
+
+      - name: Dedicated server probe run 1
+        run: |
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 55s ./DedicatedServer 2>&1 | tee /tmp/server-probe-1.log
+          RC=${PIPESTATUS[1]}
+          echo "$RC" > /tmp/server-probe-1.rc
+          exit 0
+
+      - name: Validate probe result 1
+        run: |
+          set -euxo pipefail
+          RESULT=/tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json
+          test -f "$RESULT"
+          cat "$RESULT" | tee /tmp/qba-server-probe-1.json
+          python3 - <<'PY'
+          import json
+          p='/tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json'
+          x=json.load(open(p,encoding='utf-8'))
+          assert x['status']=='PASS', x
+          assert x['utility_learnable']==0, x
+          assert x['nonutility_not_learnable']==0, x
+          assert x['unaccounted']==0, x
+          assert x['utility_prefabs']>0, x
+          assert x['nonutility_adaptive_prefabs']>0, x
+          PY
+          ! grep -Eqi 'QYZ QBA server probe failed|Unhandled exception|Fatal error' /tmp/server-probe-1.log
+
+      - name: Dedicated server probe run 2
+        run: |
+          set +e
+          rm -f /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 55s ./DedicatedServer 2>&1 | tee /tmp/server-probe-2.log
+          RC=${PIPESTATUS[1]}
+          echo "$RC" > /tmp/server-probe-2.rc
+          exit 0
+
+      - name: Validate deterministic reload
+        run: |
+          set -euxo pipefail
+          RESULT=/tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json
+          test -f "$RESULT"
+          cp "$RESULT" /tmp/qba-server-probe-2.json
+          python3 - <<'PY'
+          import json
+          a=json.load(open('/tmp/qba-server-probe-1.json',encoding='utf-8'))
+          b=json.load(open('/tmp/qba-server-probe-2.json',encoding='utf-8'))
+          assert a==b, (a,b)
+          assert b['status']=='PASS'
+          PY
+          ! grep -Eqi 'QYZ QBA server probe failed|Unhandled exception|Fatal error' /tmp/server-probe-2.log
+
+      - name: Upload acceptance evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-quick-buy-all-1.9.5-server-acceptance
+          path: |
+            /tmp/v18.log
+            /tmp/v19.log
+            /tmp/server-install.log
+            /tmp/server-classifier.log
+            /tmp/server-bootstrap.log
+            /tmp/server-probe-1.log
+            /tmp/server-probe-1.rc
+            /tmp/server-probe-2.log
+            /tmp/server-probe-2.rc
+            /tmp/qba-server-probe-1.json
+            /tmp/qba-server-probe-2.json
+          if-no-files-found: warn
