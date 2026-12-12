@@ -1,0 +1,280 @@
+name: QYZ Quick Buy All 1.9.5 full R20 public collection acceptance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  qba-full-public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Derive exact frozen R20 public member set
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          core=ET.parse('projects/product_candidate/B1_FINAL_V1.xml').getroot()
+          core_ids=[x.attrib['id'] for x in core if x.tag.split('}')[-1]=='Workshop']
+          receipts=[
+            'release/b1-final/R20_FLEET_LIBRARY_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_SAFE11_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_SAFE16_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_SP1_PASS2_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_BOREI_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_BLACKFANGXLR_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_HEAVY4_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_XHSTAR_ECLIPSE_UPDATE_2026-12-11.json',
+          ]
+          fleet=[]
+          for p in receipts:
+            j=json.load(open(p,encoding='utf-8'))
+            vals=[]
+            if 'additions' in j: vals=j['additions']
+            elif 'addition' in j: vals=[j['addition']]
+            for x in vals:
+              fleet.append(str(x['id'] if isinstance(x,dict) else x))
+          assert len(core_ids)==26, core_ids
+          assert len(fleet)==41, fleet
+          enabled=[]
+          for x in core_ids+fleet:
+            if x not in enabled: enabled.append(x)
+          assert len(enabled)==67, (len(enabled),enabled)
+          download=enabled+['2772926011']
+          assert len(set(download))==68
+          pathlib.Path('/tmp/qba-enabled-public-ids.txt').write_text('\n'.join(enabled)+'\n')
+          pathlib.Path('/tmp/qba-download-public-ids.txt').write_text('\n'.join(download)+'\n')
+          pathlib.Path('/tmp/qba-fleet-ids.txt').write_text('\n'.join(fleet)+'\n')
+          script=['@ShutdownOnFailedCommand 0','force_install_dir /tmp/steamlib','login anonymous']
+          script += [f'workshop_download_item 602960 {x} validate' for x in download]
+          script += ['quit']
+          pathlib.Path('/tmp/qba-public-download.txt').write_text('\n'.join(script)+'\n')
+          print('core',len(core_ids),'fleet',len(fleet),'enabled_public',len(enabled),'download',len(download))
+          PY
+
+      - name: Install server and SteamCMD
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          ok=0
+          : > /tmp/server-install.log
+          for i in 1 2 3 4 5 6; do
+            set +e
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 | tee -a /tmp/server-install.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" -eq 0 ] && [ -f /tmp/baroserver/DedicatedServer.dll ]; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          test "$ok" -eq 1
+          mkdir -p "$HOME/.steam/sdk64"
+          cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/baroserver/DedicatedServer* || true
+
+      - name: Download all 68 public/subscription-only items
+        run: |
+          set -euxo pipefail
+          : > /tmp/workshop-download.log
+          set +e
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/qba-public-download.txt 2>&1 | tee -a /tmp/workshop-download.log
+          set -e
+          for pass in 1 2 3; do
+            missing=0
+            while read -r id; do
+              d="/tmp/steamlib/steamapps/workshop/content/602960/$id"
+              if [ ! -f "$d/filelist.xml" ]; then
+                missing=1
+                set +e
+                /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit 2>&1 | tee -a /tmp/workshop-download.log
+                set -e
+              fi
+            done < /tmp/qba-download-public-ids.txt
+            [ "$missing" -eq 0 ] && break
+          done
+          while read -r id; do test -f "/tmp/steamlib/steamapps/workshop/content/602960/$id/filelist.xml"; done < /tmp/qba-download-public-ids.txt
+
+      - name: Stage public content
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/baroserver/LocalMods
+          while read -r id; do
+            cp -a "/tmp/steamlib/steamapps/workshop/content/602960/$id" "/tmp/baroserver/LocalMods/$id"
+          done < /tmp/qba-download-public-ids.txt
+
+      - name: Build QBA probe
+        working-directory: projects/qyz_quick_buy_all_1_9_5
+        run: |
+          set -euxo pipefail
+          dotnet build QYZQuickBuyAllServerProbe.csproj -c Release -p:ServerRoot=/tmp/baroserver
+          mkdir -p /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/bin
+          cp bin_server_probe/QYZQuickBuyAllServerProbe.dll /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/bin/
+          cat > /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/filelist.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ContentPackage name="QYZ QBA Server Probe" modversion="1.9.5" corepackage="False">
+            <PluginInfo file="%ModDir%/PluginInfo.xml" />
+          </ContentPackage>
+          XML
+          cat > /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/PluginInfo.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <PluginInfo notSyncedInMultiplayer="true">
+            <MainAssemblyInfo AssemblyPath="%ModDir%/bin/QYZQuickBuyAllServerProbe.dll" Platforms="Linux" Targets="Server" />
+          </PluginInfo>
+          XML
+
+      - name: Bootstrap config
+        run: |
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 25s ./DedicatedServer > /tmp/public-bootstrap.log 2>&1
+          exit 0
+
+      - name: Enable 67 public roots in frozen order and approve assemblies
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import hashlib,pathlib,xml.etree.ElementTree as ET
+          server=pathlib.Path('/tmp/baroserver')
+          cfg=server/'config_player.xml'
+          tree=ET.parse(cfg); root=tree.getroot()
+          cps=root.find('contentpackages')
+          if cps is None: cps=ET.SubElement(root,'contentpackages')
+          regs=cps.find('regularpackages')
+          if regs is None: regs=ET.SubElement(cps,'regularpackages')
+          regs.clear()
+          ids=[x.strip() for x in pathlib.Path('/tmp/qba-enabled-public-ids.txt').read_text().splitlines() if x.strip()]
+          assert len(ids)==67
+          for wid in ids:
+            p=server/'LocalMods'/wid/'filelist.xml'
+            assert p.exists(), p
+            ET.SubElement(regs,'package',{'path':f'LocalMods/{wid}/filelist.xml'})
+          ET.SubElement(regs,'package',{'path':'LocalMods/QYZ_QBA_ServerProbe/filelist.xml'})
+          tree.write(cfg,encoding='utf-8',xml_declaration=True)
+
+          approvals=server/'Data'/'approvedassemblies.xml'
+          if approvals.exists():
+            at=ET.parse(approvals); ar=at.getroot()
+            existing={(n.attrib.get('filePath',''),n.attrib.get('hash','')) for n in ar.findall('ApprovedAssembly')}
+            count=0
+            for dll in sorted((server/'LocalMods').rglob('*.dll')):
+              try: md5=hashlib.md5(dll.read_bytes()).hexdigest().upper()
+              except Exception: continue
+              key=(str(dll).replace(chr(92),'/'),md5)
+              if key not in existing:
+                ET.SubElement(ar,'ApprovedAssembly',{'filePath':key[0],'hash':key[1]}); existing.add(key)
+              count+=1
+            at.write(approvals,encoding='utf-8',xml_declaration=True)
+            print('approved_dlls',count)
+          PY
+
+      - name: Run public collection probe 1
+        run: |
+          set -euxo pipefail
+          RESULT=/tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json
+          rm -f "$RESULT"
+          cd /tmp/baroserver
+          ./DedicatedServer > /tmp/public-probe-1.log 2>&1 &
+          pid=$!
+          ok=0
+          for i in $(seq 1 180); do
+            if [ -f "$RESULT" ] && grep -q 'Server started' /tmp/public-probe-1.log; then ok=1; break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          kill "$pid" 2>/dev/null || true
+          wait "$pid" 2>/dev/null || true
+          test "$ok" -eq 1
+          cp "$RESULT" /tmp/public-probe-1.json
+          tail -n 400 /tmp/public-probe-1.log
+
+      - name: Validate public collection probe 1
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import json
+          x=json.load(open('/tmp/public-probe-1.json',encoding='utf-8'))
+          print(json.dumps({k:v for k,v in x.items() if not k.endswith('_ids') and k!='classification_reasons'},ensure_ascii=False,indent=2))
+          assert x['status']=='PASS', x
+          assert x['total_prefabs'] > 1335, x
+          assert x['enabled_package_count'] >= 68, x
+          assert x['utility_learnable']==0 and x['nonutility_not_learnable']==0, x
+          assert x['unaccounted']==0 and x['classify_exceptions']==0 and x['determinism_drift']==0, x
+          assert x['protected_autobuy']==0 and x['protected_autosell']==0 and x['surplus_autobuy']==0, x
+          assert x['blueprint_violations']==0, x
+          assert x['repeated_ms'] < 20000, x
+          PY
+
+      - name: Run public collection probe 2
+        run: |
+          set -euxo pipefail
+          RESULT=/tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json
+          rm -f "$RESULT"
+          cd /tmp/baroserver
+          ./DedicatedServer > /tmp/public-probe-2.log 2>&1 &
+          pid=$!
+          ok=0
+          for i in $(seq 1 180); do
+            if [ -f "$RESULT" ] && grep -q 'Server started' /tmp/public-probe-2.log; then ok=1; break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          kill "$pid" 2>/dev/null || true
+          wait "$pid" 2>/dev/null || true
+          test "$ok" -eq 1
+          cp "$RESULT" /tmp/public-probe-2.json
+          tail -n 400 /tmp/public-probe-2.log
+
+      - name: Validate public collection restart determinism
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import json
+          a=json.load(open('/tmp/public-probe-1.json',encoding='utf-8'))
+          b=json.load(open('/tmp/public-probe-2.json',encoding='utf-8'))
+          volatile={'first_pass_ms','repeated_ms'}
+          aa={k:v for k,v in a.items() if k not in volatile}
+          bb={k:v for k,v in b.items() if k not in volatile}
+          if aa != bb:
+            for key in ('adaptive_ids','durable_ids','surplus_ids','hold_ids','buyable_ids','recipe_backed_ids'):
+              sa=set(a.get(key,[])); sb=set(b.get(key,[]))
+              if sa != sb:
+                print('DRIFT',key,'only_run1=',sorted(sa-sb),'only_run2=',sorted(sb-sa))
+                for item in sorted((sa-sb)|(sb-sa)):
+                  print(' run1',item,a.get('classification_reasons',{}).get(item))
+                  print(' run2',item,b.get('classification_reasons',{}).get(item))
+            raise AssertionError('public collection classification drift across restart')
+          assert b['status']=='PASS'
+          assert a['repeated_ms'] < 20000 and b['repeated_ms'] < 20000
+          print('FULL_PUBLIC_RESTART_DETERMINISM_PASS')
+          PY
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-qba-1.9.5-r20-full-public-collection
+          path: |
+            /tmp/qba-enabled-public-ids.txt
+            /tmp/qba-download-public-ids.txt
+            /tmp/qba-fleet-ids.txt
+            /tmp/server-install.log
+            /tmp/workshop-download.log
+            /tmp/public-bootstrap.log
+            /tmp/public-probe-1.log
+            /tmp/public-probe-2.log
+            /tmp/public-probe-1.json
+            /tmp/public-probe-2.json
+          if-no-files-found: warn
