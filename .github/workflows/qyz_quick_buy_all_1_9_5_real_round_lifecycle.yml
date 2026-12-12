@@ -219,6 +219,9 @@ jobs:
           entered=[x for x in ev if x['kind']=='round_enter']
           assert all(x['main_sub'] for x in entered), entered
           assert all(x['main_sub_item_count']>0 for x in entered), entered
+          digests=[x.get('classification_digest','') for x in entered]
+          assert all(digests), entered
+          assert len(set(digests))==1, digests
           txt=pathlib.Path('/tmp/round-lifecycle.log').read_text(errors='ignore')
           bad=[x for x in txt.splitlines() if re.search(r'(Unhandled exception|Fatal error)',x,re.I)]
           assert not bad,bad
