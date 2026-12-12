@@ -1,0 +1,435 @@
+name: QYZ Quick Buy All 1.9.5 R20 81-member source-equivalent server
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-equivalent:
+    runs-on: ubuntu-latest
+    timeout-minutes: 95
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Reconstruct exact frozen R20 81-member shape
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import json, pathlib, xml.etree.ElementTree as ET
+          root=pathlib.Path('.')
+          plan=json.loads((root/'release/b1-final/PUBLIC_RELEASE_PLAN.json').read_text(encoding='utf-8'))
+          dep=json.loads((root/'release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json').read_text(encoding='utf-8'))
+          closure=json.loads((root/'release/b1-final/R20_FLEET_LIBRARY_CLOSURE_2026-12-11.json').read_text(encoding='utf-8'))
+
+          core_active=list(plan['active_order']['workshop_ids'])
+          support_names=list(plan['active_order']['local_support_names'])
+          subscription_only=list(dep['subscription_only_ids'])
+          explicit_core=list(dep['explicit_workshop_ids'])
+          assert len(core_active)==26, len(core_active)
+          assert len(support_names)==13, len(support_names)
+          assert len(subscription_only)==1, subscription_only
+          assert len(explicit_core)==27, len(explicit_core)
+
+          fleet=[]
+          for rel in closure['evidence']:
+              j=json.loads((root/rel).read_text(encoding='utf-8'))
+              values=[]
+              if 'additions' in j: values=j['additions']
+              elif 'addition' in j: values=[j['addition']]
+              for v in values:
+                  fleet.append(str(v['id'] if isinstance(v,dict) else v))
+          fleet=list(dict.fromkeys(fleet))
+          assert len(fleet)==41, (len(fleet),fleet)
+          assert not (set(fleet)&set(explicit_core)), sorted(set(fleet)&set(explicit_core))
+
+          download_ids=list(dict.fromkeys(explicit_core+fleet))
+          enabled_workshop=list(dict.fromkeys(core_active+fleet))
+          assert len(download_ids)==68, len(download_ids)
+          assert len(enabled_workshop)==67, len(enabled_workshop)
+          assert len(enabled_workshop)+len(support_names)==80
+          assert len(enabled_workshop)+len(support_names)+len(subscription_only)==81
+
+          profile=ET.parse(root/plan['candidate']['composition']).getroot()
+          ordered=[]
+          for e in profile:
+              tag=e.tag.split('}')[-1]
+              if tag=='Workshop':
+                  ordered.append({'kind':'workshop','id':e.attrib['id'],'name':e.attrib.get('name','')})
+              elif tag=='Local':
+                  ordered.append({'kind':'local','name':e.attrib['name']})
+          assert [x['id'] for x in ordered if x['kind']=='workshop']==core_active
+          assert [x['name'] for x in ordered if x['kind']=='local']==support_names
+
+          out={
+            'core_active':core_active,
+            'support_names':support_names,
+            'subscription_only':subscription_only,
+            'explicit_core':explicit_core,
+            'fleet':fleet,
+            'download_ids':download_ids,
+            'enabled_workshop':enabled_workshop,
+            'core_order':ordered,
+            'expected_enabled_count':80,
+            'expected_collection_count':81,
+          }
+          pathlib.Path('/tmp/r20-full-shape.json').write_text(json.dumps(out,indent=2,ensure_ascii=False),encoding='utf-8')
+          lines=['@ShutdownOnFailedCommand 0','force_install_dir /tmp/steamlib','login anonymous']
+          lines += [f'workshop_download_item 602960 {x} validate' for x in download_ids]
+          lines += ['quit']
+          pathlib.Path('/tmp/workshop-download.txt').write_text('\n'.join(lines)+'\n',encoding='utf-8')
+          print(json.dumps(out,indent=2,ensure_ascii=False))
+          PY
+
+      - name: Install current Barotrauma dedicated server
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          : > /tmp/server-install.log
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            set +e
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit 2>&1 | tee -a /tmp/server-install.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" -eq 0 ] && [ -f /tmp/baroserver/DedicatedServer.dll ]; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          test "$ok" -eq 1
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma" "$HOME/.steam/sdk64"
+          if [ -f /tmp/baroserver/linux64/steamclient.so ]; then
+            cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          else
+            cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          fi
+          chmod +x /tmp/baroserver/DedicatedServer* || true
+
+      - name: Download all 68 public Workshop members with retries
+        run: |
+          set -euxo pipefail
+          : > /tmp/workshop-download.log
+          set +e
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/workshop-download.txt 2>&1 | tee -a /tmp/workshop-download.log
+          set -e
+          for round in 1 2 3 4; do
+            python3 - <<'PY'
+          import json,pathlib
+          shape=json.load(open('/tmp/r20-full-shape.json',encoding='utf-8'))
+          root=pathlib.Path('/tmp/steamlib/steamapps/workshop/content/602960')
+          missing=[]
+          for wid in shape['download_ids']:
+              d=root/wid
+              if not d.exists() or not any(p.name.lower()=='filelist.xml' for p in d.rglob('*') if p.is_file()):
+                  missing.append(wid)
+          print('MISSING',len(missing),missing)
+          lines=['@ShutdownOnFailedCommand 0','force_install_dir /tmp/steamlib','login anonymous']
+          lines += [f'workshop_download_item 602960 {x} validate' for x in missing]
+          lines += ['quit']
+          pathlib.Path('/tmp/workshop-missing.txt').write_text(('\n'.join(lines)+'\n') if missing else '',encoding='utf-8')
+          PY
+            if [ ! -s /tmp/workshop-missing.txt ]; then break; fi
+            echo "=== RETRY $round ===" | tee -a /tmp/workshop-download.log
+            set +e
+            /tmp/steamcmd/steamcmd.sh +runscript /tmp/workshop-missing.txt 2>&1 | tee -a /tmp/workshop-download.log
+            set -e
+            sleep $((round*5))
+          done
+          python3 - <<'PY'
+          import json,pathlib
+          shape=json.load(open('/tmp/r20-full-shape.json',encoding='utf-8'))
+          root=pathlib.Path('/tmp/steamlib/steamapps/workshop/content/602960')
+          missing=[]
+          sizes={}
+          for wid in shape['download_ids']:
+              d=root/wid
+              fl=[p for p in d.rglob('*') if p.is_file() and p.name.lower()=='filelist.xml'] if d.exists() else []
+              if not fl: missing.append(wid)
+              sizes[wid]=sum(p.stat().st_size for p in d.rglob('*') if p.is_file()) if d.exists() else 0
+          print('FINAL_MISSING',missing)
+          print('TOTAL_WORKSHOP_BYTES',sum(sizes.values()))
+          assert not missing, missing
+          pathlib.Path('/tmp/workshop-sizes.json').write_text(json.dumps(sizes,indent=2),encoding='utf-8')
+          PY
+
+      - name: Materialize historical release support sources
+        run: |
+          set -euxo pipefail
+          OLD=60890d66644d370dc6e7962201cbc01f460b893e
+          OVERLAY=795f4f0792918551b8bb8bf3781a7c6d4f56f754
+          mkdir -p /tmp/oldtree
+          git archive "$OLD"             projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging             release/steam-ready-v1/workshop_packages             | tar -x -C /tmp/oldtree
+          git show "$OVERLAY:docs/preplay/client_acceptance/B1_R20_CLIENT_OVERLAY.json" > /tmp/r20-overlay.json
+
+      - name: Stage Workshop packages and resolve 13 source-equivalent support payloads
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/baroserver/WorkshopMods/Installed /tmp/baroserver/LocalMods
+          python3 - <<'PY'
+          import hashlib,json,pathlib,shutil,xml.etree.ElementTree as ET,re
+          repo=pathlib.Path('.')
+          old=pathlib.Path('/tmp/oldtree')
+          shape=json.load(open('/tmp/r20-full-shape.json',encoding='utf-8'))
+          overlay=json.load(open('/tmp/r20-overlay.json',encoding='utf-8'))
+          expected={x['name']:x['tree_sha256'] for x in overlay['local_supports']}
+          srcroot=pathlib.Path('/tmp/steamlib/steamapps/workshop/content/602960')
+          dstroot=pathlib.Path('/tmp/baroserver/WorkshopMods/Installed')
+
+          def treehash(root):
+              h=hashlib.sha256()
+              for f in sorted(x for x in root.rglob('*') if x.is_file()):
+                  h.update(f.relative_to(root).as_posix().encode()); h.update(b'\0'); h.update(f.read_bytes())
+              return h.hexdigest()
+
+          workshop_paths={}
+          for wid in shape['download_ids']:
+              src=srcroot/wid; dst=dstroot/wid
+              if dst.exists(): shutil.rmtree(dst)
+              shutil.copytree(src,dst)
+              fl=sorted([p for p in dst.rglob('*') if p.is_file() and p.name.lower()=='filelist.xml'],key=lambda p:(len(p.parts),str(p)))
+              assert fl,(wid,'no filelist after copy')
+              workshop_paths[wid]=fl[0].relative_to(pathlib.Path('/tmp/baroserver')).as_posix()
+
+          wanted=set(shape['support_names'])
+          found={}
+          skip={'.git','node_modules','bin','obj'}
+          for base in [repo,old]:
+              for p in base.rglob('filelist.xml'):
+                  if any(x in skip for x in p.parts): continue
+                  try: name=ET.parse(p).getroot().attrib.get('name','').strip()
+                  except Exception: continue
+                  if name in wanted: found.setdefault(name,[]).append(p.parent)
+
+          preferred={
+            'QYZ Barotraumatic CN Delta 1.0.282':
+              old/'projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_Barotraumatic_CN_Delta_1.0.282',
+            'QYZ EA CN Delta 1.45':
+              old/'projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_Enhanced_Armaments_CN_Delta_1.45',
+            'QYZ LuaCs Settings CN 1.0':
+              old/'release/steam-ready-v1/workshop_packages/QYZ_LuaCs_Settings_CN_1.0',
+            'QYZ New Wrecks CN Runtime 1.0':
+              old/'release/steam-ready-v1/workshop_packages/QYZ_New_Wrecks_CN_Runtime_1.0',
+            'QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1':
+              old/'release/steam-ready-v1/workshop_packages/QYZ_AdvancedArmor_Repair_Tag_Bridge_1.15.34.1',
+          }
+
+          support_paths={}
+          receipt={}
+          missing=[]
+          for name in shape['support_names']:
+              if name in preferred:
+                  src=preferred[name]
+                  if not (src/'filelist.xml').exists():
+                      missing.append(name); continue
+              else:
+                  choices=[p for p in found.get(name,[]) if str(p).startswith(str(repo))]
+                  choices.sort(key=lambda p:(0 if 'docs/preplay/localization' in str(p).replace('\\','/') else 1,len(p.parts),str(p)))
+                  if not choices:
+                      missing.append(name); continue
+                  src=choices[0]
+              actual=treehash(src)
+              exp=expected.get(name,'')
+              safe=re.sub(r'[\\/:*?"<>|]','_',name)
+              dst=pathlib.Path('/tmp/baroserver/LocalMods')/safe
+              if dst.exists(): shutil.rmtree(dst)
+              shutil.copytree(src,dst)
+              support_paths[name]=(dst/'filelist.xml').relative_to(pathlib.Path('/tmp/baroserver')).as_posix()
+              receipt[name]={
+                'source':str(src),
+                'source_tree_sha256':actual,
+                'owner_published_tree_sha256':exp,
+                'byte_exact_to_owner_raw':actual==exp,
+                'mode':'historical_publish_source' if name in preferred else 'current_repo_source'
+              }
+              print('SUPPORT_SOURCE',name,receipt[name])
+          print('SUPPORT_MISSING',missing)
+          assert not missing,missing
+          assert len(support_paths)==13,len(support_paths)
+          out={'workshop_paths':workshop_paths,'support_paths':support_paths}
+          pathlib.Path('/tmp/package-paths.json').write_text(json.dumps(out,indent=2,ensure_ascii=False),encoding='utf-8')
+          pathlib.Path('/tmp/support-source-receipt.json').write_text(json.dumps(receipt,indent=2,ensure_ascii=False),encoding='utf-8')
+          PY
+
+      - name: Build and stage QBA full-registry probe
+        working-directory: projects/qyz_quick_buy_all_1_9_5
+        run: |
+          set -euxo pipefail
+          dotnet build QYZQuickBuyAllServerProbe.csproj -c Release -p:ServerRoot=/tmp/baroserver
+          mkdir -p /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/bin
+          cp bin_server_probe/QYZQuickBuyAllServerProbe.dll /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/bin/
+          cat > /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/filelist.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ContentPackage name="QYZ QBA Server Probe" modversion="1.9.5" corepackage="False">
+            <PluginInfo file="%ModDir%/PluginInfo.xml" />
+          </ContentPackage>
+          XML
+          cat > /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/PluginInfo.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <PluginInfo notSyncedInMultiplayer="true">
+            <MainAssemblyInfo AssemblyPath="%ModDir%/bin/QYZQuickBuyAllServerProbe.dll" Platforms="Linux" Targets="Server" />
+          </PluginInfo>
+          XML
+
+      - name: Bootstrap vanilla config and enable 80-package source-equivalent load shape
+        run: |
+          set -euxo pipefail
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 20s ./DedicatedServer > /tmp/full-bootstrap.log 2>&1 || true
+          cd "$GITHUB_WORKSPACE"
+          python3 - <<'PY'
+          import json,xml.etree.ElementTree as ET,pathlib
+          shape=json.load(open('/tmp/r20-full-shape.json',encoding='utf-8'))
+          paths=json.load(open('/tmp/package-paths.json',encoding='utf-8'))
+          cfg=pathlib.Path('/tmp/baroserver/config_player.xml')
+          tree=ET.parse(cfg); root=tree.getroot()
+          root.set('autoordermodlist','false')
+          cp=root.find('contentpackages')
+          assert cp is not None
+          regs=cp.find('regularpackages')
+          if regs is None: regs=ET.SubElement(cp,'regularpackages')
+          regs.clear()
+          enabled=[]
+          for rec in shape['core_order']:
+              if rec['kind']=='workshop':
+                  p=paths['workshop_paths'][rec['id']]
+              else:
+                  p=paths['support_paths'][rec['name']]
+              ET.SubElement(regs,'package',{'path':p}); enabled.append(p)
+          for wid in shape['fleet']:
+              p=paths['workshop_paths'][wid]
+              ET.SubElement(regs,'package',{'path':p}); enabled.append(p)
+          probe='LocalMods/QYZ_QBA_ServerProbe/filelist.xml'
+          ET.SubElement(regs,'package',{'path':probe})
+          assert len(enabled)==80,(len(enabled),enabled)
+          assert len(set(enabled))==80
+          tree.write(cfg,encoding='utf-8',xml_declaration=True)
+          pathlib.Path('/tmp/enabled-package-paths.txt').write_text('\n'.join(enabled)+'\n',encoding='utf-8')
+          print('PRODUCT_ENABLED',len(enabled),'PLUS_PROBE',len(enabled)+1)
+          print('\n'.join(enabled))
+          PY
+
+      - name: Full-combination cold start 1
+        run: |
+          set -euxo pipefail
+          RESULT=/tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json
+          rm -f "$RESULT"
+          cd /tmp/baroserver
+          ./DedicatedServer > /tmp/full-run1.log 2>&1 &
+          pid=$!
+          ready=0
+          for tick in $(seq 1 180); do
+            if [ -f "$RESULT" ] && grep -q 'Server started' /tmp/full-run1.log; then ready=1; break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          echo "pid=$pid ready=$ready" > /tmp/full-run1-state.txt
+          test "$ready" -eq 1
+          cp "$RESULT" /tmp/full-probe1.json
+          python3 - <<'PY'
+          import json
+          x=json.load(open('/tmp/full-probe1.json',encoding='utf-8'))
+          print(json.dumps({k:v for k,v in x.items() if not k.endswith('_ids')},indent=2,ensure_ascii=False))
+          assert x['status']=='PASS',x
+          assert x['total_prefabs']>1335,x['total_prefabs']
+          assert x['utility_learnable']==0,x
+          assert x['nonutility_not_learnable']==0,x
+          assert x['classify_exceptions']==0,x
+          assert x['determinism_drift']==0,x
+          PY
+          sleep 30
+          rss=$(awk '/VmRSS:/ {print $2}' "/proc/$pid/status")
+          threads=$(awk '/Threads:/ {print $2}' "/proc/$pid/status")
+          echo "rss_kb=$rss threads=$threads" > /tmp/full-run1-metrics.txt
+          kill "$pid" 2>/dev/null || true
+          wait "$pid" 2>/dev/null || true
+
+      - name: Analyze full-combination run 1 log
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import re,json,pathlib
+          s=pathlib.Path('/tmp/full-run1.log').read_text(errors='ignore')
+          patterns={
+            'fatal':r'(?i)(fatal error|segmentation fault|core dumped|unhandled exception)',
+            'plugin_load_failure':r'(?i)(failed to load plugin|missingmetadata)',
+            'content_load_failure':r'(?i)(failed to load content package|could not load content package)',
+            'duplicate_identifier':r'(?i)duplicate identifier',
+            'generic_error':r'(?i)\b(error|exception|failed to load|could not load)\b',
+          }
+          out={'server_started':'Server started' in s,'bytes':len(s),'lines':len(s.splitlines())}
+          for k,p in patterns.items():
+              rows=[line for line in s.splitlines() if re.search(p,line)]
+              out[k+'_count']=len(rows);out[k+'_samples']=rows[:120]
+          pathlib.Path('/tmp/full-run1-analysis.json').write_text(json.dumps(out,indent=2,ensure_ascii=False),encoding='utf-8')
+          print(json.dumps(out,indent=2,ensure_ascii=False))
+          assert out['server_started']
+          assert out['fatal_count']==0,out['fatal_samples']
+          assert out['plugin_load_failure_count']==0,out['plugin_load_failure_samples']
+          assert out['content_load_failure_count']==0,out['content_load_failure_samples']
+          PY
+
+      - name: Full-combination cold start 2 and deterministic registry check
+        run: |
+          set -euxo pipefail
+          RESULT=/tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json
+          rm -f "$RESULT"
+          cd /tmp/baroserver
+          ./DedicatedServer > /tmp/full-run2.log 2>&1 &
+          pid=$!
+          ready=0
+          for tick in $(seq 1 180); do
+            if [ -f "$RESULT" ] && grep -q 'Server started' /tmp/full-run2.log; then ready=1; break; fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          cp "$RESULT" /tmp/full-probe2.json
+          python3 - <<'PY'
+          import json
+          a=json.load(open('/tmp/full-probe1.json',encoding='utf-8'))
+          b=json.load(open('/tmp/full-probe2.json',encoding='utf-8'))
+          volatile={'first_pass_ms','repeated_ms'}
+          aa={k:v for k,v in a.items() if k not in volatile}
+          bb={k:v for k,v in b.items() if k not in volatile}
+          if aa!=bb:
+              for key in ('adaptive_ids','surplus_ids','buyable_ids','recipe_backed_ids'):
+                  x=set(a.get(key,[])); y=set(b.get(key,[]))
+                  if x!=y: print(key,'only1',sorted(x-y),'only2',sorted(y-x))
+          assert aa==bb,(aa,bb)
+          assert b['status']=='PASS'
+          print('FULL_RESTART_DETERMINISM_PASS total_prefabs=',b['total_prefabs'])
+          PY
+          ! grep -Eqi 'fatal error|unhandled exception|failed to load plugin|missingmetadata|failed to load content package|could not load content package' /tmp/full-run2.log
+          kill "$pid" 2>/dev/null || true
+          wait "$pid" 2>/dev/null || true
+
+      - name: Upload full-combination evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-qba-1.9.5-r20-81-source-equivalent
+          path: |
+            /tmp/r20-full-shape.json
+            /tmp/server-install.log
+            /tmp/workshop-download.log
+            /tmp/workshop-sizes.json
+            /tmp/package-paths.json
+            /tmp/support-source-receipt.json
+            /tmp/enabled-package-paths.txt
+            /tmp/full-bootstrap.log
+            /tmp/full-run1.log
+            /tmp/full-run1-state.txt
+            /tmp/full-run1-metrics.txt
+            /tmp/full-run1-analysis.json
+            /tmp/full-probe1.json
+            /tmp/full-run2.log
+            /tmp/full-probe2.json
+            /tmp/baroserver/config_player.xml
+          if-no-files-found: warn
