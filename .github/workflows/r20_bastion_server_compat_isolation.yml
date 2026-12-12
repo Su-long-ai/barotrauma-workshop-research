@@ -54,6 +54,13 @@ jobs:
             grep -Rni --include='*.cs' --include='*.lua' -E 'bastion\.cabins\.layout\.046|bastion\.storage\.routing\.046|BastionCabinLayout|BastionStorageRouting|BastionVaultStock' /tmp/baroserver/LocalMods/3850067179 || true
             echo '=== server/client guards ==='
             grep -Rni --include='*.cs' --include='*.lua' -E 'IsServer|SERVER|CLIENT|GameMain\.NetworkMember|NetworkMember' /tmp/baroserver/LocalMods/3850067179 || true
+            echo '=== focused source snippets ==='
+            echo '--- VaultStock.cs 450-485 ---'
+            sed -n '450,485p' /tmp/baroserver/LocalMods/3850067179/CSharp/Shared/VaultStock.cs || true
+            echo '--- CabinLayout.cs 175-215 ---'
+            sed -n '175,215p' /tmp/baroserver/LocalMods/3850067179/CSharp/Shared/CabinLayout.cs || true
+            echo '--- StorageRouting.cs 45-80 ---'
+            sed -n '45,80p' /tmp/baroserver/LocalMods/3850067179/CSharp/Shared/StorageRouting.cs || true
           } | tee /tmp/bastion-static.txt
 
       - name: Bootstrap server config
