@@ -166,116 +166,73 @@ jobs:
             at.write(ap,encoding='utf-8',xml_declaration=True)
           PY
 
-      - name: Drive two real R20 round cycles
+      - name: Drive two self-driven real R20 round cycles inside DedicatedServer
         run: |
           set -euxo pipefail
-          cat > /tmp/drive_r20_rounds.py <<'PY'
-          import json,os,pathlib,subprocess,threading,time,sys,pty,errno
+          cat > /tmp/monitor_qba_rounds.py <<'PY'
+          import json,pathlib,subprocess,time,sys
           root=pathlib.Path('/tmp/baroserver')
-          result=root/'LocalMods/QYZ_QBA_RoundProbe/round_lifecycle.json'
+          probe=pathlib.Path('/tmp/baroserver/LocalMods/QYZ_QBA_RoundProbe/round_lifecycle.json')
           log=pathlib.Path('/tmp/r20-round-lifecycle.log')
-          master_fd,slave_fd=pty.openpty()
-          proc=subprocess.Popen(
-              [str(root/'DedicatedServer')],
-              cwd=root,
-              stdin=slave_fd,
-              stdout=slave_fd,
-              stderr=slave_fd,
-              close_fds=True)
-          os.close(slave_fd)
-          lines=[]; lock=threading.Lock()
-          def reader():
-              pending=''
-              with log.open('w',encoding='utf-8') as f:
-                  while True:
+          result=pathlib.Path('/tmp/r20-round-driver-result.json')
+          with log.open('w',encoding='utf-8') as out:
+              proc=subprocess.Popen(
+                  [str(root/'DedicatedServer')],
+                  cwd=root,
+                  stdin=subprocess.DEVNULL,
+                  stdout=out,
+                  stderr=subprocess.STDOUT,
+                  text=True)
+              deadline=time.time()+360
+              payload=None
+              while time.time()<deadline and proc.poll() is None:
+                  if probe.exists():
                       try:
-                          chunk=os.read(master_fd,4096)
-                      except OSError as e:
-                          if e.errno==errno.EIO: break
-                          raise
-                      if not chunk: break
-                      text=chunk.decode('utf-8','ignore')
-                      f.write(text); f.flush()
-                      pending += text.replace('\r','')
-                      parts=pending.split('\n')
-                      pending=parts.pop()
-                      if parts:
-                          with lock: lines.extend(parts)
-                  if pending:
-                      with lock: lines.append(pending)
-          threading.Thread(target=reader,daemon=True).start()
-          def wait_text(needle,timeout):
-              end=time.time()+timeout
-              while time.time()<end and proc.poll() is None:
-                  with lock:
-                      if any(needle.lower() in x.lower() for x in lines): return True
-                  time.sleep(.1)
-              return False
-          def events():
-              try: return json.loads(result.read_text(encoding='utf-8')).get('events',[])
-              except Exception: return []
-          def count(kind): return sum(1 for x in events() if x.get('kind')==kind)
-          def wait_count(kind,n,timeout):
-              end=time.time()+timeout
-              while time.time()<end and proc.poll() is None:
-                  if count(kind)>=n: return True
-                  time.sleep(.1)
-              return count(kind)>=n
-          def send(cmd):
-              if proc.poll() is not None: raise RuntimeError(f'exited before {cmd}: rc={proc.returncode}')
-              os.write(master_fd,(cmd+'\r\n').encode('utf-8'))
-
-          out={'server_started':wait_text('Server started',120)}
-          if out['server_started']:
-              send('gamemode 0')
-              time.sleep(1)
-              send('start')
-              out['round1_enter']=wait_count('round_enter',1,120)
-              if out['round1_enter']:
-                  time.sleep(20); send('end')
-                  out['round1_exit']=wait_count('round_exit',2,60)
-              else: out['round1_exit']=False
-              if out.get('round1_exit'):
-                  time.sleep(3); send('start')
-                  out['round2_enter']=wait_count('round_enter',2,120)
-                  if out['round2_enter']:
-                      time.sleep(20); send('end')
-                      out['round2_exit']=wait_count('round_exit',3,60)
-                  else: out['round2_exit']=False
-              else:
-                  out['round2_enter']=False; out['round2_exit']=False
-          else:
-              out['round1_enter']=out['round1_exit']=out['round2_enter']=out['round2_exit']=False
-
-          out['events']=events()
-          with lock:
-              out['terminal_tail']=lines[-160:]
-          out['alive_before_exit']=proc.poll() is None
-          try:
-              if proc.poll() is None: send('exit')
-          except Exception: pass
-          try: proc.wait(timeout=15)
-          except subprocess.TimeoutExpired:
-              proc.kill(); proc.wait()
-          out['returncode']=proc.returncode
-          pathlib.Path('/tmp/r20-round-driver-result.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
-          print(json.dumps(out,ensure_ascii=False,indent=2))
-          ok=all(out.get(k) for k in ('server_started','round1_enter','round1_exit','round2_enter','round2_exit','alive_before_exit'))
-          sys.exit(0 if ok else 2)
+                          candidate=json.loads(probe.read_text(encoding='utf-8'))
+                          if candidate.get('status') in ('PASS','FAIL'):
+                              payload=candidate
+                              break
+                      except Exception:
+                          pass
+                  time.sleep(.25)
+              alive=proc.poll() is None
+              if payload is None and probe.exists():
+                  try: payload=json.loads(probe.read_text(encoding='utf-8'))
+                  except Exception: payload=None
+              if proc.poll() is None:
+                  proc.terminate()
+                  try: proc.wait(timeout=10)
+                  except subprocess.TimeoutExpired:
+                      proc.kill(); proc.wait()
+          summary={
+              'probe': payload,
+              'alive_when_terminal_status_observed': alive,
+              'returncode_after_stop': proc.returncode,
+          }
+          result.write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
+          print(json.dumps(summary,ensure_ascii=False,indent=2))
+          sys.exit(0 if payload and payload.get('status')=='PASS' and alive else 2)
           PY
-          python3 /tmp/drive_r20_rounds.py
+          python3 /tmp/monitor_qba_rounds.py
 
       - name: Validate R20 real round lifecycle
         run: |
           set -euxo pipefail
           python3 - <<'PY'
           import json,pathlib,re
-          x=json.load(open('/tmp/r20-round-driver-result.json',encoding='utf-8'))
+          out=json.load(open('/tmp/r20-round-driver-result.json',encoding='utf-8'))
+          assert out['alive_when_terminal_status_observed'],out
+          x=out['probe']
+          assert x and x['status']=='PASS',out
+          assert not x.get('failure'),x
           ev=x['events']
-          assert x['server_started'] and x['round1_enter'] and x['round1_exit']
-          assert x['round2_enter'] and x['round2_exit'] and x['alive_before_exit']
           entered=[e for e in ev if e.get('kind')=='round_enter']
-          assert len(entered)>=2,entered
+          exited=[e for e in ev if e.get('kind')=='round_exit']
+          assert len(entered)>=2,ev
+          assert len(exited)>=3,ev
+          assert any(e.get('kind')=='driver_end1' for e in ev),ev
+          assert any(e.get('kind')=='driver_end2' for e in ev),ev
+          assert any(e.get('kind')=='driver_passed' for e in ev),ev
           assert all(e.get('main_sub') for e in entered),entered
           assert all(e.get('main_sub_item_count',0)>0 for e in entered),entered
           assert all(e.get('prefab_count',0)>1335 for e in entered),entered
@@ -287,7 +244,7 @@ jobs:
           txt=pathlib.Path('/tmp/r20-round-lifecycle.log').read_text(errors='ignore')
           bad=[l for l in txt.splitlines() if re.search(r'(Unhandled exception|Fatal error)',l,re.I)]
           assert not bad,bad
-          print('R20_REAL_ROUND_2X_LIFECYCLE_PASS',counts[0])
+          print('R20_SELF_DRIVEN_2X_LIFECYCLE_PASS',counts[0],digests[0])
           PY
 
       - name: Upload evidence
