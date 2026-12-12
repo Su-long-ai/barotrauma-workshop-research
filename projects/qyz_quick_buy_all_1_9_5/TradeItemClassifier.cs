@@ -486,7 +486,7 @@ namespace QuickBuyAllMod
                     : critical ? 24
                     : medical ? 24
                     : material ? (bulk ? 32 : 16)
-                    : utilityConsumable ? 12
+                    : utilityConsumable ? 0
                     : 8;
 
                 c.Criticality = critical ? 6.0
