@@ -60,6 +60,10 @@ namespace QYZ.QuickBuyAll.ServerProbe
             var badAdaptive = new List<string>();
             var badSemantic = new List<string>();
             var exceptions = new List<string>();
+            var adaptiveIds = new List<string>();
+            var surplusIds = new List<string>();
+            var buyableIds = new List<string>();
+            var recipeBackedIds = new List<string>();
             var prefabs = ItemPrefab.Prefabs.Where(p => p != null).ToList();
             var firstSignatures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
@@ -73,6 +77,10 @@ namespace QYZ.QuickBuyAll.ServerProbe
                     TradeItemClassification c = TradeItemClassifier.Classify(prefab);
                     TradeItemDescriptor d = TradeItemDescriptor.FromPrefab(prefab);
                     firstSignatures[id] = Signature(c);
+                    if (d?.CanBeBoughtSomewhere == true) { buyableIds.Add(id); }
+                    if (d?.RecipeBacked == true) { recipeBackedIds.Add(id); }
+                    if (c.Disposition == TradeDisposition.AdaptiveConsumable) { adaptiveIds.Add(id); }
+                    if (c.Disposition == TradeDisposition.SurplusCommodity) { surplusIds.Add(id); }
 
                     if (!c.Accounted) { unaccounted++; }
 
@@ -232,7 +240,11 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 bad_utility = badUtility.Take(50).ToArray(),
                 bad_adaptive = badAdaptive.Take(50).ToArray(),
                 bad_semantic = badSemantic.Take(100).ToArray(),
-                exceptions = exceptions.Take(100).ToArray()
+                exceptions = exceptions.Take(100).ToArray(),
+                adaptive_ids = adaptiveIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
+                surplus_ids = surplusIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
+                buyable_ids = buyableIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray(),
+                recipe_backed_ids = recipeBackedIds.OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToArray()
             }, new JsonSerializerOptions { WriteIndented = true }));
 
             if (!pass)
