@@ -11,6 +11,11 @@ on:
       - '.github/workflows/qyz_omega_ship_cloud.yml'
   workflow_dispatch:
     inputs:
+      promote_r34:
+        description: 'Generate and commit deterministic R34 cold-start fix'
+        required: false
+        default: false
+        type: boolean
       export_linux_runtime:
         description: 'Export Linux dedicated-server runtime base artifact'
         required: false
@@ -35,6 +40,7 @@ permissions:
 
 jobs:
   validate-r33:
+    if: github.event_name != 'workflow_dispatch' || !inputs.promote_r34
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -58,6 +64,11 @@ jobs:
       - name: R33 dual power-domain and critical wiring gate
         shell: pwsh
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r33_systems.py
+
+      - name: R34 cold-start UPS static gate
+        if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R34_RUNTIME/QYZ-OMEGA_RUNTIME_R34.sub') != ''
+        shell: pwsh
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r34_startup.py
 
       - name: Install SteamCMD, current dedicated server, LuaCs, and optional private DLC asset
         if: github.event_name == 'workflow_dispatch' && inputs.run_runtime
@@ -255,3 +266,34 @@ jobs:
           if-no-files-found: error
           compression-level: 6
           retention-days: 1
+
+
+  promote-r34:
+    if: github.event_name == 'workflow_dispatch' && inputs.promote_r34
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build deterministic R34 artifact
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/build_r34.py
+
+      - name: Validate R34 cold-start UPS topology
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r34_startup.py
+
+      - name: Commit R34 artifact and gate evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R34_RUNTIME
+          git add projects/qyz_omega_ship_2026-12-12/evidence/cloud/latest/R34_STARTUP_STATIC_RESULT.json
+          git commit -m "[FLEET][QYZ-OMEGA] Promote R34 cold-start UPS fix"
+          git push origin HEAD:"$GITHUB_REF_NAME"
