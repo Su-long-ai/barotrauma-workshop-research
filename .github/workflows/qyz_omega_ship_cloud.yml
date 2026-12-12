@@ -11,6 +11,11 @@ on:
       - '.github/workflows/qyz_omega_ship_cloud.yml'
   workflow_dispatch:
     inputs:
+      export_linux_runtime:
+        description: 'Export Linux dedicated-server runtime base artifact'
+        required: false
+        default: false
+        type: boolean
       run_runtime:
         description: 'Run dedicated-server runtime path'
         required: false
@@ -185,3 +190,68 @@ jobs:
             echo "Evidence remains available as the uploaded artifact; branch moved during this run."
             exit 0
           fi
+
+
+  export-linux-runtime:
+    if: github.event_name == 'workflow_dispatch' && inputs.export_linux_runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dedicated server and LuaCs
+        shell: bash
+        run: |
+          set -euo pipefail
+          sc="$RUNNER_TEMP/steamcmd"
+          sv="$RUNNER_TEMP/baroserver-linux"
+          lib="$RUNNER_TEMP/steamlib-linux"
+          mkdir -p "$sc" "$sv" "$lib"
+          curl -L --retry 4 --retry-delay 2             https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz             -o "$sc/steamcmd_linux.tar.gz"
+          tar -xzf "$sc/steamcmd_linux.tar.gz" -C "$sc"
+
+          ok=0
+          for i in 1 2 3 4; do
+            "$sc/steamcmd.sh" +force_install_dir "$sv" +login anonymous +app_update 1026340 validate +quit || true
+            if [ -f "$sv/DedicatedServer" ] || [ -f "$sv/DedicatedServer.dll" ]; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          [ "$ok" = 1 ] || { echo "Linux dedicated server install failed"; exit 1; }
+
+          cat > "$RUNNER_TEMP/luacs.txt" <<EOF
+          @ShutdownOnFailedCommand 0
+          force_install_dir $lib
+          login anonymous
+          workshop_download_item 602960 2559634234 validate
+          quit
+          EOF
+          "$sc/steamcmd.sh" +runscript "$RUNNER_TEMP/luacs.txt"
+          luacs="$lib/steamapps/workshop/content/602960/2559634234"
+          test -f "$luacs/filelist.xml"
+
+          mkdir -p "$sv/LocalMods"
+          rm -rf "$sv/LocalMods/LuaCsForBarotrauma"                  "$sv/LocalMods/QYZ_OMEGA_R33_RUNTIME"                  "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE"
+          cp -a "$luacs" "$sv/LocalMods/LuaCsForBarotrauma"
+          cp -a projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R33_RUNTIME                 "$sv/LocalMods/QYZ_OMEGA_R33_RUNTIME"
+          cp -a projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_AI_CLOUD_PROBE                 "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE"
+
+          echo "QYZ_LINUX_SERVER=$sv" >> "$GITHUB_ENV"
+
+      - name: Inspect Linux runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          sv="$QYZ_LINUX_SERVER"
+          find "$sv" -maxdepth 2 -type f \( -name '*.so' -o -name 'DedicatedServer' -o -name 'DedicatedServer.dll' \) -printf '%P\n' | sort | head -200
+          test -f "$sv/LocalMods/LuaCsForBarotrauma/filelist.xml"
+          test -f "$sv/LocalMods/QYZ_OMEGA_R33_RUNTIME/filelist.xml"
+          test -f "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE/filelist.xml"
+
+      - name: Upload Linux DLC-ready runtime base
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-omega-r33-linux-runtime-base
+          path: ${{ env.QYZ_LINUX_SERVER }}
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 1
