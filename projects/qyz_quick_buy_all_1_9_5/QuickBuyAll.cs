@@ -50,6 +50,7 @@ namespace QuickBuyAllMod
         private bool hotkeyWasDown;
         private SmartState state;
         private HashSet<string> adaptiveConsumptionLearningIds;
+        private bool learningStateSanitizedForCurrentContent;
 
         partial void ArmV18ClientAcceptanceIfRequested();
 
@@ -157,12 +158,12 @@ namespace QuickBuyAllMod
 
         public void OnContentLoaded()
         {
-            // Content packages are now stable for this load. Build the learnable-ID
-            // set once instead of reclassifying the entire ItemPrefab registry on
-            // every F8 restock (ObserveConsumption + CommitExpectedCounts).
+            // Do not assume every plugin host has populated ItemPrefab.Prefabs at the
+            // exact instant this callback runs. Invalidate caches here, but build and
+            // migrate lazily once the registry is observably ready.
             adaptiveConsumptionLearningIds = null;
-            GetAdaptiveConsumptionLearningIds();
-            SanitizeProtectedLearningState();
+            learningStateSanitizedForCurrentContent = false;
+            EnsureLearningStateSanitizedForCurrentContent();
         }
 
         public void Dispose()
@@ -327,6 +328,23 @@ namespace QuickBuyAllMod
                 normalized.Items[key] = pair.Value;
             }
             return normalized;
+        }
+
+        private void EnsureLearningStateSanitizedForCurrentContent()
+        {
+            if (learningStateSanitizedForCurrentContent) { return; }
+
+            bool registryReady = false;
+            try
+            {
+                registryReady = ItemPrefab.Prefabs.Any(p => p != null);
+            }
+            catch { }
+
+            if (!registryReady) { return; }
+
+            SanitizeProtectedLearningState();
+            learningStateSanitizedForCurrentContent = true;
         }
 
         private void SanitizeProtectedLearningState()
@@ -717,8 +735,14 @@ namespace QuickBuyAllMod
                 result.Add(NormalizeId(prefab.Identifier.ToString()));
             }
 
-            adaptiveConsumptionLearningIds = result;
-            return adaptiveConsumptionLearningIds;
+            // Never freeze an empty set just because a host called us before the
+            // content registry was ready. A later real restock will retry.
+            if (result.Count > 0)
+            {
+                adaptiveConsumptionLearningIds = result;
+                return adaptiveConsumptionLearningIds;
+            }
+            return result;
         }
 
         private void ObserveConsumption(
@@ -1054,6 +1078,8 @@ namespace QuickBuyAllMod
             managedItems = 0;
             pendingItems = 0;
             headroom = 0;
+
+            EnsureLearningStateSanitizedForCurrentContent();
 
             if (campaign == null || location == null || cargo == null)
             {
