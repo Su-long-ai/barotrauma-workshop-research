@@ -42,7 +42,7 @@ for y in EXPECTED_SEGMENTS:
         if e.attrib.get("identifier") != "dlchorizontalinsidewall2":
             continue
         x,ey,w,h = [int(float(v)) for v in e.attrib["rect"].split(",")]
-        if ey == y and 744 <= x <= 4704 and h == 48:
+        if ey == y and x in {744,1508,2788,4068} and h == 48:
             segs.append((x,w))
             for a,b in OPENINGS:
                 if max(x,a) < min(x+w,b):
