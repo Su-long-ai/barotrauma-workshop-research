@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -22,13 +23,10 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
 
     private enum DriverState
     {
-        WaitingForLobby1,
-        WaitingForRound1,
-        InRound1,
-        WaitingForLobby2,
-        WaitingForRound2,
-        InRound2,
-        WaitingForFinalLobby,
+        WaitingForLobby,
+        WaitingForRound,
+        InRound,
+        WaitingForLobbyAfterEnd,
         Passed,
         Failed
     }
@@ -36,12 +34,29 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
     private ISimpleHookService hooks;
     private bool? lastInRound;
     private readonly List<object> events = new();
-    private DriverState driverState = DriverState.WaitingForLobby1;
+    private DriverState driverState = DriverState.WaitingForLobby;
     private float stateTime;
     private string failure = "";
+    private int targetCycles = 2;
+    private int startedCycles;
+    private int completedCycles;
+    private float dwellSeconds = 12.0f;
 
     public void Init()
     {
+        if (int.TryParse(Environment.GetEnvironmentVariable("QYZ_QBA_ROUND_CYCLES"), out int cycles))
+        {
+            targetCycles = Math.Clamp(cycles, 1, 20);
+        }
+        if (float.TryParse(
+            Environment.GetEnvironmentVariable("QYZ_QBA_ROUND_DWELL_SECONDS"),
+            System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out float dwell))
+        {
+            dwellSeconds = Math.Clamp(dwell, 3.0f, 120.0f);
+        }
+
         hooks = PluginServiceProvider.GetService<ISimpleHookService>();
         hooks.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
         Record("init", false);
@@ -80,6 +95,13 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         Record("driver_failed", IsInRound());
     }
 
+    private void StartNextRound()
+    {
+        GameMain.Server.TryStartGame();
+        startedCycles++;
+        SetState(DriverState.WaitingForRound, "driver_start_" + startedCycles, false);
+    }
+
     private void OnPreUpdate(float deltaTime)
     {
         bool now = IsInRound();
@@ -97,11 +119,10 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         {
             switch (driverState)
             {
-                case DriverState.WaitingForLobby1:
+                case DriverState.WaitingForLobby:
                     if (GameMain.Server != null && IsLobby() && stateTime >= 3.0f)
                     {
-                        GameMain.Server.TryStartGame();
-                        SetState(DriverState.WaitingForRound1, "driver_start1", false);
+                        StartNextRound();
                     }
                     else if (stateTime > 60.0f)
                     {
@@ -109,66 +130,48 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                     }
                     break;
 
-                case DriverState.WaitingForRound1:
+                case DriverState.WaitingForRound:
                     if (now)
                     {
-                        SetState(DriverState.InRound1, "driver_round1_ready", true);
+                        SetState(DriverState.InRound, "driver_round_ready_" + startedCycles, true);
                     }
-                    else if (stateTime > 120.0f)
+                    else if (stateTime > 150.0f)
                     {
-                        Fail("round 1 did not start");
+                        Fail("round " + startedCycles + " did not start");
                     }
                     break;
 
-                case DriverState.InRound1:
-                    if (stateTime >= 12.0f)
+                case DriverState.InRound:
+                    if (stateTime >= dwellSeconds)
                     {
                         GameMain.Server.EndGame(wasSaved: false);
-                        SetState(DriverState.WaitingForLobby2, "driver_end1", true);
+                        SetState(
+                            DriverState.WaitingForLobbyAfterEnd,
+                            "driver_end_" + startedCycles,
+                            true);
                     }
                     break;
 
-                case DriverState.WaitingForLobby2:
-                    if (!now && IsLobby() && stateTime >= 3.0f)
-                    {
-                        GameMain.Server.TryStartGame();
-                        SetState(DriverState.WaitingForRound2, "driver_start2", false);
-                    }
-                    else if (stateTime > 90.0f)
-                    {
-                        Fail("lobby after round 1 not reached");
-                    }
-                    break;
-
-                case DriverState.WaitingForRound2:
-                    if (now)
-                    {
-                        SetState(DriverState.InRound2, "driver_round2_ready", true);
-                    }
-                    else if (stateTime > 120.0f)
-                    {
-                        Fail("round 2 did not start");
-                    }
-                    break;
-
-                case DriverState.InRound2:
-                    if (stateTime >= 12.0f)
-                    {
-                        GameMain.Server.EndGame(wasSaved: false);
-                        SetState(DriverState.WaitingForFinalLobby, "driver_end2", true);
-                    }
-                    break;
-
-                case DriverState.WaitingForFinalLobby:
+                case DriverState.WaitingForLobbyAfterEnd:
                     if (!now && IsLobby() && stateTime >= 2.0f)
                     {
-                        driverState = DriverState.Passed;
-                        stateTime = 0.0f;
-                        Record("driver_passed", false);
+                        completedCycles = startedCycles;
+                        Record("driver_cycle_complete_" + completedCycles, false);
+                        if (completedCycles >= targetCycles)
+                        {
+                            driverState = DriverState.Passed;
+                            stateTime = 0.0f;
+                            Record("driver_passed", false);
+                        }
+                        else
+                        {
+                            stateTime = 0.0f;
+                            StartNextRound();
+                        }
                     }
-                    else if (stateTime > 90.0f)
+                    else if (stateTime > 120.0f)
                     {
-                        Fail("final lobby not reached");
+                        Fail("lobby after round " + startedCycles + " not reached");
                     }
                     break;
             }
@@ -223,6 +226,9 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         }
         catch { }
 
+        long workingSet = 0;
+        try { workingSet = Process.GetCurrentProcess().WorkingSet64; } catch { }
+
         events.Add(new
         {
             utc = DateTime.UtcNow.ToString("O"),
@@ -232,7 +238,12 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             character_count = chars,
             main_sub = sub,
             main_sub_item_count = subItems,
-            classification_digest = ComputeClassificationDigest()
+            classification_digest = ComputeClassificationDigest(),
+            gc_total_memory = GC.GetTotalMemory(forceFullCollection: false),
+            working_set = workingSet,
+            gc_gen0 = GC.CollectionCount(0),
+            gc_gen1 = GC.CollectionCount(1),
+            gc_gen2 = GC.CollectionCount(2)
         });
 
         string status = driverState == DriverState.Passed
@@ -245,6 +256,10 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             status,
             driver_state = driverState.ToString(),
             failure,
+            target_cycles = targetCycles,
+            started_cycles = startedCycles,
+            completed_cycles = completedCycles,
+            dwell_seconds = dwellSeconds,
             event_count = events.Count,
             events
         }, new JsonSerializerOptions { WriteIndented = true }));
