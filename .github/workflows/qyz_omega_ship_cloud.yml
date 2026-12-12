@@ -10,6 +10,15 @@ on:
       - 'projects/qyz_omega_ship_2026-12-12/scripts/**'
       - '.github/workflows/qyz_omega_ship_cloud.yml'
   workflow_dispatch:
+    inputs:
+      dlc_url:
+        description: 'Optional short-lived/private direct URL for Home & Harbor.zip'
+        required: false
+        type: string
+      dlc_sha256:
+        description: 'Optional SHA-256 for Home & Harbor.zip; verified before extraction'
+        required: false
+        type: string
 
 permissions:
   contents: write
@@ -17,7 +26,10 @@ permissions:
 jobs:
   validate-r33:
     runs-on: windows-latest
-    timeout-minutes: 35
+    timeout-minutes: 45
+    env:
+      QYZ_DLC_URL: ${{ inputs.dlc_url }}
+      QYZ_DLC_SHA256: ${{ inputs.dlc_sha256 }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,7 +49,7 @@ jobs:
         shell: pwsh
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r33_systems.py
 
-      - name: Install SteamCMD, current dedicated server, and LuaCs
+      - name: Install SteamCMD, current dedicated server, LuaCs, and optional private DLC asset
         if: github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: |
@@ -58,14 +70,44 @@ jobs:
           }
           if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "Dedicated server install failed"}
 
-          # Home & Harbor is paid DLC app 3714450. Try anonymous acquisition once.
-          # Failure is evidence, not a ship failure.
-          $dlclog=Join-Path $env:RUNNER_TEMP "home-harbor-steamcmd.txt"
-          $ErrorActionPreference="Continue"
-          & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_info_update 1 +app_update 3714450 validate +quit 2>&1 |
-            Tee-Object -FilePath $dlclog
-          $ErrorActionPreference="Stop"
-          $global:LASTEXITCODE=0
+          if(-not [string]::IsNullOrWhiteSpace($env:QYZ_DLC_URL)){
+            $dlczip=Join-Path $env:RUNNER_TEMP "Home-Harbor.zip"
+            $dlcout=Join-Path $env:RUNNER_TEMP "home-harbor-extracted"
+            Write-Host "Using caller-supplied private Home & Harbor asset URL."
+            Invoke-WebRequest -Uri $env:QYZ_DLC_URL -OutFile $dlczip
+
+            if(-not [string]::IsNullOrWhiteSpace($env:QYZ_DLC_SHA256)){
+              $actual=(Get-FileHash -Algorithm SHA256 $dlczip).Hash.ToLowerInvariant()
+              $expected=$env:QYZ_DLC_SHA256.Trim().ToLowerInvariant()
+              if($actual -ne $expected){throw "Home & Harbor SHA256 mismatch"}
+              Write-Host "Home & Harbor SHA256 verified."
+            }
+
+            if(Test-Path $dlcout){Remove-Item $dlcout -Recurse -Force}
+            Expand-Archive $dlczip $dlcout -Force
+            $hhRoot=Join-Path $dlcout "Home & Harbor"
+            if(-not(Test-Path (Join-Path $hhRoot "filelist.xml"))){
+              $candidate=Get-ChildItem $dlcout -Recurse -File -Filter filelist.xml |
+                Where-Object { $_.Directory.Name -match '^Home.*Harbor$' } |
+                Select-Object -First 1
+              if($candidate){$hhRoot=$candidate.Directory.FullName}
+            }
+            if(-not(Test-Path (Join-Path $hhRoot "filelist.xml"))){throw "Home & Harbor filelist.xml not found after extraction"}
+
+            $hhDst=Join-Path $sv "LocalMods\Home & Harbor"
+            New-Item -ItemType Directory -Force -Path (Split-Path $hhDst) | Out-Null
+            if(Test-Path $hhDst){Remove-Item $hhDst -Recurse -Force}
+            Copy-Item $hhRoot $hhDst -Recurse -Force
+            Write-Host "Home & Harbor staged privately at LocalMods/Home & Harbor."
+          } else {
+            # Fallback evidence path only: paid DLC app 3714450 is normally unavailable to anonymous SteamCMD.
+            $dlclog=Join-Path $env:RUNNER_TEMP "home-harbor-steamcmd.txt"
+            $ErrorActionPreference="Continue"
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_info_update 1 +app_update 3714450 validate +quit 2>&1 |
+              Tee-Object -FilePath $dlclog
+            $ErrorActionPreference="Stop"
+            $global:LASTEXITCODE=0
+          }
 
           $script=Join-Path $env:RUNNER_TEMP "luacs.txt"
           @"
@@ -104,7 +146,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && env.QYZ_DYNAMIC_AVAILABLE != 'true'
         shell: pwsh
         run: |
-          Write-Host "Home & Harbor or LuaCs unavailable in anonymous cloud runtime; static gate remains valid."
+          Write-Host "Home & Harbor or LuaCs unavailable in cloud runtime; static gate remains valid."
 
       - name: Upload evidence
         if: always()
