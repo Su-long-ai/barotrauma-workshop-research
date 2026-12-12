@@ -41,6 +41,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
     private int startedCycles;
     private int completedCycles;
     private float dwellSeconds = 12.0f;
+    private string requestedSubName = "";
+    private string selectedSubName = "";
 
     public void Init()
     {
@@ -56,6 +58,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         {
             dwellSeconds = Math.Clamp(dwell, 3.0f, 120.0f);
         }
+
+        requestedSubName = (Environment.GetEnvironmentVariable("QYZ_QBA_SUB_NAME") ?? "").Trim();
 
         hooks = PluginServiceProvider.GetService<ISimpleHookService>();
         hooks.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
@@ -97,6 +101,33 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
 
     private void StartNextRound()
     {
+        if (!string.IsNullOrWhiteSpace(requestedSubName))
+        {
+            SubmarineInfo match = SubmarineInfo.SavedSubmarines.FirstOrDefault(info =>
+                info != null &&
+                (string.Equals(info.Name, requestedSubName, StringComparison.OrdinalIgnoreCase) ||
+                 info.Name.IndexOf(requestedSubName, StringComparison.OrdinalIgnoreCase) >= 0));
+            if (match == null)
+            {
+                string sample = string.Join(", ",
+                    SubmarineInfo.SavedSubmarines
+                        .Where(info => info != null)
+                        .Select(info => info.Name)
+                        .Where(name => !string.IsNullOrWhiteSpace(name))
+                        .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                        .Take(40));
+                Fail("requested submarine not found: " + requestedSubName +
+                     "; available sample: " + sample);
+                return;
+            }
+            GameMain.NetLobbyScreen.SelectedSub = match;
+            selectedSubName = match.Name;
+        }
+        else
+        {
+            selectedSubName = GameMain.NetLobbyScreen?.SelectedSub?.Name ?? selectedSubName;
+        }
+
         GameMain.Server.TryStartGame();
         startedCycles++;
         SetState(DriverState.WaitingForRound, "driver_start_" + startedCycles, false);
@@ -260,6 +291,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             started_cycles = startedCycles,
             completed_cycles = completedCycles,
             dwell_seconds = dwellSeconds,
+            requested_sub_name = requestedSubName,
+            selected_sub_name = selectedSubName,
             event_count = events.Count,
             events
         }, new JsonSerializerOptions { WriteIndented = true }));
