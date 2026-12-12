@@ -182,10 +182,11 @@ namespace QYZ.QuickBuyAll.ServerProbe
                     }
 
                     if (d != null && d.HideInMenus && d.IsDangerous &&
+                        !d.CanBeBoughtSomewhere &&
                         c.Disposition != TradeDisposition.ProtectedHold)
                     {
                         hiddenDangerousViolations++;
-                        badSemantic.Add(id + ":hidden-dangerous-not-hold");
+                        badSemantic.Add(id + ":hidden-dangerous-internal-not-hold");
                     }
 
                     if (c.Disposition == TradeDisposition.AdaptiveConsumable)
