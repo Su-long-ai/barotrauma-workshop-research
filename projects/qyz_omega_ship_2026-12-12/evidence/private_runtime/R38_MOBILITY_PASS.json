@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "candidate": "乾元·极 [R38 RUNTIME]",
+  "sha256": "b606ad7c9c0eed70e36faefe9e407c3a6e40f1da672869e981f664a15141c28d",
+  "environment": "Linux DedicatedServer 1.15.38.1 + LuaCs + user-provided Home & Harbor",
+  "test": "normal SteeringInput/TargetVelocity +100 for 10s, then -100 for 15s; measure the three main horizontal engines and real submarine motion",
+  "forward": {
+    "dx": 369.591796875,
+    "sub_vx": 1.2931761741638184,
+    "main_engine_forces": [79.99998474121094,99.99998474121094,99.99998474121094],
+    "main_engine_voltages": [1.0,0.7860062122344971,0.7860062122344971]
+  },
+  "reverse": {
+    "sub_vx": -0.9881587028503418,
+    "main_engine_forces": [-79.99998474121094,-99.99998474121094,-99.99998474121094],
+    "main_engine_voltages": [1.0,0.7975509762763977,0.7975509762763977]
+  },
+  "scope_note": "The DLC plasma thruster is an auxiliary one-direction propulsion component and is excluded from the three-main-horizontal-engine reverse gate, matching the R37 mobility acceptance scope.",
+  "result": "PASS",
+  "material_errors": [],
+  "public_dlc_bytes_committed": false
+}
