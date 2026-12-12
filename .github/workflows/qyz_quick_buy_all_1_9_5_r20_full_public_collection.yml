@@ -225,6 +225,10 @@ jobs:
           x=json.load(open('/tmp/public-probe-1.json',encoding='utf-8'))
           print(json.dumps({k:v for k,v in x.items() if not k.endswith('_ids') and k!='classification_reasons'},ensure_ascii=False,indent=2))
           assert x['status']=='PASS', x
+          assert x['runtime_utility_signal_count'] > 0, x
+          assert x['runtime_utility_auto_buy_quantity'] == 0, x
+          assert x['runtime_utility_manual_buy_quantity'] == 7, x
+          assert x['runtime_utility_manual_witness'], x
           assert x['total_prefabs'] > 1335, x
           assert x['enabled_package_count'] >= 68, x
           assert x['utility_learnable']==0 and x['nonutility_not_learnable']==0, x
