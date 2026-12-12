@@ -34,13 +34,35 @@ jobs:
           mkdir -p /tmp/steamcmd /tmp/baroserver
           curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
           tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
-          /tmp/steamcmd/steamcmd.sh \
-            +force_install_dir /tmp/baroserver \
-            +login anonymous \
-            +app_update 1026340 validate \
-            +quit 2>&1 | tee /tmp/server-install.log
+          : > /tmp/server-install.log
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            echo "=== SteamCMD attempt $i ===" | tee -a /tmp/server-install.log
+            set +e
+            /tmp/steamcmd/steamcmd.sh \
+              +force_install_dir /tmp/baroserver \
+              +login anonymous \
+              +app_update 1026340 validate \
+              +quit 2>&1 | tee -a /tmp/server-install.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" -eq 0 ] && [ -f /tmp/baroserver/DedicatedServer.dll ]; then
+              ok=1
+              break
+            fi
+            sleep $((i * 3))
+          done
+          test "$ok" -eq 1
           test -f /tmp/baroserver/DedicatedServer.dll
           test -f /tmp/baroserver/BarotraumaCore.dll
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma"
+          mkdir -p "$HOME/.steam/sdk64"
+          if [ -f /tmp/baroserver/linux64/steamclient.so ]; then
+            cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          elif [ -f /tmp/steamcmd/linux64/steamclient.so ]; then
+            cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          fi
+          chmod +x /tmp/baroserver/DedicatedServer* || true
 
       - name: Compile classifier against real DedicatedServer assemblies
         run: |
