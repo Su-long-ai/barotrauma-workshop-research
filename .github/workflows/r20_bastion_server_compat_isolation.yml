@@ -1,0 +1,148 @@
+name: R20 Bastion dedicated-server compatibility isolation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bastion-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install SteamCMD server LuaCs and Bastion
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          ok=0
+          for i in 1 2 3 4 5; do
+            set +e
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ] && [ -f /tmp/baroserver/DedicatedServer.dll ]; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          test "$ok" -eq 1
+          cat >/tmp/mods.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 2559634234 validate
+          workshop_download_item 602960 3850067179 validate
+          quit
+          EOF
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/mods.txt
+          mkdir -p /tmp/baroserver/LocalMods "$HOME/.steam/sdk64"
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/2559634234 /tmp/baroserver/LocalMods/2559634234
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/3850067179 /tmp/baroserver/LocalMods/3850067179
+          cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/baroserver/DedicatedServer* || true
+
+      - name: Static Bastion compatibility fingerprint
+        run: |
+          set -euxo pipefail
+          find /tmp/baroserver/LocalMods/3850067179 -type f | sort > /tmp/bastion-files.txt
+          {
+            echo '=== Item.Load references ==='
+            grep -Rni --include='*.cs' --include='*.lua' 'Item\.Load' /tmp/baroserver/LocalMods/3850067179 || true
+            echo '=== Harmony patch IDs / cabin / storage ==='
+            grep -Rni --include='*.cs' --include='*.lua' -E 'bastion\.cabins\.layout\.046|bastion\.storage\.routing\.046|BastionCabinLayout|BastionStorageRouting|BastionVaultStock' /tmp/baroserver/LocalMods/3850067179 || true
+            echo '=== server/client guards ==='
+            grep -Rni --include='*.cs' --include='*.lua' -E 'IsServer|SERVER|CLIENT|GameMain\.NetworkMember|NetworkMember' /tmp/baroserver/LocalMods/3850067179 || true
+          } | tee /tmp/bastion-static.txt
+
+      - name: Bootstrap server config
+        run: |
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 20s ./DedicatedServer > /tmp/bootstrap.log 2>&1
+          exit 0
+
+      - name: Configure LuaCs-only control
+        run: |
+          python3 - <<'PY'
+          import hashlib,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path('/tmp/baroserver')
+          cfg=root/'config_player.xml'
+          t=ET.parse(cfg); r=t.getroot()
+          cp=r.find('contentpackages')
+          if cp is None: cp=ET.SubElement(r,'contentpackages')
+          regs=cp.find('regularpackages')
+          if regs is None: regs=ET.SubElement(cp,'regularpackages')
+          regs.clear()
+          ET.SubElement(regs,'package',{'path':'LocalMods/2559634234/filelist.xml'})
+          t.write(cfg,encoding='utf-8',xml_declaration=True)
+          ap=root/'Data'/'approvedassemblies.xml'
+          if ap.exists():
+            at=ET.parse(ap); ar=at.getroot()
+            known={(x.attrib.get('filePath',''),x.attrib.get('hash','')) for x in ar.findall('ApprovedAssembly')}
+            for dll in (root/'LocalMods').rglob('*.dll'):
+              key=(str(dll).replace(chr(92),'/'),hashlib.md5(dll.read_bytes()).hexdigest().upper())
+              if key not in known:
+                ET.SubElement(ar,'ApprovedAssembly',{'filePath':key[0],'hash':key[1]});known.add(key)
+            at.write(ap,encoding='utf-8',xml_declaration=True)
+          PY
+
+      - name: Run LuaCs-only control
+        run: |
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 35s ./DedicatedServer > /tmp/control.log 2>&1
+          exit 0
+
+      - name: Add Bastion and run treatment
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          p='/tmp/baroserver/config_player.xml'
+          t=ET.parse(p);r=t.getroot()
+          regs=r.find('contentpackages').find('regularpackages')
+          ET.SubElement(regs,'package',{'path':'LocalMods/3850067179/filelist.xml'})
+          t.write(p,encoding='utf-8',xml_declaration=True)
+          PY
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 45s ./DedicatedServer > /tmp/bastion.log 2>&1
+          exit 0
+
+      - name: Compare material errors
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import json,pathlib,re
+          pat=re.compile(r'(exception|fatal|missingmethod|failed to load|null method)',re.I)
+          benign=('dlopen failed trying to load:','serversettings.xml')
+          out={}
+          for name in ('control','bastion'):
+            lines=pathlib.Path(f'/tmp/{name}.log').read_text(errors='ignore').splitlines()
+            out[name]={
+              'server_started':any('Server started' in x for x in lines),
+              'material_errors':[x for x in lines if pat.search(x) and not any(b in x.lower() for b in benign)],
+              'bastion_lines':[x for x in lines if 'bastion' in x.lower()][-200:]
+            }
+          pathlib.Path('/tmp/bastion-isolation.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          assert out['control']['server_started']
+          assert out['bastion']['server_started']
+          # This workflow is diagnostic: fail only if the control already reproduces Bastion-specific failures.
+          assert not any('bastion' in x.lower() for x in out['control']['material_errors'])
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bastion-server-compat-isolation
+          path: |
+            /tmp/bastion-files.txt
+            /tmp/bastion-static.txt
+            /tmp/bootstrap.log
+            /tmp/control.log
+            /tmp/bastion.log
+            /tmp/bastion-isolation.json
+          if-no-files-found: warn
