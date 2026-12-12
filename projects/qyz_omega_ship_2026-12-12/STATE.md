@@ -23,9 +23,11 @@ R33 是当前唯一继续验证的自制船候选，但尚未达到 READY。GitH
 - R32：12 个竖井传感器居中，近场检测框固定为 200×320。
 - R33：恢复 DAV 冷却连接和 37632 初始冷却水；专用补水泵从 120 提升到 240 flow，三个稳定器仍各 50 flow。
 - 已把 R33 精确船体、云端探针、静态 Gate 和本机既有证据迁入本路线。
-- GitHub Actions run #48995290806：Exact static PASS + Deep static PASS，完整 workflow 绿色。
+- GitHub Actions run #48995615236：Exact static PASS + Deep path/circuit PASS + Critical systems/power PASS，三层云端 Gate 全绿。
 - Deep Gate 证明 299 个 Path waypoint 为单一连通分量；三条主梯井各绑定 9 个 waypoint；12 套 MotionSensor→4s OR→自动舱口 set_state 电路全部完整。
-- Deep Gate 同时确认冷却静态流量为 150 demand / 240 makeup（+90 裕量），以及 4 制氧机、28 泵、3 引擎、12 电池、9 超级电容、2 导航终端、17 炮塔的关键系统冗余。
+- Deep Gate 同时确认冷却静态流量为 150 demand / 240 makeup（+90 裕量），以及 4 制氧机、28 泵、3 引擎、12 电池、9 超级电容、2 导航终端、17 Turret 组件的关键系统冗余。
+- Systems Gate 确认 228 条 power wire 全为双端有效连接；所有关键设备都位于供电图内，并形成两套独立供电域：174 节点常规反应堆域 + 41 节点奇点反应堆域。推进 / 制氧 / 排水 / Turret 负载均跨两域分布。
+- 唯一静态 warning：超级电容 ID 705 有 power_in 但没有 power_out；当前只视为未使用/冗余储能候选，不据此改船。
 - GitHub 匿名 Steam 环境可安装 Dedicated Server 1026340 与 LuaCs，但 Home & Harbor App 3714450 返回 No subscription；因此公共 runner 的精确 DLC 动态 Gate 标记为 BLOCKED_BY_CLOUD_LICENSE，而不是 R33 FAIL。
 - 本机 R30 sandbox 证明：AI 能规划跨甲板路径、梯子可交互并真实攀爬、舱门可被 AI 打开；但 90 秒内仍未完成目标 D1 破口维修，故该轮为 FAIL。
 - 同一 R30 轮次发现冷却水持续下降，60 秒时三个奇点稳定器已损坏到 0 condition，因此 R31-R33 的冷却修复是必要后续，不把 R30 AI 行为扩写为 R33 PASS。
@@ -57,7 +59,7 @@ R33 是当前唯一继续验证的自制船候选，但尚未达到 READY。GitH
 - 12 套竖井电路：MotionSensor → 4 秒 OR → `descendanthatchwbuttons.set_state` 全部完整，引用 wire 均为双端连接。
 - 冷却静态裕量：三个 stabilizer 共 150 flow，makeup pump 240 flow，余量 90；37632 初始冷却水与 DAV gap 1141 均存在。
 - 关键冗余：4 制氧机 / 28 泵 / 3 引擎 / 12 电池 / 9 超级电容 / 2 导航终端 / 17 炮塔。
-- 稳定证据：`evidence/cloud/R33_CLOUD_GATE_SUMMARY.json`。
+- 稳定证据：`evidence/cloud/R33_CLOUD_GATE_SUMMARY.json`、`evidence/cloud/latest/STATIC_RESULT.json`、`DEEP_STATIC_RESULT.json`、`SYSTEMS_STATIC_RESULT.json`。
 
 ### GitHub public-runner dynamic limitation
 
@@ -66,6 +68,12 @@ R33 是当前唯一继续验证的自制船候选，但尚未达到 READY。GitH
 - Home & Harbor App 3714450：SteamCMD 返回 `No subscription`。
 - 因此公共 GitHub-hosted runner 不能合法取得付费 DLC；精确 R33 runtime 冷却/AI 动态验证不能在该环境宣称 PASS 或 FAIL。
 - 证据：`evidence/cloud/HOME_HARBOR_ANON_LIMITATION.json`。
+
+### Local R26 weapon/power stress baseline
+
+- 证据：`evidence/local/R26_WEAPON_STRESS_SUMMARY.json`。
+- 状态：**PASS（版本限定）**。检测 16 个武器 Turret；7 个区域同时注水并持续触发武器，至少 6 个 Turret 实例记录到实际 shots；最低氧气由 99.982% 到 t25 的 99.894%。
+- 不能扩写为“16 门全部成功开火”，也不能替 R33 背书；它只是未改武器主线的旧版动态基线。
 
 ### Local R30 AI sandbox
 
