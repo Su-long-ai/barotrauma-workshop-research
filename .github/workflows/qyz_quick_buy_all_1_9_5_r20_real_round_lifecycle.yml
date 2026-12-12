@@ -15,6 +15,10 @@ on:
         description: Optional exact/substring submarine name to force for every round
         required: false
         default: ''
+      enable_digest:
+        description: Run production classifier digest at each lifecycle event
+        required: false
+        default: '1'
 
 permissions:
   contents: read
@@ -27,6 +31,7 @@ jobs:
       QYZ_QBA_ROUND_CYCLES: ${{ inputs.cycles }}
       QYZ_QBA_ROUND_DWELL_SECONDS: ${{ inputs.dwell_seconds }}
       QYZ_QBA_SUB_NAME: ${{ inputs.sub_name }}
+      QYZ_QBA_ENABLE_DIGEST: ${{ inputs.enable_digest }}
     steps:
       - uses: actions/checkout@v4
 
@@ -263,10 +268,16 @@ jobs:
           counts=[e['prefab_count'] for e in entered]
           assert len(set(counts))==1,counts
           digests=[e.get('classification_digest','') for e in entered]
-          assert all(digests),entered
-          assert len(set(digests))==1,digests
+          if x.get('classification_digest_enabled',True):
+              assert all(digests),entered
+              assert len(set(digests))==1,digests
+          else:
+              assert not any(digests),digests
           ws=[e.get('working_set',0) for e in entered]
           gc=[e.get('gc_total_memory',0) for e in entered]
+          heap=[e.get('gc_heap_size',0) for e in entered]
+          committed=[e.get('gc_total_committed',0) for e in entered]
+          fragmented=[e.get('gc_fragmented',0) for e in entered]
           assert all(v>0 for v in ws),ws
           assert all(v>0 for v in gc),gc
           assert max(ws)-min(ws) < 2*1024*1024*1024,ws
@@ -274,11 +285,16 @@ jobs:
                 'working_set_first',ws[0],'working_set_last',ws[-1],
                 'working_set_span',max(ws)-min(ws),
                 'gc_first',gc[0],'gc_last',gc[-1],
-                'gc_span',max(gc)-min(gc))
+                'gc_span',max(gc)-min(gc),
+                'heap_first',heap[0],'heap_last',heap[-1],
+                'committed_first',committed[0],'committed_last',committed[-1],
+                'fragmented_first',fragmented[0],'fragmented_last',fragmented[-1])
           txt=pathlib.Path('/tmp/r20-round-lifecycle.log').read_text(errors='ignore')
           bad=[l for l in txt.splitlines() if re.search(r'(Unhandled exception|Fatal error)',l,re.I)]
           assert not bad,bad
-          print('R20_SELF_DRIVEN_LIFECYCLE_PASS','cycles',target,'prefabs',counts[0],'digest',digests[0])
+          print('R20_SELF_DRIVEN_LIFECYCLE_PASS','cycles',target,'prefabs',counts[0],
+                'digest_enabled',x.get('classification_digest_enabled',True),
+                'digest',digests[0] if digests else '')
           PY
 
       - name: Upload evidence
