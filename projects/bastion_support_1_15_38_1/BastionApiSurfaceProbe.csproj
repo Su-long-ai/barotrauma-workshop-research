@@ -9,9 +9,9 @@
     <ServerRoot Condition="'$(ServerRoot)' == ''">/tmp/baroserver</ServerRoot>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="DedicatedServer"><HintPath>$(ServerRoot)/DedicatedServer.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="BarotraumaCore"><HintPath>$(ServerRoot)/BarotraumaCore.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="MonoGame.Framework.Linux.NetStandard"><HintPath>$(ServerRoot)/MonoGame.Framework.Linux.NetStandard.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="System.Collections.Immutable"><HintPath>$(ServerRoot)/System.Collections.Immutable.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="DedicatedServer"><HintPath>$(ServerRoot)/DedicatedServer.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="BarotraumaCore"><HintPath>$(ServerRoot)/BarotraumaCore.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="MonoGame.Framework.Linux.NetStandard"><HintPath>$(ServerRoot)/MonoGame.Framework.Linux.NetStandard.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="System.Collections.Immutable"><HintPath>$(ServerRoot)/System.Collections.Immutable.dll</HintPath><Private>true</Private></Reference>
   </ItemGroup>
 </Project>
