@@ -171,7 +171,7 @@ jobs:
       - name: Stage Workshop packages and resolve 13 source-equivalent support payloads
         run: |
           set -euxo pipefail
-          mkdir -p /tmp/baroserver/WorkshopMods/Installed /tmp/baroserver/LocalMods
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/WorkshopMods/Installed" /tmp/baroserver/LocalMods
           python3 - <<'PY'
           import hashlib,json,pathlib,shutil,xml.etree.ElementTree as ET,re
           repo=pathlib.Path('.')
@@ -180,7 +180,9 @@ jobs:
           overlay=json.load(open('/tmp/r20-overlay.json',encoding='utf-8'))
           expected={x['name']:x['tree_sha256'] for x in overlay['local_supports']}
           srcroot=pathlib.Path('/tmp/steamlib/steamapps/workshop/content/602960')
-          dstroot=pathlib.Path('/tmp/baroserver/WorkshopMods/Installed')
+          # WorkshopModsDir is hard-bound by Barotrauma to SaveUtil.DefaultSaveFolder.
+          # LocalMods is app-root relative, but WorkshopMods is NOT.
+          dstroot=pathlib.Path.home()/'.local/share/Daedalic Entertainment GmbH/Barotrauma/WorkshopMods/Installed'
 
           def treehash(root):
               h=hashlib.sha256()
@@ -195,7 +197,7 @@ jobs:
               shutil.copytree(src,dst)
               fl=sorted([p for p in dst.rglob('*') if p.is_file() and p.name.lower()=='filelist.xml'],key=lambda p:(len(p.parts),str(p)))
               assert fl,(wid,'no filelist after copy')
-              workshop_paths[wid]=fl[0].relative_to(pathlib.Path('/tmp/baroserver')).as_posix()
+              workshop_paths[wid]=str(fl[0].resolve())
 
           wanted=set(shape['support_names'])
           found={}
@@ -338,6 +340,16 @@ jobs:
           print(json.dumps({k:v for k,v in x.items() if not k.endswith('_ids')},indent=2,ensure_ascii=False))
           assert x['status']=='PASS',x
           assert x['total_prefabs']>1335,x['total_prefabs']
+          assert x['enabled_package_count']>=81,x.get('enabled_package_count')
+          enabled=set(x.get('enabled_package_names',[]))
+          for required in (
+              'QYZ Barotraumatic CN Delta 1.0.282',
+              'QYZ LuaCs Policy Options CN 1.0.122',
+              'QYZ New Wrecks CN Runtime 1.0',
+              'QYZ EA CN Delta 1.45',
+              'QYZ DTV-N CN Runtime 1.0',
+              'QYZ QBA Server Probe'):
+              assert required in enabled,(required,sorted(enabled))
           assert x['utility_learnable']==0,x
           assert x['nonutility_not_learnable']==0,x
           assert x['classify_exceptions']==0,x
