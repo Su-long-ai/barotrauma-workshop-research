@@ -153,6 +153,16 @@ jobs:
         run: |
           Write-Host "Home & Harbor or LuaCs unavailable in cloud runtime; static gate remains valid."
 
+      - name: Upload DLC-ready runtime base
+        if: github.event_name == 'workflow_dispatch' && inputs.run_runtime && env.QYZ_DYNAMIC_AVAILABLE != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-omega-r33-runtime-base
+          path: ${{ env.QYZ_SERVER }}
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 1
+
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
