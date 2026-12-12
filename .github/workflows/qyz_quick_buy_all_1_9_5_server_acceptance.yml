@@ -199,6 +199,7 @@ jobs:
           assert x['protected_autosell']==0, x
           assert x['surplus_autobuy']==0, x
           assert x['durable_nonzero_base_target']==0, x
+          assert x['utility_nonzero_base_target']==0, x
           assert x['blueprint_violations']==0, x
           assert x['hidden_dangerous_violations']==0, x
           assert x['classify_exceptions']==0, x
