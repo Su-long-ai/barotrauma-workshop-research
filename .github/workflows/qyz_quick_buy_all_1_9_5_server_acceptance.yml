@@ -27,6 +27,39 @@ jobs:
           grep -q '"status": "PASS"' /tmp/v18.log
           dotnet run -c Release --project QuickBuyAllV19SellAcceptance.csproj | tee /tmp/v19.log
           grep -q 'RESULT 11/11' /tmp/v19.log
+          dotnet run -c Release --project QuickBuyAllFuzzAcceptance.csproj | tee /tmp/fuzz.log
+          grep -q 'failures=0' /tmp/fuzz.log
+
+      - name: Production metadata and source consistency
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          root=pathlib.Path('.')
+          pkg=ET.parse(root/'package/filelist.xml').getroot()
+          assert pkg.attrib.get('modversion') == '1.9.5', pkg.attrib
+          assert pkg.attrib.get('gameversion') == '1.15.38.1', pkg.attrib
+          assert pkg.attrib.get('steamworkshopid') == '3854340017', pkg.attrib
+
+          runtime=(root/'QuickBuyAll.cs').read_text(encoding='utf-8')
+          assert 'AssemblyVersion("1.9.5.0")' in runtime
+          assert 'AssemblyFileVersion("1.9.5.0")' in runtime
+          assert 'AssemblyMetadata("Authors", "OpenAI")' in runtime
+          assert 'AssemblyMetadata("GameVersion", "1.15.38.1")' in runtime
+          assert 'Runtime 1.9.4' not in runtime
+          assert 'Runtime v1.9.4' not in runtime
+
+          loader=(root/'QuickBuyAllHotLoader.cs').read_text(encoding='utf-8')
+          assert 'AssemblyMetadata("Authors", "OpenAI")' in loader
+
+          runtime_info=(root/'package/PluginInfo.Runtime.xml').read_text(encoding='utf-8')
+          loader_info=(root/'package/PluginInfo.Loader.xml').read_text(encoding='utf-8')
+          for info in (runtime_info, loader_info):
+              assert 'Platforms="Windows"' in info
+              assert 'Targets="Client"' in info
+              assert 'Targets="Server"' not in info
+          print('METADATA_PASS')
+          PY
 
       - name: Install SteamCMD and current Barotrauma dedicated server
         run: |
@@ -162,8 +195,19 @@ jobs:
           assert x['utility_learnable']==0, x
           assert x['nonutility_not_learnable']==0, x
           assert x['unaccounted']==0, x
+          assert x['protected_autobuy']==0, x
+          assert x['protected_autosell']==0, x
+          assert x['surplus_autobuy']==0, x
+          assert x['durable_nonzero_base_target']==0, x
+          assert x['blueprint_violations']==0, x
+          assert x['hidden_dangerous_violations']==0, x
+          assert x['classify_exceptions']==0, x
+          assert x['determinism_drift']==0, x
           assert x['utility_prefabs']>0, x
           assert x['nonutility_adaptive_prefabs']>0, x
+          assert x['material_witnesses']>0 and x['ammo_witnesses']>0 and x['medical_witnesses']>0, x
+          assert x['repeat_classifications'] >= x['total_prefabs'] * 40, x
+          assert x['repeated_ms'] < 15000, x
           PY
           ! grep -Eqi 'QYZ QBA server probe failed|Unhandled exception|Fatal error' /tmp/server-probe-1.log
 
@@ -187,8 +231,12 @@ jobs:
           import json
           a=json.load(open('/tmp/qba-server-probe-1.json',encoding='utf-8'))
           b=json.load(open('/tmp/qba-server-probe-2.json',encoding='utf-8'))
-          assert a==b, (a,b)
+          volatile={'first_pass_ms','repeated_ms'}
+          stable_a={k:v for k,v in a.items() if k not in volatile}
+          stable_b={k:v for k,v in b.items() if k not in volatile}
+          assert stable_a==stable_b, (stable_a,stable_b)
           assert b['status']=='PASS'
+          assert a['repeated_ms'] < 15000 and b['repeated_ms'] < 15000
           PY
           ! grep -Eqi 'QYZ QBA server probe failed|Unhandled exception|Fatal error' /tmp/server-probe-2.log
 
@@ -200,6 +248,7 @@ jobs:
           path: |
             /tmp/v18.log
             /tmp/v19.log
+            /tmp/fuzz.log
             /tmp/server-install.log
             /tmp/server-classifier.log
             /tmp/server-bootstrap.log
