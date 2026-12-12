@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -20,56 +22,226 @@ namespace QYZ.QuickBuyAll.ServerProbe
     public sealed class ServerProbePlugin : IBarotraumaPlugin
     {
         private const string ResultPath = "LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json";
+
         public void Init() { }
+
+        private static string Signature(TradeItemClassification c)
+        {
+            string caps = string.Join(",", (c.CapabilityTags ?? new HashSet<string>())
+                .OrderBy(x => x, StringComparer.Ordinal));
+            return string.Join("|", new[]
+            {
+                c.Disposition.ToString(),
+                c.SupplyKind.ToString(),
+                c.DurableFamily ?? "",
+                c.BaseTarget.ToString(),
+                c.Criticality.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+                c.Confidence.ToString("R", System.Globalization.CultureInfo.InvariantCulture),
+                c.Reason ?? "",
+                c.AmmoFamily ?? "",
+                c.AdaptiveConsumptionLearningEnabled ? "1" : "0",
+                c.AutoBuyEnabled ? "1" : "0",
+                c.AutoSellCandidate ? "1" : "0",
+                caps
+            });
+        }
+
         public void OnContentLoaded()
         {
-            int total = 0, adaptive = 0, utility = 0, utilityLearnable = 0;
+            int total = 0, adaptive = 0, durable = 0, surplus = 0, hold = 0;
+            int utility = 0, utilityLearnable = 0;
             int nonUtilityAdaptive = 0, nonUtilityNotLearnable = 0, unaccounted = 0;
-            var badUtility = new System.Collections.Generic.List<string>();
-            var badAdaptive = new System.Collections.Generic.List<string>();
-            foreach (ItemPrefab prefab in ItemPrefab.Prefabs)
+            int protectedAutoBuy = 0, protectedAutoSell = 0, surplusAutoBuy = 0;
+            int durableNonZeroBaseTarget = 0, blueprintViolations = 0, hiddenDangerousViolations = 0;
+            int classifyExceptions = 0, determinismDrift = 0;
+            int utilityWitnesses = 0, materialWitnesses = 0, ammoWitnesses = 0, medicalWitnesses = 0;
+
+            var badUtility = new List<string>();
+            var badAdaptive = new List<string>();
+            var badSemantic = new List<string>();
+            var exceptions = new List<string>();
+            var prefabs = ItemPrefab.Prefabs.Where(p => p != null).ToList();
+            var firstSignatures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+            Stopwatch firstPass = Stopwatch.StartNew();
+            foreach (ItemPrefab prefab in prefabs)
             {
-                if (prefab == null) { continue; }
                 total++;
-                TradeItemClassification c = TradeItemClassifier.Classify(prefab);
-                if (!c.Accounted) { unaccounted++; }
-                if (c.Disposition != TradeDisposition.AdaptiveConsumable) { continue; }
-                adaptive++;
-                if (c.SupplyKind == SupplyKind.Utility)
+                string id = prefab.Identifier.ToString();
+                try
                 {
-                    utility++;
-                    if (c.AdaptiveConsumptionLearningEnabled)
+                    TradeItemClassification c = TradeItemClassifier.Classify(prefab);
+                    TradeItemDescriptor d = TradeItemDescriptor.FromPrefab(prefab);
+                    firstSignatures[id] = Signature(c);
+
+                    if (!c.Accounted) { unaccounted++; }
+
+                    switch (c.Disposition)
                     {
-                        utilityLearnable++;
-                        badUtility.Add(prefab.Identifier.ToString());
+                        case TradeDisposition.AdaptiveConsumable: adaptive++; break;
+                        case TradeDisposition.DurablePortfolio: durable++; break;
+                        case TradeDisposition.SurplusCommodity: surplus++; break;
+                        case TradeDisposition.ProtectedHold: hold++; break;
+                    }
+
+                    if (c.Disposition == TradeDisposition.ProtectedHold)
+                    {
+                        if (c.AutoBuyEnabled) { protectedAutoBuy++; badSemantic.Add(id + ":hold-autobuy"); }
+                        if (c.AutoSellCandidate) { protectedAutoSell++; badSemantic.Add(id + ":hold-autosell"); }
+                    }
+                    if (c.Disposition == TradeDisposition.SurplusCommodity && c.AutoBuyEnabled)
+                    {
+                        surplusAutoBuy++;
+                        badSemantic.Add(id + ":surplus-autobuy");
+                    }
+                    if (c.Disposition == TradeDisposition.DurablePortfolio && c.BaseTarget != 0)
+                    {
+                        durableNonZeroBaseTarget++;
+                        badSemantic.Add(id + ":durable-base-target=" + c.BaseTarget);
+                    }
+
+                    bool looksBlueprint =
+                        (d?.SearchText?.IndexOf("blueprint", StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
+                        (d?.ComponentNames?.Contains("blueprint") ?? false);
+                    if (looksBlueprint && c.Disposition != TradeDisposition.ProtectedHold)
+                    {
+                        blueprintViolations++;
+                        badSemantic.Add(id + ":blueprint-not-hold");
+                    }
+
+                    if (d != null && d.HideInMenus && d.IsDangerous &&
+                        c.Disposition != TradeDisposition.ProtectedHold)
+                    {
+                        hiddenDangerousViolations++;
+                        badSemantic.Add(id + ":hidden-dangerous-not-hold");
+                    }
+
+                    if (c.Disposition == TradeDisposition.AdaptiveConsumable)
+                    {
+                        if (c.SupplyKind == SupplyKind.Utility)
+                        {
+                            utility++;
+                            utilityWitnesses++;
+                            if (c.AdaptiveConsumptionLearningEnabled)
+                            {
+                                utilityLearnable++;
+                                badUtility.Add(id);
+                            }
+                        }
+                        else
+                        {
+                            nonUtilityAdaptive++;
+                            if (!c.AdaptiveConsumptionLearningEnabled)
+                            {
+                                nonUtilityNotLearnable++;
+                                badAdaptive.Add(id);
+                            }
+                            if (c.SupplyKind == SupplyKind.Material) { materialWitnesses++; }
+                            if (c.SupplyKind == SupplyKind.Ammo) { ammoWitnesses++; }
+                            if (c.SupplyKind == SupplyKind.Medical) { medicalWitnesses++; }
+                        }
                     }
                 }
-                else
+                catch (Exception ex)
                 {
-                    nonUtilityAdaptive++;
-                    if (!c.AdaptiveConsumptionLearningEnabled)
+                    classifyExceptions++;
+                    exceptions.Add(id + ":" + ex.GetType().Name + ":" + ex.Message);
+                }
+            }
+            firstPass.Stop();
+
+            // Reclassify the entire runtime registry repeatedly. This catches mutable
+            // classifier state, order dependence and pathological performance regressions.
+            const int repeatPasses = 40;
+            Stopwatch repeated = Stopwatch.StartNew();
+            for (int passNo = 0; passNo < repeatPasses; passNo++)
+            {
+                foreach (ItemPrefab prefab in prefabs)
+                {
+                    string id = prefab.Identifier.ToString();
+                    try
                     {
-                        nonUtilityNotLearnable++;
-                        badAdaptive.Add(prefab.Identifier.ToString());
+                        string current = Signature(TradeItemClassifier.Classify(prefab));
+                        if (!firstSignatures.TryGetValue(id, out string first) ||
+                            !string.Equals(first, current, StringComparison.Ordinal))
+                        {
+                            determinismDrift++;
+                            if (badSemantic.Count < 100) { badSemantic.Add(id + ":determinism-drift"); }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        classifyExceptions++;
+                        if (exceptions.Count < 100)
+                        {
+                            exceptions.Add(id + ":repeat:" + ex.GetType().Name + ":" + ex.Message);
+                        }
                     }
                 }
             }
-            bool pass = utilityLearnable == 0 && nonUtilityNotLearnable == 0 && unaccounted == 0;
+            repeated.Stop();
+
+            bool pass =
+                utilityLearnable == 0 &&
+                nonUtilityNotLearnable == 0 &&
+                unaccounted == 0 &&
+                protectedAutoBuy == 0 &&
+                protectedAutoSell == 0 &&
+                surplusAutoBuy == 0 &&
+                durableNonZeroBaseTarget == 0 &&
+                blueprintViolations == 0 &&
+                hiddenDangerousViolations == 0 &&
+                classifyExceptions == 0 &&
+                determinismDrift == 0 &&
+                utilityWitnesses > 0 &&
+                materialWitnesses > 0 &&
+                ammoWitnesses > 0 &&
+                medicalWitnesses > 0 &&
+                repeated.ElapsedMilliseconds < 15000;
+
             Directory.CreateDirectory(Path.GetDirectoryName(ResultPath) ?? ".");
-            File.WriteAllText(ResultPath, JsonSerializer.Serialize(new {
+            File.WriteAllText(ResultPath, JsonSerializer.Serialize(new
+            {
                 status = pass ? "PASS" : "FAIL",
                 total_prefabs = total,
                 adaptive_prefabs = adaptive,
+                durable_prefabs = durable,
+                surplus_prefabs = surplus,
+                hold_prefabs = hold,
                 utility_prefabs = utility,
                 utility_learnable = utilityLearnable,
                 nonutility_adaptive_prefabs = nonUtilityAdaptive,
                 nonutility_not_learnable = nonUtilityNotLearnable,
-                unaccounted = unaccounted,
+                unaccounted,
+                protected_autobuy = protectedAutoBuy,
+                protected_autosell = protectedAutoSell,
+                surplus_autobuy = surplusAutoBuy,
+                durable_nonzero_base_target = durableNonZeroBaseTarget,
+                blueprint_violations = blueprintViolations,
+                hidden_dangerous_violations = hiddenDangerousViolations,
+                classify_exceptions = classifyExceptions,
+                determinism_drift = determinismDrift,
+                utility_witnesses = utilityWitnesses,
+                material_witnesses = materialWitnesses,
+                ammo_witnesses = ammoWitnesses,
+                medical_witnesses = medicalWitnesses,
+                first_pass_ms = firstPass.ElapsedMilliseconds,
+                repeat_passes = repeatPasses,
+                repeat_classifications = (long)repeatPasses * prefabs.Count,
+                repeated_ms = repeated.ElapsedMilliseconds,
                 bad_utility = badUtility.Take(50).ToArray(),
-                bad_adaptive = badAdaptive.Take(50).ToArray()
+                bad_adaptive = badAdaptive.Take(50).ToArray(),
+                bad_semantic = badSemantic.Take(100).ToArray(),
+                exceptions = exceptions.Take(100).ToArray()
             }, new JsonSerializerOptions { WriteIndented = true }));
-            if (!pass) { throw new InvalidOperationException("QYZ QBA server probe failed; see qba_server_probe_result.json"); }
+
+            if (!pass)
+            {
+                throw new InvalidOperationException(
+                    "QYZ QBA server probe failed; see qba_server_probe_result.json");
+            }
         }
+
         public void Dispose() { }
     }
 }
