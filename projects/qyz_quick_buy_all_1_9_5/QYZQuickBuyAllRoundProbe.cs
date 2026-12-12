@@ -1,6 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using QYZ.QuickBuyAll.V16;
+using QuickBuyAllMod;
 using System.Text.Json;
 using Barotrauma;
 using Barotrauma.Plugins;
@@ -46,6 +51,37 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         }
     }
 
+    private static string ComputeClassificationDigest()
+    {
+        try
+        {
+            string payload = string.Join("\n", ItemPrefab.Prefabs
+                .Where(p => p != null)
+                .Select(p =>
+                {
+                    TradeItemClassification c = TradeItemClassifier.Classify(p);
+                    return string.Join("|", new[]
+                    {
+                        p.Identifier.ToString(),
+                        c.Disposition.ToString(),
+                        c.SupplyKind.ToString(),
+                        c.DurableFamily ?? "",
+                        c.BaseTarget.ToString(),
+                        c.Reason ?? "",
+                        c.AdaptiveConsumptionLearningEnabled ? "1" : "0",
+                        c.AutoBuyEnabled ? "1" : "0",
+                        c.AutoSellCandidate ? "1" : "0"
+                    });
+                })
+                .OrderBy(x => x, StringComparer.Ordinal));
+            return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(payload)));
+        }
+        catch
+        {
+            return "";
+        }
+    }
+
     private void Record(string kind, bool inRound)
     {
         int prefabs = 0, chars = 0, subItems = 0;
@@ -67,7 +103,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             prefab_count = prefabs,
             character_count = chars,
             main_sub = sub,
-            main_sub_item_count = subItems
+            main_sub_item_count = subItems,
+            classification_digest = ComputeClassificationDigest()
         });
 
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(PathName) ?? ".");
