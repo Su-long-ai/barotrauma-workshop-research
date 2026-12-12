@@ -50,7 +50,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
     {
         int prefabs = 0, chars = 0, subItems = 0;
         string sub = "";
-        try { prefabs = ItemPrefab.Prefabs.Count; } catch { }
+        try { foreach (ItemPrefab _ in ItemPrefab.Prefabs) { prefabs++; } } catch { }
         try { chars = Character.CharacterList.Count; } catch { }
         try
         {
