@@ -355,6 +355,44 @@ namespace QuickBuyAllV18Acceptance
             result["ammo_for_uninstalled_weapon_family_is_not_bought"] =
                 SmartBuyPolicy.BuildPlan(familyContext, new[] { coilAmmo }).Lines.Count == 0;
 
+            var automaticWire = new StockSignal
+            {
+                ItemId = "bluewire",
+                Kind = SupplyKind.Utility,
+                Owned = 0,
+                ExistingTarget = 0,
+                Available = 100,
+                UnitPrice = 1,
+                RegularPrice = 1,
+                DemandFamily = "utility:wire",
+                FamilyOwned = 0,
+                FamilyTarget = 0,
+                DemandPriorityBonus = -30,
+                IsNovelType = false
+            };
+            result["utility_zero_family_target_never_auto_buys"] =
+                SmartBuyPolicy.BuildPlan(familyContext, new[] { automaticWire }).Lines.Count == 0;
+
+            var manualWire = new StockSignal
+            {
+                ItemId = "bluewire",
+                Kind = SupplyKind.Utility,
+                Owned = 0,
+                ExistingTarget = 7,
+                Available = 100,
+                UnitPrice = 1,
+                RegularPrice = 1,
+                DemandFamily = "utility:wire",
+                FamilyOwned = 0,
+                FamilyTarget = 0,
+                DemandPriorityBonus = -30,
+                IsNovelType = false,
+                IsManualTarget = true
+            };
+            result["manual_utility_target_still_bypasses_zero_family_cap"] =
+                SmartBuyPolicy.BuildPlan(familyContext, new[] { manualWire })
+                    .Lines.Sum(x => x.Quantity) == 7;
+
             var idleSteel = new StockSignal
             {
                 ItemId = "steel",
