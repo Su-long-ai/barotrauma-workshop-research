@@ -229,7 +229,7 @@ jobs:
                   if not (src/'filelist.xml').exists():
                       missing.append(name); continue
               else:
-                  choices=[p for p in found.get(name,[]) if str(p).startswith(str(repo))]
+                  choices=[p for p in found.get(name,[]) if not str(p).startswith('/tmp/oldtree/')]
                   choices.sort(key=lambda p:(0 if 'docs/preplay/localization' in str(p).replace('\\','/') else 1,len(p.parts),str(p)))
                   if not choices:
                       missing.append(name); continue
