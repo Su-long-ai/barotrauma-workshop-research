@@ -43,6 +43,13 @@ jobs:
           cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
           chmod +x /tmp/baroserver/DedicatedServer* || true
 
+      - name: Run reflected DedicatedServer API probe
+        run: |
+          set -euxo pipefail
+          dotnet build projects/bastion_support_1_15_38_1/BastionApiSurfaceProbe.csproj \
+            -c Release -p:ServerRoot=/tmp/baroserver -o /tmp/bastion-api-probe
+          (cd /tmp/bastion-api-probe && dotnet BastionApiSurfaceProbe.dll) | tee /tmp/bastion-api-reflection.txt
+
       - name: Current DedicatedServer API surface
         run: |
           set -euxo pipefail
@@ -168,6 +175,7 @@ jobs:
         with:
           name: bastion-server-compat-isolation
           path: |
+            /tmp/bastion-api-reflection.txt
             /tmp/current-api.txt
             /tmp/bastion-files.txt
             /tmp/bastion-static.txt
