@@ -2,6 +2,15 @@ name: QYZ Quick Buy All 1.9.5 R20 real round lifecycle acceptance
 
 on:
   workflow_dispatch:
+    inputs:
+      cycles:
+        description: Real round cycles to execute
+        required: false
+        default: '2'
+      dwell_seconds:
+        description: Seconds to remain in each live round before EndGame
+        required: false
+        default: '12'
 
 permissions:
   contents: read
@@ -10,6 +19,9 @@ jobs:
   r20-round-lifecycle:
     runs-on: ubuntu-latest
     timeout-minutes: 50
+    env:
+      QYZ_QBA_ROUND_CYCLES: ${{ inputs.cycles }}
+      QYZ_QBA_ROUND_DWELL_SECONDS: ${{ inputs.dwell_seconds }}
     steps:
       - uses: actions/checkout@v4
 
@@ -183,7 +195,7 @@ jobs:
                   stdout=out,
                   stderr=subprocess.STDOUT,
                   text=True)
-              deadline=time.time()+360
+              deadline=time.time()+900
               payload=None
               while time.time()<deadline and proc.poll() is None:
                   if probe.exists():
@@ -228,10 +240,12 @@ jobs:
           ev=x['events']
           entered=[e for e in ev if e.get('kind')=='round_enter']
           exited=[e for e in ev if e.get('kind')=='round_exit']
-          assert len(entered)>=2,ev
-          assert len(exited)>=3,ev
-          assert any(e.get('kind')=='driver_end1' for e in ev),ev
-          assert any(e.get('kind')=='driver_end2' for e in ev),ev
+          target=int(x.get('target_cycles',0))
+          assert target>=1,x
+          assert x.get('completed_cycles')==target,x
+          assert len(entered)==target,ev
+          assert len(exited)>=target+1,ev
+          assert sum(1 for e in ev if str(e.get('kind','')).startswith('driver_end_'))==target,ev
           assert any(e.get('kind')=='driver_passed' for e in ev),ev
           assert all(e.get('main_sub') for e in entered),entered
           assert all(e.get('main_sub_item_count',0)>0 for e in entered),entered
@@ -241,10 +255,20 @@ jobs:
           digests=[e.get('classification_digest','') for e in entered]
           assert all(digests),entered
           assert len(set(digests))==1,digests
+          ws=[e.get('working_set',0) for e in entered]
+          gc=[e.get('gc_total_memory',0) for e in entered]
+          assert all(v>0 for v in ws),ws
+          assert all(v>0 for v in gc),gc
+          assert max(ws)-min(ws) < 2*1024*1024*1024,ws
+          print('R20_MEMORY_OBSERVATION',
+                'working_set_first',ws[0],'working_set_last',ws[-1],
+                'working_set_span',max(ws)-min(ws),
+                'gc_first',gc[0],'gc_last',gc[-1],
+                'gc_span',max(gc)-min(gc))
           txt=pathlib.Path('/tmp/r20-round-lifecycle.log').read_text(errors='ignore')
           bad=[l for l in txt.splitlines() if re.search(r'(Unhandled exception|Fatal error)',l,re.I)]
           assert not bad,bad
-          print('R20_SELF_DRIVEN_2X_LIFECYCLE_PASS',counts[0],digests[0])
+          print('R20_SELF_DRIVEN_LIFECYCLE_PASS','cycles',target,'prefabs',counts[0],'digest',digests[0])
           PY
 
       - name: Upload evidence
