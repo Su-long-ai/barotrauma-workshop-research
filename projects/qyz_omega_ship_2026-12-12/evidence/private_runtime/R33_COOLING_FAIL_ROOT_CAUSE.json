@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "candidate": "QYZ-OMEGA R33",
+  "game_version": "1.15.38.1",
+  "submarine_sha256": "89a0a6eea98477851ce1299d388d71ce2ee9693757cd3636847d7410537741f3",
+  "home_harbor_archive_sha256": "8c671ee55290af0766a0bd6f9c2f5ad086523cc11298ecbbf40bab3e44cb5c6b",
+  "environment": "Linux Dedicated Server 1.15.38.1 + LuaCs; DLC merged only in private test runtime",
+  "result": "FAIL",
+  "cooling": {
+    "t5": {
+      "water_pct": 101.56752014160156,
+      "water": 36401.796875,
+      "stabilizer_min_condition": 100,
+      "all_in_water": true
+    },
+    "t30": {
+      "water_pct": 60.567813873291016,
+      "water": 21707.50390625,
+      "stabilizer_min_condition": 0,
+      "all_in_water": false
+    },
+    "t60": {
+      "water_pct": 60.567813873291016,
+      "water": 21707.50390625,
+      "stabilizer_min_condition": 0,
+      "all_in_water": false
+    },
+    "t90": {
+      "water_pct": 60.567813873291016,
+      "water": 21707.50390625,
+      "stabilizer_min_condition": 0,
+      "all_in_water": false
+    }
+  },
+  "root_cause_runtime": {
+    "coolant_makeup_pump": {
+      "max_flow": 240,
+      "condition": 100,
+      "target_level": 95,
+      "flow_percentage": 100,
+      "voltage": 0,
+      "has_power": false,
+      "current_flow": 0
+    },
+    "stabilizers": {
+      "count": 3,
+      "voltage": 0,
+      "has_power": false,
+      "condition_after_failure": 0
+    },
+    "conclusion": "Static power connectivity existed, but the startup state supplied zero voltage to the coolant makeup pump and singularity stabilizers; this is a cold-start power dependency failure."
+  },
+  "public_dlc_bytes_committed": false
+}
