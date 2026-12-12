@@ -277,6 +277,9 @@ jobs:
           assert all(e.get('prefab_count',0)>1335 for e in entered),entered
           counts=[e['prefab_count'] for e in entered]
           assert len(set(counts))==1,counts
+          digests=[e.get('classification_digest','') for e in entered]
+          assert all(digests),entered
+          assert len(set(digests))==1,digests
           txt=pathlib.Path('/tmp/r20-round-lifecycle.log').read_text(errors='ignore')
           bad=[l for l in txt.splitlines() if re.search(r'(Unhandled exception|Fatal error)',l,re.I)]
           assert not bad,bad
