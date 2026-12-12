@@ -1,0 +1,148 @@
+name: R20 Bastion 1.15.38.1 patched server acceptance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bastion-patched:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install current server LuaCs and Bastion
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            set +e
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ] && [ -f /tmp/baroserver/DedicatedServer.dll ]; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          test "$ok" -eq 1
+          cat >/tmp/mods.txt <<'EOF'
+          @ShutdownOnFailedCommand 0
+          force_install_dir /tmp/steamlib
+          login anonymous
+          workshop_download_item 602960 2559634234 validate
+          workshop_download_item 602960 3850067179 validate
+          quit
+          EOF
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/mods.txt
+          mkdir -p /tmp/baroserver/LocalMods "$HOME/.steam/sdk64"
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/2559634234 /tmp/baroserver/LocalMods/2559634234
+          cp -a /tmp/steamlib/steamapps/workshop/content/602960/3850067179 /tmp/baroserver/LocalMods/3850067179
+          cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/baroserver/DedicatedServer* || true
+
+      - name: Apply minimal current-API patch
+        run: |
+          set -euxo pipefail
+          python3 scripts/patch_bastion_1_15_38_1.py /tmp/baroserver/LocalMods/3850067179
+          grep -n 'deferAlwaysContainedItemSpawns' /tmp/baroserver/LocalMods/3850067179/CSharp/Shared/VaultStock.cs
+          grep -n 'typeof(IdRemap),typeof(bool),typeof(bool)' /tmp/baroserver/LocalMods/3850067179/CSharp/Shared/CabinLayout.cs
+          grep -n 'AutoItemPlacer.*SpawnInSuitableContainers' /tmp/baroserver/LocalMods/3850067179/CSharp/Shared/StorageRouting.cs
+
+      - name: Bootstrap config
+        run: |
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 20s ./DedicatedServer > /tmp/bootstrap.log 2>&1
+          exit 0
+
+      - name: Enable LuaCs plus patched Bastion and approve assemblies
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import hashlib,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path('/tmp/baroserver')
+          cfg=root/'config_player.xml'
+          tree=ET.parse(cfg);x=tree.getroot()
+          cp=x.find('contentpackages')
+          if cp is None: cp=ET.SubElement(x,'contentpackages')
+          regs=cp.find('regularpackages')
+          if regs is None: regs=ET.SubElement(cp,'regularpackages')
+          regs.clear()
+          ET.SubElement(regs,'package',{'path':'LocalMods/2559634234/filelist.xml'})
+          ET.SubElement(regs,'package',{'path':'LocalMods/3850067179/filelist.xml'})
+          tree.write(cfg,encoding='utf-8',xml_declaration=True)
+          ap=root/'Data'/'approvedassemblies.xml'
+          if ap.exists():
+              at=ET.parse(ap); ar=at.getroot()
+              known={(n.attrib.get('filePath',''),n.attrib.get('hash','')) for n in ar.findall('ApprovedAssembly')}
+              for dll in (root/'LocalMods').rglob('*.dll'):
+                  key=(str(dll).replace(chr(92),'/'),hashlib.md5(dll.read_bytes()).hexdigest().upper())
+                  if key not in known:
+                      ET.SubElement(ar,'ApprovedAssembly',{'filePath':key[0],'hash':key[1]});known.add(key)
+              at.write(ap,encoding='utf-8',xml_declaration=True)
+          PY
+
+      - name: Patched Bastion cold start 1
+        run: |
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 50s ./DedicatedServer > /tmp/patched1.log 2>&1
+          exit 0
+
+      - name: Validate patched initialization
+        run: |
+          set -euxo pipefail
+          grep -q 'Server started' /tmp/patched1.log
+          grep -q 'Compiling assembly for InternalsAwareAssembly, in ContentPackage Bastion F 1.06' /tmp/patched1.log
+          ! grep -Fq "Method 'Barotrauma.Item.Load' not found" /tmp/patched1.log
+          ! grep -Fq 'Null method for bastion.cabins.layout.046' /tmp/patched1.log
+          ! grep -Fq 'Null method for bastion.storage.routing.046' /tmp/patched1.log
+          ! grep -Eqi 'Unhandled exception|Fatal error' /tmp/patched1.log
+          python3 - <<'PY'
+          import pathlib,re,json
+          lines=pathlib.Path('/tmp/patched1.log').read_text(errors='ignore').splitlines()
+          bad=[x for x in lines if re.search(r'(missingmethodexception|null method|fatal error|unhandled exception)',x,re.I)]
+          out={'server_started':any('Server started' in x for x in lines),'bad':bad,'bastion':[x for x in lines if 'bastion' in x.lower()][-300:]}
+          pathlib.Path('/tmp/patched-result1.json').write_text(json.dumps(out,ensure_ascii=False,indent=2))
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          assert not bad,bad
+          PY
+
+      - name: Patched Bastion cold start 2
+        run: |
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 50s ./DedicatedServer > /tmp/patched2.log 2>&1
+          exit 0
+
+      - name: Validate repeatability
+        run: |
+          set -euxo pipefail
+          grep -q 'Server started' /tmp/patched2.log
+          ! grep -Fq "Method 'Barotrauma.Item.Load' not found" /tmp/patched2.log
+          ! grep -Fq 'Null method for bastion.cabins.layout.046' /tmp/patched2.log
+          ! grep -Fq 'Null method for bastion.storage.routing.046' /tmp/patched2.log
+          ! grep -Eqi 'Unhandled exception|Fatal error' /tmp/patched2.log
+          echo BASTION_PATCHED_2X_INIT_PASS
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bastion-1.15.38.1-patched-server
+          path: |
+            /tmp/bootstrap.log
+            /tmp/patched1.log
+            /tmp/patched2.log
+            /tmp/patched-result1.json
+            /tmp/baroserver/LocalMods/3850067179/CSharp/Shared/VaultStock.cs
+            /tmp/baroserver/LocalMods/3850067179/CSharp/Shared/CabinLayout.cs
+            /tmp/baroserver/LocalMods/3850067179/CSharp/Shared/StorageRouting.cs
+          if-no-files-found: warn
