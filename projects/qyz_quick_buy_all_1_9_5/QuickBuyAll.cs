@@ -340,34 +340,32 @@ namespace QuickBuyAllMod
                     }
 
                     TradeItemClassification classification = TradeItemClassifier.Classify(prefab);
-                    bool protectedHold = classification.Disposition == TradeDisposition.ProtectedHold;
-                    bool nonLearnableUtility =
-                        classification.Disposition == TradeDisposition.AdaptiveConsumable &&
-                        classification.SupplyKind == QYZ.QuickBuyAll.V16.SupplyKind.Utility;
-                    if (!protectedHold && !nonLearnableUtility)
+                    LearningSanitizeResult sanitized = AdaptiveLearningStatePolicy.Evaluate(
+                        classification,
+                        record.ManualTarget,
+                        MaxManualTarget,
+                        record.LearnedTarget,
+                        record.EmaUse,
+                        record.PeakUse,
+                        record.DepletionScore,
+                        record.TotalObservedUse,
+                        record.Observations,
+                        record.LastEffectiveCount);
+
+                    if (!sanitized.Applies)
                     {
                         continue;
                     }
 
-                    int sanitizedTarget = record.ManualTarget >= 0
-                        ? Math.Clamp(record.ManualTarget, 0, MaxManualTarget)
-                        : protectedHold ? 0 : Math.Max(0, classification.BaseTarget);
-
-                    if (record.LearnedTarget != sanitizedTarget ||
-                        record.EmaUse != 0 ||
-                        record.PeakUse != 0 ||
-                        record.DepletionScore != 0 ||
-                        record.TotalObservedUse != 0 ||
-                        record.Observations != 0 ||
-                        record.LastEffectiveCount != -1)
+                    if (sanitized.Changed)
                     {
-                        record.LearnedTarget = sanitizedTarget;
-                        record.EmaUse = 0;
-                        record.PeakUse = 0;
-                        record.DepletionScore = 0;
-                        record.TotalObservedUse = 0;
-                        record.Observations = 0;
-                        record.LastEffectiveCount = -1;
+                        record.LearnedTarget = sanitized.LearnedTarget;
+                        record.EmaUse = sanitized.EmaUse;
+                        record.PeakUse = sanitized.PeakUse;
+                        record.DepletionScore = sanitized.DepletionScore;
+                        record.TotalObservedUse = sanitized.TotalObservedUse;
+                        record.Observations = sanitized.Observations;
+                        record.LastEffectiveCount = sanitized.LastEffectiveCount;
                         changed = true;
                     }
                 }
