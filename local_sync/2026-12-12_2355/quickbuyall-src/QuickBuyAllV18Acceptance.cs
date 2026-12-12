@@ -1,0 +1,409 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text.Json;
+using QYZ.QuickBuyAll.V16;
+using QYZ.QuickBuyAll.V18;
+
+namespace QuickBuyAllV18Acceptance
+{
+    public static class Harness
+    {
+        private static PlannerInput Item(
+            string id,
+            int ready,
+            InventoryBands bands,
+            bool bulk = false)
+        {
+            return new PlannerInput
+            {
+                Id = id,
+                Ledger = new LogisticsLedgerItem
+                {
+                    Id = id,
+                    Ready = ready,
+                    IsBulk = bulk
+                },
+                Bands = bands,
+                CanBuy = true,
+                CanSell = true,
+                ExactInstanceNativePrefixSafe = true,
+                SupportsCompression = bulk
+            };
+        }
+
+        private static PlannedAction Single(PlannerInput input, PlannerOptions options = null)
+            => ActionPlanner.Plan(new[] { input }, options).Single();
+
+        public static Dictionary<string, bool> Run()
+        {
+            var result = new Dictionary<string, bool>(StringComparer.Ordinal);
+            InventoryBands normal = InventoryBands.Compute(new BandInput
+            {
+                BaseTarget = 10,
+                ExistingTarget = 10
+            });
+
+            PlannedAction below = Single(Item("below", 1, normal));
+            result["below_min_buy_to_target"] =
+                below.Kind == PlannedActionKind.Buy &&
+                below.Quantity == normal.Target - 1;
+
+            result["within_band_hold"] =
+                Single(Item("within", normal.Min + 1, normal)).Kind == PlannedActionKind.Hold;
+
+            PlannedAction excess = Single(Item("excess", normal.Max + 5, normal));
+            result["above_max_excess_action"] =
+                excess.Kind == PlannedActionKind.Sell &&
+                excess.Quantity == 5 &&
+                !excess.Executable;
+
+            InventoryBands manualZero = InventoryBands.Compute(new BandInput
+            {
+                BaseTarget = 10,
+                ExistingTarget = 10,
+                ManualTarget = 0
+            });
+            result["manual_target_zero_hold_no_sell"] =
+                Single(Item("manual0", 999, manualZero)).Kind == PlannedActionKind.Hold;
+
+            PlannerInput emergency = Item("emergency", 0, normal);
+            emergency.Emergency = true;
+            PlannedAction hardEmergency = Single(
+                emergency,
+                new PlannerOptions { EntityCount = 6500 });
+            result["hard_pressure_preserves_emergency_min"] =
+                hardEmergency.Kind == PlannedActionKind.Buy &&
+                hardEmergency.Quantity == normal.Min;
+
+            PlannerInput nonEmergency = Item("nonemergency", 0, normal);
+            result["hard_pressure_defers_non_emergency"] =
+                Single(nonEmergency, new PlannerOptions { EntityCount = 6500 }).Kind ==
+                PlannedActionKind.Hold;
+
+            var pendingLedger = new LogisticsLedgerItem
+            {
+                Id = "pending",
+                Ready = 2,
+                Pending = 4
+            };
+            PlannerInput pendingInput = new PlannerInput
+            {
+                Id = "pending",
+                Ledger = pendingLedger,
+                Bands = normal,
+                CanBuy = true
+            };
+            result["pending_counts_toward_usable_not_physical"] =
+                pendingLedger.UsableTotal == 6 &&
+                pendingLedger.PhysicalEntityBurden == 2 &&
+                Single(pendingInput).Kind == PlannedActionKind.Hold;
+
+            InventoryBands extreme = InventoryBands.Compute(new BandInput
+            {
+                BaseTarget = 10,
+                ExistingTarget = 1200,
+                EmaUse = 600,
+                PeakUse = 900
+            });
+            result["extreme_learned_demand_can_exceed_legacy_cap"] =
+                extreme.Target > 1200;
+
+            var downstreamSignal = new StockSignal
+            {
+                ItemId = "heavyammo",
+                Kind = SupplyKind.Ammo,
+                Behavior = StockBehavior.Consumable,
+                Owned = 0,
+                ExistingTarget = extreme.Target,
+                Available = extreme.Target,
+                UnitPrice = 1,
+                RegularPrice = 1,
+                LearnedAverageConsumption = 600,
+                RecentPeakConsumption = 900,
+                IsNovelType = false
+            };
+            var downstreamContext = new SmartBuyContext
+            {
+                Profile = SupplyProfile.Standard,
+                Balance = 100000,
+                CrewCount = 4,
+                ShipScale = 1.0,
+                ManagedOwnedTotal = 0,
+                DepartureEnvironmentRisk = 0.0,
+                RecentOperationalStress = 0.0,
+                AllowNewNovelTypes = true
+            };
+            PurchasePlan downstreamPlan = SmartBuyPolicy.BuildPlan(
+                downstreamContext,
+                new[] { downstreamSignal });
+            result["v16_purchase_core_accepts_v18_target_above_legacy_cap"] =
+                downstreamPlan.Lines.Sum(x => x.Quantity) > 1200;
+
+            PlannerInput recentlySold = Item("sold", 0, normal);
+            recentlySold.RecentlySold = true;
+            result["recently_sold_does_not_repurchase"] =
+                Single(recentlySold).Kind == PlannedActionKind.Hold;
+
+            PlannerInput bulk = Item("bulk", normal.Max + 20, normal, bulk: true);
+            PlannedAction bulkAction = Single(
+                bulk,
+                new PlannerOptions { EntityCount = 5600 });
+            result["bulk_pressure_compress_before_sell"] =
+                bulkAction.Kind == PlannedActionKind.Compress &&
+                ActionPlanner.Plan(new[] { bulk }, new PlannerOptions { EntityCount = 5600 }).Count == 1;
+
+            PlannerInput uncertain = Item("uncertain", normal.Max + 20, normal);
+            uncertain.Uncertain = true;
+            result["uncertainty_chooses_hold"] =
+                Single(uncertain).Kind == PlannedActionKind.Hold;
+
+            PlannerInput craft = Item("craft", 0, normal);
+            craft.CanCraft = true;
+            craft.PreferCraft = true;
+            result["craft_is_recommendation_only"] =
+                Single(craft).Kind == PlannedActionKind.Craft &&
+                !Single(craft).Executable;
+
+            var ledger = LogisticsLedger.Build(new[]
+            {
+                new LogisticsLedgerItem { Id = "a", Ready = 3, Equipped = 1, Carried = 1 },
+                new LogisticsLedgerItem { Id = "b", Ready = 2, Pending = 50 }
+            });
+            result["ledger_physical_entity_budget_excludes_pending"] =
+                ledger.PhysicalEntityBurden == 7;
+
+            EntityBudgetProfile smallShip = DynamicEntityBudgetPolicy.Compute(
+                new ShipCapacityMetrics
+                {
+                    StructuralBaseline = 500,
+                    FixedStorageSlots = 100,
+                    FixedStorageContainers = 8
+                });
+            result["small_ship_keeps_conservative_minimum_budget"] =
+                smallShip.Hard == DynamicEntityBudgetPolicy.MinimumHardBudget &&
+                smallShip.Soft < smallShip.Warning &&
+                smallShip.Warning < smallShip.Hard;
+
+            EntityBudgetProfile mediumShip = DynamicEntityBudgetPolicy.Compute(
+                new ShipCapacityMetrics
+                {
+                    StructuralBaseline = 1000,
+                    FixedStorageSlots = 600,
+                    FixedStorageContainers = 30
+                });
+            result["more_fixed_storage_raises_dynamic_budget"] =
+                mediumShip.Hard > smallShip.Hard &&
+                mediumShip.FixedStorageSlots == 600;
+
+            EntityBudgetProfile largeShip = DynamicEntityBudgetPolicy.Compute(
+                new ShipCapacityMetrics
+                {
+                    StructuralBaseline = 2000,
+                    FixedStorageSlots = 900,
+                    FixedStorageContainers = 50
+                });
+            result["large_ship_can_exceed_old_6500_hard_line"] =
+                largeShip.Hard > 6500 &&
+                largeShip.Hard <= DynamicEntityBudgetPolicy.MaximumPerformanceHardBudget;
+
+            EntityBudgetProfile hugeShip = DynamicEntityBudgetPolicy.Compute(
+                new ShipCapacityMetrics
+                {
+                    StructuralBaseline = 5000,
+                    FixedStorageSlots = 1500,
+                    FixedStorageContainers = 80
+                });
+            result["huge_ship_is_still_performance_capped"] =
+                hugeShip.Hard == DynamicEntityBudgetPolicy.MaximumPerformanceHardBudget &&
+                hugeShip.Soft > hugeShip.StructuralBaseline &&
+                hugeShip.Warning < hugeShip.Hard;
+
+            EntityBudgetProfile structureHeavy = DynamicEntityBudgetPolicy.Compute(
+                new ShipCapacityMetrics
+                {
+                    StructuralBaseline = 10000,
+                    FixedStorageSlots = 0,
+                    FixedStorageContainers = 0
+                });
+            result["hard_line_never_sits_below_unavoidable_structure"] =
+                structureHeavy.Hard >= 10500 &&
+                structureHeavy.Soft > structureHeavy.StructuralBaseline;
+
+            var familyContext = new SmartBuyContext
+            {
+                Profile = SupplyProfile.Standard,
+                Balance = 100000,
+                CrewCount = 21,
+                ShipScale = 1.0,
+                ManagedOwnedTotal = 100,
+                DepartureEnvironmentRisk = 0.2,
+                RecentOperationalStress = 0.0,
+                AllowNewNovelTypes = false
+            };
+
+            var bloodlossA = new StockSignal
+            {
+                ItemId = "antibloodloss1",
+                Kind = SupplyKind.Medical,
+                Owned = 3,
+                ExistingTarget = 30,
+                Available = 24,
+                UnitPrice = 10,
+                RegularPrice = 10,
+                DemandFamily = "medical:bloodloss",
+                FamilyOwned = 6,
+                FamilyTarget = 11,
+                DemandPriorityBonus = 38,
+                IsNovelType = false
+            };
+            var bloodlossB = new StockSignal
+            {
+                ItemId = "antibloodloss2",
+                Kind = SupplyKind.Medical,
+                Owned = 3,
+                ExistingTarget = 24,
+                Available = 7,
+                UnitPrice = 12,
+                RegularPrice = 12,
+                DemandFamily = "medical:bloodloss",
+                FamilyOwned = 6,
+                FamilyTarget = 11,
+                DemandPriorityBonus = 38,
+                IsNovelType = false
+            };
+            PurchasePlan bloodlossPlan = SmartBuyPolicy.BuildPlan(
+                familyContext,
+                new[] { bloodlossA, bloodlossB });
+            result["medical_variants_share_one_family_target"] =
+                bloodlossPlan.Lines.Sum(x => x.Quantity) == 5;
+
+            var fmj = new StockSignal
+            {
+                ItemId = "scp_mgturretfmjbox",
+                Kind = SupplyKind.Ammo,
+                Owned = 0,
+                ExistingTarget = 10,
+                Available = 12,
+                UnitPrice = 100,
+                RegularPrice = 100,
+                DemandFamily = "ammo:mgturret",
+                FamilyOwned = 0,
+                FamilyTarget = 4,
+                DemandPriorityBonus = 48,
+                EquipmentCompatible = true,
+                IsNovelType = true
+            };
+            var ap = new StockSignal
+            {
+                ItemId = "scp_mgturretapbox",
+                Kind = SupplyKind.Ammo,
+                Owned = 0,
+                ExistingTarget = 8,
+                Available = 10,
+                UnitPrice = 100,
+                RegularPrice = 100,
+                DemandFamily = "ammo:mgturret",
+                FamilyOwned = 0,
+                FamilyTarget = 4,
+                DemandPriorityBonus = 48,
+                EquipmentCompatible = true,
+                IsNovelType = true
+            };
+            var incend = new StockSignal
+            {
+                ItemId = "scp_mgturretincendbox",
+                Kind = SupplyKind.Ammo,
+                Owned = 0,
+                ExistingTarget = 8,
+                Available = 10,
+                UnitPrice = 100,
+                RegularPrice = 100,
+                DemandFamily = "ammo:mgturret",
+                FamilyOwned = 0,
+                FamilyTarget = 4,
+                DemandPriorityBonus = 48,
+                EquipmentCompatible = true,
+                IsNovelType = true
+            };
+            PurchasePlan mgPlan = SmartBuyPolicy.BuildPlan(
+                familyContext,
+                new[] { fmj, ap, incend });
+            result["installed_weapon_ammo_bypasses_repeat_f8_novelty_lock"] =
+                mgPlan.Lines.Sum(x => x.Quantity) == 4;
+            result["basic_fmj_variant_is_preferred_first"] =
+                mgPlan.Lines.Count == 1 &&
+                mgPlan.Lines[0].ItemId == "scp_mgturretfmjbox" &&
+                mgPlan.Lines[0].Quantity == 4;
+
+            var coilAmmo = new StockSignal
+            {
+                ItemId = "coilgunammobox",
+                Kind = SupplyKind.Ammo,
+                Owned = 5,
+                ExistingTarget = 16,
+                Available = 30,
+                UnitPrice = 100,
+                RegularPrice = 100,
+                DemandFamily = "ammo:coilgun",
+                FamilyOwned = 5,
+                FamilyTarget = 0,
+                DemandPriorityBonus = -20,
+                EquipmentCompatible = false,
+                IsNovelType = false
+            };
+            result["ammo_for_uninstalled_weapon_family_is_not_bought"] =
+                SmartBuyPolicy.BuildPlan(familyContext, new[] { coilAmmo }).Lines.Count == 0;
+
+            var idleSteel = new StockSignal
+            {
+                ItemId = "steel",
+                Kind = SupplyKind.Material,
+                Owned = 0,
+                ExistingTarget = 32,
+                Available = 30,
+                UnitPrice = 10,
+                RegularPrice = 10,
+                DemandFamily = "material:steel",
+                FamilyOwned = 0,
+                FamilyTarget = 0,
+                DemandPriorityBonus = -18,
+                IsNovelType = false
+            };
+            result["unused_material_has_no_unconditional_sku_baseline"] =
+                SmartBuyPolicy.BuildPlan(familyContext, new[] { idleSteel }).Lines.Count == 0;
+
+            var manualSteel = new StockSignal
+            {
+                ItemId = "steel",
+                Kind = SupplyKind.Material,
+                Owned = 0,
+                ExistingTarget = 5,
+                Available = 30,
+                UnitPrice = 10,
+                RegularPrice = 10,
+                DemandFamily = "material:steel",
+                FamilyOwned = 0,
+                FamilyTarget = 0,
+                DemandPriorityBonus = -18,
+                IsNovelType = false,
+                IsManualTarget = true
+            };
+            result["manual_item_target_bypasses_family_cap"] =
+                SmartBuyPolicy.BuildPlan(familyContext, new[] { manualSteel })
+                    .Lines.Sum(x => x.Quantity) == 5;
+
+            return result;
+        }
+
+        public static int Main(string[] args)
+        {
+            Dictionary<string, bool> checks = Run();
+            bool pass = checks.Values.All(x => x);
+            Console.WriteLine(JsonSerializer.Serialize(
+                new { status = pass ? "PASS" : "FAIL", checks },
+                new JsonSerializerOptions { WriteIndented = true }));
+            return pass ? 0 : 1;
+        }
+    }
+}

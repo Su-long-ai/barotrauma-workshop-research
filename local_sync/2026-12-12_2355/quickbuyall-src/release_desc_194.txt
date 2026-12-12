@@ -1,0 +1,16 @@
+Smart station logistics for Barotrauma 1.15.38.1.
+
+v1.9.4 adds a permanent Loader + unloadable Runtime architecture. After this one-time upgrade, Runtime-only logistics updates can be applied without restarting the game. Failed replacements automatically roll back, and interrupted hot-reload transactions recover from the previous known-good Runtime on the next load.
+
+Logistics behavior retained and hardened:
+- capability-family equipment demand
+- ammo follows actually installed/carryable weapon compatibility
+- no stockpiling for uninstalled weapon families
+- shared medical and reactor-fuel families
+- observed-use driven materials/utilities
+- protected HOLD for blueprints/story/special items
+- exact-native-prefix safe auto-sell
+- live trade coverage audit
+- automatic crafting remains disabled; craft/deconstruct/compress are recommendation-only
+
+Commands include buycoverage, buyhotreload/buyreload and buyhotstatus.

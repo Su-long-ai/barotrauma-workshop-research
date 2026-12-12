@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>QuickBuyAll_Runtime</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup><Compile Include="HotReloadProbeRuntime.cs" /></ItemGroup>
+  <ItemGroup>
+    <Reference Include="DedicatedServer"><HintPath>D:\steam\steamapps\common\Barotrauma\DedicatedServer.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BarotraumaCore"><HintPath>D:\steam\steamapps\common\Barotrauma\BarotraumaCore.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>QuickBuyAll_Loader</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <OutputPath>bin_build_v194_loader\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="QuickBuyAllHotLoader.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Barotrauma"><HintPath>D:\steam\steamapps\common\Barotrauma\Barotrauma.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BarotraumaCore"><HintPath>D:\steam\steamapps\common\Barotrauma\BarotraumaCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoGame.Framework.Windows.NetStandard"><HintPath>D:\steam\steamapps\common\Barotrauma\MonoGame.Framework.Windows.NetStandard.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="XNATypes"><HintPath>D:\steam\steamapps\common\Barotrauma\XNATypes.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Collections.Immutable"><HintPath>D:\steam\steamapps\common\Barotrauma\System.Collections.Immutable.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Reflection.Metadata"><HintPath>D:\steam\steamapps\common\Barotrauma\System.Reflection.Metadata.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
+

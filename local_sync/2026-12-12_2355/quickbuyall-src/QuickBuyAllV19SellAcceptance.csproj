@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>QuickBuyAll_v19_sell_acceptance</AssemblyName>
+    <OutputPath>bin_acceptance_v19_sell\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="SmartPolicy.cs" />
+    <Compile Include="SmartTradePolicy.cs" />
+    <Compile Include="QuickBuyAllV19SellAcceptance.cs" />
+  </ItemGroup>
+</Project>

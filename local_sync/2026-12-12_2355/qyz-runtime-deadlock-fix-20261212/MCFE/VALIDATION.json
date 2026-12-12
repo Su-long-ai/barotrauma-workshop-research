@@ -1,0 +1,96 @@
+{
+  "schema": 1,
+  "generated_utc": "2026-12-10T10:00:14Z",
+  "root_workshop_id": "3696204435",
+  "root_title": "More Content for Europa",
+  "root_tree_sha256": "d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949",
+  "support_name": "QYZ More Content for Europa CN Runtime 1.1",
+  "support_modversion": "1.1.0",
+  "support_gameversion": "1.15.38.1",
+  "ordinary_text_layer": {
+    "inherited_from": "QYZ More Content for Europa CN Delta 1.0",
+    "override_keys": 7,
+    "missing_visible_after": 0,
+    "placeholder_mismatches_after": 0,
+    "result": "CLOSED"
+  },
+  "sub_itemlabel_layer": {
+    "current_hardcoded_unique_candidates": 56,
+    "translated_exact_literals": 49,
+    "intentionally_preserved_corrupted_display_literals": 7,
+    "scope": "exact MCFE submarine name + exact source literal",
+    "global_replacement": false,
+    "runtime_hooks": [
+      "roundStart",
+      "item.created",
+      "signalReceived:set_text"
+    ],
+    "state": "CLOSED_RUNTIME",
+    "evidence": {
+      "run_id": "48519745346",
+      "submarine": "Black_Jackson_Revenge",
+      "patched_cumulative": 4,
+      "residual_targeted": 0,
+      "hard_errors": [],
+      "pass": true
+    }
+  },
+  "remaining_client_surfaces": [
+    "Windows graphical readback only"
+  ],
+  "package_count_impact": 0,
+  "note": "Replaces the prior pure-Text MCFE support one-for-one; it does not add another B1 package.",
+  "player_submarine_metadata": {
+    "resolution_rule": "SubmarineInfo.Init -> TextManager.Get(Submarine.Name/Description.<Name>).Fallback(raw .sub)",
+    "campaign_compatible_player_submarines": 33,
+    "simplified_chinese_name_keys_present": 33,
+    "simplified_chinese_description_keys_present": 33,
+    "missing_name_keys": [],
+    "missing_description_keys": [],
+    "result": "CLOSED",
+    "note": "Raw .sub Spanish/English descriptions are fallback only and are not the Simplified Chinese client result when these keys exist."
+  },
+  "circuitbox_layer": {
+    "current_mcfe_submarines_with_labels": 80,
+    "raw_unique_headers": 21,
+    "raw_unique_bodies": 13,
+    "vanilla_localized_body_keys_reused": [
+      "label.automateddockinghatch.signal1",
+      "label.automateddockinghatch.signal2",
+      "label.automateddockinghatch.signal3",
+      "label.automateddockinghatch.signalout1",
+      "label.automateddockinghatch.signalout2",
+      "label.automateddockinghatch.closehatch",
+      "label.automateddockinghatch.openhatch"
+    ],
+    "patch_scope": "exact MCFE submarine whitelist + exact literal header/body",
+    "network_or_wiring_change": false,
+    "state": "CLOSED_RUNTIME",
+    "evidence": {
+      "run_id": "48519745346",
+      "submarine": "Black_Jackson_Revenge",
+      "patched_cumulative": 44,
+      "residual_targeted": 0,
+      "hard_errors": [],
+      "pass": true
+    },
+    "static_coverage": {
+      "root_tree_sha256": "d178fda3208c5d3afbf8121b304fc7d1b76fd0811156a945b74a9948d0e64949",
+      "header_unique": 21,
+      "header_instances": 1254,
+      "header_unmapped": [],
+      "body_unique": 13,
+      "body_instances": 1014,
+      "vanilla_localized_body_keys": 7,
+      "exact_literal_body_mappings": 6,
+      "body_unmapped": [],
+      "result": "CLOSED_STATIC"
+    }
+  },
+  "profile_binding": {
+    "profile": "projects/product_candidate/spikes/B1_FINAL_MCFE_FOR_TSM_V1.xml",
+    "profile_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+    "active_non_vanilla_packages": 39
+  },
+  "machine_localization_result": "CLOSED"
+}

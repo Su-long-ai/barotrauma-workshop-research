@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>QuickBuyAll_v19_sell_client_acceptance</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <OutputPath>bin_client_acceptance_v19_sell\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <DefineConstants>QYZ_V19_SELL_CLIENT_ACCEPTANCE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="QuickBuyAll.cs" />
+    <Compile Include="SmartPolicy.cs" />
+    <Compile Include="SmartTradePolicy.cs" />
+    <Compile Include="StationTradeCycle.cs" />
+    <Compile Include="TradeItemClassifier.cs" />
+    <Compile Include="SurplusCommodityPolicy.cs" />
+    <Compile Include="QuickBuyAllV192SurplusSale.cs" />
+    <Compile Include="QuickBuyAllV192Coverage.cs" />
+    <Compile Include="QuickBuyAllV17Adapter.cs" />
+    <Compile Include="QuickBuyAllV18Logistics.cs" />
+    <Compile Include="QuickBuyAllV18Adapter.cs" />
+    <Compile Include="QuickBuyAllV20CraftAdapter.cs" />
+    <Compile Include="QuickBuyAllV19SellClientAcceptance.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="Barotrauma"><HintPath>D:\steam\steamapps\common\Barotrauma\Barotrauma.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BarotraumaCore"><HintPath>D:\steam\steamapps\common\Barotrauma\BarotraumaCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoGame.Framework.Windows.NetStandard"><HintPath>D:\steam\steamapps\common\Barotrauma\MonoGame.Framework.Windows.NetStandard.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="XNATypes"><HintPath>D:\steam\steamapps\common\Barotrauma\XNATypes.dll</HintPath><Private>false</Private></Reference>
+      <Reference Include="System.Collections.Immutable"><HintPath>D:\steam\steamapps\common\Barotrauma\System.Collections.Immutable.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Reflection.Metadata"><HintPath>D:\steam\steamapps\common\Barotrauma\System.Reflection.Metadata.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
