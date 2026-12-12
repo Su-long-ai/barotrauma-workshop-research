@@ -92,29 +92,43 @@ jobs:
             at.write(ap,encoding='utf-8',xml_declaration=True)
           PY
 
-      - name: Drive two real start/end round cycles through server stdin
+      - name: Drive two real start/end round cycles through server PTY
         run: |
           set -euxo pipefail
           cat > /tmp/drive_rounds.py <<'PY'
-          import json,os,pathlib,subprocess,threading,time,sys
+          import json,os,pathlib,subprocess,threading,time,sys,pty,errno
           root=pathlib.Path('/tmp/baroserver')
           result=root/'LocalMods/QYZ_QBA_RoundProbe/round_lifecycle.json'
           log=pathlib.Path('/tmp/round-lifecycle.log')
+          master_fd,slave_fd=pty.openpty()
           proc=subprocess.Popen(
               [str(root/'DedicatedServer')],
               cwd=root,
-              stdin=subprocess.PIPE,
-              stdout=subprocess.PIPE,
-              stderr=subprocess.STDOUT,
-              text=True,
-              bufsize=1)
-          lines=[]
-          lock=threading.Lock()
+              stdin=slave_fd,
+              stdout=slave_fd,
+              stderr=slave_fd,
+              close_fds=True)
+          os.close(slave_fd)
+          lines=[]; lock=threading.Lock()
           def reader():
+              pending=''
               with log.open('w',encoding='utf-8') as f:
-                  for line in proc.stdout:
-                      with lock: lines.append(line.rstrip())
-                      f.write(line); f.flush()
+                  while True:
+                      try:
+                          chunk=os.read(master_fd,4096)
+                      except OSError as e:
+                          if e.errno==errno.EIO: break
+                          raise
+                      if not chunk: break
+                      text=chunk.decode('utf-8','ignore')
+                      f.write(text); f.flush()
+                      pending += text.replace('\r','')
+                      parts=pending.split('\n')
+                      pending=parts.pop()
+                      if parts:
+                          with lock: lines.extend(parts)
+                  if pending:
+                      with lock: lines.append(pending)
           threading.Thread(target=reader,daemon=True).start()
 
           def wait_text(needle,timeout):
@@ -143,7 +157,7 @@ jobs:
 
           def send(cmd):
               if proc.poll() is not None: raise RuntimeError(f'server exited before {cmd}: rc={proc.returncode}')
-              proc.stdin.write(cmd+'\n'); proc.stdin.flush()
+              os.write(master_fd,(cmd+'\r\n').encode('utf-8'))
 
           out={}
           out['server_started']=wait_text('Server started',60)
