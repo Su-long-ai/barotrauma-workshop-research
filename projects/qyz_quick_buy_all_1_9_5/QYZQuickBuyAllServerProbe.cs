@@ -284,16 +284,19 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 AllowNewNovelTypes = true,
                 CashReserveOverride = 0
             };
+            List<StockSignal> orderedUtilitySignals = actualUtilitySignals
+                .OrderBy(x => x.ItemId, StringComparer.Ordinal)
+                .ToList();
             PurchasePlan runtimeUtilityAutoPlan =
-                SmartBuyPolicy.BuildPlan(utilityPolicyContext, actualUtilitySignals);
+                SmartBuyPolicy.BuildPlan(utilityPolicyContext, orderedUtilitySignals);
             int runtimeUtilityAutoBuyQuantity =
                 runtimeUtilityAutoPlan.Lines.Sum(x => x.Quantity);
 
             int runtimeUtilityManualBuyQuantity = -1;
             string runtimeUtilityManualWitness = "";
-            if (actualUtilitySignals.Count > 0)
+            if (orderedUtilitySignals.Count > 0)
             {
-                StockSignal source = actualUtilitySignals[0];
+                StockSignal source = orderedUtilitySignals[0];
                 runtimeUtilityManualWitness = source.ItemId;
                 var manual = new StockSignal
                 {
