@@ -1,0 +1,280 @@
+name: QYZ Quick Buy All 1.9.5 R20 real round lifecycle acceptance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  r20-round-lifecycle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Derive frozen R20 public set
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import json,pathlib,xml.etree.ElementTree as ET
+          core=ET.parse('projects/product_candidate/B1_FINAL_V1.xml').getroot()
+          core_ids=[x.attrib['id'] for x in core if x.tag.split('}')[-1]=='Workshop']
+          receipts=[
+            'release/b1-final/R20_FLEET_LIBRARY_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_SAFE11_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_SAFE16_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_SP1_PASS2_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_BOREI_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_BLACKFANGXLR_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_HEAVY4_UPDATE_2026-12-11.json',
+            'release/b1-final/R20_FLEET_XHSTAR_ECLIPSE_UPDATE_2026-12-11.json',
+          ]
+          fleet=[]
+          for p in receipts:
+            j=json.load(open(p,encoding='utf-8'))
+            vals=j.get('additions',[])
+            if not vals and 'addition' in j: vals=[j['addition']]
+            for x in vals:
+              fleet.append(str(x['id'] if isinstance(x,dict) else x))
+          assert len(core_ids)==26
+          assert len(fleet)==41
+          enabled=[]
+          for x in core_ids+fleet:
+            if x not in enabled: enabled.append(x)
+          assert len(enabled)==67
+          download=enabled+['2772926011']
+          pathlib.Path('/tmp/qba-enabled-public-ids.txt').write_text('\n'.join(enabled)+'\n')
+          pathlib.Path('/tmp/qba-download-public-ids.txt').write_text('\n'.join(download)+'\n')
+          script=['@ShutdownOnFailedCommand 0','force_install_dir /tmp/steamlib','login anonymous']
+          script += [f'workshop_download_item 602960 {x} validate' for x in download]
+          script += ['quit']
+          pathlib.Path('/tmp/qba-public-download.txt').write_text('\n'.join(script)+'\n')
+          print('enabled',len(enabled),'download',len(download))
+          PY
+
+      - name: Install server and Workshop content
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver /tmp/steamlib
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            set +e
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ] && [ -f /tmp/baroserver/DedicatedServer.dll ]; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          test "$ok" -eq 1
+
+          set +e
+          /tmp/steamcmd/steamcmd.sh +runscript /tmp/qba-public-download.txt 2>&1 | tee /tmp/r20-round-workshop-download.log
+          set -e
+          for pass in 1 2 3; do
+            missing=0
+            while read -r id; do
+              d="/tmp/steamlib/steamapps/workshop/content/602960/$id"
+              if [ ! -f "$d/filelist.xml" ]; then
+                missing=1
+                set +e
+                /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/steamlib +login anonymous +workshop_download_item 602960 "$id" validate +quit 2>&1 | tee -a /tmp/r20-round-workshop-download.log
+                set -e
+              fi
+            done < /tmp/qba-download-public-ids.txt
+            [ "$missing" -eq 0 ] && break
+          done
+          while read -r id; do test -f "/tmp/steamlib/steamapps/workshop/content/602960/$id/filelist.xml"; done < /tmp/qba-download-public-ids.txt
+
+          mkdir -p /tmp/baroserver/LocalMods "$HOME/.steam/sdk64"
+          while read -r id; do
+            cp -a "/tmp/steamlib/steamapps/workshop/content/602960/$id" "/tmp/baroserver/LocalMods/$id"
+          done < /tmp/qba-download-public-ids.txt
+          cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          chmod +x /tmp/baroserver/DedicatedServer* || true
+
+      - name: Build and stage round probe
+        working-directory: projects/qyz_quick_buy_all_1_9_5
+        run: |
+          set -euxo pipefail
+          dotnet build QYZQuickBuyAllRoundProbe.csproj -c Release -p:ServerRoot=/tmp/baroserver
+          mkdir -p /tmp/baroserver/LocalMods/QYZ_QBA_RoundProbe/bin
+          cp bin/Release/net8.0/QYZQuickBuyAllRoundProbe.dll /tmp/baroserver/LocalMods/QYZ_QBA_RoundProbe/bin/
+          cat > /tmp/baroserver/LocalMods/QYZ_QBA_RoundProbe/filelist.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ContentPackage name="QYZ QBA Round Lifecycle Probe" modversion="1.9.5" corepackage="False">
+            <PluginInfo file="%ModDir%/PluginInfo.xml" />
+          </ContentPackage>
+          XML
+          cat > /tmp/baroserver/LocalMods/QYZ_QBA_RoundProbe/PluginInfo.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <PluginInfo notSyncedInMultiplayer="true">
+            <MainAssemblyInfo AssemblyPath="%ModDir%/bin/QYZQuickBuyAllRoundProbe.dll" Platforms="Linux" Targets="Server" />
+          </PluginInfo>
+          XML
+
+      - name: Bootstrap server config
+        run: |
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 25s ./DedicatedServer > /tmp/r20-round-bootstrap.log 2>&1
+          exit 0
+
+      - name: Enable 67 public packages and round probe
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import hashlib,pathlib,xml.etree.ElementTree as ET
+          root=pathlib.Path('/tmp/baroserver')
+          cfg=root/'config_player.xml'
+          t=ET.parse(cfg); r=t.getroot()
+          cp=r.find('contentpackages')
+          if cp is None: cp=ET.SubElement(r,'contentpackages')
+          regs=cp.find('regularpackages')
+          if regs is None: regs=ET.SubElement(cp,'regularpackages')
+          regs.clear()
+          ids=[x.strip() for x in pathlib.Path('/tmp/qba-enabled-public-ids.txt').read_text().splitlines() if x.strip()]
+          assert len(ids)==67
+          for wid in ids:
+            p=root/'LocalMods'/wid/'filelist.xml'
+            assert p.exists(),p
+            ET.SubElement(regs,'package',{'path':f'LocalMods/{wid}/filelist.xml'})
+          ET.SubElement(regs,'package',{'path':'LocalMods/QYZ_QBA_RoundProbe/filelist.xml'})
+          t.write(cfg,encoding='utf-8',xml_declaration=True)
+
+          ap=root/'Data'/'approvedassemblies.xml'
+          if ap.exists():
+            at=ET.parse(ap); ar=at.getroot()
+            existing={(n.attrib.get('filePath',''),n.attrib.get('hash','')) for n in ar.findall('ApprovedAssembly')}
+            for dll in sorted((root/'LocalMods').rglob('*.dll')):
+              md5=hashlib.md5(dll.read_bytes()).hexdigest().upper()
+              key=(str(dll).replace(chr(92),'/'),md5)
+              if key not in existing:
+                ET.SubElement(ar,'ApprovedAssembly',{'filePath':key[0],'hash':key[1]})
+                existing.add(key)
+            at.write(ap,encoding='utf-8',xml_declaration=True)
+          PY
+
+      - name: Drive two real R20 round cycles
+        run: |
+          set -euxo pipefail
+          cat > /tmp/drive_r20_rounds.py <<'PY'
+          import json,pathlib,subprocess,threading,time,sys
+          root=pathlib.Path('/tmp/baroserver')
+          result=root/'LocalMods/QYZ_QBA_RoundProbe/round_lifecycle.json'
+          log=pathlib.Path('/tmp/r20-round-lifecycle.log')
+          proc=subprocess.Popen(
+              [str(root/'DedicatedServer')],cwd=root,
+              stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,
+              text=True,bufsize=1)
+          lines=[]; lock=threading.Lock()
+          def reader():
+              with log.open('w',encoding='utf-8') as f:
+                  for line in proc.stdout:
+                      with lock: lines.append(line.rstrip())
+                      f.write(line); f.flush()
+          threading.Thread(target=reader,daemon=True).start()
+          def wait_text(needle,timeout):
+              end=time.time()+timeout
+              while time.time()<end and proc.poll() is None:
+                  with lock:
+                      if any(needle.lower() in x.lower() for x in lines): return True
+                  time.sleep(.1)
+              return False
+          def events():
+              try: return json.loads(result.read_text(encoding='utf-8')).get('events',[])
+              except Exception: return []
+          def count(kind): return sum(1 for x in events() if x.get('kind')==kind)
+          def wait_count(kind,n,timeout):
+              end=time.time()+timeout
+              while time.time()<end and proc.poll() is None:
+                  if count(kind)>=n: return True
+                  time.sleep(.1)
+              return count(kind)>=n
+          def send(cmd):
+              if proc.poll() is not None: raise RuntimeError(f'exited before {cmd}: rc={proc.returncode}')
+              proc.stdin.write(cmd+'\n'); proc.stdin.flush()
+
+          out={'server_started':wait_text('Server started',120)}
+          if out['server_started']:
+              send('start')
+              out['round1_enter']=wait_count('round_enter',1,120)
+              if out['round1_enter']:
+                  time.sleep(20); send('end')
+                  out['round1_exit']=wait_count('round_exit',2,60)
+              else: out['round1_exit']=False
+              if out.get('round1_exit'):
+                  time.sleep(3); send('start')
+                  out['round2_enter']=wait_count('round_enter',2,120)
+                  if out['round2_enter']:
+                      time.sleep(20); send('end')
+                      out['round2_exit']=wait_count('round_exit',3,60)
+                  else: out['round2_exit']=False
+              else:
+                  out['round2_enter']=False; out['round2_exit']=False
+          else:
+              out['round1_enter']=out['round1_exit']=out['round2_enter']=out['round2_exit']=False
+
+          out['events']=events()
+          out['alive_before_exit']=proc.poll() is None
+          try:
+              if proc.poll() is None: send('exit')
+          except Exception: pass
+          try: proc.wait(timeout=15)
+          except subprocess.TimeoutExpired:
+              proc.kill(); proc.wait()
+          out['returncode']=proc.returncode
+          pathlib.Path('/tmp/r20-round-driver-result.json').write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8')
+          print(json.dumps(out,ensure_ascii=False,indent=2))
+          ok=all(out.get(k) for k in ('server_started','round1_enter','round1_exit','round2_enter','round2_exit','alive_before_exit'))
+          sys.exit(0 if ok else 2)
+          PY
+          python3 /tmp/drive_r20_rounds.py
+
+      - name: Validate R20 real round lifecycle
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import json,pathlib,re
+          x=json.load(open('/tmp/r20-round-driver-result.json',encoding='utf-8'))
+          ev=x['events']
+          assert x['server_started'] and x['round1_enter'] and x['round1_exit']
+          assert x['round2_enter'] and x['round2_exit'] and x['alive_before_exit']
+          entered=[e for e in ev if e.get('kind')=='round_enter']
+          assert len(entered)>=2,entered
+          assert all(e.get('main_sub') for e in entered),entered
+          assert all(e.get('main_sub_item_count',0)>0 for e in entered),entered
+          assert all(e.get('prefab_count',0)>1335 for e in entered),entered
+          counts=[e['prefab_count'] for e in entered]
+          assert len(set(counts))==1,counts
+          txt=pathlib.Path('/tmp/r20-round-lifecycle.log').read_text(errors='ignore')
+          bad=[l for l in txt.splitlines() if re.search(r'(Unhandled exception|Fatal error)',l,re.I)]
+          assert not bad,bad
+          print('R20_REAL_ROUND_2X_LIFECYCLE_PASS',counts[0])
+          PY
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-qba-1.9.5-r20-real-round-lifecycle
+          path: |
+            /tmp/qba-enabled-public-ids.txt
+            /tmp/qba-download-public-ids.txt
+            /tmp/r20-round-workshop-download.log
+            /tmp/r20-round-bootstrap.log
+            /tmp/r20-round-lifecycle.log
+            /tmp/r20-round-driver-result.json
+            /tmp/baroserver/LocalMods/QYZ_QBA_RoundProbe/round_lifecycle.json
+          if-no-files-found: warn
