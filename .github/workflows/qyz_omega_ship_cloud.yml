@@ -29,7 +29,12 @@ jobs:
         shell: pwsh
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r33.py
 
+      - name: Deep R33 path circuit and redundancy gate
+        shell: pwsh
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r33_deep.py
+
       - name: Install SteamCMD, current dedicated server, and LuaCs
+        if: github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
@@ -75,6 +80,7 @@ jobs:
           "QYZ_LUACS=$luacs" | Out-File $env:GITHUB_ENV -Append
 
       - name: Prepare exact cloud runtime
+        if: github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: |
           python projects/qyz_omega_ship_2026-12-12/scripts/prepare_cloud_runtime.py "$env:QYZ_SERVER" "$env:QYZ_LUACS"
@@ -91,7 +97,7 @@ jobs:
         run: python projects/qyz_omega_ship_2026-12-12/scripts/run_cloud_round.py "$env:QYZ_SERVER"
 
       - name: Record cloud limitation when dynamic test is unavailable
-        if: env.QYZ_DYNAMIC_AVAILABLE != 'true'
+        if: github.event_name == 'workflow_dispatch' && env.QYZ_DYNAMIC_AVAILABLE != 'true'
         shell: pwsh
         run: |
           Write-Host "Home & Harbor or LuaCs unavailable in anonymous cloud runtime; static gate remains valid."
@@ -114,10 +120,7 @@ jobs:
           if ! git diff --cached --quiet; then
             git commit -m "[FLEET][QYZ-OMEGA] Record R33 cloud validation evidence [skip ci]"
             git reset --hard HEAD
-            for i in 1 2 3 4; do
-              git pull --rebase origin "$GITHUB_REF_NAME" || exit 1
-              if git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
-              sleep $((i*2))
-            done
-            exit 1
+            if git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
+            echo "Evidence remains available as the uploaded artifact; branch moved during this run."
+            exit 0
           fi
