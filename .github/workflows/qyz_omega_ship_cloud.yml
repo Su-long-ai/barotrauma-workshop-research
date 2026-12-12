@@ -1,0 +1,257 @@
+name: QYZ OMEGA R33 cloud validation
+
+on:
+  push:
+    branches:
+      - agent/qyz-omega-2026-12-12
+    paths:
+      - 'projects/qyz_omega_ship_2026-12-12/runtime/**'
+      - 'projects/qyz_omega_ship_2026-12-12/probes/**'
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/**'
+      - '.github/workflows/qyz_omega_ship_cloud.yml'
+  workflow_dispatch:
+    inputs:
+      export_linux_runtime:
+        description: 'Export Linux dedicated-server runtime base artifact'
+        required: false
+        default: false
+        type: boolean
+      run_runtime:
+        description: 'Run dedicated-server runtime path'
+        required: false
+        default: false
+        type: boolean
+      dlc_url:
+        description: 'Optional short-lived/private direct URL for Home & Harbor.zip'
+        required: false
+        type: string
+      dlc_sha256:
+        description: 'Optional SHA-256 for Home & Harbor.zip; verified before extraction'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  validate-r33:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      QYZ_DLC_URL: ${{ inputs.dlc_url }}
+      QYZ_DLC_SHA256: ${{ inputs.dlc_sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Exact R33 static gate
+        shell: pwsh
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r33.py
+
+      - name: Deep R33 path circuit and redundancy gate
+        shell: pwsh
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r33_deep.py
+
+      - name: R33 dual power-domain and critical wiring gate
+        shell: pwsh
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r33_systems.py
+
+      - name: Install SteamCMD, current dedicated server, LuaCs, and optional private DLC asset
+        if: github.event_name == 'workflow_dispatch' && inputs.run_runtime
+        shell: pwsh
+        run: |
+          $ErrorActionPreference="Stop"
+          $sc=Join-Path $env:RUNNER_TEMP "steamcmd"
+          $sv=Join-Path $env:RUNNER_TEMP "baroserver"
+          $lib=Join-Path $env:RUNNER_TEMP "steamlib"
+          New-Item -ItemType Directory -Force -Path $sc,$sv,$lib | Out-Null
+          Invoke-WebRequest -Uri "https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip" -OutFile "$sc\steamcmd.zip"
+          Expand-Archive "$sc\steamcmd.zip" $sc -Force
+
+          $old=$PSNativeCommandUseErrorActionPreference
+          $PSNativeCommandUseErrorActionPreference=$false
+          foreach($i in 1..4){
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_update 1026340 validate +quit
+            if(Test-Path "$sv\DedicatedServer.exe"){break}
+            Start-Sleep -Seconds ($i*4)
+          }
+          if(-not(Test-Path "$sv\DedicatedServer.exe")){throw "Dedicated server install failed"}
+
+          if(-not [string]::IsNullOrWhiteSpace($env:QYZ_DLC_URL)){
+            $dlczip=Join-Path $env:RUNNER_TEMP "Home-Harbor.zip"
+            $dlcout=Join-Path $env:RUNNER_TEMP "home-harbor-extracted"
+            Write-Host "Using caller-supplied private Home & Harbor asset URL."
+            Invoke-WebRequest -Uri $env:QYZ_DLC_URL -OutFile $dlczip
+
+            if(-not [string]::IsNullOrWhiteSpace($env:QYZ_DLC_SHA256)){
+              $actual=(Get-FileHash -Algorithm SHA256 $dlczip).Hash.ToLowerInvariant()
+              $expected=$env:QYZ_DLC_SHA256.Trim().ToLowerInvariant()
+              if($actual -ne $expected){throw "Home & Harbor SHA256 mismatch"}
+              Write-Host "Home & Harbor SHA256 verified."
+            }
+
+            if(Test-Path $dlcout){Remove-Item $dlcout -Recurse -Force}
+            Expand-Archive $dlczip $dlcout -Force
+            $hhRoot=Join-Path $dlcout "Home & Harbor"
+            if(-not(Test-Path (Join-Path $hhRoot "filelist.xml"))){
+              $candidate=Get-ChildItem $dlcout -Recurse -File -Filter filelist.xml |
+                Where-Object { $_.Directory.Name -match '^Home.*Harbor$' } |
+                Select-Object -First 1
+              if($candidate){$hhRoot=$candidate.Directory.FullName}
+            }
+            if(-not(Test-Path (Join-Path $hhRoot "filelist.xml"))){throw "Home & Harbor filelist.xml not found after extraction"}
+
+            $hhDst=Join-Path $sv "LocalMods\Home & Harbor"
+            New-Item -ItemType Directory -Force -Path (Split-Path $hhDst) | Out-Null
+            if(Test-Path $hhDst){Remove-Item $hhDst -Recurse -Force}
+            Copy-Item $hhRoot $hhDst -Recurse -Force
+            Write-Host "Home & Harbor staged privately at LocalMods/Home & Harbor."
+          } else {
+            # Fallback evidence path only: paid DLC app 3714450 is normally unavailable to anonymous SteamCMD.
+            $dlclog=Join-Path $env:RUNNER_TEMP "home-harbor-steamcmd.txt"
+            $ErrorActionPreference="Continue"
+            & "$sc\steamcmd.exe" +force_install_dir $sv +login anonymous +app_info_update 1 +app_update 3714450 validate +quit 2>&1 |
+              Tee-Object -FilePath $dlclog
+            $ErrorActionPreference="Stop"
+            $global:LASTEXITCODE=0
+          }
+
+          $script=Join-Path $env:RUNNER_TEMP "luacs.txt"
+          @"
+          @ShutdownOnFailedCommand 0
+          force_install_dir $lib
+          login anonymous
+          workshop_download_item 602960 2559634234 validate
+          quit
+          "@ | Set-Content $script
+          & "$sc\steamcmd.exe" +runscript $script
+          $PSNativeCommandUseErrorActionPreference=$old
+          $luacs=Join-Path $lib "steamapps\workshop\content\602960\2559634234"
+          if(-not(Test-Path "$luacs\filelist.xml")){throw "LuaCs Workshop download failed"}
+
+          "QYZ_SERVER=$sv" | Out-File $env:GITHUB_ENV -Append
+          "QYZ_LUACS=$luacs" | Out-File $env:GITHUB_ENV -Append
+
+      - name: Prepare exact cloud runtime
+        if: github.event_name == 'workflow_dispatch' && inputs.run_runtime
+        shell: pwsh
+        run: |
+          python projects/qyz_omega_ship_2026-12-12/scripts/prepare_cloud_runtime.py "$env:QYZ_SERVER" "$env:QYZ_LUACS"
+          $p=Get-Content projects/qyz_omega_ship_2026-12-12/evidence/cloud/latest/PREP_RESULT.json -Raw | ConvertFrom-Json
+          "QYZ_DYNAMIC_AVAILABLE=$($p.dynamic_available.ToString().ToLower())" | Out-File $env:GITHUB_ENV -Append
+
+      - name: Install PTY support
+        if: env.QYZ_DYNAMIC_AVAILABLE == 'true'
+        run: python -m pip install --disable-pip-version-check pywinpty
+
+      - name: Real R33 sandbox round + cooling probe
+        if: env.QYZ_DYNAMIC_AVAILABLE == 'true'
+        shell: pwsh
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/run_cloud_round.py "$env:QYZ_SERVER"
+
+      - name: Record cloud limitation when dynamic test is unavailable
+        if: github.event_name == 'workflow_dispatch' && inputs.run_runtime && env.QYZ_DYNAMIC_AVAILABLE != 'true'
+        shell: pwsh
+        run: |
+          Write-Host "Home & Harbor or LuaCs unavailable in cloud runtime; static gate remains valid."
+
+      - name: Upload DLC-ready runtime base
+        if: github.event_name == 'workflow_dispatch' && inputs.run_runtime && env.QYZ_DYNAMIC_AVAILABLE != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-omega-r33-runtime-base
+          path: ${{ env.QYZ_SERVER }}
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 1
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-omega-r33-cloud-evidence
+          path: projects/qyz_omega_ship_2026-12-12/evidence/cloud/latest
+          if-no-files-found: warn
+
+      - name: Persist cloud evidence on route branch
+        if: always()
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/qyz_omega_ship_2026-12-12/evidence/cloud/latest
+          if ! git diff --cached --quiet; then
+            git commit -m "[FLEET][QYZ-OMEGA] Record R33 cloud validation evidence [skip ci]"
+            git reset --hard HEAD
+            if git push origin HEAD:"$GITHUB_REF_NAME"; then exit 0; fi
+            echo "Evidence remains available as the uploaded artifact; branch moved during this run."
+            exit 0
+          fi
+
+
+  export-linux-runtime:
+    if: github.event_name == 'workflow_dispatch' && inputs.export_linux_runtime
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dedicated server and LuaCs
+        shell: bash
+        run: |
+          set -euo pipefail
+          sc="$RUNNER_TEMP/steamcmd"
+          sv="$RUNNER_TEMP/baroserver-linux"
+          lib="$RUNNER_TEMP/steamlib-linux"
+          mkdir -p "$sc" "$sv" "$lib"
+          curl -L --retry 4 --retry-delay 2             https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz             -o "$sc/steamcmd_linux.tar.gz"
+          tar -xzf "$sc/steamcmd_linux.tar.gz" -C "$sc"
+
+          ok=0
+          for i in 1 2 3 4; do
+            "$sc/steamcmd.sh" +force_install_dir "$sv" +login anonymous +app_update 1026340 validate +quit || true
+            if [ -f "$sv/DedicatedServer" ] || [ -f "$sv/DedicatedServer.dll" ]; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          [ "$ok" = 1 ] || { echo "Linux dedicated server install failed"; exit 1; }
+
+          cat > "$RUNNER_TEMP/luacs.txt" <<EOF
+          @ShutdownOnFailedCommand 0
+          force_install_dir $lib
+          login anonymous
+          workshop_download_item 602960 2559634234 validate
+          quit
+          EOF
+          "$sc/steamcmd.sh" +runscript "$RUNNER_TEMP/luacs.txt"
+          luacs="$lib/steamapps/workshop/content/602960/2559634234"
+          test -f "$luacs/filelist.xml"
+
+          mkdir -p "$sv/LocalMods"
+          rm -rf "$sv/LocalMods/LuaCsForBarotrauma"                  "$sv/LocalMods/QYZ_OMEGA_R33_RUNTIME"                  "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE"
+          cp -a "$luacs" "$sv/LocalMods/LuaCsForBarotrauma"
+          cp -a projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R33_RUNTIME                 "$sv/LocalMods/QYZ_OMEGA_R33_RUNTIME"
+          cp -a projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_AI_CLOUD_PROBE                 "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE"
+
+          echo "QYZ_LINUX_SERVER=$sv" >> "$GITHUB_ENV"
+
+      - name: Inspect Linux runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          sv="$QYZ_LINUX_SERVER"
+          find "$sv" -maxdepth 2 -type f \( -name '*.so' -o -name 'DedicatedServer' -o -name 'DedicatedServer.dll' \) -printf '%P\n' | sort | head -200
+          test -f "$sv/LocalMods/LuaCsForBarotrauma/filelist.xml"
+          test -f "$sv/LocalMods/QYZ_OMEGA_R33_RUNTIME/filelist.xml"
+          test -f "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE/filelist.xml"
+
+      - name: Upload Linux DLC-ready runtime base
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-omega-r33-linux-runtime-base
+          path: ${{ env.QYZ_LINUX_SERVER }}
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 1

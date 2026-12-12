@@ -1,0 +1,988 @@
+{
+  "checks": [
+    {
+      "check": "all_power_wires_two_ended",
+      "pass": true,
+      "detail": {
+        "power_wires": 228,
+        "bad": []
+      }
+    },
+    {
+      "check": "all_critical_items_in_power_graph",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "each_power_domain_has_generation_and_storage",
+      "pass": true,
+      "detail": [
+        {
+          "index": 0,
+          "nodes": 174,
+          "reactors": [
+            "1445"
+          ],
+          "batteries": [
+            "1516",
+            "1451",
+            "1450",
+            "1454",
+            "1455",
+            "638",
+            "640",
+            "1517",
+            "1452",
+            "1453"
+          ],
+          "supercapacitors": [
+            "1468",
+            "1464",
+            "1463",
+            "303",
+            "151",
+            "705"
+          ],
+          "engines": [
+            "183"
+          ],
+          "oxygen": [
+            "1518",
+            "165",
+            "1519"
+          ],
+          "pumps": [
+            "1473",
+            "1469",
+            "1475",
+            "1471",
+            "1470",
+            "109",
+            "322",
+            "370",
+            "443",
+            "463",
+            "1476",
+            "1474",
+            "1472"
+          ],
+          "turrets": [
+            "1624",
+            "1627",
+            "1605",
+            "1602",
+            "1600",
+            "1597",
+            "652",
+            "329",
+            "597",
+            "576"
+          ],
+          "navigation": [
+            "1404",
+            "237"
+          ]
+        },
+        {
+          "index": 1,
+          "nodes": 41,
+          "reactors": [
+            "1446"
+          ],
+          "batteries": [
+            "1515",
+            "1514"
+          ],
+          "supercapacitors": [
+            "1465",
+            "1467",
+            "1466"
+          ],
+          "engines": [
+            "1456",
+            "1457"
+          ],
+          "oxygen": [
+            "1520"
+          ],
+          "pumps": [
+            "2041",
+            "2035",
+            "2047",
+            "2059",
+            "2306",
+            "2314",
+            "2322",
+            "2298",
+            "2065",
+            "2310",
+            "2318",
+            "2302",
+            "2053",
+            "2023",
+            "2029"
+          ],
+          "turrets": [
+            "1610",
+            "1608",
+            "1618",
+            "1621",
+            "1615",
+            "1612",
+            "1458"
+          ],
+          "navigation": []
+        }
+      ]
+    },
+    {
+      "check": "critical_loads_split_across_two_power_domains",
+      "pass": true,
+      "detail": {
+        "engines": [
+          1,
+          2
+        ],
+        "oxygen": [
+          3,
+          1
+        ],
+        "pumps": [
+          13,
+          15
+        ],
+        "turrets": [
+          10,
+          7
+        ]
+      }
+    },
+    {
+      "check": "all_main_engines_powered_and_commanded",
+      "pass": true,
+      "detail": [
+        {
+          "id": "183",
+          "power_in": [
+            "60"
+          ],
+          "set_force": [
+            "1150"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1456",
+          "power_in": [
+            "2208"
+          ],
+          "set_force": [
+            "1943",
+            "1954"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1457",
+          "power_in": [
+            "2209"
+          ],
+          "set_force": [
+            "1944",
+            "1955"
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "check": "all_oxygen_generators_powered",
+      "pass": true,
+      "detail": [
+        {
+          "id": "165",
+          "power_in": [
+            "34"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1518",
+          "power_in": [
+            "2131"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1519",
+          "power_in": [
+            "2150"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1520",
+          "power_in": [
+            "2207"
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "check": "all_ship_pumps_powered_and_controlled",
+      "pass": true,
+      "detail": [
+        {
+          "id": "109",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "50"
+          ],
+          "control": [
+            "111"
+          ],
+          "ok": true
+        },
+        {
+          "id": "322",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "234"
+          ],
+          "control": [
+            "323"
+          ],
+          "ok": true
+        },
+        {
+          "id": "370",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "233"
+          ],
+          "control": [
+            "371"
+          ],
+          "ok": true
+        },
+        {
+          "id": "443",
+          "identifier": "descendantpump",
+          "power_in": [
+            "59"
+          ],
+          "control": [
+            "39"
+          ],
+          "ok": true
+        },
+        {
+          "id": "463",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "874"
+          ],
+          "control": [
+            "466"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1469",
+          "identifier": "descendantpump",
+          "power_in": [
+            "2168"
+          ],
+          "control": [
+            "2264",
+            "2274"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1470",
+          "identifier": "descendantpump",
+          "power_in": [
+            "2242"
+          ],
+          "control": [
+            "2265",
+            "2275"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1471",
+          "identifier": "descendantpump",
+          "power_in": [
+            "2169"
+          ],
+          "control": [
+            "2266",
+            "2276"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1472",
+          "identifier": "descendantpump",
+          "power_in": [
+            "2243"
+          ],
+          "control": [
+            "2267",
+            "2277"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1473",
+          "identifier": "descendantpump",
+          "power_in": [
+            "2170"
+          ],
+          "control": [
+            "2269",
+            "2279"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1474",
+          "identifier": "descendantpump",
+          "power_in": [
+            "2246"
+          ],
+          "control": [
+            "2270",
+            "2280"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1475",
+          "identifier": "descendantpump",
+          "power_in": [
+            "2173"
+          ],
+          "control": [
+            "2271",
+            "2281"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1476",
+          "identifier": "descendantpump",
+          "power_in": [
+            "2247"
+          ],
+          "control": [
+            "2272",
+            "2282"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2023",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2285"
+          ],
+          "control": [
+            "2026"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2029",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2286"
+          ],
+          "control": [
+            "2032"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2035",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2287"
+          ],
+          "control": [
+            "2038"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2041",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2288"
+          ],
+          "control": [
+            "2044"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2047",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2289"
+          ],
+          "control": [
+            "2050"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2053",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2290"
+          ],
+          "control": [
+            "2056"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2059",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2291"
+          ],
+          "control": [
+            "2062"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2065",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2292"
+          ],
+          "control": [
+            "2068"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2298",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2300"
+          ],
+          "control": [
+            "2299"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2302",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2304"
+          ],
+          "control": [
+            "2303"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2306",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2308"
+          ],
+          "control": [
+            "2307"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2310",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2312"
+          ],
+          "control": [
+            "2311"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2314",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2316"
+          ],
+          "control": [
+            "2315"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2318",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2320"
+          ],
+          "control": [
+            "2319"
+          ],
+          "ok": true
+        },
+        {
+          "id": "2322",
+          "identifier": "descendantsmallpump",
+          "power_in": [
+            "2324"
+          ],
+          "control": [
+            "2323"
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "check": "all_turret_components_powered_and_commanded",
+      "pass": true,
+      "detail": [
+        {
+          "id": "329",
+          "identifier": "thalescannon",
+          "power_in": [
+            "771"
+          ],
+          "command": [
+            "776"
+          ],
+          "ok": true
+        },
+        {
+          "id": "576",
+          "identifier": "turrethardpoint",
+          "power_in": [
+            "774"
+          ],
+          "command": [
+            "783"
+          ],
+          "ok": true
+        },
+        {
+          "id": "597",
+          "identifier": "swarmlauncher",
+          "power_in": [
+            "773"
+          ],
+          "command": [
+            "780"
+          ],
+          "ok": true
+        },
+        {
+          "id": "652",
+          "identifier": "torpedotube",
+          "power_in": [
+            "772"
+          ],
+          "command": [
+            "805"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1458",
+          "identifier": "plasmathruster",
+          "power_in": [
+            "2259"
+          ],
+          "command": [
+            "1945",
+            "1956"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1597",
+          "identifier": "chaingun",
+          "power_in": [
+            "1764"
+          ],
+          "command": [
+            "1782"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1600",
+          "identifier": "pulselaser",
+          "power_in": [
+            "1765"
+          ],
+          "command": [
+            "1784"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1602",
+          "identifier": "thalescannon",
+          "power_in": [
+            "1767"
+          ],
+          "command": [
+            "1786"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1605",
+          "identifier": "chaingun",
+          "power_in": [
+            "1768"
+          ],
+          "command": [
+            "1788"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1608",
+          "identifier": "cuttinglaserturret",
+          "power_in": [
+            "1770"
+          ],
+          "command": [
+            "1790"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1610",
+          "identifier": "pulselaser",
+          "power_in": [
+            "1771"
+          ],
+          "command": [
+            "1792"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1612",
+          "identifier": "chaingun",
+          "power_in": [
+            "1773"
+          ],
+          "command": [
+            "1794"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1615",
+          "identifier": "railgun",
+          "power_in": [
+            "1774"
+          ],
+          "command": [
+            "1796"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1618",
+          "identifier": "coilgun",
+          "power_in": [
+            "1776"
+          ],
+          "command": [
+            "1798"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1621",
+          "identifier": "railgun",
+          "power_in": [
+            "1777"
+          ],
+          "command": [
+            "1800"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1624",
+          "identifier": "chaingun",
+          "power_in": [
+            "1779"
+          ],
+          "command": [
+            "1802"
+          ],
+          "ok": true
+        },
+        {
+          "id": "1627",
+          "identifier": "pulselaser",
+          "power_in": [
+            "1780"
+          ],
+          "command": [
+            "1804"
+          ],
+          "ok": true
+        }
+      ]
+    },
+    {
+      "check": "storage_has_no_unexpected_orphans",
+      "pass": true,
+      "detail": {
+        "orphan_output_storage": [
+          {
+            "id": "705",
+            "identifier": "descendantsupercapacitor",
+            "power_in": [
+              "51"
+            ],
+            "power_out": []
+          }
+        ],
+        "all_storage": [
+          {
+            "id": "151",
+            "identifier": "descendantsupercapacitor",
+            "power_in": [
+              "52"
+            ],
+            "power_out": [
+              "389",
+              "390",
+              "773",
+              "774"
+            ]
+          },
+          {
+            "id": "303",
+            "identifier": "descendantsupercapacitor",
+            "power_in": [
+              "53"
+            ],
+            "power_out": [
+              "391",
+              "392",
+              "771",
+              "772"
+            ]
+          },
+          {
+            "id": "638",
+            "identifier": "descendantbattery",
+            "power_in": [
+              "21"
+            ],
+            "power_out": [
+              "37"
+            ]
+          },
+          {
+            "id": "640",
+            "identifier": "descendantbattery",
+            "power_in": [
+              "20"
+            ],
+            "power_out": [
+              "36"
+            ]
+          },
+          {
+            "id": "705",
+            "identifier": "descendantsupercapacitor",
+            "power_in": [
+              "51"
+            ],
+            "power_out": []
+          },
+          {
+            "id": "1450",
+            "identifier": "descendantbattery",
+            "power_in": [
+              "2125"
+            ],
+            "power_out": [
+              "2126"
+            ]
+          },
+          {
+            "id": "1451",
+            "identifier": "descendantbattery",
+            "power_in": [
+              "2127"
+            ],
+            "power_out": [
+              "2128"
+            ]
+          },
+          {
+            "id": "1452",
+            "identifier": "descendantbattery",
+            "power_in": [
+              "2146"
+            ],
+            "power_out": [
+              "2147"
+            ]
+          },
+          {
+            "id": "1453",
+            "identifier": "descendantbattery",
+            "power_in": [
+              "2148"
+            ],
+            "power_out": [
+              "2149"
+            ]
+          },
+          {
+            "id": "1454",
+            "identifier": "descendantbattery",
+            "power_in": [
+              "2190"
+            ],
+            "power_out": [
+              "2191"
+            ]
+          },
+          {
+            "id": "1455",
+            "identifier": "descendantbattery",
+            "power_in": [
+              "2192"
+            ],
+            "power_out": [
+              "2193"
+            ]
+          },
+          {
+            "id": "1463",
+            "identifier": "descendantsupercapacitor",
+            "power_in": [
+              "2214"
+            ],
+            "power_out": [
+              "1764",
+              "1765"
+            ]
+          },
+          {
+            "id": "1464",
+            "identifier": "descendantsupercapacitor",
+            "power_in": [
+              "2215"
+            ],
+            "power_out": [
+              "1767",
+              "1768"
+            ]
+          },
+          {
+            "id": "1465",
+            "identifier": "descendantsupercapacitor",
+            "power_in": [
+              "2260"
+            ],
+            "power_out": [
+              "1770",
+              "1771"
+            ]
+          },
+          {
+            "id": "1466",
+            "identifier": "descendantsupercapacitor",
+            "power_in": [
+              "2261"
+            ],
+            "power_out": [
+              "1773",
+              "1774"
+            ]
+          },
+          {
+            "id": "1467",
+            "identifier": "descendantsupercapacitor",
+            "power_in": [
+              "2262"
+            ],
+            "power_out": [
+              "1776",
+              "1777"
+            ]
+          },
+          {
+            "id": "1468",
+            "identifier": "descendantsupercapacitor",
+            "power_in": [
+              "2216"
+            ],
+            "power_out": [
+              "1779",
+              "1780"
+            ]
+          },
+          {
+            "id": "1514",
+            "identifier": "descendantbattery",
+            "power_in": [
+              "2203"
+            ],
+            "power_out": [
+              "2204"
+            ]
+          },
+          {
+            "id": "1515",
+            "identifier": "descendantbattery",
+            "power_in": [
+              "2205"
+            ],
+            "power_out": [
+              "2206"
+            ]
+          },
+          {
+            "id": "1516",
+            "identifier": "descendantbattery",
+            "power_in": [
+              "2212"
+            ],
+            "power_out": [
+              "2213"
+            ]
+          },
+          {
+            "id": "1517",
+            "identifier": "descendantbattery",
+            "power_in": [
+              "2219"
+            ],
+            "power_out": [
+              "2220"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "pass": true
+}
