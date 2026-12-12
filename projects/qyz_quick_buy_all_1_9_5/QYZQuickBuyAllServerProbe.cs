@@ -11,6 +11,9 @@ using QuickBuyAllMod;
 [assembly: AssemblyTitle("QYZ Quick Buy All Server Probe")]
 [assembly: AssemblyVersion("1.9.5.0")]
 [assembly: AssemblyFileVersion("1.9.5.0")]
+[assembly: AssemblyCompany("OpenAI")]
+[assembly: AssemblyMetadata("Authors", "OpenAI")]
+[assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QYZ.QuickBuyAll.ServerProbe
 {
