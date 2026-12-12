@@ -11,6 +11,10 @@ on:
         description: Seconds to remain in each live round before EndGame
         required: false
         default: '12'
+      sub_name:
+        description: Optional exact/substring submarine name to force for every round
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -22,6 +26,7 @@ jobs:
     env:
       QYZ_QBA_ROUND_CYCLES: ${{ inputs.cycles }}
       QYZ_QBA_ROUND_DWELL_SECONDS: ${{ inputs.dwell_seconds }}
+      QYZ_QBA_SUB_NAME: ${{ inputs.sub_name }}
     steps:
       - uses: actions/checkout@v4
 
@@ -241,7 +246,12 @@ jobs:
           entered=[e for e in ev if e.get('kind')=='round_enter']
           exited=[e for e in ev if e.get('kind')=='round_exit']
           target=int(x.get('target_cycles',0))
+          requested=x.get('requested_sub_name','')
+          selected=x.get('selected_sub_name','')
           assert target>=1,x
+          if requested:
+              assert selected,x
+              assert all(e.get('main_sub')==selected for e in entered),entered
           assert x.get('completed_cycles')==target,x
           assert len(entered)==target,ev
           assert len(exited)>=target+1,ev
