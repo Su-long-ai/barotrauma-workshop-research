@@ -82,11 +82,16 @@ namespace QuickBuyAllMod
             catch { }
 
             string id = TradeItemClassifier.NormalizeToken(prefab.Identifier.ToString());
-            string name = "";
             string original = "";
+            string nameIdentifier = "";
             string subcategory = "";
-            try { name = TradeItemClassifier.NormalizeToken(prefab.Name?.ToString()); } catch { }
             try { original = TradeItemClassifier.NormalizeToken(prefab.OriginalName); } catch { }
+            try
+            {
+                nameIdentifier = TradeItemClassifier.NormalizeToken(
+                    prefab.ConfigElement?.Attribute("nameidentifier")?.Value);
+            }
+            catch { }
             try { subcategory = TradeItemClassifier.NormalizeToken(prefab.Subcategory); } catch { }
             string category = TradeItemClassifier.NormalizeToken(prefab.Category.ToString());
 
@@ -118,7 +123,10 @@ namespace QuickBuyAllMod
             return new TradeItemDescriptor
             {
                 ItemId = id,
-                SearchText = string.Join(" ", new[] { id, name, original, subcategory, category }
+                // Do not use prefab.Name here. It is localized/display text and can
+                // change across language selection or even content-load ordering. Trade
+                // semantics must be deterministic across clients and dedicated-server restarts.
+                SearchText = string.Join(" ", new[] { id, nameIdentifier, original, subcategory, category }
                     .Concat(tags)
                     .Where(x => !string.IsNullOrWhiteSpace(x))),
                 Tags = tags,
@@ -368,8 +376,20 @@ namespace QuickBuyAllMod
                 strongUtilityConsumable ||
                 Any(text, UtilityConsumableTerms) ||
                 AnyTag(tags, "wire", "component", "circuit", "logic");
-            bool food = Any(text, FoodTerms) ||
-                        AnyExactTag(tags, "food", "drink", "seed", "plant", "fertilizer");
+            // "ration" must not be a broad substring match: localized/display
+            // words such as "decoration" contain "ration" and previously caused
+            // deterministic restart drift (op_sepsandbag). Strong food terms may
+            // still use lexical matching, while ration requires a stable item-id,
+            // exact semantic token or explicit tag.
+            bool rationFood =
+                normalizedId.IndexOf("ration", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                AnyToken(text, "ration") ||
+                AnyExactTag(tags, "ration");
+            bool food =
+                Any(text, FoodTerms.Where(t =>
+                    !string.Equals(t, "ration", StringComparison.OrdinalIgnoreCase)).ToArray()) ||
+                rationFood ||
+                AnyExactTag(tags, "food", "drink", "seed", "plant", "fertilizer");
 
             // Explosives/ammunition outrank generic chemistry tags.
             if (poisonOrToxin && !ammo)
