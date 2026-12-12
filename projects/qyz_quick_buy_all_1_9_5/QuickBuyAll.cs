@@ -49,6 +49,7 @@ namespace QuickBuyAllMod
         private PropertyInfo activeStoreProperty;
         private bool hotkeyWasDown;
         private SmartState state;
+        private HashSet<string> adaptiveConsumptionLearningIds;
 
         partial void ArmV18ClientAcceptanceIfRequested();
 
@@ -156,6 +157,11 @@ namespace QuickBuyAllMod
 
         public void OnContentLoaded()
         {
+            // Content packages are now stable for this load. Build the learnable-ID
+            // set once instead of reclassifying the entire ItemPrefab registry on
+            // every F8 restock (ObserveConsumption + CommitExpectedCounts).
+            adaptiveConsumptionLearningIds = null;
+            GetAdaptiveConsumptionLearningIds();
             SanitizeProtectedLearningState();
         }
 
@@ -691,8 +697,13 @@ namespace QuickBuyAllMod
             return pending;
         }
 
-        private static HashSet<string> GetAdaptiveConsumptionLearningIds()
+        private HashSet<string> GetAdaptiveConsumptionLearningIds()
         {
+            if (adaptiveConsumptionLearningIds != null)
+            {
+                return adaptiveConsumptionLearningIds;
+            }
+
             var result = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             foreach (ItemPrefab prefab in ItemPrefab.Prefabs)
             {
@@ -701,7 +712,9 @@ namespace QuickBuyAllMod
                 if (!classification.AdaptiveConsumptionLearningEnabled) { continue; }
                 result.Add(NormalizeId(prefab.Identifier.ToString()));
             }
-            return result;
+
+            adaptiveConsumptionLearningIds = result;
+            return adaptiveConsumptionLearningIds;
         }
 
         private void ObserveConsumption(
