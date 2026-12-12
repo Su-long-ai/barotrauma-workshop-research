@@ -12,6 +12,7 @@ using Microsoft.Xna.Framework;
 [assembly: AssemblyCompany("OpenAI")]
 [assembly: AssemblyVersion("1.9.4.0")]
 [assembly: AssemblyFileVersion("1.9.4.0")]
+[assembly: AssemblyMetadata("Authors", "OpenAI")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QuickBuyAllHotLoaderMod
