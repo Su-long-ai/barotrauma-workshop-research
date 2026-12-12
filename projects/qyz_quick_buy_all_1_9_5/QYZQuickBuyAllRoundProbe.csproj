@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>QYZQuickBuyAllRoundProbe</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ServerRoot Condition="'$(ServerRoot)' == ''">/tmp/baroserver</ServerRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="QYZQuickBuyAllRoundProbe.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="DedicatedServer"><HintPath>$(ServerRoot)/DedicatedServer.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BarotraumaCore"><HintPath>$(ServerRoot)/BarotraumaCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoGame.Framework.Linux.NetStandard"><HintPath>$(ServerRoot)/MonoGame.Framework.Linux.NetStandard.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Collections.Immutable"><HintPath>$(ServerRoot)/System.Collections.Immutable.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
