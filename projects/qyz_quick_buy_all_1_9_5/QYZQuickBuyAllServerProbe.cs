@@ -22,8 +22,34 @@ namespace QYZ.QuickBuyAll.ServerProbe
     public sealed class ServerProbePlugin : IBarotraumaPlugin
     {
         private const string ResultPath = "LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json";
+        private ISimpleHookService hooks;
+        private float delayedProbeElapsed;
+        private bool contentLoaded;
+        private bool probeCompleted;
+        private int initialPrefabCount;
 
-        public void Init() { }
+        public void Init()
+        {
+            hooks = PluginServiceProvider.GetService<ISimpleHookService>();
+            hooks.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
+        }
+
+        private void RunProbe()
+        {
+            initialPrefabCount = ItemPrefab.Prefabs.Count(p => p != null);
+            delayedProbeElapsed = 0f;
+            contentLoaded = true;
+        }
+
+        private void OnPreUpdate(float deltaTime)
+        {
+            if (!contentLoaded || probeCompleted) { return; }
+            delayedProbeElapsed += Math.Max(0f, deltaTime);
+            if (delayedProbeElapsed < 5.0f) { return; }
+
+            probeCompleted = true;
+            RunProbe();
+        }
 
         private static string Signature(TradeItemClassification c)
         {
@@ -247,6 +273,9 @@ namespace QYZ.QuickBuyAll.ServerProbe
             File.WriteAllText(ResultPath, JsonSerializer.Serialize(new
             {
                 status = pass ? "PASS" : "FAIL",
+                initial_prefabs = initialPrefabCount,
+                delayed_prefabs = total,
+                delayed_probe_seconds = delayedProbeElapsed,
                 total_prefabs = total,
                 adaptive_prefabs = adaptive,
                 durable_prefabs = durable,
@@ -296,6 +325,9 @@ namespace QYZ.QuickBuyAll.ServerProbe
             }
         }
 
-        public void Dispose() { }
+        public void Dispose()
+        {
+            try { hooks?.DeregisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate); } catch { }
+        }
     }
 }
