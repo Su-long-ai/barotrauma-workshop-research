@@ -83,15 +83,8 @@ namespace QuickBuyAllMod
 
             string id = TradeItemClassifier.NormalizeToken(prefab.Identifier.ToString());
             string original = "";
-            string nameIdentifier = "";
             string subcategory = "";
             try { original = TradeItemClassifier.NormalizeToken(prefab.OriginalName); } catch { }
-            try
-            {
-                nameIdentifier = TradeItemClassifier.NormalizeToken(
-                    prefab.ConfigElement?.Attribute("nameidentifier")?.Value);
-            }
-            catch { }
             try { subcategory = TradeItemClassifier.NormalizeToken(prefab.Subcategory); } catch { }
             string category = TradeItemClassifier.NormalizeToken(prefab.Category.ToString());
 
@@ -126,7 +119,7 @@ namespace QuickBuyAllMod
                 // Do not use prefab.Name here. It is localized/display text and can
                 // change across language selection or even content-load ordering. Trade
                 // semantics must be deterministic across clients and dedicated-server restarts.
-                SearchText = string.Join(" ", new[] { id, nameIdentifier, original, subcategory, category }
+                SearchText = string.Join(" ", new[] { id, original, subcategory, category }
                     .Concat(tags)
                     .Where(x => !string.IsNullOrWhiteSpace(x))),
                 Tags = tags,
