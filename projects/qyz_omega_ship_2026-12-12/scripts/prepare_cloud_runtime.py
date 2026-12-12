@@ -68,4 +68,4 @@ if result["dynamic_available"]:
     )
 
 (evidence/"PREP_RESULT.json").write_text(json.dumps(result,ensure_ascii=False,indent=2),encoding="utf-8")
-print(json.dumps(result,ensure_ascii=False,indent=2))
+print(json.dumps(result,ensure_ascii=True,indent=2))
