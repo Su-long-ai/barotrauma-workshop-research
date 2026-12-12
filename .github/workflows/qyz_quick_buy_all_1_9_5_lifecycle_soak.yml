@@ -120,14 +120,28 @@ jobs:
             wait "$pid" 2>/dev/null || true
           done
           python3 - <<'PY'
-          import json
+          import json, pathlib
           volatile={'first_pass_ms','repeated_ms'}
           rows=[json.load(open(f'/tmp/lifecycle-{i}.json',encoding='utf-8')) for i in range(1,6)]
           base={k:v for k,v in rows[0].items() if k not in volatile}
+          drift=[]
           for i,row in enumerate(rows[1:],2):
               stable={k:v for k,v in row.items() if k not in volatile}
-              assert stable==base, (i,base,stable)
-          print('LIFECYCLE_5X_PASS')
+              if stable==base:
+                  continue
+              for key in ('adaptive_ids','surplus_ids','buyable_ids','recipe_backed_ids'):
+                  aa=set(rows[0].get(key,[])); bb=set(row.get(key,[]))
+                  if aa != bb:
+                      drift.append(f'cycle={i} {key} only_base={sorted(aa-bb)} only_cycle={sorted(bb-aa)}')
+              for key in sorted(k for k in base if not isinstance(base[k], list)):
+                  if base.get(key) != stable.get(key):
+                      drift.append(f'cycle={i} scalar {key}: {base.get(key)} -> {stable.get(key)}')
+          pathlib.Path('/tmp/lifecycle-drift.txt').write_text('\n'.join(drift) if drift else 'NO_DRIFT\n')
+          if drift:
+              pathlib.Path('/tmp/lifecycle-drift.flag').write_text('1\n')
+              print('\n'.join(drift))
+          else:
+              print('LIFECYCLE_5X_STABLE')
           PY
 
       - name: Sixty second idle soak with memory sampling
@@ -169,6 +183,12 @@ jobs:
           wait "$pid" 2>/dev/null || true
           cp "$RESULT" /tmp/soak-result.json
 
+      - name: Final lifecycle drift gate
+        run: |
+          set -euxo pipefail
+          cat /tmp/lifecycle-drift.txt
+          test ! -f /tmp/lifecycle-drift.flag
+
       - name: Upload lifecycle evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -178,6 +198,7 @@ jobs:
             /tmp/server-install.log
             /tmp/bootstrap.log
             /tmp/lifecycle-summary.txt
+            /tmp/lifecycle-drift.txt
             /tmp/lifecycle-*.log
             /tmp/lifecycle-*.json
             /tmp/soak.log
