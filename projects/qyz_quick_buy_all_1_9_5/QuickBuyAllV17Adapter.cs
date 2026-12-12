@@ -1010,10 +1010,19 @@ namespace QuickBuyAllMod
                     target = Math.Min(crewCount, learnedFloor);
                     priority = learnedFloor > 0 ? 12.0 : -12.0;
                 }
+                else if (family.StartsWith("utility:", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Electrical/building components cannot be distinguished reliably
+                    // from installed structure by historical count deltas. Keep their
+                    // automatic family target at zero. Explicit manual targets bypass
+                    // family caps later in SmartBuyPolicy.
+                    target = 0;
+                    priority = -30.0;
+                }
                 else
                 {
-                    // Materials, utility consumables, food and miscellaneous mod items
-                    // only grow from actual observed use. Manual targets bypass this cap.
+                    // Materials, food and miscellaneous mod consumables grow only from
+                    // real observed use. Manual targets bypass this family cap.
                     target = Math.Min(64, learnedFloor);
                     priority = learnedFloor > 0 ? 4.0 : -18.0;
                 }
