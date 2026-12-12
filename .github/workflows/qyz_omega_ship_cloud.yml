@@ -11,6 +11,11 @@ on:
       - '.github/workflows/qyz_omega_ship_cloud.yml'
   workflow_dispatch:
     inputs:
+      run_runtime:
+        description: 'Run dedicated-server runtime path'
+        required: false
+        default: false
+        type: boolean
       dlc_url:
         description: 'Optional short-lived/private direct URL for Home & Harbor.zip'
         required: false
@@ -50,7 +55,7 @@ jobs:
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r33_systems.py
 
       - name: Install SteamCMD, current dedicated server, LuaCs, and optional private DLC asset
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_runtime
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
@@ -126,7 +131,7 @@ jobs:
           "QYZ_LUACS=$luacs" | Out-File $env:GITHUB_ENV -Append
 
       - name: Prepare exact cloud runtime
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_runtime
         shell: pwsh
         run: |
           python projects/qyz_omega_ship_2026-12-12/scripts/prepare_cloud_runtime.py "$env:QYZ_SERVER" "$env:QYZ_LUACS"
@@ -143,7 +148,7 @@ jobs:
         run: python projects/qyz_omega_ship_2026-12-12/scripts/run_cloud_round.py "$env:QYZ_SERVER"
 
       - name: Record cloud limitation when dynamic test is unavailable
-        if: github.event_name == 'workflow_dispatch' && env.QYZ_DYNAMIC_AVAILABLE != 'true'
+        if: github.event_name == 'workflow_dispatch' && inputs.run_runtime && env.QYZ_DYNAMIC_AVAILABLE != 'true'
         shell: pwsh
         run: |
           Write-Host "Home & Harbor or LuaCs unavailable in cloud runtime; static gate remains valid."
