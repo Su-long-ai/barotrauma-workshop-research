@@ -97,6 +97,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
             var focusDiagnostics = new List<object>();
             var prefabs = ItemPrefab.Prefabs.Where(p => p != null).ToList();
             var firstSignatures = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var actualUtilitySignals = new List<StockSignal>();
 
             Stopwatch firstPass = Stopwatch.StartNew();
             foreach (ItemPrefab prefab in prefabs)
@@ -195,6 +196,24 @@ namespace QYZ.QuickBuyAll.ServerProbe
                         {
                             utility++;
                             utilityWitnesses++;
+                            actualUtilitySignals.Add(new StockSignal
+                            {
+                                ItemId = id,
+                                Kind = SupplyKind.Utility,
+                                Behavior = StockBehavior.Consumable,
+                                Owned = 0,
+                                InCart = 0,
+                                ExistingTarget = 0,
+                                Available = 100,
+                                UnitPrice = 1,
+                                RegularPrice = 1,
+                                DemandFamily = "utility:" + id,
+                                FamilyOwned = 0,
+                                FamilyTarget = 0,
+                                DemandPriorityBonus = -30.0,
+                                IsNovelType = false,
+                                IsManualTarget = false
+                            });
                             if (c.AdaptiveConsumptionLearningEnabled)
                             {
                                 utilityLearnable++;
@@ -254,6 +273,51 @@ namespace QYZ.QuickBuyAll.ServerProbe
             }
             repeated.Stop();
 
+            var utilityPolicyContext = new SmartBuyContext
+            {
+                Profile = SupplyProfile.Standard,
+                Balance = 1000000,
+                CrewCount = 12,
+                ShipScale = 2.0,
+                ManagedOwnedTotal = 0,
+                DelegateDurableExecutionToTradePolicy = true,
+                AllowNewNovelTypes = true,
+                CashReserveOverride = 0
+            };
+            PurchasePlan runtimeUtilityAutoPlan =
+                SmartBuyPolicy.BuildPlan(utilityPolicyContext, actualUtilitySignals);
+            int runtimeUtilityAutoBuyQuantity =
+                runtimeUtilityAutoPlan.Lines.Sum(x => x.Quantity);
+
+            int runtimeUtilityManualBuyQuantity = -1;
+            string runtimeUtilityManualWitness = "";
+            if (actualUtilitySignals.Count > 0)
+            {
+                StockSignal source = actualUtilitySignals[0];
+                runtimeUtilityManualWitness = source.ItemId;
+                var manual = new StockSignal
+                {
+                    ItemId = source.ItemId,
+                    Kind = SupplyKind.Utility,
+                    Behavior = StockBehavior.Consumable,
+                    Owned = 0,
+                    InCart = 0,
+                    ExistingTarget = 7,
+                    Available = 100,
+                    UnitPrice = 1,
+                    RegularPrice = 1,
+                    DemandFamily = source.DemandFamily,
+                    FamilyOwned = 0,
+                    FamilyTarget = 0,
+                    DemandPriorityBonus = -30.0,
+                    IsNovelType = false,
+                    IsManualTarget = true
+                };
+                runtimeUtilityManualBuyQuantity =
+                    SmartBuyPolicy.BuildPlan(utilityPolicyContext, new[] { manual })
+                        .Lines.Sum(x => x.Quantity);
+            }
+
             var enabledPackageNames = ContentPackageManager.EnabledPackages.All
                 .Where(p => p != null)
                 .Select(p => p.Name ?? "")
@@ -277,6 +341,8 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 materialWitnesses > 0 &&
                 ammoWitnesses > 0 &&
                 medicalWitnesses > 0 &&
+                runtimeUtilityAutoBuyQuantity == 0 &&
+                runtimeUtilityManualBuyQuantity == 7 &&
                 repeated.ElapsedMilliseconds < 15000;
 
             Directory.CreateDirectory(Path.GetDirectoryName(ResultPath) ?? ".");
@@ -313,6 +379,10 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 repeat_passes = repeatPasses,
                 repeat_classifications = (long)repeatPasses * prefabs.Count,
                 repeated_ms = repeated.ElapsedMilliseconds,
+                runtime_utility_signal_count = actualUtilitySignals.Count,
+                runtime_utility_auto_buy_quantity = runtimeUtilityAutoBuyQuantity,
+                runtime_utility_manual_buy_quantity = runtimeUtilityManualBuyQuantity,
+                runtime_utility_manual_witness = runtimeUtilityManualWitness,
                 enabled_package_count = enabledPackageNames.Length,
                 enabled_package_names = enabledPackageNames,
                 bad_utility = badUtility.Take(50).ToArray(),
