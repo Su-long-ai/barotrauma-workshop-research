@@ -14,8 +14,14 @@ def rw(p, fn):
     p.write_text(n,encoding='utf-8')
 
 def patch_vault(s):
-    old='Item.Load(new ContentXElement(prefab.ContentPackage,xml),box.Submarine,IdRemap.DiscardId,deferPropertyEvents: GameMain.NetworkMember?.IsServer == true)'
-    new='Item.Load(new ContentXElement(prefab.ContentPackage,xml),box.Submarine,IdRemap.DiscardId,deferPropertyEvents: GameMain.NetworkMember?.IsServer == true, deferAlwaysContainedItemSpawns: false)'
+    old='var obj=Item.Load(new ContentXElement(prefab.ContentPackage,xml),box.Submarine,IdRemap.DiscardId,deferPropertyEvents: GameMain.NetworkMember?.IsServer == true);'
+    new='''var load5=typeof(Item).GetMethod("Load",new[]{typeof(ContentXElement),typeof(Submarine),typeof(IdRemap),typeof(bool),typeof(bool)});
+                var load4=typeof(Item).GetMethod("Load",new[]{typeof(ContentXElement),typeof(Submarine),typeof(IdRemap),typeof(bool)});
+                var load=load5 ?? load4 ?? throw new MissingMethodException("Compatible Barotrauma.Item.Load not found");
+                var loadArgs=load5!=null
+                    ? new object[]{new ContentXElement(prefab.ContentPackage,xml),box.Submarine,IdRemap.DiscardId,GameMain.NetworkMember?.IsServer == true,false}
+                    : new object[]{new ContentXElement(prefab.ContentPackage,xml),box.Submarine,IdRemap.DiscardId,GameMain.NetworkMember?.IsServer == true};
+                var obj=(Item)load.Invoke(null,loadArgs);'''
     if old not in s: raise SystemExit('VaultStock Item.Load anchor missing')
     return s.replace(old,new)
 
