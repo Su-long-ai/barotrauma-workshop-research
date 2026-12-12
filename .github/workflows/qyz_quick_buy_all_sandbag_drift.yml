@@ -1,0 +1,138 @@
+name: QYZ Quick Buy All sandbag drift diagnostic
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: projects/qyz_quick_buy_all_1_9_5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install current dedicated server
+        run: |
+          set -euxo pipefail
+          mkdir -p /tmp/steamcmd /tmp/baroserver
+          curl -L --retry 3 -o /tmp/steamcmd/steamcmd_linux.tar.gz https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf /tmp/steamcmd/steamcmd_linux.tar.gz -C /tmp/steamcmd
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            set +e
+            /tmp/steamcmd/steamcmd.sh +force_install_dir /tmp/baroserver +login anonymous +app_update 1026340 validate +quit
+            rc=$?
+            set -e
+            if [ "$rc" -eq 0 ] && [ -f /tmp/baroserver/DedicatedServer.dll ]; then ok=1; break; fi
+            sleep $((i*2))
+          done
+          test "$ok" -eq 1
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma" "$HOME/.steam/sdk64"
+          if [ -f /tmp/baroserver/linux64/steamclient.so ]; then
+            cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          else
+            cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
+          fi
+          chmod +x /tmp/baroserver/DedicatedServer* || true
+
+      - name: Capture raw sandbag definitions
+        run: |
+          set -euxo pipefail
+          grep -Rni -C 12 --include='*.xml' 'op_sepsandbag' /tmp/baroserver/Content > /tmp/op-sepsandbag-xml.txt || true
+          cat /tmp/op-sepsandbag-xml.txt
+
+      - name: Build and stage diagnostic probe
+        run: |
+          set -euxo pipefail
+          dotnet build QYZQuickBuyAllServerProbe.csproj -c Release -p:ServerRoot=/tmp/baroserver
+          mkdir -p /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/bin
+          cp bin_server_probe/QYZQuickBuyAllServerProbe.dll /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/bin/
+          cat > /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/filelist.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ContentPackage name="QYZ QBA Server Probe" modversion="1.9.5" corepackage="False">
+            <PluginInfo file="%ModDir%/PluginInfo.xml" />
+          </ContentPackage>
+          XML
+          cat > /tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/PluginInfo.xml <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <PluginInfo notSyncedInMultiplayer="true">
+            <MainAssemblyInfo AssemblyPath="%ModDir%/bin/QYZQuickBuyAllServerProbe.dll" Platforms="Linux" Targets="Server" />
+          </PluginInfo>
+          XML
+
+      - name: Bootstrap and enable probe
+        run: |
+          set +e
+          cd /tmp/baroserver
+          tail -f /dev/null | timeout 20s ./DedicatedServer > /tmp/bootstrap.log 2>&1
+          set -e
+          python3 - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          cfg='/tmp/baroserver/config_player.xml'
+          tree=ET.parse(cfg); x=tree.getroot()
+          cp=x.find('contentpackages')
+          if cp is None: cp=ET.SubElement(x,'contentpackages')
+          rp=cp.find('regularpackages')
+          if rp is None: rp=ET.SubElement(cp,'regularpackages')
+          ET.SubElement(rp,'package',{'path':'LocalMods/QYZ_QBA_ServerProbe/filelist.xml'})
+          tree.write(cfg,encoding='utf-8',xml_declaration=True)
+          PY
+
+      - name: Eight cold-start descriptor captures
+        run: |
+          set -euxo pipefail
+          RESULT=/tmp/baroserver/LocalMods/QYZ_QBA_ServerProbe/qba_server_probe_result.json
+          : > /tmp/sandbag-focus.txt
+          for i in 1 2 3 4 5 6 7 8; do
+            rm -f "$RESULT"
+            LOG="/tmp/drift-$i.log"
+            cd /tmp/baroserver
+            ./DedicatedServer > "$LOG" 2>&1 &
+            pid=$!
+            ready=0
+            for tick in $(seq 1 35); do
+              if [ -f "$RESULT" ] && grep -q 'Server started' "$LOG"; then ready=1; break; fi
+              if ! kill -0 "$pid" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            test "$ready" -eq 1
+            cp "$RESULT" "/tmp/drift-$i.json"
+            python3 - "$i" "$RESULT" <<'PY'
+          import json,sys
+          i=sys.argv[1]
+          x=json.load(open(sys.argv[2],encoding='utf-8'))
+          print('cycle',i,'adaptive=', 'op_sepsandbag' in x.get('adaptive_ids',[]),
+                'surplus=', 'op_sepsandbag' in x.get('surplus_ids',[]),
+                'focus=', json.dumps(x.get('focus_diagnostics',[]),ensure_ascii=False,sort_keys=True))
+          PY
+            python3 - "$i" "$RESULT" >> /tmp/sandbag-focus.txt <<'PY'
+          import json,sys
+          i=sys.argv[1]
+          x=json.load(open(sys.argv[2],encoding='utf-8'))
+          print('cycle',i,json.dumps(x.get('focus_diagnostics',[]),ensure_ascii=False,sort_keys=True))
+          PY
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+          done
+          cat /tmp/sandbag-focus.txt
+
+      - name: Upload diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-qba-sandbag-drift
+          path: |
+            /tmp/op-sepsandbag-xml.txt
+            /tmp/sandbag-focus.txt
+            /tmp/drift-*.json
+            /tmp/drift-*.log
+            /tmp/bootstrap.log
+          if-no-files-found: warn
