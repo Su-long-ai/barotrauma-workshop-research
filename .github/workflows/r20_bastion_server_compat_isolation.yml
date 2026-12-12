@@ -43,6 +43,28 @@ jobs:
           cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
           chmod +x /tmp/baroserver/DedicatedServer* || true
 
+      - name: Current DedicatedServer API surface
+        run: |
+          set -euxo pipefail
+          {
+            echo '=== Item load/create/spawn APIs ==='
+            grep -nE 'M:Barotrauma\\.Item\\.(Load|Create|Spawn|ctor)|M:Barotrauma\\.Item#ctor' /tmp/baroserver/DedicatedServer.xml || true
+            echo '=== Item all methods containing Load/Create ==='
+            grep -nE 'M:Barotrauma\\.Item\\.[^<]*(Load|Create)' /tmp/baroserver/DedicatedServer.xml || true
+            echo '=== Submarine APIs ==='
+            grep -nE 'M:Barotrauma\\.Submarine\\.(Load|ctor)|M:Barotrauma\\.SubmarineInfo\\.(GetPrice|ctor)' /tmp/baroserver/DedicatedServer.xml || true
+            echo '=== Character SpawnInventoryItems ==='
+            grep -n 'SpawnInventoryItems' /tmp/baroserver/DedicatedServer.xml || true
+            echo '=== SpawnItemPerk ==='
+            grep -n 'SpawnItemPerk' /tmp/baroserver/DedicatedServer.xml || true
+            echo '=== Deconstructor routing ==='
+            grep -n 'PutItemsToLinkedContainer' /tmp/baroserver/DedicatedServer.xml || true
+            echo '=== MapEntity UpdateAll ==='
+            grep -nE 'M:Barotrauma\\.MapEntity\\.UpdateAll' /tmp/baroserver/DedicatedServer.xml || true
+            echo '=== Item OnMapLoaded ==='
+            grep -nE 'M:Barotrauma\\.Item\\.OnMapLoaded' /tmp/baroserver/DedicatedServer.xml || true
+          } | tee /tmp/current-api.txt
+
       - name: Static Bastion compatibility fingerprint
         run: |
           set -euxo pipefail
@@ -146,6 +168,7 @@ jobs:
         with:
           name: bastion-server-compat-isolation
           path: |
+            /tmp/current-api.txt
             /tmp/bastion-files.txt
             /tmp/bastion-static.txt
             /tmp/bootstrap.log
