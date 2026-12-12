@@ -224,6 +224,12 @@ namespace QYZ.QuickBuyAll.ServerProbe
             }
             repeated.Stop();
 
+            var enabledPackageNames = ContentPackageManager.EnabledPackages.All
+                .Where(p => p != null)
+                .Select(p => p.Name ?? "")
+                .OrderBy(x => x, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
             bool pass =
                 utilityLearnable == 0 &&
                 nonUtilityNotLearnable == 0 &&
@@ -272,6 +278,8 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 repeat_passes = repeatPasses,
                 repeat_classifications = (long)repeatPasses * prefabs.Count,
                 repeated_ms = repeated.ElapsedMilliseconds,
+                enabled_package_count = enabledPackageNames.Length,
+                enabled_package_names = enabledPackageNames,
                 bad_utility = badUtility.Take(50).ToArray(),
                 bad_adaptive = badAdaptive.Take(50).ToArray(),
                 bad_semantic = badSemantic.Take(100).ToArray(),
