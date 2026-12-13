@@ -112,7 +112,6 @@ namespace QuickBuyAllMod
                 var planned = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                 int startingHeadroom = headroom;
                 long consumableBudget = pinnedBuyContext.SpendableBudget;
-                long consumableBudgetStart = consumableBudget;
                 int consumableBought = ExecuteConsumablePlan(
                     cargo,
                     consumablePlan,
@@ -121,10 +120,11 @@ namespace QuickBuyAllMod
                     ref consumableBudget,
                     planned);
 
-                long consumableSpent = consumableBudgetStart - consumableBudget;
+                long balanceAfterConsumablesLong = campaign.GetBalance();
+                long consumableSpent = Math.Max(0L, startingBalanceLong - balanceAfterConsumablesLong);
                 int balanceAfterConsumables = (int)Math.Max(
                     0,
-                    Math.Min(int.MaxValue, startingBalanceLong - consumableSpent));
+                    Math.Min(int.MaxValue, balanceAfterConsumablesLong));
 
                 SmartTradeContext tradeContext = cycle.OpenDurablePurchase(
                     balanceAfterConsumables,
@@ -142,7 +142,6 @@ namespace QuickBuyAllMod
                     durableRequirements);
 
                 long durableBudget = tradeContext.SpendableBudget;
-                long durableBudgetStart = durableBudget;
                 int durableBought = ExecuteDurablePlan(
                     cargo,
                     durablePlan,
@@ -151,7 +150,8 @@ namespace QuickBuyAllMod
                     ref durableBudget,
                     planned);
 
-                long durableSpent = durableBudgetStart - durableBudget;
+                long balanceAfterDurablesLong = campaign.GetBalance();
+                long durableSpent = Math.Max(0L, balanceAfterConsumablesLong - balanceAfterDurablesLong);
 
                 cycle.OpenPostPurchaseSale();
 
@@ -172,12 +172,14 @@ namespace QuickBuyAllMod
                         previewStore.Balance,
                         stationIndex);
 
+                    Dictionary<string, int> postPurchasePending =
+                        GetPendingCounts(location, cargo, out _);
                     List<EquipmentAsset> postPurchaseAssets = BuildOwnedDurableAssets(
                         cargo,
                         postPurchaseItems,
                         previewStore,
                         needs,
-                        pending);
+                        postPurchasePending);
                     EquipmentSalePlan postSale = SmartTradePolicy.BuildSalePlan(
                         postSaleContext,
                         postPurchaseAssets,
@@ -202,15 +204,20 @@ namespace QuickBuyAllMod
                 cycle.CompleteWithoutFinalReplan();
 
                 int totalBought = consumableBought + durableBought;
-                if (totalBought > 0 || postSaleSold > 0)
+                bool canPersistLocalReceiptState =
+                    PurchaseReceiptPolicy.CanPersistLocalReceiptState(GameMain.IsSingleplayer);
+                if (canPersistLocalReceiptState && (totalBought > 0 || postSaleSold > 0))
                 {
                     MarkV17StationRestockExecuted();
                 }
 
+                Dictionary<string, int> committedPlanned = canPersistLocalReceiptState
+                    ? planned
+                    : new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                 CommitExpectedCounts(
                     onboard,
                     pending,
-                    planned,
+                    committedPlanned,
                     totalItems,
                     managedItems,
                     pendingItems);
@@ -255,24 +262,21 @@ namespace QuickBuyAllMod
 
             var byId = needs.ToDictionary(n => n.Id, StringComparer.OrdinalIgnoreCase);
             var buckets = new Dictionary<Location.StoreInfo, PurchaseBucket>();
-            int bought = 0;
 
             foreach (PurchasePlanLine line in plan.Lines)
             {
                 if (!byId.TryGetValue(line.ItemId, out var need)) { continue; }
-                int allocated = AllocateNeed(
+                AllocateNeed(
                     need,
                     line.Quantity,
                     buckets,
                     ref headroom,
                     ref moneyBudget,
                     planned);
-                bought += allocated;
                 if (headroom <= 0 || moneyBudget <= 0) { break; }
             }
 
-            SubmitPurchaseBuckets(cargo, buckets);
-            return bought;
+            return SubmitPurchaseBuckets(cargo, buckets, planned, ref headroom);
         }
 
         private int ExecuteDurablePlan(
@@ -289,7 +293,6 @@ namespace QuickBuyAllMod
             }
 
             var buckets = new Dictionary<Location.StoreInfo, PurchaseBucket>();
-            int bought = 0;
 
             foreach (EquipmentBuyLine line in plan.Lines)
             {
@@ -308,42 +311,77 @@ namespace QuickBuyAllMod
                 binding.Offer.Available -= quantity;
                 headroom -= quantity;
                 moneyBudget -= (long)price * quantity;
-                bought += quantity;
                 Increment(planned, binding.Need.Id, quantity);
             }
 
-            SubmitPurchaseBuckets(cargo, buckets);
-            return bought;
+            return SubmitPurchaseBuckets(cargo, buckets, planned, ref headroom);
         }
 
-        private void SubmitPurchaseBuckets(
+        private int SubmitPurchaseBuckets(
             CargoManager cargo,
-            Dictionary<Location.StoreInfo, PurchaseBucket> buckets)
+            Dictionary<Location.StoreInfo, PurchaseBucket> buckets,
+            Dictionary<string, int> planned,
+            ref int headroom)
         {
+            int acceptedTotal = 0;
+
             foreach (PurchaseBucket bucket in buckets.Values)
             {
-                var purchased = bucket.Quantities
-                    .Where(p => p.Value > 0)
-                    .Select(p => new PurchasedItem(p.Key, p.Value) { DeliverImmediately = false })
+                var requested = bucket.Quantities
+                    .Where(p => p.Key != null && p.Value > 0)
                     .ToList();
 
-                if (purchased.Count > 0)
+                if (requested.Count == 0) { continue; }
+
+                var beforePending = requested.ToDictionary(
+                    pair => pair.Key,
+                    pair => cargo.GetPurchasedItemCount(bucket.Store, pair.Key));
+
+                var purchased = requested
+                    .Select(pair => new PurchasedItem(pair.Key, pair.Value) { DeliverImmediately = false })
+                    .ToList();
+
+                cargo.PurchaseItems(bucket.Store.Identifier, purchased, removeFromCrate: true);
+
+                foreach (var pair in requested)
                 {
-                    cargo.PurchaseItems(bucket.Store.Identifier, purchased, removeFromCrate: true);
-                    foreach (var pair in bucket.Quantities.Where(p => p.Value > 0))
+                    int before = beforePending[pair.Key];
+                    int after = cargo.GetPurchasedItemCount(bucket.Store, pair.Key);
+                    int accepted = PurchaseReceiptPolicy.AcceptedQuantity(before, after, pair.Value);
+                    int rejected = Math.Max(0, pair.Value - accepted);
+                    string id = NormalizeId(pair.Key.Identifier.ToString());
+
+                    if (accepted > 0)
                     {
-                        RecordV17StationPurchase(
-                            bucket.Store,
-                            NormalizeId(pair.Key.Identifier.ToString()),
-                            pair.Value);
+                        acceptedTotal += accepted;
+                        if (PurchaseReceiptPolicy.ShouldPersistStationLedger(GameMain.IsSingleplayer, accepted))
+                        {
+                            RecordV17StationPurchase(bucket.Store, id, accepted);
+                        }
+                    }
+
+                    if (rejected > 0)
+                    {
+                        headroom += rejected;
+                        if (planned != null && planned.TryGetValue(id, out int plannedQuantity))
+                        {
+                            planned[id] = Math.Max(0, plannedQuantity - rejected);
+                        }
+
+                        consoleService?.AddWarning(
+                            $"Quick Buy All purchase receipt mismatch: {id} requested {pair.Value}, " +
+                            $"authoritative pending delta {accepted}. Rejected {rejected}; " +
+                            "unaccepted quantity was not written to the station ledger.");
                     }
                 }
             }
 
-            if (buckets.Count > 0)
+            if (acceptedTotal > 0)
             {
                 GameMain.Client?.SendCampaignState();
             }
+
+            return acceptedTotal;
         }
 
         private StockSignal BuildV16Signal(

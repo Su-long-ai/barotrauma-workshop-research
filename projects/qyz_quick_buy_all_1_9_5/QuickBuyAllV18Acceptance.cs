@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using QYZ.QuickBuyAll.V16;
@@ -145,6 +146,43 @@ namespace QuickBuyAllV18Acceptance
                     reputationMet: true,
                     requiresUnlock: false,
                     hasUnlockedStoreItem: true);
+
+            result["purchase_receipt_accepts_full_authoritative_delta"] =
+                PurchaseReceiptPolicy.AcceptedQuantity(2, 5, 3) == 3;
+            result["purchase_receipt_accepts_only_partial_authoritative_delta"] =
+                PurchaseReceiptPolicy.AcceptedQuantity(2, 4, 5) == 2;
+            result["purchase_receipt_rejects_zero_delta"] =
+                PurchaseReceiptPolicy.AcceptedQuantity(4, 4, 3) == 0;
+            result["purchase_receipt_rejects_negative_delta"] =
+                PurchaseReceiptPolicy.AcceptedQuantity(5, 3, 3) == 0;
+            result["purchase_receipt_caps_external_extra_delta_to_request"] =
+                PurchaseReceiptPolicy.AcceptedQuantity(2, 10, 3) == 3;
+            result["purchase_receipt_sp_persists_station_ledger"] =
+                PurchaseReceiptPolicy.ShouldPersistStationLedger(isSingleplayer: true, acceptedQuantity: 2);
+            result["purchase_receipt_mp_does_not_persist_speculative_station_ledger"] =
+                !PurchaseReceiptPolicy.ShouldPersistStationLedger(isSingleplayer: false, acceptedQuantity: 2);
+            result["purchase_receipt_zero_never_persists_station_ledger"] =
+                !PurchaseReceiptPolicy.ShouldPersistStationLedger(isSingleplayer: true, acceptedQuantity: 0);
+            result["purchase_receipt_sp_can_persist_local_expected_state"] =
+                PurchaseReceiptPolicy.CanPersistLocalReceiptState(isSingleplayer: true);
+            result["purchase_receipt_mp_cannot_persist_speculative_expected_state"] =
+                !PurchaseReceiptPolicy.CanPersistLocalReceiptState(isSingleplayer: false);
+
+            string purchaseAdapterSource = File.ReadAllText("QuickBuyAllV17Adapter.cs");
+            string purchaseFallbackSource = File.ReadAllText("QuickBuyAll.cs");
+            result["purchase_execution_uses_authoritative_before_after_receipt"] =
+                purchaseAdapterSource.Contains("PurchaseReceiptPolicy.AcceptedQuantity", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("GetPurchasedItemCount(bucket.Store, pair.Key)", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("ShouldPersistStationLedger(GameMain.IsSingleplayer", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("CanPersistLocalReceiptState(GameMain.IsSingleplayer", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("RecordV17StationPurchase", StringComparison.Ordinal);
+            result["fallback_purchase_path_uses_same_receipt_oracle"] =
+                purchaseFallbackSource.Contains("int acceptedTotal = SubmitPurchaseBuckets(", StringComparison.Ordinal) &&
+                purchaseFallbackSource.Contains("ref headroom);", StringComparison.Ordinal);
+            result["post_purchase_sale_refreshes_authoritative_pending_assets"] =
+                purchaseAdapterSource.Contains("Dictionary<string, int> postPurchasePending =", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("GetPendingCounts(location, cargo, out _)", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("postPurchasePending);", StringComparison.Ordinal);
 
             InventoryBands normal = InventoryBands.Compute(new BandInput
             {
