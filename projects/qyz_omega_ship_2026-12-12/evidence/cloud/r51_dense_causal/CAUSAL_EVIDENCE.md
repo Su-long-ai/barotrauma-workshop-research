@@ -25,7 +25,7 @@ This evidence uses the real Home & Harbor bytes from the owner's private Library
 
 ## Dense-only stability
 
-Three independent dedicated-server repeats: **4.0 s, 3.0 s, 5.5 s; 3/3 PASS**, each reaching Z4, repairing the real leak, ending `damage=0`, `leak=false`.
+Three independent Z3→Z4 dedicated-server repeats: **4.0 s, 3.0 s, 5.5 s; 3/3 PASS**, each reaching Z4, repairing the real leak, ending `damage=0`, `leak=false`. A separate **Z4→Z3 reverse gate also PASSed in 2.0 s**, reaching Z3 and reducing damage 35→6.71 with `leak=false`.
 
 ## Static regression
 
