@@ -267,6 +267,8 @@ jobs:
           assert live.get('MgTurretLoadedNotPublicSparePass') is True or live.get('mg_turret_loaded_not_public_spare_pass') is True,live
           assert live.get('MgTurretSpentExcludedPass') is True or live.get('mg_turret_spent_excluded_pass') is True,live
           assert live.get('MgTurretHalfEquivalentPass') is True or live.get('mg_turret_half_equivalent_pass') is True,live
+          assert live.get('MgTurretConditionCurvePass') is True or live.get('mg_turret_condition_curve_pass') is True,live
+          assert live.get('MgTurretDeconstructionExcludedPass') is True or live.get('mg_turret_deconstruction_excluded_pass') is True,live
           assert live.get('MgTurretSharedLoaderConsumerCountPass') is True or live.get('mg_turret_shared_loader_consumer_count_pass') is True,live
           assert live.get('AmmoCompatibilityMatrixPass') is True or live.get('ammo_compatibility_matrix_pass') is True,live
           creation_failures=live.get('AmmoCompatibilityCreationFailures',live.get('ammo_compatibility_creation_failures',-1))
