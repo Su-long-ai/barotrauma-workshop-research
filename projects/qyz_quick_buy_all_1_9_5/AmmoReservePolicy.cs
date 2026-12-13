@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Barotrauma;
 using Barotrauma.Items.Components;
 using QYZ.QuickBuyAll.V16;
@@ -83,9 +84,45 @@ namespace QuickBuyAllMod
             return conditionFraction;
         }
 
-        private static bool IsMarkedForDeconstruction(Item item)
+        internal static bool IsMarkedForDeconstruction(Item item)
         {
             if (item == null) { return false; }
+
+            // Barotrauma's authoritative deconstruction mark is membership in the
+            // static Item.DeconstructItems collection. Lua/Kubek and the game's own
+            // deconstruction orders use Add/Contains on this list; save serialization
+            // exposes it later as markedfordeconstruction.
+            try
+            {
+                const System.Reflection.BindingFlags staticFlags =
+                    System.Reflection.BindingFlags.Static |
+                    System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.NonPublic;
+
+                object list = item.GetType().GetProperty(
+                    "DeconstructItems", staticFlags)?.GetValue(null);
+                list ??= item.GetType().GetField(
+                    "DeconstructItems", staticFlags)?.GetValue(null);
+
+                if (list != null)
+                {
+                    var contains = list.GetType().GetMethods(
+                            System.Reflection.BindingFlags.Instance |
+                            System.Reflection.BindingFlags.Public |
+                            System.Reflection.BindingFlags.NonPublic)
+                        .FirstOrDefault(m =>
+                            string.Equals(m.Name, "Contains", StringComparison.Ordinal) &&
+                            m.GetParameters().Length == 1);
+                    if (contains?.Invoke(list, new object[] { item }) is bool inList)
+                    {
+                        return inList;
+                    }
+                }
+            }
+            catch { }
+
+            // Compatibility fallback for hosts/modded Item implementations that expose
+            // an instance property instead of the canonical static collection.
             try
             {
                 var property = item.GetType().GetProperty(
@@ -96,6 +133,7 @@ namespace QuickBuyAllMod
                 if (property?.GetValue(item) is bool marked) { return marked; }
             }
             catch { }
+
             return false;
         }
 
