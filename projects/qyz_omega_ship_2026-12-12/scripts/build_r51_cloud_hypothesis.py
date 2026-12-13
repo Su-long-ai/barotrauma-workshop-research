@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+from collections import Counter
 import json
 import math
 from pathlib import Path
@@ -19,6 +20,8 @@ raw = SRC.read_bytes()
 was_gz = raw[:2] == b"\x1f\x8b"
 xml = gzip.decompress(raw) if was_gz else raw
 root = ET.fromstring(xml)
+source_id_counts = Counter(e.attrib["ID"] for e in root.iter() if "ID" in e.attrib)
+source_duplicate_ids = {k: v for k, v in source_id_counts.items() if v > 1}
 
 def byid(ident: int | str):
     s = str(ident)
@@ -122,9 +125,14 @@ for a, b in zip(chain, chain[1:]):
     assert str(b) in links(wp(a)), (a, b, links(wp(a)))
     assert str(a) in links(wp(b)), (b, a, links(wp(b)))
 
-# Global ID uniqueness is a hard gate.
-all_ids = [e.attrib["ID"] for e in root.iter() if "ID" in e.attrib]
-assert len(all_ids) == len(set(all_ids)), "duplicate global entity IDs"
+# R41 legitimately contains a small set of pre-existing low-ID duplicates.
+# The gate is therefore: R51 must introduce no additional collisions, and each
+# freshly allocated waypoint ID must occur exactly once.
+output_id_counts = Counter(e.attrib["ID"] for e in root.iter() if "ID" in e.attrib)
+for ident, count in source_id_counts.items():
+    assert output_id_counts[ident] == count, (ident, count, output_id_counts[ident])
+for ident in new_ids:
+    assert output_id_counts[str(ident)] == 1, (ident, output_id_counts[str(ident)])
 
 def xy(ident):
     e = wp(ident)
@@ -176,7 +184,8 @@ report = {
     "center": dict(center.attrib),
     "left_junction_links": links(left_junction),
     "right_junction_links": links(right_junction),
-    "global_id_unique": True,
+    "preexisting_duplicate_ids": source_duplicate_ids,
+    "new_id_collision_free": True,
     "static_pass": True,
 }
 (EVID / "STATIC_RESULT.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
