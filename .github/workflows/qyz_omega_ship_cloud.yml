@@ -41,6 +41,11 @@ on:
         required: false
         default: false
         type: boolean
+      run_r51_cloud_hypothesis:
+        description: 'Build and test the R51 cloud D1 Z3-Z4 path-density hypothesis'
+        required: false
+        default: false
+        type: boolean
       dlc_url:
         description: 'Optional short-lived/private direct URL for Home & Harbor.zip'
         required: false
@@ -55,7 +60,7 @@ permissions:
 
 jobs:
   validate-r33:
-    if: github.event_name != 'workflow_dispatch' || (!inputs.promote_r34 && !inputs.promote_r36 && !inputs.promote_r37 && !inputs.promote_r38)
+    if: github.event_name != 'workflow_dispatch' || (!inputs.promote_r34 && !inputs.promote_r36 && !inputs.promote_r37 && !inputs.promote_r38 && !inputs.run_r51_cloud_hypothesis)
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -441,3 +446,84 @@ jobs:
           git add projects/qyz_omega_ship_2026-12-12/evidence/cloud/latest/R38_RELEASE_STATIC_RESULT.json
           git commit -m "[FLEET][QYZ-OMEGA] Promote R38 drainage-coverage fix"
           git push origin HEAD:"$GITHUB_REF_NAME"
+
+
+  r51-cloud-hypothesis:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_r51_cloud_hypothesis
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build and statically gate R51 cloud hypothesis
+        shell: bash
+        run: |
+          set -euo pipefail
+          python projects/qyz_omega_ship_2026-12-12/scripts/build_r51_cloud_hypothesis.py
+          cat projects/qyz_omega_ship_2026-12-12/evidence/cloud/r51_cloud_hypothesis/STATIC_RESULT.json
+
+      - name: Install exact cloud dedicated-server channel and LuaCs
+        shell: bash
+        run: |
+          set -euo pipefail
+          sc="$RUNNER_TEMP/steamcmd-r51"
+          sv="$RUNNER_TEMP/baroserver-r51"
+          lib="$RUNNER_TEMP/steamlib-r51"
+          mkdir -p "$sc" "$sv" "$lib"
+          curl -L --retry 4 --retry-delay 2 \
+            https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz \
+            -o "$sc/steamcmd_linux.tar.gz"
+          tar -xzf "$sc/steamcmd_linux.tar.gz" -C "$sc"
+
+          ok=0
+          for i in 1 2 3 4; do
+            "$sc/steamcmd.sh" +force_install_dir "$sv" +login anonymous +app_update 1026340 validate +quit || true
+            if [ -f "$sv/DedicatedServer" ] || [ -f "$sv/DedicatedServer.dll" ]; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          [ "$ok" = 1 ] || { echo "Dedicated server install failed"; exit 1; }
+
+          cat > "$RUNNER_TEMP/luacs-r51.txt" <<EOF
+          @ShutdownOnFailedCommand 0
+          force_install_dir $lib
+          login anonymous
+          workshop_download_item 602960 2559634234 validate
+          quit
+          EOF
+          "$sc/steamcmd.sh" +runscript "$RUNNER_TEMP/luacs-r51.txt"
+          luacs="$lib/steamapps/workshop/content/602960/2559634234"
+          test -f "$luacs/filelist.xml"
+
+          mkdir -p "$sv/LocalMods"
+          cp -a "$luacs" "$sv/LocalMods/LuaCsForBarotrauma"
+          cp -a projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R51_CLOUD_COMBINED \
+            "$sv/LocalMods/QYZ_OMEGA_R51_CLOUD_COMBINED"
+          cp projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R51_CLOUD_RUNTIME/QYZ-OMEGA-RUNTIME-R51-CLOUD.sub \
+            "$sv/LocalMods/QYZ_OMEGA_R51_CLOUD_COMBINED/QYZ-OMEGA-RUNTIME-R51-CLOUD.sub"
+          chmod +x "$sv/DedicatedServer" 2>/dev/null || true
+          echo "QYZ_R51_SERVER=$sv" >> "$GITHUB_ENV"
+
+      - name: Real dedicated-server load and Z3-Z4 repair attempt
+        shell: bash
+        run: |
+          set -euo pipefail
+          python projects/qyz_omega_ship_2026-12-12/scripts/run_r51_cloud_probe_linux.py "$QYZ_R51_SERVER"
+          cat projects/qyz_omega_ship_2026-12-12/evidence/cloud/r51_cloud_hypothesis/DYNAMIC_RESULT.json
+
+      - name: Upload R51 cloud evidence and candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-omega-r51-cloud-hypothesis
+          path: |
+            projects/qyz_omega_ship_2026-12-12/evidence/cloud/r51_cloud_hypothesis
+            projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R51_CLOUD_RUNTIME
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 7
