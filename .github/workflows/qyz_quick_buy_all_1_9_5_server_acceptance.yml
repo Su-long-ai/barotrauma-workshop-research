@@ -60,6 +60,7 @@ jobs:
           assert 'GetCount(onboard, id) + GetCount(pending, id)' in runtime
           print('CONNECTED_SUB_CREW_PENDING_SCOPE_STATIC_GATE_PASS')
           assert 'reputationRequirementsMetMethod.Invoke' in runtime
+          assert 'PurchaseEligibilityPolicy.IsEligible' in runtime
           assert 'DefaultPrice.RequiresUnlock' in runtime
           assert 'CargoManager.HasUnlockedStoreItem' in runtime
           assert 'IEnumerable<Location.StoreInfo> stores = onlyStore != null' in runtime
