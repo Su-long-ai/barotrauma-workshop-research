@@ -245,16 +245,18 @@ namespace QuickBuyAllMod
             foreach (var store in location.Stores.Values)
             {
                 if (store == null) { continue; }
-                foreach (var stockItem in store.Stock)
+                foreach (PurchasedItem purchase in
+                    cargo.GetPurchasedItems(store) ?? new List<PurchasedItem>())
                 {
-                    var prefab = stockItem?.ItemPrefab;
-                    if (prefab == null) { continue; }
-                    int count = cargo.GetPurchasedItemCount(store, prefab);
-                    if (count <= 0) { continue; }
+                    var prefab = purchase?.ItemPrefab;
+                    if (prefab == null || purchase.Quantity <= 0 || purchase.Delivered)
+                    {
+                        continue;
+                    }
                     string id = prefab.Identifier.ToString();
                     pendingById.TryGetValue(id, out int old);
-                    pendingById[id] = old + count;
-                    pendingTotal += count;
+                    pendingById[id] = old + purchase.Quantity;
+                    pendingTotal += purchase.Quantity;
                 }
             }
 
