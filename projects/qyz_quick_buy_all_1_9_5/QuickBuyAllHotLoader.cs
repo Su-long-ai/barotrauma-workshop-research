@@ -10,8 +10,8 @@ using Microsoft.Xna.Framework;
 [assembly: AssemblyTitle("QuickBuyAll Hot Loader")]
 [assembly: AssemblyProduct("QuickBuyAll")]
 [assembly: AssemblyCompany("OpenAI")]
-[assembly: AssemblyVersion("1.9.4.0")]
-[assembly: AssemblyFileVersion("1.9.4.0")]
+[assembly: AssemblyVersion("1.9.5.0")]
+[assembly: AssemblyFileVersion("1.9.5.0")]
 [assembly: AssemblyMetadata("Authors", "OpenAI")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
@@ -118,7 +118,7 @@ namespace QuickBuyAllHotLoaderMod
                 console.AddWarning("QYZ hot-loader: " + recovery);
             }
             console.NewMessage(
-                "Quick Buy All 1.9.4 hot-loader ready. Runtime can now be replaced without restarting the game.",
+                "Quick Buy All 1.9.5 hot-loader ready. Runtime can now be replaced without restarting the game.",
                 Color.LightGreen);
         }
 
@@ -307,9 +307,18 @@ namespace QuickBuyAllHotLoaderMod
                         }
                         InvokeFinalize(session.Runtime);
 
+                        // The active file was never replaced. This is a completed
+                        // fail-safe recovery, not an interrupted transaction. Clear
+                        // only the marker; keep the staged next DLL for an explicit
+                        // later retry.
+                        if (session.HasNext)
+                        {
+                            try { File.Delete(GetTransactionMarkerPath(session.ActivePath)); } catch { }
+                        }
+
                         string restored =
                             $"QYZ hot-loader: old runtime release timed out; kept current " +
-                            $"{GetAssemblyVersion(session.ActivePath)} loaded. Staged next DLL was not activated.";
+                            $"{GetAssemblyVersion(session.ActivePath)} loaded. Staged next DLL was not activated and remains available for retry.";
                         console?.AddWarning(restored);
                         WriteStatus(restored);
                         reloadSession = null;
@@ -762,5 +771,6 @@ namespace QuickBuyAllHotLoaderMod
         }
     }
 }
+
 
 
