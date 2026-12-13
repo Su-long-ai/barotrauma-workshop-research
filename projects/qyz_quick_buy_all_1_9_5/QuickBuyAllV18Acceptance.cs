@@ -39,6 +39,25 @@ namespace QuickBuyAllV18Acceptance
         public static Dictionary<string, bool> Run()
         {
             var result = new Dictionary<string, bool>(StringComparer.Ordinal);
+
+            string epoch0 = StationTradeEpochPolicy.BuildStationKey(
+                "C:/Saves/Campaign.save", 103, "LocationName.Alien.14", "0");
+            string epoch0Normalized = StationTradeEpochPolicy.BuildStationKey(
+                " c:/saves/campaign.save ", 103, " locationname.alien.14 ", "");
+            string epoch1 = StationTradeEpochPolicy.BuildStationKey(
+                "C:/Saves/Campaign.save", 103, "LocationName.Alien.14", "638000000000000001");
+            string otherSave = StationTradeEpochPolicy.BuildStationKey(
+                "C:/Saves/Other.save", 103, "LocationName.Alien.14", "0");
+
+            result["station_epoch_same_round_key_stable"] =
+                !StationTradeEpochPolicy.IsNewTradeEpoch(epoch0, epoch0Normalized);
+            result["station_epoch_round_end_reopens_same_station"] =
+                StationTradeEpochPolicy.IsNewTradeEpoch(epoch0, epoch1);
+            result["station_epoch_blank_normalizes_to_zero"] =
+                epoch0 == epoch0Normalized;
+            result["station_epoch_isolates_different_campaign_saves"] =
+                StationTradeEpochPolicy.IsNewTradeEpoch(epoch0, otherSave);
+
             InventoryBands normal = InventoryBands.Compute(new BandInput
             {
                 BaseTarget = 10,
