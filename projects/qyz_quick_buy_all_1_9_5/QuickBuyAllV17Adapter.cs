@@ -298,9 +298,9 @@ namespace QuickBuyAllMod
             {
                 if (!bindings.TryGetValue(line.OfferKey, out var binding)) { continue; }
                 int price = Math.Max(0, binding.Offer.UnitPrice);
-                if (price <= 0) { continue; }
-
-                int affordable = (int)Math.Min(int.MaxValue, moneyBudget / price);
+                int affordable = price == 0
+                    ? int.MaxValue
+                    : (int)Math.Min(int.MaxValue, moneyBudget / price);
                 int quantity = Math.Min(
                     line.Quantity,
                     Math.Min(binding.Offer.Available, Math.Min(headroom, affordable)));
@@ -530,7 +530,7 @@ namespace QuickBuyAllMod
 
                 foreach (Offer offer in need.Offers)
                 {
-                    if (offer.Available <= 0 || offer.UnitPrice <= 0) { continue; }
+                    if (offer.Available <= 0 || offer.UnitPrice < 0) { continue; }
                     string key =
                         need.Id + "|" + offer.Store.Identifier.ToString() + "|" + serial++.ToString();
                     result[key] = new V17OfferBinding
