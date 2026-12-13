@@ -528,6 +528,20 @@ internal static class TradeClassifierV192Acceptance
             emField.Disposition == TradeDisposition.DurablePortfolio &&
             emField.DurableFamily == "armor_module_emfield");
 
+        var oxygenPlantSeed = TradeItemClassifier.ClassifyDescriptor(
+            D("snakeplantseed",
+              tags: new[] { "biofuelprocessable", "oxygenplant", "plantitem", "seed", "smallitem" },
+              modded: true));
+        Check("oxygen plant seed is not false critical life support consumable",
+            oxygenPlantSeed.SupplyKind != SupplyKind.Critical);
+
+        var fulguriumBattery = TradeItemClassifier.ClassifyDescriptor(
+            D("fulguriumbatterycell",
+              tags: new[] { "loadable", "mobilebattery", "smallitem" }));
+        Check("fulgurium rechargeable battery remains durable despite material name",
+            fulguriumBattery.Disposition == TradeDisposition.DurablePortfolio &&
+            fulguriumBattery.DurableFamily == "battery_cell");
+
         var physicoriumChaingunBox = TradeItemClassifier.ClassifyDescriptor(
             D("chaingunammoboxphysicorium",
               tags: new[] { "ammobox", "chaingunammo", "chaingunequipment" }));
