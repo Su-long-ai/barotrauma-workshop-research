@@ -11,5 +11,8 @@ namespace QYZ.QuickBuyAll.V17
             if (delta <= 0 || safeRequested == 0) { return 0; }
             return (int)Math.Min(safeRequested, Math.Min(int.MaxValue, delta));
         }
+
+        public static bool ShouldPersistStationLedger(bool isSingleplayer, int acceptedQuantity)
+            => isSingleplayer && acceptedQuantity > 0;
     }
 }
