@@ -136,3 +136,19 @@ A final normal Barotrauma startup with all temporary publisher/verifier packages
 - installed Runtime assembly version **1.9.5.0**, matching the production Runtime SHA above
 - no temporary publisher/verifier package remained enabled
 - client process count after acceptance: **0**
+
+
+## Workshop visibility update
+
+The existing Workshop item **3854340017** was changed from **Private** to **Public** on 2026-12-13 without creating a new item and without changing the 1.9.5 production binaries.
+
+Steam publisher receipt:
+
+- result: **PASS**
+- file id: **3854340017**
+- remote visibility: **Public**
+- legal agreement required: **false**
+- Steam client valid/logged on: **true / true**
+- local receipt time: **2026-12-13 18:49:09 +08:00**
+
+After the visibility update, the temporary publisher package was removed, `config_player.xml` and the approved-assemblies file were restored, and no Barotrauma process remained running.
