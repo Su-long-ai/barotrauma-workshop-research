@@ -268,6 +268,13 @@ jobs:
           assert live.get('MgTurretSpentExcludedPass') is True or live.get('mg_turret_spent_excluded_pass') is True,live
           assert live.get('MgTurretHalfEquivalentPass') is True or live.get('mg_turret_half_equivalent_pass') is True,live
           assert live.get('MgTurretSharedLoaderConsumerCountPass') is True or live.get('mg_turret_shared_loader_consumer_count_pass') is True,live
+          assert live.get('AmmoCompatibilityMatrixPass') is True or live.get('ammo_compatibility_matrix_pass') is True,live
+          consumers = live.get('AmmoCompatibilityConsumerPrefabs', live.get('ammo_compatibility_consumer_prefabs', 0))
+          pairs = live.get('AmmoCompatibilityPairs', live.get('ammo_compatibility_pairs', 0))
+          misclassified = live.get('AmmoCompatibilityMisclassified', live.get('ammo_compatibility_misclassified', -1))
+          assert consumers > 0, live
+          assert pairs > 0, live
+          assert misclassified == 0, live
           assert not x.get('failure'),x
           ev=x['events']
           entered=[e for e in ev if e.get('kind')=='round_enter']
