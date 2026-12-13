@@ -91,7 +91,7 @@ jobs:
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r36_release.py
 
       - name: R37 propulsion power static gate
-        if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R37_RUNTIME/QYZ-OMEGA_RUNTIME_R37.sub') != ''
+        if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R40_RUNTIME/QYZ-OMEGA_RUNTIME_R37.sub') != ''
         shell: pwsh
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r37_release.py
 
@@ -213,7 +213,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.run_runtime && env.QYZ_DYNAMIC_AVAILABLE != 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: qyz-omega-r37-runtime-base
+          name: qyz-omega-r40-runtime-base
           path: ${{ env.QYZ_SERVER }}
           if-no-files-found: error
           compression-level: 6
@@ -281,9 +281,9 @@ jobs:
           test -f "$luacs/filelist.xml"
 
           mkdir -p "$sv/LocalMods"
-          rm -rf "$sv/LocalMods/LuaCsForBarotrauma"                  "$sv/LocalMods/QYZ_OMEGA_R37_RUNTIME"                  "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE"
+          rm -rf "$sv/LocalMods/LuaCsForBarotrauma"                  "$sv/LocalMods/QYZ_OMEGA_R40_RUNTIME"                  "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE"
           cp -a "$luacs" "$sv/LocalMods/LuaCsForBarotrauma"
-          cp -a projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R37_RUNTIME                 "$sv/LocalMods/QYZ_OMEGA_R37_RUNTIME"
+          cp -a projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R40_RUNTIME                 "$sv/LocalMods/QYZ_OMEGA_R40_RUNTIME"
           cp -a projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_AI_CLOUD_PROBE                 "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE"
 
           echo "QYZ_LINUX_SERVER=$sv" >> "$GITHUB_ENV"
@@ -295,13 +295,13 @@ jobs:
           sv="$QYZ_LINUX_SERVER"
           find "$sv" -maxdepth 2 -type f \( -name '*.so' -o -name 'DedicatedServer' -o -name 'DedicatedServer.dll' \) -printf '%P\n' | sort | head -200
           test -f "$sv/LocalMods/LuaCsForBarotrauma/filelist.xml"
-          test -f "$sv/LocalMods/QYZ_OMEGA_R37_RUNTIME/filelist.xml"
+          test -f "$sv/LocalMods/QYZ_OMEGA_R40_RUNTIME/filelist.xml"
           test -f "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE/filelist.xml"
 
       - name: Upload Linux DLC-ready runtime base
         uses: actions/upload-artifact@v4
         with:
-          name: qyz-omega-r37-linux-runtime-base
+          name: qyz-omega-r40-linux-runtime-base
           path: ${{ env.QYZ_LINUX_SERVER }}
           if-no-files-found: error
           compression-level: 6
@@ -395,7 +395,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R37_RUNTIME
+          git add projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R40_RUNTIME
           git add projects/qyz_omega_ship_2026-12-12/evidence/cloud/latest/R37_RELEASE_STATIC_RESULT.json
           git commit -m "[FLEET][QYZ-OMEGA] Promote R37 propulsion-power fix"
           git push origin HEAD:"$GITHUB_REF_NAME"
