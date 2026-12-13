@@ -1049,15 +1049,49 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
     private static bool TrySetMarkedForDeconstruction(Item item, bool marked)
     {
         if (item == null) { return false; }
-        const BindingFlags flags =
-            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+
         try
         {
+            const BindingFlags staticFlags =
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            object collection =
+                item.GetType().GetProperty("DeconstructItems", staticFlags)?.GetValue(null) ??
+                item.GetType().GetField("DeconstructItems", staticFlags)?.GetValue(null);
+            if (collection != null)
+            {
+                const BindingFlags instanceFlags =
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                string mutationName = marked ? "Add" : "Remove";
+                MethodInfo mutate = collection.GetType().GetMethods(instanceFlags)
+                    .FirstOrDefault(m =>
+                        string.Equals(m.Name, mutationName, StringComparison.Ordinal) &&
+                        m.GetParameters().Length == 1);
+                MethodInfo contains = collection.GetType().GetMethods(instanceFlags)
+                    .FirstOrDefault(m =>
+                        string.Equals(m.Name, "Contains", StringComparison.Ordinal) &&
+                        m.GetParameters().Length == 1);
+                if (mutate != null && contains != null)
+                {
+                    mutate.Invoke(collection, new object[] { item });
+                    bool present =
+                        contains.Invoke(collection, new object[] { item }) is bool value &&
+                        value;
+                    return present == marked;
+                }
+            }
+        }
+        catch { }
+
+        // Compatibility fallback for hosts exposing an instance property.
+        try
+        {
+            const BindingFlags instanceFlags =
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             PropertyInfo property =
-                item.GetType().GetProperty("MarkedForDeconstruction", flags);
+                item.GetType().GetProperty("MarkedForDeconstruction", instanceFlags);
             if (property?.CanWrite != true) { return false; }
             property.SetValue(item, marked);
-            return Convert.ToBoolean(property.GetValue(item));
+            return Convert.ToBoolean(property.GetValue(item)) == marked;
         }
         catch
         {
