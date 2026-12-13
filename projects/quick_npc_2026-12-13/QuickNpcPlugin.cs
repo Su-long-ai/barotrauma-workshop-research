@@ -11,8 +11,8 @@ using Microsoft.Xna.Framework.Input;
 [assembly: AssemblyTitle("QYZ Quick NPC")]
 [assembly: AssemblyProduct("QYZ Quick NPC")]
 [assembly: AssemblyCompany("QYZ")]
-[assembly: AssemblyVersion("0.1.0.0")]
-[assembly: AssemblyFileVersion("0.1.0.0")]
+[assembly: AssemblyVersion("0.1.1.0")]
+[assembly: AssemblyFileVersion("0.1.1.0")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QYZQuickNpcMod
@@ -171,37 +171,126 @@ namespace QYZQuickNpcMod
                 return;
             }
 
-            List<Character> shown = targets.Take(MaxPickerEntries).ToList();
-            LocalizedString[] labels = shown
-                .Select((c, i) => (LocalizedString)new RawLString($"{i + 1}. {GetDisplayName(c)}  [{GetInteractionLabel(c)}]"))
-                .ToArray();
-
-            string body = targets.Count > shown.Count
-                ? $"选择 NPC：会先把你安全移动到 NPC 身边，再调用原版交互。\n当前显示前 {shown.Count}/{targets.Count} 个；其余可用 qnpc list 查看。\nF7 可返回原位置。"
-                : "选择 NPC：会先把你安全移动到 NPC 身边，再调用原版交互。\nF7 可返回原位置。";
-
             picker = new GUIMessageBox(
                 (RichString)"快速访问 NPC",
-                (RichString)body,
-                labels,
-                relativeSize: new Vector2(0.42f, MathHelper.Clamp(0.22f + shown.Count * 0.055f, 0.34f, 0.82f)),
-                minSize: new Point(430, 260),
+                (RichString)"",
+                new LocalizedString[] { new RawLString("关闭") },
+                relativeSize: new Vector2(0.46f, 0.72f),
+                minSize: new Point(520, 430),
                 textAlignment: Alignment.TopLeft,
                 type: GUIMessageBox.Type.InGame,
                 hideCloseButton: false);
 
-            for (int i = 0; i < shown.Count && i < picker.Buttons.Count; i++)
+            GUIMessageBox currentPicker = picker;
+            currentPicker.Buttons[0].OnClicked = (_, __) =>
             {
-                Character target = shown[i];
-                picker.Buttons[i].OnClicked = (_, __) =>
+                try { currentPicker.Close(); } catch { }
+                if (picker == currentPicker) { picker = null; }
+                return true;
+            };
+
+            SetupNpcList(currentPicker, player, targets);
+        }
+
+        private void SetupNpcList(GUIMessageBox box, Character player, List<Character> targets)
+        {
+            if (box?.Content == null) { return; }
+
+            box.Content.Recalculate();
+
+            int contentTop = box.Content.Rect.Y;
+            int headerBottom = box.Header?.Rect.Bottom ?? contentTop;
+            int listTop = headerBottom - contentTop;
+            int listBottom = box.Content.Rect.Height;
+
+            if (box.Buttons.Count > 0)
+            {
+                RectTransform buttonContainer = box.Buttons[0].RectTransform.Parent;
+                if (buttonContainer != null)
                 {
-                    GUIMessageBox current = picker;
-                    picker = null;
-                    try { current?.Close(); } catch { }
-                    VisitTarget(player, target);
+                    listBottom = buttonContainer.Rect.Y - contentTop;
+                }
+            }
+
+            int padding = GUI.IntScale(8);
+            listTop += padding;
+            listBottom -= padding;
+            int availableHeight = Math.Max(GUI.IntScale(160), listBottom - listTop);
+            int listWidth = box.Content.Rect.Width;
+
+            GUIListBox list = new GUIListBox(
+                new RectTransform(new Vector2(1.0f, 0.0f), box.Content.RectTransform, Anchor.TopCenter),
+                style: null)
+            {
+                IgnoreLayoutGroups = true,
+                ScrollBarVisible = true,
+                AutoHideScrollBar = targets.Count <= 8,
+                HideChildrenOutsideFrame = true,
+                AllowMouseWheelScroll = true,
+                ScrollBarEnabled = true
+            };
+
+            list.RectTransform.AbsoluteOffset = new Point(0, listTop);
+            list.RectTransform.Resize(new Point(listWidth, availableHeight), resizeChildren: false);
+            list.RectTransform.MinSize = new Point(0, availableHeight);
+            list.RectTransform.MaxSize = new Point(int.MaxValue, availableHeight);
+            list.RectTransform.IsFixedSize = true;
+            list.UpdateDimensions();
+
+            int infoHeight = GUI.IntScale(54);
+            GUITextBlock info = new GUITextBlock(
+                new RectTransform(new Vector2(1.0f, 0.0f), list.Content.RectTransform),
+                (RichString)$"共找到 {targets.Count} 个可交互 NPC。点击一项后会移动到 NPC 身边并走原版交互。F7 返回原位置。",
+                textAlignment: Alignment.CenterLeft,
+                wrap: true)
+            {
+                CanBeFocused = false
+            };
+            info.RectTransform.Resize(new Point(Math.Max(1, list.Content.Rect.Width - padding), infoHeight), resizeChildren: false);
+            info.RectTransform.MinSize = new Point(0, infoHeight);
+            info.RectTransform.MaxSize = new Point(int.MaxValue, infoHeight);
+            info.RectTransform.IsFixedSize = true;
+
+            int rowHeight = GUI.IntScale(42);
+            for (int i = 0; i < targets.Count; i++)
+            {
+                Character target = targets[i];
+                string label = $"{i + 1}. {GetDisplayName(target)}    [{GetInteractionLabel(target)}]";
+
+                GUIButton row = new GUIButton(
+                    new RectTransform(new Vector2(1.0f, 0.0f), list.Content.RectTransform),
+                    new RawLString(label),
+                    Alignment.CenterLeft,
+                    "ListBoxElement");
+
+                row.RectTransform.Resize(
+                    new Point(Math.Max(1, list.Content.Rect.Width - padding), rowHeight),
+                    resizeChildren: false);
+                row.RectTransform.MinSize = new Point(0, rowHeight);
+                row.RectTransform.MaxSize = new Point(int.MaxValue, rowHeight);
+                row.RectTransform.IsFixedSize = true;
+
+                Character capturedTarget = target;
+                row.OnClicked = (_, __) =>
+                {
+                    if (!IsEligibleTarget(player, capturedTarget))
+                    {
+                        Warn("QYZ Quick NPC: target is no longer available; refreshing list.");
+                        try { box.Close(); } catch { }
+                        if (picker == box) { picker = null; }
+                        OpenPicker();
+                        return true;
+                    }
+
+                    try { box.Close(); } catch { }
+                    if (picker == box) { picker = null; }
+                    VisitTarget(player, capturedTarget);
                     return true;
                 };
             }
+
+            list.RecalculateChildren();
+            list.UpdateScrollBarSize();
         }
 
         private List<Character> GetEligibleTargets(Character player)
