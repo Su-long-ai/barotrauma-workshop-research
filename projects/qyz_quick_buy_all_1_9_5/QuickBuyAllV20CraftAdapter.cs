@@ -333,10 +333,10 @@ namespace QuickBuyAllMod
 
         private void ShowV20CraftPreview()
         {
-            string stateSnapshot = null;
+            SmartState stateSnapshot = null;
             try
             {
-                stateSnapshot = JsonSerializer.Serialize(state, JsonOptions);
+                stateSnapshot = CloneState(state);
                 V20CraftCandidate candidate = BuildV20CraftCandidate(out string reason);
                 if (candidate == null)
                 {
@@ -366,11 +366,11 @@ namespace QuickBuyAllMod
         {
             targetId = "";
             expectedOutput = 0;
-            string stateSnapshot = null;
+            SmartState stateSnapshot = null;
 
             try
             {
-                stateSnapshot = JsonSerializer.Serialize(state, JsonOptions);
+                stateSnapshot = CloneState(state);
                 V20CraftCandidate candidate = BuildV20CraftCandidate(out string reason);
                 if (candidate == null)
                 {
@@ -452,21 +452,9 @@ namespace QuickBuyAllMod
             }
         }
 
-        private void RestoreV20StateSnapshot(string snapshot)
+        private void RestoreV20StateSnapshot(SmartState snapshot)
         {
-            if (string.IsNullOrWhiteSpace(snapshot)) { return; }
-            try
-            {
-                SmartState restored = JsonSerializer.Deserialize<SmartState>(
-                    snapshot,
-                    JsonOptions);
-                if (restored != null) { state = NormalizeState(restored); }
-            }
-            catch (Exception ex)
-            {
-                consoleService?.AddWarning(
-                    "Safe craft could not restore learning snapshot: " + ex.Message);
-            }
+            if (snapshot != null) { state = snapshot; }
         }
 
         private void ExecuteV20SafeCraftCommand()
