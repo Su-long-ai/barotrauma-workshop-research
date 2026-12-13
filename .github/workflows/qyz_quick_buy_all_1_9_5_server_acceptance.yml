@@ -126,6 +126,10 @@ jobs:
           dotnet bin_server_legacy_acceptance/TradeClassifierLegacyServerAcceptance.dll | tee /tmp/server-legacy-classifier.log
           grep -q 'RESULT 83 passed, 0 failed' /tmp/server-legacy-classifier.log
 
+          # Keep the R20 lifecycle probe compile-gated here too. This catches
+          # probe-only C# regressions before the expensive Workshop download job.
+          dotnet build QYZQuickBuyAllRoundProbe.csproj -c Release -p:ServerRoot=/tmp/baroserver
+
       - name: Build real server probe plugin
         run: |
           set -euxo pipefail
