@@ -171,6 +171,6 @@ R41 is built from exact R40 and is not promoted yet.
 - All pumps remain original `descendantsmallpump` units with MaxFlow=120 and PowerConsumption=100; no prefab performance values are increased.
 - R41 therefore adds two extra original pumps to each D1 Z1-Z5 main compartment, raising each critical compartment from one to three pumps.
 - Two new drain distributors use previously free FAST DISTRIBUTOR outputs 5 and 6; output 7 remains spare.
-- Static release gate PASS. Exact R41 severe-breach native-AI runtime gate remains required before promotion.
+- Static release gate PASS. Exact R41 severe-breach native-AI runtime gate is now **PASS**: a 95% D1 Z1 outside-wall breach peaked at only 7.26% water, all three pumps delivered ~374 total flow at t5, and a server-native mechanic repaired damage 133 -> 0 in 12.5 s with all six bots alive. Evidence: `evidence/private_runtime/R41_SEVERE_BREACH_AI_PASS.json`. Core R41 regressions are still required before promotion.
 
 The earlier catastrophic all-weapons compound runs are not used as product evidence: the unaimed continuous-fire harness created dozens of unintended hull gaps and repeatedly self-damaged the submarine. Clean compound flooding without that harness recovered successfully through t90.
