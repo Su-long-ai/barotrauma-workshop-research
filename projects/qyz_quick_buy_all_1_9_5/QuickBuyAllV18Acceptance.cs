@@ -199,6 +199,82 @@ namespace QuickBuyAllV18Acceptance
                     "CanBuy = signal.Available > 0 && signal.UnitPrice >= 0",
                     StringComparison.Ordinal);
 
+            SaleReceipt fullSaleReceipt = SaleReceiptPolicy.Evaluate(
+                new[] { "101", "102" },
+                Array.Empty<string>(),
+                new[] { "101", "102" },
+                playerBalanceBefore: 1000,
+                playerBalanceAfter: 1200,
+                merchantBalanceBefore: 5000,
+                merchantBalanceAfter: 4800,
+                quotedValue: 200);
+            result["sale_receipt_full_commit_matches_quantity_quote_and_balances"] =
+                fullSaleReceipt.PlannedCount == 2 &&
+                fullSaleReceipt.AcceptedCount == 2 &&
+                fullSaleReceipt.ActualPlayerGain == 200 &&
+                fullSaleReceipt.ActualMerchantDebit == 200 &&
+                fullSaleReceipt.QuantityMatched &&
+                fullSaleReceipt.QuoteMatched &&
+                fullSaleReceipt.BalanceMatched;
+
+            SaleReceipt partialSaleReceipt = SaleReceiptPolicy.Evaluate(
+                new[] { "201", "202" },
+                Array.Empty<string>(),
+                new[] { "201" },
+                playerBalanceBefore: 1000,
+                playerBalanceAfter: 1100,
+                merchantBalanceBefore: 5000,
+                merchantBalanceAfter: 4900,
+                quotedValue: 200);
+            result["sale_receipt_partial_commit_reports_observed_transaction"] =
+                partialSaleReceipt.PlannedCount == 2 &&
+                partialSaleReceipt.AcceptedCount == 1 &&
+                partialSaleReceipt.ActualPlayerGain == 100 &&
+                partialSaleReceipt.ActualMerchantDebit == 100 &&
+                !partialSaleReceipt.QuantityMatched &&
+                !partialSaleReceipt.QuoteMatched &&
+                partialSaleReceipt.BalanceMatched;
+
+            SaleReceipt preexistingSaleReceipt = SaleReceiptPolicy.Evaluate(
+                new[] { "301" },
+                new[] { "301", "old" },
+                new[] { "301", "old", "unrelated-new" },
+                playerBalanceBefore: 1000,
+                playerBalanceAfter: 1000,
+                merchantBalanceBefore: 5000,
+                merchantBalanceAfter: 5000,
+                quotedValue: 100);
+            result["sale_receipt_preexisting_or_unrelated_ledger_entries_do_not_fake_acceptance"] =
+                preexistingSaleReceipt.AcceptedCount == 0 &&
+                !preexistingSaleReceipt.QuantityMatched;
+
+            SaleReceipt valueMismatchReceipt = SaleReceiptPolicy.Evaluate(
+                new[] { "401" },
+                Array.Empty<string>(),
+                new[] { "401" },
+                playerBalanceBefore: 1000,
+                playerBalanceAfter: 1090,
+                merchantBalanceBefore: 5000,
+                merchantBalanceAfter: 4900,
+                quotedValue: 100);
+            result["sale_receipt_separates_quote_and_merchant_mismatch_from_quantity"] =
+                valueMismatchReceipt.AcceptedCount == 1 &&
+                valueMismatchReceipt.QuantityMatched &&
+                valueMismatchReceipt.ActualPlayerGain == 90 &&
+                valueMismatchReceipt.ActualMerchantDebit == 100 &&
+                !valueMismatchReceipt.QuoteMatched &&
+                !valueMismatchReceipt.BalanceMatched;
+
+            string saleAdapterSource = File.ReadAllText("QuickBuyAllV18Adapter.cs");
+            result["sale_execution_uses_authoritative_sold_ledger_receipt"] =
+                saleAdapterSource.Contains("cargo.GetSoldItems(store)", StringComparison.Ordinal) &&
+                saleAdapterSource.Contains("SaleReceiptPolicy.Evaluate(", StringComparison.Ordinal) &&
+                saleAdapterSource.Contains("actualValue = receipt.ActualPlayerGain", StringComparison.Ordinal) &&
+                saleAdapterSource.Contains("return receipt.AcceptedCount", StringComparison.Ordinal);
+            result["sale_execution_never_reports_post_commit_mismatch_as_zero"] =
+                !saleAdapterSource.Contains("if (gained != expectedValue)", StringComparison.Ordinal) &&
+                !saleAdapterSource.Contains("return itemsToSell.Sum", StringComparison.Ordinal);
+
             InventoryBands normal = InventoryBands.Compute(new BandInput
             {
                 BaseTarget = 10,
