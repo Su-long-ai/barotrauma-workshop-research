@@ -1,19 +1,96 @@
 {
   "scope": "cloud causal isolation for D1 Z3->Z4 native AI leak repair; paid DLC staged privately, never committed",
-  "baseline_natural": {"pass": false, "reached_z4": false, "repaired": false, "elapsed_s": 50, "final_damage": 35, "start_rel": [160, 504]},
-  "baseline_fixed_same_physical_start": {"pass": true, "reached_z4": true, "repaired": true, "elapsed_s": 4.5, "final_damage": 13.028311729431152, "start_rel": [510, 486]},
-  "opening_only_natural": {"pass": false, "reached_z4": false, "repaired": false, "elapsed_s": 50, "final_damage": 35, "start_rel": [160, 504]},
-  "dense_only_natural_first": {"pass": true, "reached_z4": true, "repaired": true, "elapsed_s": 3, "final_damage": 8.281721115112305, "start_rel": [510, 486]},
+  "baseline_natural": {
+    "pass": false,
+    "reached_z4": false,
+    "repaired": false,
+    "elapsed_s": 50,
+    "final_damage": 35,
+    "start_rel": [
+      160,
+      504
+    ]
+  },
+  "baseline_fixed_same_physical_start": {
+    "pass": true,
+    "reached_z4": true,
+    "repaired": true,
+    "elapsed_s": 4.5,
+    "final_damage": 13.028311729431152,
+    "start_rel": [
+      510,
+      486
+    ]
+  },
+  "opening_only_natural": {
+    "pass": false,
+    "reached_z4": false,
+    "repaired": false,
+    "elapsed_s": 50,
+    "final_damage": 35,
+    "start_rel": [
+      160,
+      504
+    ]
+  },
+  "dense_only_natural_first": {
+    "pass": true,
+    "reached_z4": true,
+    "repaired": true,
+    "elapsed_s": 3,
+    "final_damage": 8.281721115112305,
+    "start_rel": [
+      510,
+      486
+    ]
+  },
   "dense_only_stability": [
-    {"repeat": 1, "elapsed_s": 4.0, "pass": true, "reached_z4": true, "repaired": true, "final_damage": 0.0, "final_leak": false},
-    {"repeat": 2, "elapsed_s": 3.0, "pass": true, "reached_z4": true, "repaired": true, "final_damage": 0.0, "final_leak": false},
-    {"repeat": 3, "elapsed_s": 5.5, "pass": true, "reached_z4": true, "repaired": true, "final_damage": 0.0, "final_leak": false}
+    {
+      "repeat": 1,
+      "elapsed_s": 4,
+      "pass": true,
+      "reached_z4": true,
+      "repaired": true,
+      "final_damage": 0,
+      "final_leak": false
+    },
+    {
+      "repeat": 2,
+      "elapsed_s": 3,
+      "pass": true,
+      "reached_z4": true,
+      "repaired": true,
+      "final_damage": 0,
+      "final_leak": false
+    },
+    {
+      "repeat": 3,
+      "elapsed_s": 5.5,
+      "pass": true,
+      "reached_z4": true,
+      "repaired": true,
+      "final_damage": 0,
+      "final_leak": false
+    }
   ],
   "static_diff": {
     "non_waypoint_entity_count": 1996,
     "non_waypoint_diffs": 0,
-    "waypoints_added": [2491,2492,2493,2494,2495,2496,2497,2498],
-    "waypoints_changed": [1864,1865,1889],
+    "waypoints_added": [
+      2491,
+      2492,
+      2493,
+      2494,
+      2495,
+      2496,
+      2497,
+      2498
+    ],
+    "waypoints_changed": [
+      1864,
+      1865,
+      1889
+    ],
     "structures_1293_1294_unchanged": true
   },
   "corrections": [
@@ -21,5 +98,19 @@
     "Hull.WorldPosition can coincide with a shaft; valid tests start at a Path WayPoint in the source hull.",
     "Character.SetOrder can return without making FixLeaks current; valid tests use HumanAIController.SetForcedOrder and elevate only test objective priority."
   ],
-  "conclusion": "Dense waypoint insertion is sufficient and stable; widening the divider to 208px is not necessary. Migrate only the dense Z3-Z4 waypoint change onto the true local R50/R51 product baseline."
+  "conclusion": "Dense waypoint insertion is sufficient and stable; widening the divider to 208px is not necessary. Migrate only the dense Z3-Z4 waypoint change onto the true local R50/R51 product baseline.",
+  "reverse_dense_only": {
+    "direction": "Z4->Z3",
+    "pass": true,
+    "reached_target": true,
+    "repaired": true,
+    "elapsed_s": 2,
+    "initial_damage": 35,
+    "final_damage": 6.708398342132568,
+    "final_leak": false,
+    "start_rel": [
+      560,
+      510
+    ]
+  }
 }
