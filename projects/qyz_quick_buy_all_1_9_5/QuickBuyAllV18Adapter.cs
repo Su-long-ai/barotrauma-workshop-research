@@ -411,9 +411,9 @@ namespace QuickBuyAllMod
             CargoManager cargo,
             Location.StoreInfo store,
             EquipmentSalePlan sale,
-            out int expectedValue)
+            out int actualValue)
         {
-            expectedValue = 0;
+            actualValue = 0;
             if (cargo == null || store == null || sale == null || sale.Lines.Count == 0) { return 0; }
             if (!GameMain.IsSingleplayer)
             {
@@ -431,6 +431,7 @@ namespace QuickBuyAllMod
                 .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
 
             var itemsToSell = new List<PurchasedItem>();
+            int quotedValue = 0;
             foreach (IGrouping<string, EquipmentSaleLine> plannedGroup in sale.Lines
                 .GroupBy(l => NormalizeId(l.ItemId), StringComparer.OrdinalIgnoreCase))
             {
@@ -463,39 +464,73 @@ namespace QuickBuyAllMod
 
                 int quantity = plannedKeys.Length;
                 long groupValue = (long)unitValue * quantity;
-                if (groupValue > int.MaxValue || expectedValue > int.MaxValue - groupValue)
+                if (groupValue > int.MaxValue || quotedValue > int.MaxValue - groupValue)
                 {
                     consoleService?.AddWarning("Safe auto-sell aborted: sale value overflow guard.");
                     return 0;
                 }
 
-                expectedValue += (int)groupValue;
+                quotedValue += (int)groupValue;
                 itemsToSell.Add(new PurchasedItem(prefab, quantity));
             }
 
             if (itemsToSell.Count == 0) { return 0; }
-            if (expectedValue > store.Balance)
+            if (quotedValue > store.Balance)
             {
                 consoleService?.AddWarning(
-                    $"Safe auto-sell aborted: merchant balance {store.Balance:N0} Mk is below {expectedValue:N0} Mk.");
+                    $"Safe auto-sell aborted: merchant balance {store.Balance:N0} Mk is below {quotedValue:N0} Mk.");
                 return 0;
             }
 
             CampaignMode campaign = GameMain.GameSession?.Campaign;
             if (campaign == null) { return 0; }
+
+            string[] plannedInstanceKeys = sale.Lines
+                .Select(line => line.InstanceKey)
+                .Where(key => !string.IsNullOrWhiteSpace(key))
+                .ToArray();
+            string[] beforeSoldInstanceKeys =
+                (cargo.GetSoldItems(store) ?? new List<SoldItem>())
+                    .Where(item => item != null && item.ID != Entity.NullEntityID)
+                    .Select(item => item.ID.ToString())
+                    .ToArray();
             long beforeBalance = campaign.GetBalance();
+            int beforeMerchantBalance = store.Balance;
 
             cargo.SellItems(store.Identifier, itemsToSell, Store.StoreTab.SellSub);
 
-            long gained = campaign.GetBalance() - beforeBalance;
-            if (gained != expectedValue)
+            string[] afterSoldInstanceKeys =
+                (cargo.GetSoldItems(store) ?? new List<SoldItem>())
+                    .Where(item => item != null && item.ID != Entity.NullEntityID)
+                    .Select(item => item.ID.ToString())
+                    .ToArray();
+            SaleReceipt receipt = SaleReceiptPolicy.Evaluate(
+                plannedInstanceKeys,
+                beforeSoldInstanceKeys,
+                afterSoldInstanceKeys,
+                beforeBalance,
+                campaign.GetBalance(),
+                beforeMerchantBalance,
+                store.Balance,
+                quotedValue);
+
+            actualValue = receipt.ActualPlayerGain;
+
+            if (!receipt.QuantityMatched)
             {
                 consoleService?.AddWarning(
-                    $"Safe auto-sell verification mismatch: expected {expectedValue:N0} Mk, observed {gained:N0} Mk.");
-                return 0;
+                    $"Safe auto-sell receipt mismatch: planned {receipt.PlannedCount:N0} instances, " +
+                    $"authoritative sold-ledger accepted {receipt.AcceptedCount:N0}.");
+            }
+            if (!receipt.QuoteMatched || !receipt.BalanceMatched)
+            {
+                consoleService?.AddWarning(
+                    $"Safe auto-sell value receipt mismatch: quoted {receipt.QuotedValue:N0} Mk, " +
+                    $"player gained {receipt.ActualPlayerGain:N0} Mk, " +
+                    $"merchant debited {receipt.ActualMerchantDebit:N0} Mk.");
             }
 
-            return itemsToSell.Sum(x => Math.Max(0, x.Quantity));
+            return receipt.AcceptedCount;
         }
 
         private void ExecuteV17SafeAutoSellCommand()
@@ -587,12 +622,12 @@ namespace QuickBuyAllMod
                     cargo,
                     store,
                     sale,
-                    out int expectedValue);
+                    out int actualValue);
 
                 if (soldCount > 0)
                 {
                     consoleService?.NewMessage(
-                        $"Safe auto-sell committed {soldCount:N0} exact-prefix redundant items for {expectedValue:N0} Mk.",
+                        $"Safe auto-sell committed {soldCount:N0} exact-prefix redundant items for {actualValue:N0} Mk.",
                         Color.LightGreen);
                 }
                 else
