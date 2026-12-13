@@ -56,13 +56,7 @@ namespace QuickBuyAllMod
 
         private static readonly MethodInfo reputationRequirementsMetMethod =
             typeof(Store).GetMethod("ReputationRequirementsMet", BindingFlags.Static | BindingFlags.NonPublic);
-
-        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions
-        {
-            WriteIndented = true
-        };
-
-        private static readonly HashSet<string> BulkMaterials = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+private static readonly HashSet<string> BulkMaterials = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "iron", "steel", "plastic", "rubber", "lead", "copper", "aluminum", "aluminium",
             "titanium", "tin", "zinc", "silicon", "carbon", "elastin", "physicorium", "uranium",
@@ -278,25 +272,65 @@ namespace QuickBuyAllMod
             try
             {
                 if (!File.Exists(StatePath)) { return new SmartState(); }
-                var loaded = JsonSerializer.Deserialize<SmartState>(File.ReadAllText(StatePath), JsonOptions);
-                if (loaded == null) { return new SmartState(); }
-                int loadedVersion = loaded.Version;
-                loaded.Items ??= new Dictionary<string, LearningRecord>();
+
+                using JsonDocument document = JsonDocument.Parse(File.ReadAllText(StatePath));
+                JsonElement root = document.RootElement;
+                if (root.ValueKind != JsonValueKind.Object) { return new SmartState(); }
+
+                int loadedVersion = ReadJsonInt(root, "Version", 1);
+                var loaded = new SmartState
+                {
+                    Version = loadedVersion,
+                    LastTotalItems = ReadJsonInt(root, "LastTotalItems", -1),
+                    LastManagedItems = ReadJsonInt(root, "LastManagedItems", -1),
+                    LastPurchaseStationKey = ReadJsonString(root, "LastPurchaseStationKey", ""),
+                    StationRestockExecuted = ReadJsonBool(root, "StationRestockExecuted", false)
+                };
+
+                if (root.TryGetProperty("Items", out JsonElement itemsElement) &&
+                    itemsElement.ValueKind == JsonValueKind.Object)
+                {
+                    foreach (JsonProperty property in itemsElement.EnumerateObject())
+                    {
+                        if (property.Value.ValueKind != JsonValueKind.Object) { continue; }
+                        JsonElement item = property.Value;
+                        loaded.Items[property.Name] = new LearningRecord
+                        {
+                            EmaUse = ReadJsonDouble(item, "EmaUse", 0.0),
+                            PeakUse = ReadJsonDouble(item, "PeakUse", 0.0),
+                            DepletionScore = ReadJsonDouble(item, "DepletionScore", 0.0),
+                            LearnedTarget = ReadJsonInt(item, "LearnedTarget", 0),
+                            ManualTarget = ReadJsonInt(item, "ManualTarget", -1),
+                            LastEffectiveCount = ReadJsonInt(item, "LastEffectiveCount", -1),
+                            Observations = ReadJsonInt(item, "Observations", 0),
+                            TotalObservedUse = ReadJsonLong(item, "TotalObservedUse", 0L),
+                            LastSeenUtc = ReadJsonString(item, "LastSeenUtc", null)
+                        };
+                    }
+                }
+
+                if (root.TryGetProperty("StationPurchased", out JsonElement stationElement) &&
+                    stationElement.ValueKind == JsonValueKind.Object)
+                {
+                    foreach (JsonProperty property in stationElement.EnumerateObject())
+                    {
+                        if (property.Value.ValueKind == JsonValueKind.Number &&
+                            property.Value.TryGetInt32(out int count))
+                        {
+                            loaded.StationPurchased[property.Name] = count;
+                        }
+                    }
+                }
+
                 SmartState normalized = NormalizeState(loaded);
                 normalized.Version = StateVersion;
                 if (loadedVersion < 2)
                 {
-                    // v2 changes the inventory metric from "all submarine entities"
-                    // to portable/logistics stock. Do not learn that one-time metric
-                    // drop as mass consumption.
                     normalized.LastTotalItems = -1;
                     normalized.LastManagedItems = -1;
                 }
                 if (loadedVersion < 3)
                 {
-                    // v3 stops adaptive-consumption learning for utility/building
-                    // components (wire, switches, detectors, logic, displays, etc.).
-                    // Never compare the old polluted baseline to the new model.
                     normalized.LastTotalItems = -1;
                     normalized.LastManagedItems = -1;
                 }
@@ -307,6 +341,41 @@ namespace QuickBuyAllMod
                 consoleService?.AddWarning("Quick Buy All: failed to load adaptive state, starting fresh: " + ex.Message);
                 return new SmartState();
             }
+        }
+
+        private static int ReadJsonInt(JsonElement parent, string name, int fallback)
+            => parent.TryGetProperty(name, out JsonElement value) &&
+               value.ValueKind == JsonValueKind.Number &&
+               value.TryGetInt32(out int parsed)
+                ? parsed
+                : fallback;
+
+        private static long ReadJsonLong(JsonElement parent, string name, long fallback)
+            => parent.TryGetProperty(name, out JsonElement value) &&
+               value.ValueKind == JsonValueKind.Number &&
+               value.TryGetInt64(out long parsed)
+                ? parsed
+                : fallback;
+
+        private static double ReadJsonDouble(JsonElement parent, string name, double fallback)
+            => parent.TryGetProperty(name, out JsonElement value) &&
+               value.ValueKind == JsonValueKind.Number &&
+               value.TryGetDouble(out double parsed)
+                ? parsed
+                : fallback;
+
+        private static bool ReadJsonBool(JsonElement parent, string name, bool fallback)
+            => parent.TryGetProperty(name, out JsonElement value) &&
+               (value.ValueKind == JsonValueKind.True || value.ValueKind == JsonValueKind.False)
+                ? value.GetBoolean()
+                : fallback;
+
+        private static string ReadJsonString(JsonElement parent, string name, string fallback)
+        {
+            if (!parent.TryGetProperty(name, out JsonElement value)) { return fallback; }
+            if (value.ValueKind == JsonValueKind.String) { return value.GetString(); }
+            if (value.ValueKind == JsonValueKind.Null) { return null; }
+            return fallback;
         }
 
         private static SmartState NormalizeState(SmartState source)
@@ -328,6 +397,43 @@ namespace QuickBuyAllMod
                 normalized.Items[key] = pair.Value;
             }
             return normalized;
+        }
+
+        private static SmartState CloneState(SmartState source)
+        {
+            if (source == null) { return new SmartState(); }
+
+            var clone = new SmartState
+            {
+                Version = source.Version,
+                LastTotalItems = source.LastTotalItems,
+                LastManagedItems = source.LastManagedItems,
+                LastPurchaseStationKey = source.LastPurchaseStationKey ?? "",
+                StationPurchased = source.StationPurchased != null
+                    ? new Dictionary<string, int>(source.StationPurchased, StringComparer.OrdinalIgnoreCase)
+                    : new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase),
+                StationRestockExecuted = source.StationRestockExecuted
+            };
+
+            foreach (KeyValuePair<string, LearningRecord> pair in
+                source.Items ?? new Dictionary<string, LearningRecord>())
+            {
+                LearningRecord record = pair.Value;
+                if (record == null) { continue; }
+                clone.Items[pair.Key] = new LearningRecord
+                {
+                    EmaUse = record.EmaUse,
+                    PeakUse = record.PeakUse,
+                    DepletionScore = record.DepletionScore,
+                    LearnedTarget = record.LearnedTarget,
+                    ManualTarget = record.ManualTarget,
+                    LastEffectiveCount = record.LastEffectiveCount,
+                    Observations = record.Observations,
+                    TotalObservedUse = record.TotalObservedUse,
+                    LastSeenUtc = record.LastSeenUtc
+                };
+            }
+            return clone;
         }
 
         private void EnsureLearningStateSanitizedForCurrentContent()
@@ -409,7 +515,53 @@ namespace QuickBuyAllMod
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(StatePath));
                 string temp = StatePath + ".tmp";
-                File.WriteAllText(temp, JsonSerializer.Serialize(state, JsonOptions));
+                SmartState snapshot = state ?? new SmartState();
+
+                using var buffer = new MemoryStream();
+                using (var writer = new Utf8JsonWriter(
+                    buffer,
+                    new JsonWriterOptions { Indented = true }))
+                {
+                    writer.WriteStartObject();
+                    writer.WriteNumber("Version", snapshot.Version);
+                    writer.WritePropertyName("Items");
+                    writer.WriteStartObject();
+                    foreach (KeyValuePair<string, LearningRecord> pair in
+                        snapshot.Items.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
+                    {
+                        LearningRecord record = pair.Value;
+                        if (record == null) { continue; }
+                        writer.WritePropertyName(pair.Key);
+                        writer.WriteStartObject();
+                        writer.WriteNumber("EmaUse", record.EmaUse);
+                        writer.WriteNumber("PeakUse", record.PeakUse);
+                        writer.WriteNumber("DepletionScore", record.DepletionScore);
+                        writer.WriteNumber("LearnedTarget", record.LearnedTarget);
+                        writer.WriteNumber("ManualTarget", record.ManualTarget);
+                        writer.WriteNumber("LastEffectiveCount", record.LastEffectiveCount);
+                        writer.WriteNumber("Observations", record.Observations);
+                        writer.WriteNumber("TotalObservedUse", record.TotalObservedUse);
+                        if (record.LastSeenUtc == null) { writer.WriteNull("LastSeenUtc"); }
+                        else { writer.WriteString("LastSeenUtc", record.LastSeenUtc); }
+                        writer.WriteEndObject();
+                    }
+                    writer.WriteEndObject();
+                    writer.WriteNumber("LastTotalItems", snapshot.LastTotalItems);
+                    writer.WriteNumber("LastManagedItems", snapshot.LastManagedItems);
+                    writer.WriteString("LastPurchaseStationKey", snapshot.LastPurchaseStationKey ?? "");
+                    writer.WritePropertyName("StationPurchased");
+                    writer.WriteStartObject();
+                    foreach (KeyValuePair<string, int> pair in
+                        snapshot.StationPurchased.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase))
+                    {
+                        writer.WriteNumber(pair.Key, pair.Value);
+                    }
+                    writer.WriteEndObject();
+                    writer.WriteBoolean("StationRestockExecuted", snapshot.StationRestockExecuted);
+                    writer.WriteEndObject();
+                }
+
+                File.WriteAllBytes(temp, buffer.ToArray());
                 File.Move(temp, StatePath, true);
             }
             catch (Exception ex)
