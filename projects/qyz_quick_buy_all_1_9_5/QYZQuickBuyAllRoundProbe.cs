@@ -605,8 +605,13 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                 Violate("oxygen-plant-false-critical");
             }
 
+            bool geneticMaterial =
+                id.StartsWith("geneticmaterial", StringComparison.OrdinalIgnoreCase) ||
+                tags.Contains("geneticmaterial") ||
+                components.Contains("geneticmaterial");
             bool sellOnlyTrophyHead =
                 !d.CanBeBoughtSomewhere &&
+                !geneticMaterial &&
                 id.EndsWith("head", StringComparison.OrdinalIgnoreCase) &&
                 components.Contains("holdable") &&
                 !components.Contains("wearable") &&
