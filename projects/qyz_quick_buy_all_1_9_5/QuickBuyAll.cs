@@ -1261,12 +1261,15 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                         byId[id] = need;
                     }
 
+                    int adjustedPrice = store.GetAdjustedItemBuyPrice(prefab, priceInfo: priceInfo);
+                    if (adjustedPrice < 0) { continue; }
+
                     need.Offers.Add(new Offer
                     {
                         Store = store,
                         Prefab = prefab,
                         Id = id,
-                        UnitPrice = store.GetAdjustedItemBuyPrice(prefab, priceInfo: priceInfo),
+                        UnitPrice = adjustedPrice,
                         Available = available
                     });
                 }
@@ -1318,22 +1321,23 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             ref long moneyBudget,
             Dictionary<string, int> planned)
         {
-            if (desired <= 0 || capacityBudget <= 0 || moneyBudget <= 0) { return 0; }
+            if (desired <= 0 || capacityBudget <= 0) { return 0; }
 
             int allocated = 0;
 
             foreach (var offer in need.Offers)
             {
-                if (desired <= 0 || capacityBudget <= 0 || moneyBudget <= 0) { break; }
+                if (desired <= 0 || capacityBudget <= 0) { break; }
                 if (offer.Available <= 0) { continue; }
 
-                int affordable = offer.UnitPrice <= 0
-                    ? desired
-                    : (int)Math.Min(int.MaxValue, moneyBudget / offer.UnitPrice);
+                int affordable = SmartBuyPolicy.MaxAffordableQuantity(
+                    moneyBudget,
+                    offer.UnitPrice,
+                    desired);
 
                 int quantity = Math.Min(
-                    desired,
-                    Math.Min(offer.Available, Math.Min(capacityBudget, affordable)));
+                    affordable,
+                    Math.Min(offer.Available, capacityBudget));
 
                 if (quantity <= 0) { continue; }
 
@@ -1458,13 +1462,13 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             {
                 int desired = Math.Max(0, need.BaseTarget - need.Current - need.Planned);
                 AllocateNeed(need, desired, buckets, ref headroom, ref moneyBudget, planned);
-                if (headroom <= 0 || moneyBudget <= 0) { break; }
+                if (headroom <= 0) { break; }
             }
 
             // Phase 2: learned preference. High-use categories get the remaining capacity,
             // so a player who burns huge quantities of one ammo/medicine can legitimately
             // end up with a very large target.
-            if (headroom > 0 && moneyBudget > 0)
+            if (headroom > 0)
             {
                 foreach (var need in needs
                     .Where(n => n.Current + n.Planned < n.Target)
@@ -1472,7 +1476,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 {
                     int desired = Math.Max(0, need.Target - need.Current - need.Planned);
                     AllocateNeed(need, desired, buckets, ref headroom, ref moneyBudget, planned);
-                    if (headroom <= 0 || moneyBudget <= 0) { break; }
+                    if (headroom <= 0) { break; }
                 }
             }
 
