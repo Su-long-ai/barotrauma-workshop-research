@@ -583,6 +583,39 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                 }
             }
 
+            // Generic safety invariants apply to every loaded vanilla/modded prefab.
+            if (!c.Accounted)
+            {
+                Violate("unaccounted");
+            }
+            if (c.Disposition == TradeDisposition.ProtectedHold &&
+                (c.AutoBuyEnabled || c.AutoSellCandidate || c.BaseTarget != 0))
+            {
+                Violate(
+                    "protected-action-leak-buy=" + c.AutoBuyEnabled +
+                    "-sell=" + c.AutoSellCandidate +
+                    "-base=" + c.BaseTarget);
+            }
+            if (c.Disposition == TradeDisposition.SurplusCommodity && c.AutoBuyEnabled)
+            {
+                Violate("surplus-autobuy");
+            }
+            if (c.Disposition == TradeDisposition.DurablePortfolio && c.BaseTarget != 0)
+            {
+                Violate("durable-nonzero-baseline=" + c.BaseTarget);
+            }
+            if (c.Disposition == TradeDisposition.AdaptiveConsumable)
+            {
+                if (c.SupplyKind == SupplyKind.Utility && c.AdaptiveConsumptionLearningEnabled)
+                {
+                    Violate("utility-consumption-learning-enabled");
+                }
+                if (c.SupplyKind != SupplyKind.Utility && !c.AdaptiveConsumptionLearningEnabled)
+                {
+                    Violate("adaptive-consumption-learning-disabled");
+                }
+            }
+
             bool harmfulBiological =
                 id.IndexOf("infectionsyringe", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 id.IndexOf("embryo", StringComparison.OrdinalIgnoreCase) >= 0 ||
