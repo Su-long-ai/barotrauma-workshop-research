@@ -805,7 +805,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
 
         return consumerPrefabCount > 0 &&
                compatibilityPairCount > 0 &&
-               misclassifiedCount == 0;
+               misclassifiedCount == 0 &&
+               creationFailureCount == 0;
     }
 
     private static bool TryRunExternalLoaderScenario(
