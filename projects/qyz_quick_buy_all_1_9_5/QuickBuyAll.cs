@@ -927,33 +927,36 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             CargoManager cargo,
             out int totalPending)
         {
-            var pending = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             totalPending = 0;
-            if (location?.Stores == null || cargo == null) { return pending; }
+            if (location?.Stores == null || cargo == null)
+            {
+                return new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            }
 
+            // CargoManager.PurchasedItems is the authoritative pending-delivery
+            // ledger. Do not derive it from the merchant's current Stock: stores
+            // may refresh or remove a SKU after purchase while the cargo is still
+            // legitimately queued for the next round.
+            var entries = new List<QYZ.QuickBuyAll.V17.PendingPurchaseEntry>();
             foreach (var store in location.Stores.Values)
             {
                 if (store == null) { continue; }
-
-                // CargoManager.PurchasedItems is the authoritative pending-delivery
-                // ledger. Do not derive it from the merchant's current Stock: stores
-                // may refresh or remove a SKU after purchase while the cargo is still
-                // legitimately queued for the next round.
                 foreach (PurchasedItem purchase in
                     cargo.GetPurchasedItems(store) ?? new List<PurchasedItem>())
                 {
-                    ItemPrefab prefab = purchase?.ItemPrefab;
-                    if (prefab == null || purchase.Quantity <= 0 || purchase.Delivered)
+                    if (purchase?.ItemPrefab == null) { continue; }
+                    entries.Add(new QYZ.QuickBuyAll.V17.PendingPurchaseEntry
                     {
-                        continue;
-                    }
-
-                    Increment(pending, prefab.Identifier.ToString(), purchase.Quantity);
-                    totalPending += purchase.Quantity;
+                        ItemId = purchase.ItemPrefab.Identifier.ToString(),
+                        Quantity = purchase.Quantity,
+                        Delivered = purchase.Delivered
+                    });
                 }
             }
 
-            return pending;
+            return QYZ.QuickBuyAll.V17.PendingPurchasePolicy.BuildCounts(
+                entries,
+                out totalPending);
         }
 
         private HashSet<string> GetAdaptiveConsumptionLearningIds()
