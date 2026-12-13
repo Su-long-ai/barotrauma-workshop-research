@@ -41,12 +41,7 @@ namespace QuickBuyAllMod
             {
                 var needs = BuildNeeds(location, cargo, onboard, pending, onlyStore);
                 var allSubItems = GetV192LogisticsInventoryItems();
-                int crewCount = Math.Max(
-                    1,
-                    Character.CharacterList.Count(c =>
-                        c != null &&
-                        !c.IsDead &&
-                        c.TeamID == CharacterTeamType.Team1));
+                int crewCount = GetV192CrewCount();
 
                 var signals = needs
                     .Where(IsV192AutoManagedNeed)
@@ -647,10 +642,7 @@ namespace QuickBuyAllMod
 
                 var needs = BuildNeeds(location, cargo, onboard, pending, onlyStore: null);
                 var allSubItems = GetV192LogisticsInventoryItems();
-                int crewCount = Math.Max(
-                    1,
-                    Character.CharacterList.Count(c =>
-                        c != null && !c.IsDead && c.TeamID == CharacterTeamType.Team1));
+                int crewCount = GetV192CrewCount();
 
                 var signals = needs
                     .Where(IsV192AutoManagedNeed)
@@ -1390,3 +1382,4 @@ namespace QuickBuyAllMod
         }
     }
 }
+
