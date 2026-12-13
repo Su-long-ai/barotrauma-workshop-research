@@ -541,7 +541,18 @@ namespace QYZ.QuickBuyAll.V16
                 }
             }
 
-            double target = x.ExistingTarget * riskMultiplier * bloatMultiplier;
+            int baseTarget = x.ExistingTarget;
+            if (x.Kind == SupplyKind.Ammo &&
+                x.FamilyTarget >= 0 &&
+                !string.IsNullOrWhiteSpace(x.DemandFamily))
+            {
+                // Family target represents the required PUBLIC spare reserve. It must
+                // be able to create a candidate even when the same ammo type is already
+                // abundant inside personal inventories / loaded weapons.
+                baseTarget = Math.Max(baseTarget, x.FamilyTarget);
+            }
+
+            double target = baseTarget * riskMultiplier * bloatMultiplier;
             return Math.Max(0, (int)Math.Ceiling(target));
         }
 
@@ -549,6 +560,12 @@ namespace QYZ.QuickBuyAll.V16
         {
             if (x.Behavior != StockBehavior.Durable)
             {
+                if (x.Kind == SupplyKind.Ammo &&
+                    x.FamilyTarget >= 0 &&
+                    !string.IsNullOrWhiteSpace(x.DemandFamily))
+                {
+                    return Math.Max(0, x.FamilyOwned);
+                }
                 return x.Owned;
             }
             return x.EffectiveOwned >= 0 ? x.EffectiveOwned : x.Owned;
