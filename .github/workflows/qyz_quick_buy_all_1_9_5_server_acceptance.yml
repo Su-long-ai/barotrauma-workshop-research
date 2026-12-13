@@ -52,6 +52,14 @@ jobs:
           assert 'Runtime v1.9.4' not in runtime
           assert 'CrewManager?.GetCharacters()' in runtime
           assert 'GetV192CrewCharacters()' in runtime
+          assert 'reputationRequirementsMetMethod.Invoke' in runtime
+          assert 'DefaultPrice.RequiresUnlock' in runtime
+          assert 'CargoManager.HasUnlockedStoreItem' in runtime
+          assert 'IEnumerable<Location.StoreInfo> stores = onlyStore != null' in runtime
+          assert '? new[] { onlyStore }' in runtime
+          assert 'activeStoreProperty?.GetValue(storeUi)' in runtime
+          assert 'ExecuteV17Restock(store);' in runtime
+          print('STORE_SCOPE_AND_ELIGIBILITY_STATIC_GATE_PASS')
 
           production_sources = [
               'QuickBuyAll.cs',
