@@ -1517,13 +1517,11 @@ namespace QuickBuyAllMod
             }
             catch { return true; }
 
-            // Do not race another explicit player action.
+            // Do not race another explicit player action. Use the same
+            // authoritative Item.DeconstructItems membership as ammo reserve logic.
             try
             {
-                PropertyInfo marked = item.GetType().GetProperty(
-                    "MarkedForDeconstruction",
-                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-                if (marked?.GetValue(item) is bool deconstruct && deconstruct) { return true; }
+                if (AmmoReservePolicy.IsMarkedForDeconstruction(item)) { return true; }
             }
             catch { return true; }
 
