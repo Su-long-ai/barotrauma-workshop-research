@@ -12,7 +12,10 @@ namespace QYZ.QuickBuyAll.V17
             return (int)Math.Min(safeRequested, Math.Min(int.MaxValue, delta));
         }
 
+        public static bool CanPersistLocalReceiptState(bool isSingleplayer)
+            => isSingleplayer;
+
         public static bool ShouldPersistStationLedger(bool isSingleplayer, int acceptedQuantity)
-            => isSingleplayer && acceptedQuantity > 0;
+            => CanPersistLocalReceiptState(isSingleplayer) && acceptedQuantity > 0;
     }
 }
