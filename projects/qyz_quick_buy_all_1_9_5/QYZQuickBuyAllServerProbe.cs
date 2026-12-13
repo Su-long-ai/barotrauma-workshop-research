@@ -741,40 +741,36 @@ namespace QYZ.QuickBuyAll.ServerProbe
         private static bool TrySetMarkedForDeconstruction(Item item, bool value)
         {
             if (item == null) { return false; }
-            const BindingFlags flags =
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            const BindingFlags staticFlags =
+                BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
             try
             {
-                PropertyInfo property =
-                    item.GetType().GetProperty("MarkedForDeconstruction", flags);
-                if (property?.CanWrite == true)
-                {
-                    property.SetValue(item, value);
-                    return property.GetValue(item) is bool marked && marked == value;
-                }
+                object list = item.GetType().GetProperty(
+                    "DeconstructItems", staticFlags)?.GetValue(null);
+                list ??= item.GetType().GetField(
+                    "DeconstructItems", staticFlags)?.GetValue(null);
+                if (list == null) { return false; }
 
-                FieldInfo backing = item.GetType().GetField(
-                    "<MarkedForDeconstruction>k__BackingField",
-                    flags);
-                if (backing != null && backing.FieldType == typeof(bool))
-                {
-                    backing.SetValue(item, value);
-                    return property?.GetValue(item) is bool marked && marked == value;
-                }
+                BindingFlags methodFlags =
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                MethodInfo mutate = list.GetType().GetMethods(methodFlags)
+                    .FirstOrDefault(m =>
+                        string.Equals(m.Name, value ? "Add" : "Remove", StringComparison.Ordinal) &&
+                        m.GetParameters().Length == 1);
+                MethodInfo contains = list.GetType().GetMethods(methodFlags)
+                    .FirstOrDefault(m =>
+                        string.Equals(m.Name, "Contains", StringComparison.Ordinal) &&
+                        m.GetParameters().Length == 1);
+                if (mutate == null || contains == null) { return false; }
 
-                FieldInfo field = item.GetType()
-                    .GetFields(flags)
-                    .FirstOrDefault(f =>
-                        f.FieldType == typeof(bool) &&
-                        f.Name.IndexOf("deconstruction", StringComparison.OrdinalIgnoreCase) >= 0);
-                if (field != null)
-                {
-                    field.SetValue(item, value);
-                    return property?.GetValue(item) is bool marked && marked == value;
-                }
+                mutate.Invoke(list, new object[] { item });
+                bool now = contains.Invoke(list, new object[] { item }) is bool b && b;
+                return now == value;
             }
-            catch { }
-            return false;
+            catch
+            {
+                return false;
+            }
         }
 
         public void Dispose()
