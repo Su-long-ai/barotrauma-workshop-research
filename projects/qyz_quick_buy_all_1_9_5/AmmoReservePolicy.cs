@@ -9,8 +9,26 @@ namespace QuickBuyAllMod
     internal static class AmmoReservePolicy
     {
         public static bool IsPublicSpareAmmoItem(Item item)
+            => GetPublicSpareEquivalent(item) > 0.0001;
+
+        /// <summary>
+        /// Usable public-spare contribution of one ammo entity in full-item
+        /// equivalents. Half-spent public ammo contributes 0.5; empty,
+        /// deconstruction-marked, carried, loaded, or loader-contained ammo
+        /// contributes 0.
+        /// </summary>
+        public static double GetPublicSpareEquivalent(Item item)
         {
-            if (item?.Prefab == null || item.Removed) { return false; }
+            if (item?.Prefab == null || item.Removed) { return 0.0; }
+            if (IsMarkedForDeconstruction(item)) { return 0.0; }
+
+            double conditionFraction = 1.0;
+            try
+            {
+                conditionFraction = Math.Clamp(item.ConditionPercentage / 100.0, 0.0, 1.0);
+            }
+            catch { }
+            if (conditionFraction <= 0.0001) { return 0.0; }
 
             var seen = new HashSet<Item>();
             Item current = item;
@@ -20,19 +38,19 @@ namespace QuickBuyAllMod
                 Entity owner = current.ParentInventory.Owner;
                 if (owner is Character)
                 {
-                    return false;
+                    return 0.0;
                 }
 
                 if (owner is Item ownerItem)
                 {
-                    if (!seen.Add(ownerItem)) { return false; }
+                    if (!seen.Add(ownerItem)) { return 0.0; }
 
                     try
                     {
                         TradeItemClassification ownerClass = TradeItemClassifier.Classify(ownerItem.Prefab);
                         if (ownerClass.SupplyKind == SupplyKind.Ammo)
                         {
-                            return false;
+                            return 0.0;
                         }
                     }
                     catch { }
@@ -42,7 +60,7 @@ namespace QuickBuyAllMod
                         if (ownerItem.GetComponent<RangedWeapon>() != null ||
                             ownerItem.GetComponent<Turret>() != null)
                         {
-                            return false;
+                            return 0.0;
                         }
                     }
                     catch { }
@@ -52,7 +70,7 @@ namespace QuickBuyAllMod
                     if (ownerId.Contains("loader", StringComparison.Ordinal) ||
                         ownerId.Contains("ammosource", StringComparison.Ordinal))
                     {
-                        return false;
+                        return 0.0;
                     }
 
                     current = ownerItem;
@@ -62,7 +80,23 @@ namespace QuickBuyAllMod
                 break;
             }
 
-            return true;
+            return conditionFraction;
+        }
+
+        private static bool IsMarkedForDeconstruction(Item item)
+        {
+            if (item == null) { return false; }
+            try
+            {
+                var property = item.GetType().GetProperty(
+                    "MarkedForDeconstruction",
+                    System.Reflection.BindingFlags.Instance |
+                    System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.NonPublic);
+                if (property?.GetValue(item) is bool marked) { return marked; }
+            }
+            catch { }
+            return false;
         }
 
         public static bool IsContainerCompatibleWithPrefab(
