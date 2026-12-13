@@ -255,7 +255,7 @@ namespace QuickBuyAllMod
             ref long moneyBudget,
             Dictionary<string, int> planned)
         {
-            if (plan == null || plan.Lines.Count == 0 || headroom <= 0 || moneyBudget <= 0)
+            if (plan == null || plan.Lines.Count == 0 || headroom <= 0)
             {
                 return 0;
             }
@@ -273,7 +273,7 @@ namespace QuickBuyAllMod
                     ref headroom,
                     ref moneyBudget,
                     planned);
-                if (headroom <= 0 || moneyBudget <= 0) { break; }
+                if (headroom <= 0) { break; }
             }
 
             return SubmitPurchaseBuckets(cargo, buckets, planned, ref headroom);
@@ -297,13 +297,14 @@ namespace QuickBuyAllMod
             foreach (EquipmentBuyLine line in plan.Lines)
             {
                 if (!bindings.TryGetValue(line.OfferKey, out var binding)) { continue; }
-                int price = Math.Max(0, binding.Offer.UnitPrice);
-                int affordable = price == 0
-                    ? int.MaxValue
-                    : (int)Math.Min(int.MaxValue, moneyBudget / price);
+                int price = binding.Offer.UnitPrice;
+                int affordable = SmartBuyPolicy.MaxAffordableQuantity(
+                    moneyBudget,
+                    price,
+                    line.Quantity);
                 int quantity = Math.Min(
-                    line.Quantity,
-                    Math.Min(binding.Offer.Available, Math.Min(headroom, affordable)));
+                    affordable,
+                    Math.Min(binding.Offer.Available, headroom));
 
                 if (quantity <= 0) { continue; }
 
