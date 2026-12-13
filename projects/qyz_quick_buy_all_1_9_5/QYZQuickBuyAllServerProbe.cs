@@ -184,11 +184,38 @@ namespace QYZ.QuickBuyAll.ServerProbe
                     bool looksBlueprint =
                         (d?.SearchText?.IndexOf("blueprint", StringComparison.OrdinalIgnoreCase) ?? -1) >= 0 ||
                         (d?.ComponentNames?.Contains("blueprint") ?? false);
-                    if (looksBlueprint) { blueprintCount++; }
-                    if (looksBlueprint && c.Disposition != TradeDisposition.ProtectedHold)
+                    bool realRecipeUnlock =
+                        d?.UnlockRecipeIds != null &&
+                        d.UnlockRecipeIds.Count > 0;
+
+                    if (looksBlueprint || realRecipeUnlock) { blueprintCount++; }
+
+                    if (realRecipeUnlock)
                     {
+                        // A real permanent recipe unlock is intentionally a durable
+                        // capability item: it may be acquired while a recipe is locked,
+                        // but must never become ordinary stock or an auto-sell candidate.
+                        bool unlockSemanticOk =
+                            c.Disposition == TradeDisposition.DurablePortfolio &&
+                            c.SupplyKind == SupplyKind.Tool &&
+                            string.Equals(c.DurableFamily, "recipe_unlock", StringComparison.Ordinal) &&
+                            c.BaseTarget == 0 &&
+                            c.AutoBuyEnabled &&
+                            !c.AutoSellCandidate &&
+                            c.CapabilityTags.Contains("recipe_unlock");
+
+                        if (!unlockSemanticOk)
+                        {
+                            blueprintViolations++;
+                            badSemantic.Add(id + ":recipe-unlock-semantic");
+                        }
+                    }
+                    else if (looksBlueprint && c.Disposition != TradeDisposition.ProtectedHold)
+                    {
+                        // A blueprint-looking item with no actual unlock behavior has
+                        // no proven logistics value. Fail closed.
                         blueprintViolations++;
-                        badSemantic.Add(id + ":blueprint-not-hold");
+                        badSemantic.Add(id + ":raw-blueprint-not-hold");
                     }
 
                     if (d != null && d.HideInMenus && d.IsDangerous &&
