@@ -1,111 +1,140 @@
 # QYZ-OMEGA 自制旗舰路线状态
 
-## Scope
+## 当前结论
 
-- 目标：把自制 Tier 3 攻击型旗舰 **乾元·极 / QYZ-OMEGA** 收敛到可用于战役的稳定版本。
-- 目标游戏版本：Barotrauma **1.15.38.1**。
-- 当前路线分支：`agent/qyz-omega-2026-12-12`。
-- 基线：`main@f39f0df`。
-- 当前精确船体：`QYZ-OMEGA_RUNTIME_R33.sub`，SHA-256 `89a0a6eea98477851ce1299d388d71ce2ee9693757cd3636847d7410537741f3`。
-- 本路线不修改 Steam 合集、可见性或玩家实时配置。
+**SERVER / LOGIC READY — GRAPHICAL OWNER ACCEPTANCE PENDING**
 
-## Current decision
+当前精确候选为 **乾元·极 [R38 RUNTIME]**，目标 Barotrauma **1.15.38.1**。
 
-**EXPERIMENTAL / PENDING runtime closure.**
+- 精确文件：`runtime/QYZ_OMEGA_R38_RUNTIME/QYZ-OMEGA_RUNTIME_R38.sub`
+- SHA-256：`b606ad7c9c0eed70e36faefe9e407c3a6e40f1da672869e981f664a15141c28d`
+- Required content：Vanilla + Home & Harbor Expansion
+- 当前没有已证明的 R38 船体逻辑缺陷，因此**不生成 R39**。
+- 本路线不修改 Steam 合集、可见性或玩家主游戏实时配置。
 
-R33 是当前唯一继续验证的自制船候选，但尚未达到 READY。GitHub 上的精确静态 Gate 与深层图/电路 Gate 均已 PASS；真实专服的 R33 冷却长期稳定和跨甲板 AI 完成维修仍需带 Home & Harbor 许可的环境证据。
+## R38 已闭合的核心 Gate
 
-## Completed this round
+### 1. Release/static integrity — PASS
 
-- R29：三条 D1-D5 主竖井改为官方几何风格的连续梯子。
-- R30：12 个主竖井舱口加入运动探测 + 4 秒保持自动开舱逻辑。
-- R31：针对奇点稳定器冷却水被压载体积稀释的问题做隔离实验。
-- R32：12 个竖井传感器居中，近场检测框固定为 200×320。
-- R33：恢复 DAV 冷却连接和 37632 初始冷却水；专用补水泵从 120 提升到 240 flow，三个稳定器仍各 50 flow。
-- 已把 R33 精确船体、云端探针、静态 Gate 和本机既有证据迁入本路线。
-- GitHub Actions run #48995615236：Exact static PASS + Deep path/circuit PASS + Critical systems/power PASS，三层云端 Gate 全绿。
-- Deep Gate 证明 299 个 Path waypoint 为单一连通分量；三条主梯井各绑定 9 个 waypoint；12 套 MotionSensor→4s OR→自动舱口 set_state 电路全部完整。
-- Deep Gate 同时确认冷却静态流量为 150 demand / 240 makeup（+90 裕量），以及 4 制氧机、28 泵、3 引擎、12 电池、9 超级电容、2 导航终端、17 Turret 组件的关键系统冗余。
-- Systems Gate 确认 228 条 power wire 全为双端有效连接；所有关键设备都位于供电图内，并形成两套独立供电域：174 节点常规反应堆域 + 41 节点奇点反应堆域。推进 / 制氧 / 排水 / Turret 负载均跨两域分布。
-- 唯一静态 warning：超级电容 ID 705 有 power_in 但没有 power_out；当前只视为未使用/冗余储能候选，不据此改船。
-- GitHub 匿名 Steam 环境可安装 Dedicated Server 1026340 与 LuaCs，但 Home & Harbor App 3714450 返回 No subscription；因此公共 runner 的精确 DLC 动态 Gate 标记为 BLOCKED_BY_CLOUD_LICENSE，而不是 R33 FAIL。
-- 本机 R30 sandbox 证明：AI 能规划跨甲板路径、梯子可交互并真实攀爬、舱门可被 AI 打开；但 90 秒内仍未完成目标 D1 破口维修，故该轮为 FAIL。
-- 同一 R30 轮次发现冷却水持续下降，60 秒时三个奇点稳定器已损坏到 0 condition，因此 R31-R33 的冷却修复是必要后续，不把 R30 AI 行为扩写为 R33 PASS。
+机器证据：`evidence/cloud/latest/R38_RELEASE_STATIC_RESULT.json`
 
-## Evidence
+- 精确 SHA / 船名一致。
+- entity ID 唯一，引用 wire 完整。
+- R34 冷启动供电修复、R36 跨甲板/舱口几何修复、R37 推进供电修复全部保留。
+- R38 九套新增应急排水泵/水位传感器拓扑完整。
 
-### R33 static exact gate
+### 2. 奇点冷却 90 秒 — PASS
 
-- 对象：R33 SHA-256 `89a0a6eea98477851ce1299d388d71ce2ee9693757cd3636847d7410537741f3`
-- 环境：Python gzip/XML exact artifact check。
-- 结果：**STATIC PASS**。
-- 已验证：
-  - gameversion 1.15.38.1；
-  - Required content = Vanilla + Home & Harbor Expansion；
-  - 3 个 singularity stabilizer，各 50 MaxFlow；
-  - 冷却 Hull 初始 water=37632；
-  - 专用 makeup pump MaxFlow=240；
-  - 12 个竖井近场传感器均 200×320、0.05s 更新、居中；
-  - 3 条连续主梯井存在；
-  - DAV coolant gap 1141 已恢复。
-- 机器证据：`evidence/cloud/latest/STATIC_RESULT.json`。
+机器证据：`evidence/private_runtime/R38_COOLING_90S_PASS.json`
 
-### GitHub R33 deep cloud gate
+- t5 / t30 / t60 / t90 冷却水均稳定约 93.55%。
+- 三个 singularity stabilizer 全程 condition=100。
+- 未再出现 R33 的冷启动 0V 冷却失效。
 
-- Workflow run：`48995290806`。
-- 状态：**PASS**。
-- 299 个 Path waypoint：单一连通分量 `[299]`，无坏 waypoint/gap/ladder 引用。
-- 三条主 D1-D5 梯井：每条 9 个绑定 waypoint、4 个楼层 gap waypoint。
-- 12 套竖井电路：MotionSensor → 4 秒 OR → `descendanthatchwbuttons.set_state` 全部完整，引用 wire 均为双端连接。
-- 冷却静态裕量：三个 stabilizer 共 150 flow，makeup pump 240 flow，余量 90；37632 初始冷却水与 DAV gap 1141 均存在。
-- 关键冗余：4 制氧机 / 28 泵 / 3 引擎 / 12 电池 / 9 超级电容 / 2 导航终端 / 17 炮塔。
-- 稳定证据：`evidence/cloud/R33_CLOUD_GATE_SUMMARY.json`、`evidence/cloud/latest/STATIC_RESULT.json`、`DEEP_STATIC_RESULT.json`、`SYSTEMS_STATIC_RESULT.json`。
+### 3. 全舱高水位排水 — PASS
 
-### GitHub public-runner dynamic limitation
+机器证据：`evidence/private_runtime/R38_DRAINAGE_90S_PASS.json`
 
-- Dedicated Server 1026340：PASS。
-- LuaCs Workshop 2559634234：PASS。
-- Home & Harbor App 3714450：SteamCMD 返回 `No subscription`。
-- 因此公共 GitHub-hosted runner 不能合法取得付费 DLC；精确 R33 runtime 冷却/AI 动态验证不能在该环境宣称 PASS 或 FAIL。
-- 证据：`evidence/cloud/HOME_HARBOR_ANON_LIMITATION.json`。
+- D1–D4 共 20 个主舱注水回归。
+- t30 / t60 / t90 平均水位约 4.20%，最大约 4.83%。
+- 0 个舱室高于 10%。
+- 相比注水初态总水量下降约 85.36%。
 
-### Local R26 weapon/power stress baseline
+### 4. 推进 / 正反车 — PASS
 
-- 证据：`evidence/local/R26_WEAPON_STRESS_SUMMARY.json`。
-- 状态：**PASS（版本限定）**。检测 16 个武器 Turret；7 个区域同时注水并持续触发武器，至少 6 个 Turret 实例记录到实际 shots；最低氧气由 99.982% 到 t25 的 99.894%。
-- 不能扩写为“16 门全部成功开火”，也不能替 R33 背书；它只是未改武器主线的旧版动态基线。
+机器证据：`evidence/private_runtime/R38_MOBILITY_PASS.json`
 
-### Local R30 AI sandbox
+- 三台水平推进器均有真实 Force/Voltage。
+- 前进 +100 与倒车 -100 均得到真实速度响应。
+- R37 修复的 legacy main engine 供电在 R38 保持有效。
 
-- 证据：`evidence/local/R30_AI_SANDBOX_RESULT_SANITIZED.txt`。
-- 状态：**FAIL**，但确认梯子/舱口交互子问题已部分闭合；维修目标仍未完成。
-- 该证据只适用于 R30，不可替 R33 背书。
+### 5. 武器压力 — 16 / 16 PASS
 
-### Local R33 probe attempt
+机器证据：`evidence/private_runtime/R38_WEAPON_16OF16_PASS.json`
 
-- 证据：`evidence/local/R33_V3_SANDBOX_REPORT.json`。
-- 专服与 round-start 成功，但 V3 探针未产出结果；因此标记 **PENDING / probe-invalid**，不是船体 FAIL。
+- 16 个武器 Turret 组件全部供电。
+- 16 / 16 均记录到实际开火。
+- 氧气保持正常。
+- plasma propulsion 不混入武器计数。
 
-## Blockers
+### 6. 原生 AI 跨甲板维修 — PASS
 
-1. R33 冷却回路仍需在拥有 Home & Harbor 许可的真实运行环境中做至少 90 秒持续验证，三个 stabilizer 不得再次掉 condition。
-2. AI 跨甲板维修仍需新的 R33 精确动态测试；R30 的 90 秒 FAIL 不能忽略。
-3. 公共 GitHub-hosted runner 因 Home & Harbor `No subscription` 无法承担上述两个 DLC 精确动态 Gate。
-4. 图形客户端/视觉与实际驾驶仍是独立 Gate，GitHub Actions 不能替代。
+机器证据：`evidence/private_runtime/R38_AI_CROSSDECK_PASS.json`
 
-## Next actions
+环境：Windows DedicatedServer 1.15.38.1 + LuaCs + 本机正版 Home & Harbor。
 
-1. GitHub push 持续运行 exact static + deep path/circuit Gate，作为 R33 及后续 R34+ 的云端回归基线。
-2. 下一次获得带 Home & Harbor 许可的运行环境时，优先跑 90 秒冷却 probe，再跑 R33 跨甲板维修 probe。
-3. 只在动态证据定位到精确船体缺陷时产生 R34；不为测试脚本或云授权问题递增船体版本。
-4. 冷却与跨甲板 AI 均 PASS 后，再进入图形客户端、实际驾驶、武器压力、全舱排水和存档航程的最终回归。
+- D1 Command / Medical Z3 外壳 section 4 制造真实破口。
+- 初始 damage=28，leak=true，gap=0.0583333。
+- 使用服务器原生生成的 3 名 bot，不人工构造角色状态机。
+- 3 个 FixLeaks 命令成功下发。
+- 机械师 Chuck Ashley 跨甲板到达 D1。
+- **12 秒内 damage 28 -> 0，gap 0.0583333 -> 0，leak -> false**。
+- 服务端真实日志：
+  - `Created gap (ID 8664, section: 4) on wall 1320`
+  - `Chuck Ashley equipped 焊接工具`
+  - `Outer wall repaired by Chuck Ashley`
+  - `Removing gap (ID 8664, section: 4) from wall 1320`
 
-## Changed files
+### 7. Campaign 创建 / 保存 / 干净重载 — PASS
 
-- `runtime/QYZ_OMEGA_R33_RUNTIME/`：R33 精确 runtime 包。
-- `scripts/validate_r33.py`：R33 静态精确 Gate。
-- `scripts/prepare_cloud_runtime.py`：GitHub runner 专服配置准备。
-- `scripts/run_cloud_round.py`：真实 Windows Dedicated Server sandbox runner。
-- `probes/QYZ_OMEGA_AI_CLOUD_PROBE/`：最小冷却长期探针。
-- `evidence/local/`：已清理本机路径后的原始/机器证据。
-- `.github/workflows/qyz_omega_ship_cloud.yml`：云端持续验证入口。
+机器证据：`evidence/private_runtime/R38_CAMPAIGN_SAVE_RELOAD_PASS.json`
+
+- multiplayer campaign 创建并保存。
+- 专服进程退出后重新启动。
+- `Campaign loaded!` 成功。
+- save 中潜艇 identity 仍为精确 R38。
+- 当前地点与地图状态成功恢复。
+
+### 8. Production campaign A -> B -> restart -> B -> C — PASS
+
+机器证据：`evidence/private_runtime/R38_G6_CAMPAIGN_TRANSITION_PASS.json`
+
+固定 seed：`QYZG6V1-01`。使用真实 Lidgren 网络客户端以及游戏生产 `ManageCampaign / ManageRound` 路径。
+
+Phase 1：
+- A current index = 17。
+- 选择 B index = 20。
+- 网络 witness = `NATURAL_SERVER_CHARACTER`。
+- 真实 `LeaveLocation` 转场成功，leaving sub 为精确 R38。
+- 旅行 round 成功。
+- 真实 `ProgressToNextLocation` 到达 B。
+- B outpost round 成功。
+- 持久化 save 的 current index = 20。
+- `location_progressed=true`，`selected_destination_reached=true`。
+- hard errors = 0。
+
+Phase 2：
+- DedicatedServer **干净重启**。
+- `Campaign loaded!`。
+- 从 B index=20 正确恢复。
+- 选择下一站 C index=24。
+- 网络 witness 再次为 `NATURAL_SERVER_CHARACTER`。
+- 真实 B -> C `LeaveLocation` 成功，leaving sub 为精确 R38。
+- B -> C travel round 成功。
+- hard errors = 0。
+
+最终 G6 `pass=true`，wrapper exit code=0。
+
+## 历史缺陷闭合
+
+- R33：真实运行证明冷启动时 coolant makeup pump 与 stabilizers 0V；R34 通过预充超级电容供电闭合。
+- R30：旧两人工 spawn bot harness 会在梯子状态卡住；R36/R37/R38 均已用服务器原生 bot 真实维修方法闭合。
+- R37：全舱排水发现 9 个 D2–D4 舱室缺直接排水；R38 新增 9 套应急排水系统后 20 舱 90 秒回归通过。
+- R36：legacy main engine 0V；R37 重接主引擎电源总线后恢复，R38 继承并通过机动回归。
+
+## 云端与 DLC
+
+GitHub-hosted public runner 对 Home & Harbor App 3714450 的匿名 SteamCMD 仍返回 `No subscription`。这只是公共云许可限制，**已不再是产品 blocker**：
+
+- 精确 DLC 动态验证已在私有/本机正版 Home & Harbor 环境完成。
+- 付费 DLC 字节未提交到公开仓库。
+- GitHub 继续承担 exact static / topology / release regression。
+
+## 剩余项
+
+服务器端和逻辑端核心验收已经闭合。剩余的是独立的**图形客户端 / 视觉 / 实际驾驶主观验收**；按项目约定由 owner 自行查看。
+
+在没有新的可复现产品缺陷前：
+- 保持 R38。
+- 不递增 R39。
+- 不把旧 harness 问题误判为船体缺陷。

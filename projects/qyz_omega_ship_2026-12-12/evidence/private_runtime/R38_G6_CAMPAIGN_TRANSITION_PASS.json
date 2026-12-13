@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "candidate": "乾元·极 [R38 RUNTIME]",
+  "sha256": "b606ad7c9c0eed70e36faefe9e407c3a6e40f1da672869e981f664a15141c28d",
+  "game_version": "1.15.38.1",
+  "environment": "Windows DedicatedServer 1.15.38.1 + LuaCs + licensed Home & Harbor from local Steam install",
+  "test": "production multiplayer campaign A->B travel -> persisted save -> clean DedicatedServer restart at B -> B->C travel",
+  "campaign_seed": "QYZG6V1-01",
+  "protocol": {
+    "map_selection": "production ManageCampaign",
+    "round_start": "production ManageRound",
+    "fake_client": "real Lidgren network client",
+    "travel_acceleration_scope": "teleport only after travel round starts; campaign map state is not mutated"
+  },
+  "phase1": {
+    "pass": true,
+    "probe_error": null,
+    "witness_mode": "NATURAL_SERVER_CHARACTER",
+    "witness_character": "G6Bot01",
+    "a_current_index": 17,
+    "selected_b_index": 20,
+    "destination_b_type": "Mine",
+    "ab_round_started": true,
+    "leave_transition": "LeaveLocation",
+    "arrival_transition": "ProgressToNextLocation",
+    "transition_signal_seen": true,
+    "b_outpost_round_started": true,
+    "b_save_current_index": 20,
+    "location_progressed": true,
+    "selected_destination_reached": true,
+    "hard_errors": []
+  },
+  "phase2": {
+    "pass": true,
+    "probe_error": null,
+    "clean_server_restart": true,
+    "campaign_loaded": true,
+    "witness_mode": "NATURAL_SERVER_CHARACTER",
+    "previous_a_index": 17,
+    "reloaded_b_current_index": 20,
+    "reload_location_matches": true,
+    "selected_c_index": 24,
+    "destination_c_type": "None",
+    "onward_destination_valid": true,
+    "bc_leave_transition": "LeaveLocation",
+    "transition_signal_seen": true,
+    "bc_round_started": true,
+    "hard_errors": []
+  },
+  "server_log_proof": [
+    "Transitioning to ... leaving sub: 乾元·极 [R38 RUNTIME], at start: True, at end: False, transition type: LeaveLocation",
+    "Transitioning to ... leaving sub: 乾元·极 [R38 RUNTIME], at start: False, at end: True, transition type: ProgressToNextLocation",
+    "Campaign loaded!",
+    "Transitioning to ... leaving sub: 乾元·极 [R38 RUNTIME], at start: True, at end: False, transition type: LeaveLocation"
+  ],
+  "wrapper_exit_code": 0,
+  "config_restored": true,
+  "settings_restored": true,
+  "pass": true
+}
