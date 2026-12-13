@@ -535,6 +535,9 @@ namespace QuickBuyAllMod
                            AnyExactTag(tags, "medical", "medicine", "drug", "chemical", "chem", "genetic");
             bool explicitAmmoTag =
                 AnyTag(tags, "ammo", "ammunition", "projectile", "grenade", "explosive");
+            bool primaryAmmoProduct =
+                AnyExactTag(tags, "ammobox", "handheldammo") ||
+                normalizedId.IndexOf("ammobox", StringComparison.OrdinalIgnoreCase) >= 0;
             bool ammo = explicitAmmoTag || Any(text, AmmoTerms);
             bool critical = Any(text, CriticalTerms) ||
                             AnyTag(tags, "fuelrod", "reactorfuel", "oxygen", "weldingfuel", "batterycell");
@@ -625,7 +628,7 @@ namespace QuickBuyAllMod
                 c.CapabilityTags.Add("specialized_storage");
                 return c;
             }
-            else if (canonicalBulkMaterial || repairConsumable)
+            else if ((canonicalBulkMaterial && !primaryAmmoProduct) || repairConsumable)
             {
                 ammo = false;
                 medical = false;
