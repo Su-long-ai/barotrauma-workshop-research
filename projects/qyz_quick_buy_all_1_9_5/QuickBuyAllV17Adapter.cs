@@ -273,7 +273,9 @@ namespace QuickBuyAllMod
                     $"gross spend {totalSpent:N0} Mk, net cash cost {netCashCost:N0} Mk. " +
                     $"Used {startingHeadroom - headroom:N0}/{startingHeadroom:N0} item headroom. " +
                     $"Cash reserve {pinnedBuyContext.CashReserveAmount:N0} Mk " +
-                    $"(manual cart {cartReservations.TotalQuantity:N0} items / {cartReservations.ReservedCost:N0} Mk reserved). " +
+                    $"(manual Buy cart {cartReservations.TotalQuantity:N0} items / {cartReservations.ReservedCost:N0} Mk reserved; " +
+                    $"manual SellSub cart {preSellReservations.TotalQuantity:N0} items / " +
+                    $"{preSellReservations.ReservedMerchantBalance:N0} merchant Mk reserved). " +
                     $"Entity pressure {GetV18EntityPressureLabel(totalItems)}. " +
                     "Pre-shopping sale remains preview-only; crafting/deconstruction/compression remain recommendation-only.",
                     Color.LightGreen);
@@ -901,6 +903,13 @@ namespace QuickBuyAllMod
                     allSubItems,
                     sale,
                     sellReservations);
+                if (sellReservations.TotalQuantity > 0)
+                {
+                    consoleService?.NewMessage(
+                        $"Manual SellSub cart preserved: {sellReservations.TotalQuantity:N0} items; " +
+                        $"{sellReservations.ReservedMerchantBalance:N0} Mk of merchant balance reserved.",
+                        Color.LightGray);
+                }
                 ReportSalePreview(sale, prefix: "Manual");
             }
             catch (Exception ex)
