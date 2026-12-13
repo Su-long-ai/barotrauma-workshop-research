@@ -269,6 +269,8 @@ jobs:
           assert live.get('MgTurretHalfEquivalentPass') is True or live.get('mg_turret_half_equivalent_pass') is True,live
           assert live.get('MgTurretSharedLoaderConsumerCountPass') is True or live.get('mg_turret_shared_loader_consumer_count_pass') is True,live
           assert live.get('AmmoCompatibilityMatrixPass') is True or live.get('ammo_compatibility_matrix_pass') is True,live
+          creation_failures=live.get('AmmoCompatibilityCreationFailures',live.get('ammo_compatibility_creation_failures',-1))
+          assert creation_failures==0,live
           consumers = live.get('AmmoCompatibilityConsumerPrefabs', live.get('ammo_compatibility_consumer_prefabs', 0))
           pairs = live.get('AmmoCompatibilityPairs', live.get('ammo_compatibility_pairs', 0))
           misclassified = live.get('AmmoCompatibilityMisclassified', live.get('ammo_compatibility_misclassified', -1))
