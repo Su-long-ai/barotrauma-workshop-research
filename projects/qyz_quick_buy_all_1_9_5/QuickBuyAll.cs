@@ -1280,7 +1280,9 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 need.Offers.Sort((a, b) => a.UnitPrice.CompareTo(b.UnitPrice));
             }
 
-            return byId.Values.ToList();
+            return byId.Values
+                .Where(n => n != null && n.Offers.Count > 0)
+                .ToList();
         }
 
         private static PurchaseBucket GetBucket(
