@@ -96,6 +96,21 @@ jobs:
           assert 'ReadV17StationTradeEpoch()' in adapter
           print('HOTRELOAD_ALC_OWNERSHIP_GATE_PASS')
 
+          runtime_project=ET.parse(root/'QuickBuyAllRuntime.csproj').getroot()
+          client_project=ET.parse(root/'QuickBuyAllRuntime.ClientAcceptance.csproj').getroot()
+          def compile_set(project_root):
+              return {
+                  node.attrib.get('Include')
+                  for node in project_root.iter()
+                  if node.tag.split('}')[-1]=='Compile' and node.attrib.get('Include')
+              }
+          runtime_sources=compile_set(runtime_project)
+          client_sources=compile_set(client_project)
+          missing_client_sources=sorted(runtime_sources-client_sources)
+          assert not missing_client_sources, missing_client_sources
+          assert 'QuickBuyAllV18ClientAcceptance.cs' in client_sources
+          print('CLIENT_ACCEPTANCE_SOURCE_PARITY_GATE_PASS',len(runtime_sources))
+
           runtime_info=(root/'package/PluginInfo.Runtime.xml').read_text(encoding='utf-8')
           loader_info=(root/'package/PluginInfo.Loader.xml').read_text(encoding='utf-8')
           for info in (runtime_info, loader_info):
