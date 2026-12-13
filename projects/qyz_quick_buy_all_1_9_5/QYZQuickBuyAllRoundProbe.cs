@@ -75,6 +75,9 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         public int AmmoCompatibilityPairs { get; set; }
         public int AmmoCompatibilityMisclassified { get; set; }
         public int AmmoCompatibilityCreationFailures { get; set; }
+        public bool SemanticSafetyMatrixPass { get; set; }
+        public int SemanticSafetyCheckedPrefabs { get; set; }
+        public int SemanticSafetyViolations { get; set; }
         public string[] Diagnostics { get; set; } = Array.Empty<string>();
     }
 
@@ -365,6 +368,14 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             result.AmmoCompatibilityMisclassified = matrixMisclassified;
             result.AmmoCompatibilityCreationFailures = matrixCreationFailures;
 
+            result.SemanticSafetyMatrixPass =
+                RunSemanticSafetyMatrix(
+                    diagnostics,
+                    out int semanticChecked,
+                    out int semanticViolations);
+            result.SemanticSafetyCheckedPrefabs = semanticChecked;
+            result.SemanticSafetyViolations = semanticViolations;
+
             bool eaPass =
                 result.Ea45Present &&
                 result.Ea45FamilyPass &&
@@ -385,7 +396,10 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
 
             bool pass =
                 (!requireExtendedAmmoScenarios ||
-                    (eaPass && mgTurretPass && result.AmmoCompatibilityMatrixPass)) &&
+                    (eaPass &&
+                     mgTurretPass &&
+                     result.AmmoCompatibilityMatrixPass &&
+                     result.SemanticSafetyMatrixPass)) &&
                 result.RevolverPresent &&
                 result.RevolverStaticCompatibilityPass &&
                 result.HarpoonPresent &&
@@ -517,6 +531,133 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         }
 
         return true;
+    }
+
+    private static bool RunSemanticSafetyMatrix(
+        List<string> diagnostics,
+        out int checkedPrefabs,
+        out int violationCount)
+    {
+        checkedPrefabs = 0;
+        violationCount = 0;
+        var bad = new List<string>();
+
+        foreach (ItemPrefab prefab in ItemPrefab.Prefabs.Where(p => p != null))
+        {
+            TradeItemDescriptor d;
+            TradeItemClassification c;
+            try
+            {
+                d = TradeItemDescriptor.FromPrefab(prefab);
+                c = TradeItemClassifier.Classify(prefab);
+            }
+            catch (Exception ex)
+            {
+                violationCount++;
+                if (bad.Count < 24)
+                {
+                    bad.Add(
+                        TradeItemClassifier.NormalizeToken(prefab.Identifier.ToString()) +
+                        ":classifier-exception:" +
+                        ex.GetBaseException().GetType().Name);
+                }
+                continue;
+            }
+
+            if (d == null) { continue; }
+            checkedPrefabs++;
+
+            string id = TradeItemClassifier.NormalizeToken(d.ItemId);
+            HashSet<string> tags = d.Tags ??
+                new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            HashSet<string> components = d.ComponentNames ??
+                new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            void Violate(string reason)
+            {
+                violationCount++;
+                if (bad.Count < 24)
+                {
+                    bad.Add(id + ":" + reason + ":" + c.Disposition + "/" + c.SupplyKind);
+                }
+            }
+
+            bool harmfulBiological =
+                id.IndexOf("infectionsyringe", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                id.IndexOf("embryo", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                id.IndexOf("huskegg", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                id.IndexOf("royaljelly", StringComparison.OrdinalIgnoreCase) >= 0;
+            if (harmfulBiological &&
+                c.Disposition != TradeDisposition.ProtectedHold)
+            {
+                Violate("harmful-biological-not-hold");
+            }
+
+            bool oxygenPlant =
+                tags.Any(tag =>
+                    string.Equals(
+                        TradeItemClassifier.NormalizeToken(tag),
+                        "oxygenplant",
+                        StringComparison.Ordinal));
+            if (oxygenPlant && c.SupplyKind == SupplyKind.Critical)
+            {
+                Violate("oxygen-plant-false-critical");
+            }
+
+            bool sellOnlyTrophyHead =
+                !d.CanBeBoughtSomewhere &&
+                id.EndsWith("head", StringComparison.OrdinalIgnoreCase) &&
+                components.Contains("holdable") &&
+                !components.Contains("wearable") &&
+                !components.Contains("rangedweapon") &&
+                !components.Contains("meleeweapon");
+            if (sellOnlyTrophyHead &&
+                c.Disposition == TradeDisposition.DurablePortfolio)
+            {
+                Violate("sell-only-trophy-false-durable");
+            }
+
+            if (string.Equals(
+                    id,
+                    "fulguriumbatterycell",
+                    StringComparison.OrdinalIgnoreCase) &&
+                (c.Disposition != TradeDisposition.DurablePortfolio ||
+                 !string.Equals(
+                     c.DurableFamily,
+                     "battery_cell",
+                     StringComparison.OrdinalIgnoreCase)))
+            {
+                Violate("rechargeable-battery-not-durable");
+            }
+
+            bool primaryAmmoEvidence =
+                id.IndexOf("ammobox", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                tags.Any(raw =>
+                {
+                    string tag = TradeItemClassifier.NormalizeToken(raw);
+                    return tag == "ammobox" ||
+                           tag == "handheldammo" ||
+                           (tag.EndsWith("ammo", StringComparison.OrdinalIgnoreCase) &&
+                            tag != "scrapcannonammo");
+                });
+            bool recipeUnlock =
+                d.UnlockRecipeIds != null &&
+                d.UnlockRecipeIds.Count > 0;
+            if (d.CanBeBoughtSomewhere &&
+                primaryAmmoEvidence &&
+                !recipeUnlock &&
+                c.SupplyKind != SupplyKind.Ammo)
+            {
+                Violate("primary-ammo-product-not-ammo");
+            }
+        }
+
+        diagnostics.Add(
+            "semantic_safety_matrix=checked:" + checkedPrefabs +
+            ",violations:" + violationCount +
+            (bad.Count > 0 ? ",bad:" + string.Join("|", bad) : ""));
+
+        return checkedPrefabs > 0 && violationCount == 0;
     }
 
     private static bool RunAmmoCompatibilityMatrix(
