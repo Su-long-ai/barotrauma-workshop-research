@@ -169,6 +169,7 @@ namespace QuickBuyAllV18Acceptance
             result["purchase_execution_uses_authoritative_before_after_receipt"] =
                 purchaseAdapterSource.Contains("PurchaseReceiptPolicy.AcceptedQuantity", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("GetPurchasedItemCount(bucket.Store, pair.Key)", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("ShouldPersistStationLedger(GameMain.IsSingleplayer", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("RecordV17StationPurchase", StringComparison.Ordinal);
             result["fallback_purchase_path_uses_same_receipt_oracle"] =
                 purchaseFallbackSource.Contains("int acceptedTotal = SubmitPurchaseBuckets(", StringComparison.Ordinal) &&
