@@ -453,6 +453,27 @@ internal static class TradeClassifierV192Acceptance
             pomegrenade.SupplyKind.ToString() == "Medical" &&
             pomegrenade.DemandFamily == "medical:other");
 
+        var xenoDroneHead = TradeItemClassifier.ClassifyDescriptor(
+            D("xenodronehead",
+              tags: new[] { "smallitem" },
+              components: new[] { "Body", "Holdable", "InventoryIcon", "Price", "Sprite", "Upgrade" },
+              canBuy: false,
+              modded: true));
+        Check("sell-only nonwearable creature head is trophy commodity not armor",
+            xenoDroneHead.Disposition == TradeDisposition.SurplusCommodity &&
+            xenoDroneHead.SupplyKind.ToString() == "Material" &&
+            xenoDroneHead.Reason == "sell-only-creature-trophy");
+
+        var wearableHead = TradeItemClassifier.ClassifyDescriptor(
+            D("advancedheadarmor",
+              tags: new[] { "smallitem", "wearable", "armor" },
+              components: new[] { "Wearable", "Holdable" },
+              canBuy: false,
+              modded: true));
+        Check("wearable head armor remains durable rather than trophy",
+            wearableHead.Disposition == TradeDisposition.DurablePortfolio &&
+            wearableHead.DurableFamily == "armor");
+
         var xenoInfection = TradeItemClassifier.ClassifyDescriptor(
             D("xenoinfectionsyringe",
               tags: new[] { "smallitem", "chem", "medical", "syringe" },
