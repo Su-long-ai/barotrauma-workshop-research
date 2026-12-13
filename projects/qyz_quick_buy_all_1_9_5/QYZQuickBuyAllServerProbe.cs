@@ -109,6 +109,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
             bool partialAmmoEquivalentPass = false;
             bool spentAmmoExcludedPass = false;
             bool deconstructionAmmoExcludedPass = false;
+            bool criticalConditionEquivalentPass = false;
             var scenarioDiagnostics = new List<string>();
 
             Stopwatch firstPass = Stopwatch.StartNew();
@@ -471,6 +472,61 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 {
                     scenarioDiagnostics.Add("revolverround=missing-for-condition-probe");
                 }
+
+                ItemPrefab fuelRodPrefab = prefabs.FirstOrDefault(p =>
+                    string.Equals(p.Identifier.ToString(), "fuelrod", StringComparison.OrdinalIgnoreCase));
+                if (fuelRodPrefab != null)
+                {
+                    var criticalItems = new List<Item>();
+                    try
+                    {
+                        Item fullFuel = CreateProbeItem(fuelRodPrefab); criticalItems.Add(fullFuel);
+                        Item halfFuel = CreateProbeItem(fuelRodPrefab); criticalItems.Add(halfFuel);
+                        Item spentFuel = CreateProbeItem(fuelRodPrefab); criticalItems.Add(spentFuel);
+                        Item markedFuel = CreateProbeItem(fuelRodPrefab); criticalItems.Add(markedFuel);
+
+                        bool fullSet = TrySetConditionPercentage(fullFuel, 100.0);
+                        bool halfSet = TrySetConditionPercentage(halfFuel, 50.0);
+                        bool spentSet = TrySetConditionPercentage(spentFuel, 0.0);
+                        bool markedCondSet = TrySetConditionPercentage(markedFuel, 100.0);
+                        bool markedSet = TrySetMarkedForDeconstruction(markedFuel, true);
+
+                        double fullEq = AmmoReservePolicy.GetConditionBasedCriticalEquivalent(fullFuel);
+                        double halfEq = AmmoReservePolicy.GetConditionBasedCriticalEquivalent(halfFuel);
+                        double spentEq = AmmoReservePolicy.GetConditionBasedCriticalEquivalent(spentFuel);
+                        double markedEq = AmmoReservePolicy.GetConditionBasedCriticalEquivalent(markedFuel);
+
+                        criticalConditionEquivalentPass =
+                            fullSet && halfSet && spentSet && markedCondSet && markedSet &&
+                            Math.Abs(fullEq - 1.0) < 0.02 &&
+                            Math.Abs(halfEq - 0.50) < 0.03 &&
+                            spentEq <= 0.0001 &&
+                            markedEq <= 0.0001;
+
+                        scenarioDiagnostics.Add(
+                            "critical_condition_equivalents=" +
+                            "fuelrod_full:" + fullEq.ToString("0.000") +
+                            ",half:" + halfEq.ToString("0.000") +
+                            ",spent:" + spentEq.ToString("0.000") +
+                            ",marked:" + markedEq.ToString("0.000"));
+                    }
+                    finally
+                    {
+                        foreach (Item item in criticalItems)
+                        {
+                            try
+                            {
+                                TrySetMarkedForDeconstruction(item, false);
+                                item?.Remove();
+                            }
+                            catch { }
+                        }
+                    }
+                }
+                else
+                {
+                    scenarioDiagnostics.Add("fuelrod=missing-for-condition-probe");
+                }
             }
             catch (Exception scenarioEx)
             {
@@ -594,6 +650,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 partialAmmoEquivalentPass &&
                 spentAmmoExcludedPass &&
                 deconstructionAmmoExcludedPass &&
+                criticalConditionEquivalentPass &&
                 repeated.ElapsedMilliseconds < 15000;
 
             Directory.CreateDirectory(Path.GetDirectoryName(ResultPath) ?? ".");
@@ -646,6 +703,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 partial_ammo_equivalent_pass = partialAmmoEquivalentPass,
                 spent_ammo_excluded_pass = spentAmmoExcludedPass,
                 deconstruction_ammo_excluded_pass = deconstructionAmmoExcludedPass,
+                critical_condition_equivalent_pass = criticalConditionEquivalentPass,
                 scenario_diagnostics = scenarioDiagnostics,
                 enabled_package_count = enabledPackageNames.Length,
                 enabled_package_names = enabledPackageNames,
