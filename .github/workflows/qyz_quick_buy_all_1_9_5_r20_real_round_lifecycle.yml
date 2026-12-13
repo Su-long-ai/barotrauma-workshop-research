@@ -267,6 +267,7 @@ jobs:
           assert live.get('MgTurretLoadedNotPublicSparePass') is True or live.get('mg_turret_loaded_not_public_spare_pass') is True,live
           assert live.get('MgTurretSpentExcludedPass') is True or live.get('mg_turret_spent_excluded_pass') is True,live
           assert live.get('MgTurretHalfEquivalentPass') is True or live.get('mg_turret_half_equivalent_pass') is True,live
+          assert live.get('MgTurretSharedLoaderConsumerCountPass') is True or live.get('mg_turret_shared_loader_consumer_count_pass') is True,live
           assert not x.get('failure'),x
           ev=x['events']
           entered=[e for e in ev if e.get('kind')=='round_enter']
