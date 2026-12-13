@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.IO;
@@ -14,8 +14,8 @@ using QYZ.QuickBuyAll.V18;
 [assembly: AssemblyTitle("QuickBuyAll")]
 [assembly: AssemblyProduct("QuickBuyAll")]
 [assembly: AssemblyCompany("OpenAI")]
-[assembly: AssemblyVersion("1.9.6.1")]
-[assembly: AssemblyFileVersion("1.9.6.1")]
+[assembly: AssemblyVersion("1.9.6.2")]
+[assembly: AssemblyFileVersion("1.9.6.2")]
 [assembly: AssemblyMetadata("Authors", "OpenAI")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
@@ -72,7 +72,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
 
             File.WriteAllText(
                 Path.Combine("LocalMods", "QuickBuyAll", "loaded.txt"),
-                "QuickBuyAll Runtime 1.9.6.1 discontinuity-safe + public-ammo-reserve logistics controller loaded successfully at " + DateTime.Now.ToString("O"));
+                "QuickBuyAll Runtime 1.9.6.2 discontinuity-safe + public-ammo-reserve logistics controller loaded successfully at " + DateTime.Now.ToString("O"));
 
             hookService.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
 
@@ -149,7 +149,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 _ => ShowAmmoDebug());
 
             consoleService.NewMessage(
-                "Quick Buy All Runtime 1.9.6.1 loaded: equipment/capability-family demand + universal runtime trade coverage + exact-prefix safe durable auto-sell; " +
+                "Quick Buy All Runtime 1.9.6.2 loaded: equipment/capability-family demand + universal runtime trade coverage + exact-prefix safe durable auto-sell; " +
                 "crafting, deconstruction and compression remain recommendation-only.",
                 Color.LightGreen);
 
@@ -801,6 +801,18 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             void Add(Item item)
             {
                 if (item?.Prefab == null || !seen.Add(item)) { return; }
+
+                // Do not treat spent ammo boxes/magazines as usable logistics stock.
+                // Keep them in the physical-entity budget, but exclude them from demand.
+                try
+                {
+                    TradeItemClassification c = TradeItemClassifier.Classify(item.Prefab);
+                    if (c.SupplyKind == QYZ.QuickBuyAll.V16.SupplyKind.Ammo && item.ConditionPercentage <= 0.5f)
+                    {
+                        return;
+                    }
+                }
+                catch { }
                 result.Add(item);
             }
 
@@ -1675,4 +1687,6 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
         }
     }
 }
+
+
 
