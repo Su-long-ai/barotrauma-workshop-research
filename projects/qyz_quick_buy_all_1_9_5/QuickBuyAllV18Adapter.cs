@@ -128,7 +128,7 @@ namespace QuickBuyAllMod
                 Emergency =
                     signal.Kind == SupplyKind.Critical ||
                     signal.Kind == SupplyKind.Medical,
-                CanBuy = signal.Available > 0 && signal.UnitPrice > 0,
+                CanBuy = signal.Available > 0 && signal.UnitPrice >= 0,
                 CanCraft = false,
                 PreferCraft = false,
                 CanSell = canSell,

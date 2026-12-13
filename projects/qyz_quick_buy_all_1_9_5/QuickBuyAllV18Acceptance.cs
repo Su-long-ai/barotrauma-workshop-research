@@ -170,6 +170,7 @@ namespace QuickBuyAllV18Acceptance
 
             string purchaseAdapterSource = File.ReadAllText("QuickBuyAllV17Adapter.cs");
             string purchaseFallbackSource = File.ReadAllText("QuickBuyAll.cs");
+            string logisticsAdapterSource = File.ReadAllText("QuickBuyAllV18Adapter.cs");
             result["purchase_execution_uses_authoritative_before_after_receipt"] =
                 purchaseAdapterSource.Contains("PurchaseReceiptPolicy.AcceptedQuantity", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("GetPurchasedItemCount(bucket.Store, pair.Key)", StringComparison.Ordinal) &&
@@ -185,7 +186,18 @@ namespace QuickBuyAllV18Acceptance
                 purchaseAdapterSource.Contains("postPurchasePending);", StringComparison.Ordinal);
             result["durable_adapter_keeps_zero_price_eligible_offers"] =
                 purchaseAdapterSource.Contains("offer.UnitPrice < 0", StringComparison.Ordinal) &&
-                purchaseAdapterSource.Contains("int affordable = price == 0", StringComparison.Ordinal);
+                purchaseAdapterSource.Contains("SmartBuyPolicy.MaxAffordableQuantity(", StringComparison.Ordinal) &&
+                !purchaseAdapterSource.Contains("plan.Lines.Count == 0 || headroom <= 0 || moneyBudget <= 0", StringComparison.Ordinal);
+            result["fallback_purchase_allows_zero_cash_free_offers"] =
+                purchaseFallbackSource.Contains("SmartBuyPolicy.MaxAffordableQuantity(", StringComparison.Ordinal) &&
+                purchaseFallbackSource.Contains("if (desired <= 0 || capacityBudget <= 0)", StringComparison.Ordinal) &&
+                !purchaseFallbackSource.Contains("if (headroom > 0 && moneyBudget > 0)", StringComparison.Ordinal);
+            result["store_offer_filter_rejects_negative_adjusted_price"] =
+                purchaseFallbackSource.Contains("if (adjustedPrice < 0) { continue; }", StringComparison.Ordinal);
+            result["logistics_preview_allows_zero_price_buyability"] =
+                logisticsAdapterSource.Contains(
+                    "CanBuy = signal.Available > 0 && signal.UnitPrice >= 0",
+                    StringComparison.Ordinal);
 
             InventoryBands normal = InventoryBands.Compute(new BandInput
             {
@@ -541,6 +553,70 @@ namespace QuickBuyAllV18Acceptance
             result["manual_item_target_bypasses_family_cap"] =
                 SmartBuyPolicy.BuildPlan(familyContext, new[] { manualSteel })
                     .Lines.Sum(x => x.Quantity) == 5;
+
+            result["affordability_zero_price_ignores_zero_budget"] =
+                SmartBuyPolicy.MaxAffordableQuantity(0, 0, 7) == 7;
+            result["affordability_positive_price_respects_zero_budget"] =
+                SmartBuyPolicy.MaxAffordableQuantity(0, 1, 7) == 0;
+            result["affordability_negative_price_rejected"] =
+                SmartBuyPolicy.MaxAffordableQuantity(100, -1, 7) == 0;
+            result["affordability_positive_price_caps_to_budget"] =
+                SmartBuyPolicy.MaxAffordableQuantity(25, 10, 7) == 2;
+
+            var zeroCashBuyContext = new SmartBuyContext
+            {
+                Profile = SupplyProfile.Standard,
+                Balance = 0,
+                CashReserveOverride = 0,
+                CrewCount = 5,
+                ManagedOwnedTotal = 0,
+                AllowNewNovelTypes = true
+            };
+            var freeMedical = new StockSignal
+            {
+                ItemId = "free-medical",
+                Kind = SupplyKind.Medical,
+                Owned = 0,
+                ExistingTarget = 3,
+                Available = 5,
+                UnitPrice = 0,
+                RegularPrice = 100,
+                IsNovelType = false
+            };
+            var paidMedical = new StockSignal
+            {
+                ItemId = "paid-medical",
+                Kind = SupplyKind.Medical,
+                Owned = 0,
+                ExistingTarget = 3,
+                Available = 5,
+                UnitPrice = 1,
+                RegularPrice = 100,
+                IsNovelType = false
+            };
+            var invalidNegativeMedical = new StockSignal
+            {
+                ItemId = "negative-medical",
+                Kind = SupplyKind.Medical,
+                Owned = 0,
+                ExistingTarget = 3,
+                Available = 5,
+                UnitPrice = -1,
+                RegularPrice = 100,
+                IsNovelType = false
+            };
+            PurchasePlan freeMedicalPlan = SmartBuyPolicy.BuildPlan(
+                zeroCashBuyContext,
+                new[] { freeMedical, paidMedical, invalidNegativeMedical });
+            result["zero_price_consumable_buys_at_zero_cash"] =
+                freeMedicalPlan.Lines.Count == 1 &&
+                freeMedicalPlan.Lines[0].ItemId == "free-medical" &&
+                freeMedicalPlan.Lines[0].Quantity > 0 &&
+                freeMedicalPlan.Lines[0].UnitPrice == 0 &&
+                freeMedicalPlan.TotalCost == 0 &&
+                freeMedicalPlan.RemainingSpendableBudget == 0;
+            result["zero_cash_rejects_paid_and_negative_consumables"] =
+                !freeMedicalPlan.Lines.Any(x => x.ItemId == "paid-medical" || x.ItemId == "negative-medical");
 
             var zeroCashTradeContext = new SmartTradeContext
             {

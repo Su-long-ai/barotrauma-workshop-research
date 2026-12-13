@@ -111,15 +111,21 @@ public static class QuickBuyAllFuzzAcceptance
                 Check(byId.ContainsKey(line.ItemId), $"buy line source exists case={c}");
                 if (!byId.TryGetValue(line.ItemId, out StockSignal src)) { continue; }
                 Check(line.Quantity > 0, $"buy positive qty case={c} id={line.ItemId}");
-                Check(line.UnitPrice > 0, $"buy positive price case={c} id={line.ItemId}");
+                Check(line.UnitPrice >= 0, $"buy nonnegative price case={c} id={line.ItemId}");
                 Check(line.TotalCost == line.Quantity * line.UnitPrice, $"buy line cost case={c} id={line.ItemId}");
                 Check(line.Quantity <= Math.Max(0, src.Available), $"buy availability case={c} id={line.ItemId}");
-                Check(line.UnitPrice == Math.Max(0, src.UnitPrice), $"buy price identity case={c} id={line.ItemId}");
+                Check(line.UnitPrice == src.UnitPrice, $"buy price identity case={c} id={line.ItemId}");
                 Check(line.Target >= 0, $"buy target nonnegative case={c} id={line.ItemId}");
                 if (ctx.DelegateDurableExecutionToTradePolicy && src.Behavior == StockBehavior.Durable)
                 {
                     Check(false, $"delegated durable leaked into buy plan case={c} id={line.ItemId}");
                 }
+            }
+
+            foreach (StockSignal invalid in signals.Where(x => x.UnitPrice < 0))
+            {
+                Check(!a.Lines.Any(x => x.ItemId == invalid.ItemId),
+                    $"buy negative-price signal rejected case={c} id={invalid.ItemId}");
             }
 
             foreach (IGrouping<string, StockSignal> group in signals
@@ -134,6 +140,50 @@ public static class QuickBuyAllFuzzAcceptance
                 Check(bought <= Math.Max(0, target - owned), $"family cap case={c} family={group.Key}");
             }
         }
+
+        var zeroBudgetFreePlan = SmartBuyPolicy.BuildPlan(
+            new SmartBuyContext
+            {
+                Profile = SupplyProfile.Standard,
+                Balance = 0,
+                CashReserveOverride = 0,
+                CrewCount = 4,
+                AllowNewNovelTypes = true
+            },
+            new[]
+            {
+                new StockSignal
+                {
+                    ItemId = "free-fuzz-medical",
+                    Kind = SupplyKind.Medical,
+                    ExistingTarget = 4,
+                    Available = 4,
+                    UnitPrice = 0,
+                    RegularPrice = 100
+                },
+                new StockSignal
+                {
+                    ItemId = "paid-fuzz-medical",
+                    Kind = SupplyKind.Medical,
+                    ExistingTarget = 4,
+                    Available = 4,
+                    UnitPrice = 1,
+                    RegularPrice = 100
+                },
+                new StockSignal
+                {
+                    ItemId = "negative-fuzz-medical",
+                    Kind = SupplyKind.Medical,
+                    ExistingTarget = 4,
+                    Available = 4,
+                    UnitPrice = -1,
+                    RegularPrice = 100
+                }
+            });
+        Check(zeroBudgetFreePlan.Lines.Count == 1, "zero-budget free plan single legal line");
+        Check(zeroBudgetFreePlan.Lines.Single().ItemId == "free-fuzz-medical", "zero-budget free plan selects free line");
+        Check(zeroBudgetFreePlan.TotalCost == 0 && zeroBudgetFreePlan.RemainingSpendableBudget == 0,
+            "zero-budget free plan conserves budget");
 
         int tradeCases = 1800;
         for (int c = 0; c < tradeCases; c++)

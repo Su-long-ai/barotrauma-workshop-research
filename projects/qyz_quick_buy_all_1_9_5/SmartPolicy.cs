@@ -287,7 +287,9 @@ namespace QYZ.QuickBuyAll.V16
             if (source == null) { throw new ArgumentNullException(nameof(source)); }
 
             var input = source
-                .Where(x => x != null && !string.IsNullOrWhiteSpace(x.ItemId))
+                .Where(x => x != null &&
+                            !string.IsNullOrWhiteSpace(x.ItemId) &&
+                            x.UnitPrice >= 0)
                 .Select(CloneAndNormalize)
                 .ToList();
 
@@ -354,7 +356,7 @@ namespace QYZ.QuickBuyAll.V16
                 double effectiveOwned = EffectiveOwnedForPlanning(signal);
                 int deficit = Math.Max(0, (int)Math.Ceiling(target - effectiveOwned - signal.InCart));
                 deficit = Math.Min(deficit, signal.Available);
-                if (deficit <= 0 || signal.UnitPrice <= 0) { continue; }
+                if (deficit <= 0) { continue; }
 
                 // Never spray-buy every new ammo type in a large mod pack.
                 if (signal.Kind == SupplyKind.Ammo && signal.IsNovelType && compatibleNovelAmmoExists && !signal.EquipmentCompatible)
@@ -395,10 +397,10 @@ namespace QYZ.QuickBuyAll.V16
                 .ThenBy(x => x.Signal.UnitPrice)
                 .ThenBy(x => x.Signal.ItemId, StringComparer.Ordinal))
             {
-                if (result.RemainingSpendableBudget < candidate.Signal.UnitPrice) { continue; }
-
-                int affordable = result.RemainingSpendableBudget / candidate.Signal.UnitPrice;
-                int quantity = Math.Min(candidate.Deficit, affordable);
+                int quantity = MaxAffordableQuantity(
+                    result.RemainingSpendableBudget,
+                    candidate.Signal.UnitPrice,
+                    candidate.Deficit);
                 if (quantity <= 0) { continue; }
 
                 int cost = quantity * candidate.Signal.UnitPrice;
@@ -417,6 +419,17 @@ namespace QYZ.QuickBuyAll.V16
             }
 
             return result;
+        }
+
+        public static int MaxAffordableQuantity(long budget, int unitPrice, int desired)
+        {
+            int safeDesired = Math.Max(0, desired);
+            if (safeDesired == 0 || unitPrice < 0) { return 0; }
+            if (unitPrice == 0) { return safeDesired; }
+            if (budget <= 0) { return 0; }
+
+            long affordable = budget / unitPrice;
+            return (int)Math.Min(safeDesired, Math.Min(int.MaxValue, affordable));
         }
 
         /// <summary>
