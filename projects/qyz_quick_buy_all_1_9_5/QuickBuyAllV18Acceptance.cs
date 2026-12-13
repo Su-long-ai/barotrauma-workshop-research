@@ -170,6 +170,7 @@ namespace QuickBuyAllV18Acceptance
 
             string purchaseAdapterSource = File.ReadAllText("QuickBuyAllV17Adapter.cs");
             string purchaseFallbackSource = File.ReadAllText("QuickBuyAll.cs");
+            string logisticsAdapterSource = File.ReadAllText("QuickBuyAllV18Adapter.cs");
             result["purchase_execution_uses_authoritative_before_after_receipt"] =
                 purchaseAdapterSource.Contains("PurchaseReceiptPolicy.AcceptedQuantity", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("GetPurchasedItemCount(bucket.Store, pair.Key)", StringComparison.Ordinal) &&
@@ -193,6 +194,10 @@ namespace QuickBuyAllV18Acceptance
                 !purchaseFallbackSource.Contains("if (headroom > 0 && moneyBudget > 0)", StringComparison.Ordinal);
             result["store_offer_filter_rejects_negative_adjusted_price"] =
                 purchaseFallbackSource.Contains("if (adjustedPrice < 0) { continue; }", StringComparison.Ordinal);
+            result["logistics_preview_allows_zero_price_buyability"] =
+                logisticsAdapterSource.Contains(
+                    "CanBuy = signal.Available > 0 && signal.UnitPrice >= 0",
+                    StringComparison.Ordinal);
 
             InventoryBands normal = InventoryBands.Compute(new BandInput
             {
