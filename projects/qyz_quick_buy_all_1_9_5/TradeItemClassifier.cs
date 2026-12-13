@@ -540,7 +540,16 @@ namespace QuickBuyAllMod
                 normalizedId.IndexOf("ammobox", StringComparison.OrdinalIgnoreCase) >= 0;
             bool ammo = explicitAmmoTag || Any(text, AmmoTerms);
             bool critical = Any(text, CriticalTerms) ||
-                            AnyTag(tags, "fuelrod", "reactorfuel", "oxygen", "weldingfuel", "batterycell");
+                            AnyExactTag(
+                                tags,
+                                "fuelrod",
+                                "reactorfuel",
+                                "divingsuitfuel",
+                                "oxygensource",
+                                "weldingfuel",
+                                "weldingtoolfuel",
+                                "batterycell",
+                                "mobilebattery");
             bool material =
                 canonicalBulkMaterial ||
                 repairConsumable ||
@@ -628,7 +637,7 @@ namespace QuickBuyAllMod
                 c.CapabilityTags.Add("specialized_storage");
                 return c;
             }
-            else if ((canonicalBulkMaterial && !primaryAmmoProduct) || repairConsumable)
+            else if ((canonicalBulkMaterial && !primaryAmmoProduct && !refillableDurable) || repairConsumable)
             {
                 ammo = false;
                 medical = false;
