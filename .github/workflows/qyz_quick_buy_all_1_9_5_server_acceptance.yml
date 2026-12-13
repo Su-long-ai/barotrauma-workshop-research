@@ -52,6 +52,12 @@ jobs:
           assert 'Runtime v1.9.4' not in runtime
           assert 'CrewManager?.GetCharacters()' in runtime
           assert 'GetV192CrewCharacters()' in runtime
+          assert 'GetItems(alsoFromConnectedSubs: true)' in runtime
+          assert '.Where(c => c != null && !c.IsDead)' in runtime
+          assert 'character.TeamID != CharacterTeamType.Team1' in runtime
+          assert 'cargo.GetPurchasedItemCount(store, prefab)' in runtime
+          assert 'GetCount(onboard, id) + GetCount(pending, id)' in runtime
+          print('CONNECTED_SUB_CREW_PENDING_SCOPE_STATIC_GATE_PASS')
           assert 'reputationRequirementsMetMethod.Invoke' in runtime
           assert 'DefaultPrice.RequiresUnlock' in runtime
           assert 'CargoManager.HasUnlockedStoreItem' in runtime
