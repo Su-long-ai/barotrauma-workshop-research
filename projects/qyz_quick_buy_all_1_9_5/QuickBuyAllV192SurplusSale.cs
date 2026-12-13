@@ -13,13 +13,22 @@ namespace QuickBuyAllMod
             CargoManager cargo,
             Location.StoreInfo store,
             List<Item> allSubItems,
-            EquipmentSalePlan existing)
+            EquipmentSalePlan existing,
+            SellCrateReservations manualSellReservations = null)
         {
             EquipmentSalePlan plan = existing ?? new EquipmentSalePlan();
             if (cargo == null || store == null || allSubItems == null) { return plan; }
 
-            int remainingBalance = Math.Max(0, store.Balance - Math.Max(0, plan.TotalValue));
-            plan.InitialStoreBalance = Math.Max(plan.InitialStoreBalance, store.Balance);
+            int availableMerchantBalance =
+                SellCrateReservationPolicy.AvailableMerchantBalance(
+                    store.Balance,
+                    manualSellReservations);
+            int remainingBalance = Math.Max(
+                0,
+                availableMerchantBalance - Math.Max(0, plan.TotalValue));
+            plan.InitialStoreBalance = Math.Max(
+                plan.InitialStoreBalance,
+                availableMerchantBalance);
             plan.RemainingStoreBalance = remainingBalance;
             if (remainingBalance <= 0) { return plan; }
 
@@ -41,7 +50,12 @@ namespace QuickBuyAllMod
                 .GroupBy(i => NormalizeId(i.Prefab.Identifier.ToString()), StringComparer.OrdinalIgnoreCase))
             {
                 string id = group.Key;
-                if (string.IsNullOrWhiteSpace(id) || existingIds.Contains(id)) { continue; }
+                if (string.IsNullOrWhiteSpace(id) ||
+                    existingIds.Contains(id) ||
+                    (manualSellReservations?.ContainsItem(id) ?? false))
+                {
+                    continue;
+                }
 
                 List<Item> prefix = group.ToList();
                 if (prefix.Count == 0 || prefix[0]?.Prefab == null) { continue; }
