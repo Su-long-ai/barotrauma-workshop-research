@@ -70,6 +70,11 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         public bool MgTurretSpentExcludedPass { get; set; }
         public bool MgTurretHalfEquivalentPass { get; set; }
         public bool MgTurretSharedLoaderConsumerCountPass { get; set; }
+        public bool AmmoCompatibilityMatrixPass { get; set; }
+        public int AmmoCompatibilityConsumerPrefabs { get; set; }
+        public int AmmoCompatibilityPairs { get; set; }
+        public int AmmoCompatibilityMisclassified { get; set; }
+        public int AmmoCompatibilityCreationFailures { get; set; }
         public string[] Diagnostics { get; set; } = Array.Empty<string>();
     }
 
@@ -348,6 +353,18 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             result.MgTurretHalfEquivalentPass = mgHalfEquivalent;
             result.MgTurretSharedLoaderConsumerCountPass = mgSharedLoaderCount;
 
+            result.AmmoCompatibilityMatrixPass =
+                RunAmmoCompatibilityMatrix(
+                    diagnostics,
+                    out int matrixConsumers,
+                    out int matrixPairs,
+                    out int matrixMisclassified,
+                    out int matrixCreationFailures);
+            result.AmmoCompatibilityConsumerPrefabs = matrixConsumers;
+            result.AmmoCompatibilityPairs = matrixPairs;
+            result.AmmoCompatibilityMisclassified = matrixMisclassified;
+            result.AmmoCompatibilityCreationFailures = matrixCreationFailures;
+
             bool eaPass =
                 result.Ea45Present &&
                 result.Ea45FamilyPass &&
@@ -367,7 +384,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                 result.MgTurretSharedLoaderConsumerCountPass;
 
             bool pass =
-                (!requireExtendedAmmoScenarios || (eaPass && mgTurretPass)) &&
+                (!requireExtendedAmmoScenarios ||
+                    (eaPass && mgTurretPass && result.AmmoCompatibilityMatrixPass)) &&
                 result.RevolverPresent &&
                 result.RevolverStaticCompatibilityPass &&
                 result.HarpoonPresent &&
@@ -499,6 +517,154 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         }
 
         return true;
+    }
+
+    private static bool RunAmmoCompatibilityMatrix(
+        List<string> diagnostics,
+        out int consumerPrefabCount,
+        out int compatibilityPairCount,
+        out int misclassifiedCount,
+        out int creationFailureCount)
+    {
+        consumerPrefabCount = 0;
+        compatibilityPairCount = 0;
+        misclassifiedCount = 0;
+        creationFailureCount = 0;
+
+        List<ItemPrefab> prefabs = ItemPrefab.Prefabs
+            .Where(p => p != null)
+            .ToList();
+
+        bool HasPrimaryAmmoEvidence(ItemPrefab prefab)
+        {
+            TradeItemDescriptor d = TradeItemDescriptor.FromPrefab(prefab);
+            if (d == null || !d.CanBeBoughtSomewhere) { return false; }
+
+            string id = TradeItemClassifier.NormalizeToken(d.ItemId);
+            if (id.IndexOf("ammobox", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                return true;
+            }
+
+            foreach (string rawTag in d.Tags ?? new HashSet<string>())
+            {
+                string tag = TradeItemClassifier.NormalizeToken(rawTag);
+                if (tag == "ammobox" || tag == "handheldammo") { return true; }
+                if (tag.EndsWith("ammo", StringComparison.OrdinalIgnoreCase) &&
+                    !string.Equals(tag, "scrapcannonammo", StringComparison.OrdinalIgnoreCase))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        List<ItemPrefab> ammoEvidence = prefabs
+            .Where(HasPrimaryAmmoEvidence)
+            .ToList();
+
+        List<ItemPrefab> consumerPrefabs = prefabs
+            .Where(prefab =>
+            {
+                TradeItemDescriptor d = TradeItemDescriptor.FromPrefab(prefab);
+                if (d == null || !d.ComponentNames.Contains("itemcontainer")) { return false; }
+
+                TradeItemClassification classification = TradeItemClassifier.Classify(prefab);
+                if (classification.SupplyKind == SupplyKind.Ammo) { return false; }
+
+                string id = TradeItemClassifier.NormalizeToken(d.ItemId);
+                bool componentConsumer =
+                    d.ComponentNames.Contains("rangedweapon") ||
+                    d.ComponentNames.Contains("turret");
+                bool lexicalConsumer =
+                    id.IndexOf("loader", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    id.IndexOf("ammosource", StringComparison.OrdinalIgnoreCase) >= 0;
+                bool taggedConsumer = (d.Tags ?? new HashSet<string>())
+                    .Any(raw =>
+                    {
+                        string tag = TradeItemClassifier.NormalizeToken(raw);
+                        return tag.IndexOf("equipment", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                               tag.IndexOf("ammosource", StringComparison.OrdinalIgnoreCase) >= 0;
+                    });
+
+                return componentConsumer || lexicalConsumer || taggedConsumer;
+            })
+            .ToList();
+
+        var bad = new List<string>();
+
+        foreach (ItemPrefab consumerPrefab in consumerPrefabs)
+        {
+            Item consumer = null;
+            try
+            {
+                consumer = CreateProbeItem(consumerPrefab);
+                ItemContainer[] containers = consumer?
+                    .GetComponents<ItemContainer>()?
+                    .Where(c => c != null)
+                    .ToArray() ?? Array.Empty<ItemContainer>();
+                if (containers.Length == 0) { continue; }
+
+                consumerPrefabCount++;
+
+                foreach (ItemPrefab candidate in ammoEvidence)
+                {
+                    bool compatible = false;
+                    foreach (ItemContainer container in containers)
+                    {
+                        if (AmmoReservePolicy.IsContainerCompatibleWithPrefab(container, candidate))
+                        {
+                            compatible = true;
+                            break;
+                        }
+                    }
+                    if (!compatible) { continue; }
+
+                    compatibilityPairCount++;
+                    TradeItemClassification classification = TradeItemClassifier.Classify(candidate);
+                    if (classification.SupplyKind != SupplyKind.Ammo)
+                    {
+                        misclassifiedCount++;
+                        if (bad.Count < 24)
+                        {
+                            bad.Add(
+                                TradeItemClassifier.NormalizeToken(
+                                    consumerPrefab.Identifier.ToString()) +
+                                "<-" +
+                                TradeItemClassifier.NormalizeToken(candidate.Identifier.ToString()) +
+                                ":" + classification.SupplyKind);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                creationFailureCount++;
+                if (creationFailureCount <= 8)
+                {
+                    diagnostics.Add(
+                        "ammo_matrix_create_failure=" +
+                        TradeItemClassifier.NormalizeToken(
+                            consumerPrefab.Identifier.ToString()) +
+                        ":" + ex.GetBaseException().GetType().Name);
+                }
+            }
+            finally
+            {
+                try { consumer?.Remove(); } catch { }
+            }
+        }
+
+        diagnostics.Add(
+            "ammo_compat_matrix=consumers:" + consumerPrefabCount +
+            ",pairs:" + compatibilityPairCount +
+            ",misclassified:" + misclassifiedCount +
+            ",createFailures:" + creationFailureCount +
+            (bad.Count > 0 ? ",bad:" + string.Join("|", bad) : ""));
+
+        return consumerPrefabCount > 0 &&
+               compatibilityPairCount > 0 &&
+               misclassifiedCount == 0;
     }
 
     private static bool TryRunExternalLoaderScenario(
