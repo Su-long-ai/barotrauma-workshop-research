@@ -57,10 +57,8 @@ namespace QuickBuyAllMod
         {
             Character controlled = Character.Controlled;
             if (controlled != null && !controlled.IsDead) { return controlled; }
-            return Character.CharacterList.FirstOrDefault(c =>
-                c != null &&
-                !c.IsDead &&
-                c.TeamID == CharacterTeamType.Team1);
+            return GetV192CrewCharacters().FirstOrDefault();
+
         }
 
         private InventoryBands GetV20Bands(ItemPrefab prefab)
@@ -477,3 +475,4 @@ namespace QuickBuyAllMod
         }
     }
 }
+
