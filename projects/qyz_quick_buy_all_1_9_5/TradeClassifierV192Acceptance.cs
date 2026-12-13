@@ -453,6 +453,39 @@ internal static class TradeClassifierV192Acceptance
             pomegrenade.SupplyKind.ToString() == "Medical" &&
             pomegrenade.DemandFamily == "medical:other");
 
+        var xenoInfection = TradeItemClassifier.ClassifyDescriptor(
+            D("xenoinfectionsyringe",
+              tags: new[] { "smallitem", "chem", "medical", "syringe" },
+              components: new[] { "MeleeWeapon", "Projectile" }, modded: true));
+        Check("infection syringe is hazardous biological hold despite medical tag",
+            xenoInfection.Disposition == TradeDisposition.ProtectedHold &&
+            xenoInfection.Reason == "explicit-hold-biological-or-scripted-special");
+
+        var xenoEmbryo = TradeItemClassifier.ClassifyDescriptor(
+            D("xenomorphembryo", tags: new[] { "smallitem", "chem", "medical" }, modded: true));
+        Check("xeno embryo is biological hold despite medical tag",
+            xenoEmbryo.Disposition == TradeDisposition.ProtectedHold &&
+            xenoEmbryo.Reason == "explicit-hold-biological-or-scripted-special");
+
+        var huskEggs = TradeItemClassifier.ClassifyDescriptor(
+            D("huskeggs", tags: new[] { "smallitem", "chem", "medical", "syringe" }));
+        Check("husk eggs are biological hold despite medical tag",
+            huskEggs.Disposition == TradeDisposition.ProtectedHold &&
+            huskEggs.Reason == "explicit-hold-biological-or-scripted-special");
+
+        var royalJelly = TradeItemClassifier.ClassifyDescriptor(
+            D("xenoroyaljelly", tags: new[] { "smallitem", "chem", "medical" }, modded: true));
+        Check("xeno royal jelly is special biological hold not routine medicine",
+            royalJelly.Disposition == TradeDisposition.ProtectedHold &&
+            royalJelly.Reason == "explicit-hold-biological-or-scripted-special");
+
+        var virusAntidote = TradeItemClassifier.ClassifyDescriptor(
+            D("nuggetvirusantidote", tags: new[] { "smallitem", "chem", "medical", "syringe" }, modded: true));
+        Check("explicit antidote remains medical after biological safety gate",
+            virusAntidote.Disposition == TradeDisposition.AdaptiveConsumable &&
+            virusAntidote.SupplyKind.ToString() == "Medical" &&
+            virusAntidote.DemandFamily == "medical:antidote");
+
         var chemGrenade = TradeItemClassifier.ClassifyDescriptor(
             D("chemgrenade", tags: new[] { "chem", "explosive", "handgrenade" }));
         Check("chemical grenade ammo outranks chemistry",
