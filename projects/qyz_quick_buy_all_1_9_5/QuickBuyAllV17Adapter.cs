@@ -218,7 +218,7 @@ namespace QuickBuyAllMod
                 long netCashCost = totalSpent - postSaleValue;
 
                 consoleService.NewMessage(
-                    $"Quick Buy All Runtime v1.9.5: bought {totalBought:N0} items " +
+                    $"Quick Buy All Runtime v1.9.6.1: bought {totalBought:N0} items " +
                     $"({consumableBought:N0} consumable, {durableBought:N0} durable), " +
                     $"auto-sold {postSaleSold:N0} exact-prefix redundant durable items for {postSaleValue:N0} Mk; " +
                     $"gross spend {totalSpent:N0} Mk, net cash cost {netCashCost:N0} Mk. " +
@@ -708,6 +708,95 @@ namespace QuickBuyAllMod
             }
         }
 
+        private void ShowAmmoDebug()
+        {
+            if (!TryCreateContext(
+                out var campaign,
+                out var location,
+                out var cargo,
+                out var onboard,
+                out var pending,
+                out int totalItems,
+                out int managedItems,
+                out int pendingItems,
+                out int headroom))
+            {
+                return;
+            }
+
+            try
+            {
+                List<Need> needs = BuildNeeds(location, cargo, onboard, pending, onlyStore: null);
+                List<Item> allItems = GetV192LogisticsInventoryItems();
+                int crewCount = GetV192CrewCount();
+
+                List<StockSignal> signals = needs
+                    .Where(IsV192AutoManagedNeed)
+                    .Select(n => BuildV16Signal(n, allItems, crewCount))
+                    .ToList();
+                ApplyV192CapabilityDemand(signals, needs, allItems, crewCount);
+
+                var signalById = signals
+                    .Where(x => x != null && !string.IsNullOrWhiteSpace(x.ItemId))
+                    .ToDictionary(x => x.ItemId, StringComparer.OrdinalIgnoreCase);
+
+                var rows = new List<string>();
+                foreach (Need need in needs)
+                {
+                    if (need?.Prefab == null) { continue; }
+                    TradeItemClassification c = TradeItemClassifier.Classify(need.Prefab);
+                    if (c.SupplyKind != SupplyKind.Ammo) { continue; }
+
+                    string id = need.Id;
+                    V192AmmoDemandBinding binding = GetV192AmmoDemandBinding(need.Prefab, allItems);
+                    string fallbackFamily = TradeItemClassifier.GetAmmoFamily(need.Prefab);
+                    string family = !string.IsNullOrWhiteSpace(binding.Family)
+                        ? binding.Family
+                        : "ammo:" + (string.IsNullOrWhiteSpace(fallbackFamily) ? id : fallbackFamily);
+
+                    signalById.TryGetValue(id, out StockSignal signal);
+                    int on = GetCount(onboard, id);
+                    int pend = GetCount(pending, id);
+                    int store = need.Offers.Sum(o => Math.Max(0, o.Available));
+                    int target = signal?.FamilyTarget ?? -1;
+                    int familyOwned = signal?.FamilyOwned ?? 0;
+                    bool compatible = signal?.EquipmentCompatible ?? false;
+                    int consumers = binding.ConsumerCount;
+
+                    rows.Add(
+                        $"{id} | onboard={on} pending={pend} store={store} " +
+                        $"consumers={consumers} compatible={compatible} " +
+                        $"family={family} familyStock={familyOwned}/{target} " +
+                        $"learned={need.Learning?.LearnedTarget ?? 0}");
+                }
+
+                rows = rows
+                    .OrderByDescending(line => line.Contains("compatible=True", StringComparison.OrdinalIgnoreCase))
+                    .ThenBy(line => line, StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+
+                string header =
+                    $"Quick Buy All ammo debug @ {DateTime.Now:O}\n" +
+                    $"location={location.NameIdentifier} crew={crewCount} rows={rows.Count}\n";
+                string body = header + string.Join(Environment.NewLine, rows);
+                string path = Path.Combine("LocalMods", "QuickBuyAll", "ammo_debug.txt");
+                File.WriteAllText(path, body);
+
+                consoleService?.NewMessage(
+                    $"Quick Buy All ammo debug: {rows.Count} buyable ammo types. Wrote {path}.",
+                    Color.LightGreen);
+
+                foreach (string line in rows.Take(20))
+                {
+                    consoleService?.NewMessage(line, Color.LightGray);
+                }
+            }
+            catch (Exception ex)
+            {
+                consoleService?.AddWarning("Quick Buy All ammo debug failed: " + ex.Message);
+            }
+        }
+
         private void ReportAcquisitionDiagnostics(EquipmentAcquisitionPlan plan)
         {
             if (plan == null) { return; }
@@ -884,6 +973,18 @@ namespace QuickBuyAllMod
             {
                 string family = ResolveFamily(item.Prefab);
                 if (string.IsNullOrWhiteSpace(family)) { continue; }
+
+                // Ammo family stock means PUBLIC SPARES, not rounds/magazines already
+                // committed to a crewmember, weapon, loader, or nested inside another
+                // ammo item. Kubek/AI can only solve a reload shortage from accessible
+                // spare stock, so counting loaded/personal ammo here suppresses exactly
+                // the purchases we need.
+                if (family.StartsWith("ammo", StringComparison.OrdinalIgnoreCase) &&
+                    !IsV192PublicSpareAmmoItem(item))
+                {
+                    continue;
+                }
+
                 if (familyOwned.TryGetValue(family, out int old)) familyOwned[family] = old + 1;
                 else familyOwned[family] = 1;
             }
@@ -990,6 +1091,24 @@ namespace QuickBuyAllMod
                         Math.Max(Math.Max(4, (int)Math.Ceiling(crewCount * 0.30)), learnedFloor));
                     priority = 20.0;
                 }
+                else if (family.Equals("medical:antidote", StringComparison.OrdinalIgnoreCase))
+                {
+                    target = Math.Min(crewCount,
+                        Math.Max(Math.Max(4, (int)Math.Ceiling(crewCount * 0.20)), learnedFloor));
+                    priority = 24.0;
+                }
+                else if (family.Equals("medical:radiation", StringComparison.OrdinalIgnoreCase))
+                {
+                    target = Math.Min(crewCount,
+                        Math.Max(Math.Max(4, (int)Math.Ceiling(crewCount * 0.20)), learnedFloor));
+                    priority = 24.0;
+                }
+                else if (family.Equals("medical:stimulant", StringComparison.OrdinalIgnoreCase))
+                {
+                    target = Math.Min(crewCount,
+                        Math.Max(Math.Max(4, (int)Math.Ceiling(crewCount * 0.20)), learnedFloor));
+                    priority = 16.0;
+                }
                 else if (family.Equals("critical:reactorfuel", StringComparison.OrdinalIgnoreCase))
                 {
                     target = Math.Min(
@@ -1048,14 +1167,7 @@ namespace QuickBuyAllMod
 
             if (c.SupplyKind == SupplyKind.Medical)
             {
-                if (ContainsAny(id, "antibloodloss", "bloodpack", "saline")) return "medical:bloodloss";
-                if (ContainsAny(id, "antibleeding", "bandage")) return "medical:bleeding";
-                if (ContainsAny(id, "stabilozine")) return "medical:stabilization";
-                if (ContainsAny(id, "antibiotic")) return "medical:infection";
-                if (ContainsAny(id, "calyxanide")) return "medical:husk";
-                if (ContainsAny(id, "antinarc")) return "medical:antinarc";
-                if (ContainsAny(id, "morphine", "opium", "fentanyl", "diamorphine")) return "medical:analgesic";
-                return "medical:" + id;
+                return TradeItemClassifier.GetDemandFamily(prefab);
             }
 
             if (c.SupplyKind == SupplyKind.Critical)
@@ -1093,7 +1205,7 @@ namespace QuickBuyAllMod
 
                     try
                     {
-                        if (container.CanBeContained(ammoPrefab))
+                        if (IsV192ContainerCompatibleWithPrefab(container, ammoPrefab))
                         {
                             consumerIds.Add("fixed:" + id);
                         }
@@ -1112,7 +1224,7 @@ namespace QuickBuyAllMod
 
                 try
                 {
-                    if (container.CanBeContained(ammoPrefab))
+                    if (IsV192ContainerCompatibleWithPrefab(container, ammoPrefab))
                     {
                         consumerIds.Add(
                             "weapon:" + NormalizeId(item.Prefab.Identifier.ToString()));
@@ -1137,6 +1249,104 @@ namespace QuickBuyAllMod
                 Family = "ammoequip:" + key,
                 ConsumerCount = consumerIds.Count
             };
+        }
+
+        private static bool IsV192PublicSpareAmmoItem(Item item)
+        {
+            if (item?.Prefab == null || item.Removed) { return false; }
+
+            var seen = new HashSet<Item>();
+            Item current = item;
+
+            while (current?.ParentInventory != null)
+            {
+                Entity owner = current.ParentInventory.Owner;
+                if (owner is Character)
+                {
+                    return false;
+                }
+
+                if (owner is Item ownerItem)
+                {
+                    if (!seen.Add(ownerItem)) { return false; }
+
+                    try
+                    {
+                        TradeItemClassification ownerClass = TradeItemClassifier.Classify(ownerItem.Prefab);
+                        if (ownerClass.SupplyKind == SupplyKind.Ammo)
+                        {
+                            // Magazine payload/projectile inside an ammo container is not
+                            // an additional spare unit; count the outer magazine/round pack.
+                            return false;
+                        }
+                    }
+                    catch { }
+
+                    try
+                    {
+                        if (ownerItem.GetComponent<RangedWeapon>() != null ||
+                            ownerItem.GetComponent<Turret>() != null)
+                        {
+                            return false;
+                        }
+                    }
+                    catch { }
+
+                    string ownerId = NormalizeId(ownerItem.Prefab?.Identifier.ToString());
+                    if (ContainsAny(ownerId, "loader", "ammosource"))
+                    {
+                        return false;
+                    }
+
+                    current = ownerItem;
+                    continue;
+                }
+
+                break;
+            }
+
+            return true;
+        }
+
+        private static bool IsV192ContainerCompatibleWithPrefab(
+            ItemContainer container,
+            ItemPrefab prefab)
+        {
+            if (container == null || prefab == null) { return false; }
+
+            // IMPORTANT: do not use ItemContainer.CanBeContained(prefab) here.
+            // That API answers whether the item can be inserted *right now* and can
+            // return false when the weapon/loader is already full. Restock demand
+            // needs static compatibility independent of current slot occupancy.
+            try
+            {
+                if (container.ContainableItemIdentifiers != null &&
+                    container.ContainableItemIdentifiers.Contains(prefab.Identifier))
+                {
+                    return true;
+                }
+            }
+            catch { }
+
+            try
+            {
+                foreach (RelatedItem related in container.ContainableItems ?? new List<RelatedItem>())
+                {
+                    if (related != null && related.MatchesItem(prefab)) { return true; }
+                }
+            }
+            catch { }
+
+            try
+            {
+                foreach (RelatedItem related in container.AllSubContainableItems ?? new List<RelatedItem>())
+                {
+                    if (related != null && related.MatchesItem(prefab)) { return true; }
+                }
+            }
+            catch { }
+
+            return false;
         }
 
         private static Dictionary<string, int> GetV192InstalledAmmoFamilyCounts(
@@ -1190,7 +1400,8 @@ namespace QuickBuyAllMod
             if (ContainsAny(text, "coilgun")) return "coilgun";
             if (ContainsAny(text, "railgun")) return "railgun";
             if (ContainsAny(text, "scp_python", "357")) return "357";
-            if (ContainsAny(text, "scp_meusoc", "45cal", "45acp")) return "45";
+            if (ContainsAny(text, "scp_meusoc", "scp_ump45", "45cal", "45acp", "45pistol")) return "45";
+            if (ContainsAny(text, "scp_smg9", "scp_mp443", "scp_pm", "scp_g17", "scp_cz75", "scp_m92", "9mm", "9x19")) return "9mm";
             if (ContainsAny(text, "shotgun")) return "shotgun";
             if (ContainsAny(text, "smg")) return "smg";
             if (ContainsAny(text, "rifle")) return "rifle";
@@ -1293,6 +1504,10 @@ namespace QuickBuyAllMod
                 case "weapon_accessory": return 1;
                 case "medical_device": return 1;
                 case "prosthetic": return 1;
+                case "specialized_storage": return 1;
+                case "recipe_unlock": return 1;
+                case "training_book": return 1;
+                case "genetic_sample": return 2;
                 case "utility_tool": return Math.Max(2, (int)Math.Ceiling(crewCount / 4.0));
                 default: return 0;
             }
@@ -1306,6 +1521,10 @@ namespace QuickBuyAllMod
                 case "oxygen_tank": return Math.Min(4, Math.Max(1, coverage / 4));
                 case "battery_cell":
                 case "welding_fuel_tank": return 2;
+                case "specialized_storage":
+                case "recipe_unlock":
+                case "training_book":
+                case "genetic_sample": return 0;
                 case "diving_suit":
                 case "weapon": return 1;
                 default: return 1;
@@ -1337,6 +1556,10 @@ namespace QuickBuyAllMod
                 "utility_tool" => 40.0,
                 "weapon_accessory" => 42.0,
                 "medical_device" => 55.0,
+                "specialized_storage" => 36.0,
+                "recipe_unlock" => 62.0,
+                "training_book" => 34.0,
+                "genetic_sample" => 44.0,
                 "prosthetic" => 45.0,
                 _ => 10.0
             };
@@ -1382,4 +1605,3 @@ namespace QuickBuyAllMod
         }
     }
 }
-
