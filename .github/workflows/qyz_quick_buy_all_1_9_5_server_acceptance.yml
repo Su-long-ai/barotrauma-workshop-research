@@ -70,6 +70,8 @@ jobs:
           loader=(root/'QuickBuyAllHotLoader.cs').read_text(encoding='utf-8')
           assert 'AssemblyMetadata("Authors", "OpenAI")' in loader
           assert 'AssemblyVersion("1.9.6.2")' in loader
+          assert 'Quick Buy All 1.9.6.2 hot-loader ready' in loader
+          assert 'Quick Buy All 1.9.5 hot-loader ready' not in loader
           assert 'LoaderRoundEndHookId' in loader
           assert 'LegacyRuntimeRoundEndHookId' in loader
           assert 'station_trade_epoch.txt' in loader
