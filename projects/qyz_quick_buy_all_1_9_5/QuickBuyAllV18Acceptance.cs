@@ -157,6 +157,12 @@ namespace QuickBuyAllV18Acceptance
                 PurchaseReceiptPolicy.AcceptedQuantity(5, 3, 3) == 0;
             result["purchase_receipt_caps_external_extra_delta_to_request"] =
                 PurchaseReceiptPolicy.AcceptedQuantity(2, 10, 3) == 3;
+            result["purchase_receipt_sp_persists_station_ledger"] =
+                PurchaseReceiptPolicy.ShouldPersistStationLedger(isSingleplayer: true, acceptedQuantity: 2);
+            result["purchase_receipt_mp_does_not_persist_speculative_station_ledger"] =
+                !PurchaseReceiptPolicy.ShouldPersistStationLedger(isSingleplayer: false, acceptedQuantity: 2);
+            result["purchase_receipt_zero_never_persists_station_ledger"] =
+                !PurchaseReceiptPolicy.ShouldPersistStationLedger(isSingleplayer: true, acceptedQuantity: 0);
 
             string purchaseAdapterSource = File.ReadAllText("QuickBuyAllV17Adapter.cs");
             string purchaseFallbackSource = File.ReadAllText("QuickBuyAll.cs");
