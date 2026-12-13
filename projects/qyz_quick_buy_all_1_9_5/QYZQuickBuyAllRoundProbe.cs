@@ -540,6 +540,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
     {
         checkedPrefabs = 0;
         violationCount = 0;
+        int violations = 0;
         var bad = new List<string>();
 
         foreach (ItemPrefab prefab in ItemPrefab.Prefabs.Where(p => p != null))
@@ -553,7 +554,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             }
             catch (Exception ex)
             {
-                violationCount++;
+                violations++;
                 if (bad.Count < 24)
                 {
                     bad.Add(
@@ -575,7 +576,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
 
             void Violate(string reason)
             {
-                violationCount++;
+                violations++;
                 if (bad.Count < 24)
                 {
                     bad.Add(id + ":" + reason + ":" + c.Disposition + "/" + c.SupplyKind);
@@ -651,6 +652,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                 Violate("primary-ammo-product-not-ammo");
             }
         }
+
+        violationCount = violations;
 
         diagnostics.Add(
             "semantic_safety_matrix=checked:" + checkedPrefabs +
