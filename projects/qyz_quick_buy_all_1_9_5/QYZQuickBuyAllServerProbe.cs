@@ -11,8 +11,8 @@ using QYZ.QuickBuyAll.V16;
 using QuickBuyAllMod;
 
 [assembly: AssemblyTitle("QYZ Quick Buy All Server Probe")]
-[assembly: AssemblyVersion("1.9.5.0")]
-[assembly: AssemblyFileVersion("1.9.5.0")]
+[assembly: AssemblyVersion("1.9.6.2")]
+[assembly: AssemblyFileVersion("1.9.6.2")]
 [assembly: AssemblyCompany("OpenAI")]
 [assembly: AssemblyMetadata("Authors", "OpenAI")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
@@ -105,6 +105,10 @@ namespace QYZ.QuickBuyAll.ServerProbe
             bool methDiscontinuityPass = false;
             bool methLegacySanitizePass = false;
             bool publicAmmoReservePlannerPass = false;
+            bool fullAmmoEquivalentPass = false;
+            bool partialAmmoEquivalentPass = false;
+            bool spentAmmoExcludedPass = false;
+            bool deconstructionAmmoExcludedPass = false;
             var scenarioDiagnostics = new List<string>();
 
             Stopwatch firstPass = Stopwatch.StartNew();
@@ -300,7 +304,7 @@ namespace QYZ.QuickBuyAll.ServerProbe
             }
             firstPass.Stop();
 
-            // 1.9.6.1 live-incident regressions, executed against the real
+            // 1.9.6.2 live-incident regressions, executed against the real
             // DedicatedServer prefab registry and the exact production policies.
             try
             {
@@ -404,6 +408,69 @@ namespace QYZ.QuickBuyAll.ServerProbe
                     (ammoPlan.Lines.Count == 0
                         ? "none"
                         : ammoPlan.Lines[0].ItemId + "x" + ammoPlan.Lines[0].Quantity));
+
+                ItemPrefab reserveAmmoPrefab = prefabs.FirstOrDefault(p =>
+                    string.Equals(p.Identifier.ToString(), "revolverround", StringComparison.OrdinalIgnoreCase));
+                if (reserveAmmoPrefab != null)
+                {
+                    var probeItems = new List<Item>();
+                    try
+                    {
+                        Item full = CreateProbeItem(reserveAmmoPrefab); probeItems.Add(full);
+                        Item half = CreateProbeItem(reserveAmmoPrefab); probeItems.Add(half);
+                        Item onePercent = CreateProbeItem(reserveAmmoPrefab); probeItems.Add(onePercent);
+                        Item spent = CreateProbeItem(reserveAmmoPrefab); probeItems.Add(spent);
+                        Item marked = CreateProbeItem(reserveAmmoPrefab); probeItems.Add(marked);
+
+                        bool setFull = TrySetConditionPercentage(full, 100.0);
+                        bool setHalf = TrySetConditionPercentage(half, 50.0);
+                        bool setOne = TrySetConditionPercentage(onePercent, 1.0);
+                        bool setSpent = TrySetConditionPercentage(spent, 0.0);
+                        bool setMarkedCondition = TrySetConditionPercentage(marked, 100.0);
+                        bool setMarked = TrySetMarkedForDeconstruction(marked, true);
+
+                        double fullEq = AmmoReservePolicy.GetPublicSpareEquivalent(full);
+                        double halfEq = AmmoReservePolicy.GetPublicSpareEquivalent(half);
+                        double oneEq = AmmoReservePolicy.GetPublicSpareEquivalent(onePercent);
+                        double spentEq = AmmoReservePolicy.GetPublicSpareEquivalent(spent);
+                        double markedEq = AmmoReservePolicy.GetPublicSpareEquivalent(marked);
+
+                        fullAmmoEquivalentPass =
+                            setFull && Math.Abs(fullEq - 1.0) < 0.02;
+                        partialAmmoEquivalentPass =
+                            setHalf && setOne &&
+                            Math.Abs(halfEq - 0.50) < 0.03 &&
+                            Math.Abs(oneEq - 0.01) < 0.02;
+                        spentAmmoExcludedPass =
+                            setSpent &&
+                            spentEq <= 0.0001 &&
+                            !AmmoReservePolicy.IsPublicSpareAmmoItem(spent);
+                        deconstructionAmmoExcludedPass =
+                            setMarkedCondition && setMarked &&
+                            markedEq <= 0.0001 &&
+                            !AmmoReservePolicy.IsPublicSpareAmmoItem(marked);
+
+                        scenarioDiagnostics.Add(
+                            "ammo_condition_equivalents=" +
+                            "full:" + fullEq.ToString("0.000") +
+                            ",half:" + halfEq.ToString("0.000") +
+                            ",onepct:" + oneEq.ToString("0.000") +
+                            ",spent:" + spentEq.ToString("0.000") +
+                            ",marked:" + markedEq.ToString("0.000") +
+                            "; setters=" + setFull + "/" + setHalf + "/" + setOne + "/" + setSpent + "/" + setMarked);
+                    }
+                    finally
+                    {
+                        foreach (Item item in probeItems)
+                        {
+                            try { item?.Remove(); } catch { }
+                        }
+                    }
+                }
+                else
+                {
+                    scenarioDiagnostics.Add("revolverround=missing-for-condition-probe");
+                }
             }
             catch (Exception scenarioEx)
             {
@@ -523,6 +590,10 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 methDiscontinuityPass &&
                 methLegacySanitizePass &&
                 publicAmmoReservePlannerPass &&
+                fullAmmoEquivalentPass &&
+                partialAmmoEquivalentPass &&
+                spentAmmoExcludedPass &&
+                deconstructionAmmoExcludedPass &&
                 repeated.ElapsedMilliseconds < 15000;
 
             Directory.CreateDirectory(Path.GetDirectoryName(ResultPath) ?? ".");
@@ -571,6 +642,10 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 meth_discontinuity_pass = methDiscontinuityPass,
                 meth_legacy_sanitize_pass = methLegacySanitizePass,
                 public_ammo_reserve_planner_pass = publicAmmoReservePlannerPass,
+                full_ammo_equivalent_pass = fullAmmoEquivalentPass,
+                partial_ammo_equivalent_pass = partialAmmoEquivalentPass,
+                spent_ammo_excluded_pass = spentAmmoExcludedPass,
+                deconstruction_ammo_excluded_pass = deconstructionAmmoExcludedPass,
                 scenario_diagnostics = scenarioDiagnostics,
                 enabled_package_count = enabledPackageNames.Length,
                 enabled_package_names = enabledPackageNames,
@@ -593,6 +668,113 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 throw new InvalidOperationException(
                     "QYZ QBA server probe failed; see qba_server_probe_result.json");
             }
+        }
+
+        private static Item CreateProbeItem(ItemPrefab prefab)
+        {
+            if (prefab == null) { throw new ArgumentNullException(nameof(prefab)); }
+
+            ConstructorInfo ctor = typeof(Item)
+                .GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+                .FirstOrDefault(c =>
+                {
+                    ParameterInfo[] p = c.GetParameters();
+                    return p.Length == 5 && p[0].ParameterType == typeof(ItemPrefab);
+                });
+            if (ctor == null)
+            {
+                throw new MissingMethodException("Item(ItemPrefab, Vector2, Submarine, ushort, bool)");
+            }
+
+            ParameterInfo[] args = ctor.GetParameters();
+            object zeroVector = Activator.CreateInstance(args[1].ParameterType);
+            ushort id = checked((ushort)Entity.FindFreeIdBlock(1));
+            return (Item)ctor.Invoke(new object[]
+            {
+                prefab,
+                zeroVector,
+                Submarine.MainSub,
+                id,
+                false
+            });
+        }
+
+        private static bool TrySetConditionPercentage(Item item, double percentage)
+        {
+            if (item == null) { return false; }
+            percentage = Math.Clamp(percentage, 0.0, 100.0);
+            const BindingFlags flags =
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            try
+            {
+                PropertyInfo percentageProperty =
+                    item.GetType().GetProperty("ConditionPercentage", flags);
+                if (percentageProperty?.CanWrite == true)
+                {
+                    object converted = Convert.ChangeType(
+                        percentage,
+                        percentageProperty.PropertyType,
+                        System.Globalization.CultureInfo.InvariantCulture);
+                    percentageProperty.SetValue(item, converted);
+                    return true;
+                }
+
+                PropertyInfo maxProperty = item.GetType().GetProperty("MaxCondition", flags);
+                PropertyInfo conditionProperty = item.GetType().GetProperty("Condition", flags);
+                if (maxProperty != null && conditionProperty?.CanWrite == true)
+                {
+                    double max = Convert.ToDouble(
+                        maxProperty.GetValue(item),
+                        System.Globalization.CultureInfo.InvariantCulture);
+                    object converted = Convert.ChangeType(
+                        max * percentage / 100.0,
+                        conditionProperty.PropertyType,
+                        System.Globalization.CultureInfo.InvariantCulture);
+                    conditionProperty.SetValue(item, converted);
+                    return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private static bool TrySetMarkedForDeconstruction(Item item, bool value)
+        {
+            if (item == null) { return false; }
+            const BindingFlags flags =
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            try
+            {
+                PropertyInfo property =
+                    item.GetType().GetProperty("MarkedForDeconstruction", flags);
+                if (property?.CanWrite == true)
+                {
+                    property.SetValue(item, value);
+                    return property.GetValue(item) is bool marked && marked == value;
+                }
+
+                FieldInfo backing = item.GetType().GetField(
+                    "<MarkedForDeconstruction>k__BackingField",
+                    flags);
+                if (backing != null && backing.FieldType == typeof(bool))
+                {
+                    backing.SetValue(item, value);
+                    return property?.GetValue(item) is bool marked && marked == value;
+                }
+
+                FieldInfo field = item.GetType()
+                    .GetFields(flags)
+                    .FirstOrDefault(f =>
+                        f.FieldType == typeof(bool) &&
+                        f.Name.IndexOf("deconstruction", StringComparison.OrdinalIgnoreCase) >= 0);
+                if (field != null)
+                {
+                    field.SetValue(item, value);
+                    return property?.GetValue(item) is bool marked && marked == value;
+                }
+            }
+            catch { }
+            return false;
         }
 
         public void Dispose()
