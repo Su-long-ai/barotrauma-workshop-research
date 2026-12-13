@@ -163,6 +163,10 @@ namespace QuickBuyAllV18Acceptance
                 !PurchaseReceiptPolicy.ShouldPersistStationLedger(isSingleplayer: false, acceptedQuantity: 2);
             result["purchase_receipt_zero_never_persists_station_ledger"] =
                 !PurchaseReceiptPolicy.ShouldPersistStationLedger(isSingleplayer: true, acceptedQuantity: 0);
+            result["purchase_receipt_sp_can_persist_local_expected_state"] =
+                PurchaseReceiptPolicy.CanPersistLocalReceiptState(isSingleplayer: true);
+            result["purchase_receipt_mp_cannot_persist_speculative_expected_state"] =
+                !PurchaseReceiptPolicy.CanPersistLocalReceiptState(isSingleplayer: false);
 
             string purchaseAdapterSource = File.ReadAllText("QuickBuyAllV17Adapter.cs");
             string purchaseFallbackSource = File.ReadAllText("QuickBuyAll.cs");
@@ -170,6 +174,7 @@ namespace QuickBuyAllV18Acceptance
                 purchaseAdapterSource.Contains("PurchaseReceiptPolicy.AcceptedQuantity", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("GetPurchasedItemCount(bucket.Store, pair.Key)", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("ShouldPersistStationLedger(GameMain.IsSingleplayer", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("CanPersistLocalReceiptState(GameMain.IsSingleplayer", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("RecordV17StationPurchase", StringComparison.Ordinal);
             result["fallback_purchase_path_uses_same_receipt_oracle"] =
                 purchaseFallbackSource.Contains("int acceptedTotal = SubmitPurchaseBuckets(", StringComparison.Ordinal) &&
