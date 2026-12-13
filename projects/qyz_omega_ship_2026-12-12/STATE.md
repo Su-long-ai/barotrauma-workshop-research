@@ -138,3 +138,25 @@ GitHub-hosted public runner 对 Home & Harbor App 3714450 的匿名 SteamCMD 仍
 - 保持 R38。
 - 不递增 R39。
 - 不把旧 harness 问题误判为船体缺陷。
+
+## Extreme hardening after R38 READY
+
+R38 remains the last **fully runtime-validated SERVER / LOGIC READY** baseline.
+
+Compound-disaster testing beyond the original single-axis gates exposed a real recovery-envelope limit under simultaneous flooding + breach + AI damage control + sustained weapon/propulsion load. This does not invalidate the existing R38 gates, but it does justify a separate hardening track.
+
+### R39 — emergency suit stocking (experimental)
+
+- Adds 16 combat diving suits + oxygen tanks to existing diving-suit lockers.
+- Deterministic static gate PASS; no power/path entities changed.
+- Runtime audits proved the suits exist and are accessible, but did **not** prove automatic native-AI retrieval/equip during the extreme event.
+- Therefore R39 is not promoted over R38.
+
+### R40 — mid-deck suit redistribution (experimental)
+
+- Keeps the same 16 suits; moves six stocked lockers from D1/D5 into D2/D3/D4 AI-path-adjacent positions.
+- Static gate PASS; moved lockers are about 26–136 units from nearby path waypoints.
+- The official AI diving-gear flow does not recursively acquire diving gear merely to reach diving gear, so path-adjacent placement is a plausible way to break the emergency-access deadlock.
+- Exact R40 runtime validation is still required before promotion.
+
+Promotion rule: **R38 stays the product baseline until R40 proves native AI gear acquisition + improved compound-disaster recovery + no regression of cooling, drainage, mobility, weapons, AI repair, save/reload, and G6 campaign transition.**

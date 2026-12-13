@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "baseline_ready": "R38",
+  "r38_sha256": "b606ad7c9c0eed70e36faefe9e407c3a6e40f1da672869e981f664a15141c28d",
+  "finding": "compound extreme damage control exceeds the R38/R39 recovery envelope under sustained combined load",
+  "observed_private_runtime": {
+    "scenario": "20 D1-D4 main hulls flooded + real outside-wall breach + native AI + sustained 16-weapon fire + propulsion/position load",
+    "failures": [
+      "35% initial flood: t90 12/20 main hulls above 10% water, max about 105%, sustained sinking",
+      "single-D1-breach variant: t90 17/20 main hulls above 10% water, max about 105%"
+    ],
+    "r39_followups": {
+      "16_combat_suits_present": true,
+      "suit_access_audit_pass": true,
+      "automatic_ai_equip_proven": false,
+      "compound_stress_pass": false
+    }
+  },
+  "r39": {
+    "sha256": "e17d221b2274c4bc673016e35bc48e6182286f7e898933db33c537b95e8c361d",
+    "static_pass": true,
+    "runtime_status": "insufficient"
+  },
+  "r40": {
+    "sha256": "36dfa9467dc391bf4d3b9f71fa5dbc24b21b8b334f074cec188c7049d42ebac9",
+    "static_pass": true,
+    "runtime_status": "pending",
+    "moved_middeck_lockers": 6,
+    "nearest_waypoint_distance_range": [26.0, 136.0],
+    "promotion_rule": "do not replace R38 READY baseline until exact R40 runtime proves AI gear acquisition and compound-stress improvement without regressions"
+  },
+  "public_dlc_bytes_committed": false
+}
