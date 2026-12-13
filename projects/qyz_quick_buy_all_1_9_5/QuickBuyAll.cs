@@ -959,6 +959,53 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 out totalPending);
         }
 
+        private QYZ.QuickBuyAll.V17.BuyCrateReservations GetBuyCrateReservations(
+            Location location,
+            CargoManager cargo)
+        {
+            var entries = new List<QYZ.QuickBuyAll.V17.BuyCrateReservationEntry>();
+            if (location?.Stores == null || cargo == null)
+            {
+                return QYZ.QuickBuyAll.V17.BuyCrateReservationPolicy.Build(entries);
+            }
+
+            foreach (Location.StoreInfo store in location.Stores.Values.Where(s => s != null))
+            {
+                foreach (PurchasedItem cartItem in
+                    cargo.GetBuyCrateItems(store) ?? new List<PurchasedItem>())
+                {
+                    ItemPrefab prefab = cartItem?.ItemPrefab;
+                    if (prefab == null || cartItem.Quantity <= 0) { continue; }
+                    if (!IsPurchasable(store, prefab, out PriceInfo priceInfo)) { continue; }
+
+                    PurchasedItem stockItem = store.Stock?.FirstOrDefault(
+                        item => item?.ItemPrefab == prefab);
+                    int stockQuantity = Math.Max(0, stockItem?.Quantity ?? 0);
+                    int alreadyPurchased = Math.Max(
+                        cargo.GetPurchasedItemCount(store, prefab),
+                        GetV17StationPurchased(
+                            store,
+                            NormalizeId(prefab.Identifier.ToString())));
+                    int maxAvailable = Math.Max(0, stockQuantity - alreadyPurchased);
+                    int unitPrice = store.GetAdjustedItemBuyPrice(
+                        prefab,
+                        priceInfo: priceInfo);
+
+                    entries.Add(new QYZ.QuickBuyAll.V17.BuyCrateReservationEntry
+                    {
+                        StoreKey = store.Identifier.ToString(),
+                        ItemId = prefab.Identifier.ToString(),
+                        Quantity = cartItem.Quantity,
+                        MaxAvailable = maxAvailable,
+                        UnitPrice = unitPrice,
+                        Eligible = true
+                    });
+                }
+            }
+
+            return QYZ.QuickBuyAll.V17.BuyCrateReservationPolicy.Build(entries);
+        }
+
         private HashSet<string> GetAdaptiveConsumptionLearningIds()
         {
             if (adaptiveConsumptionLearningIds != null)
@@ -1201,6 +1248,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             CargoManager cargo,
             Dictionary<string, int> onboard,
             Dictionary<string, int> pending,
+            QYZ.QuickBuyAll.V17.BuyCrateReservations cartReservations,
             Location.StoreInfo onlyStore = null)
         {
             var byId = new Dictionary<string, Need>(StringComparer.OrdinalIgnoreCase);
@@ -1222,7 +1270,12 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                     int nativePurchased = cargo.GetPurchasedItemCount(store, prefab);
                     int ledgerPurchased = GetV17StationPurchased(store, id);
                     int alreadyPurchased = Math.Max(nativePurchased, ledgerPurchased);
-                    int available = Math.Max(0, stockItem.Quantity - alreadyPurchased);
+                    int cartReserved = cartReservations?.GetStoreItemQuantity(
+                        store.Identifier.ToString(),
+                        id) ?? 0;
+                    int available = Math.Max(
+                        0,
+                        stockItem.Quantity - alreadyPurchased - cartReserved);
                     if (available <= 0) { continue; }
                     if (!byId.TryGetValue(id, out var need))
                     {
@@ -1359,13 +1412,15 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
         private int ComputeHeadroom(
             int totalItems,
             int managedBuyableItems,
-            int pendingItems)
+            int pendingItems,
+            int cartReservedItems = 0)
         {
             // v1.8.1 derives the hard line from the actual submarine: unavoidable
             // structural entities + fixed main-container storage, capped by a
             // performance safety rail. Pending deliveries consume future headroom.
             EntityBudgetProfile budget = GetV18CurrentEntityBudgetProfile(totalItems);
-            int totalHeadroom = budget.Hard - totalItems - pendingItems;
+            int totalHeadroom =
+                budget.Hard - totalItems - pendingItems - Math.Max(0, cartReservedItems);
             return Math.Max(0, totalHeadroom);
         }
 
@@ -1375,6 +1430,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             out CargoManager cargo,
             out Dictionary<string, int> onboard,
             out Dictionary<string, int> pending,
+            out QYZ.QuickBuyAll.V17.BuyCrateReservations cartReservations,
             out int totalItems,
             out int managedItems,
             out int pendingItems,
@@ -1385,6 +1441,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             cargo = campaign?.CargoManager;
             onboard = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             pending = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            cartReservations = new QYZ.QuickBuyAll.V17.BuyCrateReservations();
             totalItems = 0;
             managedItems = 0;
             pendingItems = 0;
@@ -1408,9 +1465,14 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
 
             onboard = GetCurrentSubCounts(out totalItems, out managedItems);
             pending = GetPendingCounts(location, cargo, out pendingItems);
+            cartReservations = GetBuyCrateReservations(location, cargo);
 
             ObserveConsumption(onboard, pending, totalItems, managedItems, pendingItems);
-            headroom = ComputeHeadroom(totalItems, managedItems, pendingItems);
+            headroom = ComputeHeadroom(
+                totalItems,
+                managedItems,
+                pendingItems,
+                cartReservations.TotalQuantity);
 
             if (headroom <= 0)
             {
@@ -1425,6 +1487,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 consoleService.AddWarning(
                     $"Logistics purchase blocked by the dynamic hard guardrail. " +
                     $"Physical items: {totalItems:N0}/{budget.Hard:N0}; pending deliveries: {pendingItems:N0}; " +
+                    $"manual cart reserved: {cartReservations.TotalQuantity:N0}; " +
                     $"structure={budget.StructuralBaseline:N0}, fixed storage={budget.FixedStorageSlots:N0} slots. " +
                     $"Use buylogpreview to see compression/deconstruction/sale recommendations.");
                 return false;
