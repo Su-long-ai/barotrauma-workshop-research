@@ -137,6 +137,56 @@ namespace QuickBuyAllMod
             return false;
         }
 
+        internal static int CountInstalledTurretConsumers(
+            ItemPrefab ammoPrefab,
+            IEnumerable<Item> installedItems)
+        {
+            if (ammoPrefab == null || installedItems == null) { return 0; }
+
+            int count = 0;
+            foreach (Item turretItem in installedItems)
+            {
+                if (turretItem?.Prefab == null || turretItem.ParentInventory != null) { continue; }
+                if (turretItem.GetComponent<Turret>() == null) { continue; }
+
+                bool compatible = false;
+                try
+                {
+                    ItemContainer direct = turretItem.GetComponent<ItemContainer>();
+                    compatible =
+                        direct != null &&
+                        IsContainerCompatibleWithPrefab(direct, ammoPrefab);
+                }
+                catch { }
+
+                if (!compatible)
+                {
+                    try
+                    {
+                        foreach (MapEntity linkedEntity in turretItem.linkedTo)
+                        {
+                            if (linkedEntity is not Item linkedItem || linkedItem.Prefab == null)
+                            {
+                                continue;
+                            }
+
+                            ItemContainer linkedContainer = linkedItem.GetComponent<ItemContainer>();
+                            if (linkedContainer != null &&
+                                IsContainerCompatibleWithPrefab(linkedContainer, ammoPrefab))
+                            {
+                                compatible = true;
+                                break;
+                            }
+                        }
+                    }
+                    catch { }
+                }
+
+                if (compatible) { count++; }
+            }
+            return count;
+        }
+
         public static bool IsContainerCompatibleWithPrefab(
             ItemContainer container,
             ItemPrefab prefab)
