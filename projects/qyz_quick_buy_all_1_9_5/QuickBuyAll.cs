@@ -999,21 +999,52 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 .Count(i => i?.Prefab != null) ?? 0;
             managedBuyableItems = 0;
 
+            var effectiveCounts =
+                new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+
             foreach (Item item in GetV192LogisticsInventoryItems())
             {
                 if (item?.Prefab == null) { continue; }
 
                 string id = NormalizeId(item.Prefab.Identifier.ToString());
-                Increment(counts, id);
+                double contribution = 1.0;
 
                 try
                 {
+                    TradeItemClassification classification =
+                        TradeItemClassifier.Classify(item.Prefab);
+                    if (classification.SupplyKind == QYZ.QuickBuyAll.V16.SupplyKind.Critical)
+                    {
+                        contribution =
+                            AmmoReservePolicy.GetConditionBasedCriticalEquivalent(item);
+                    }
+                }
+                catch { }
+
+                if (contribution > 0.0001)
+                {
+                    if (effectiveCounts.TryGetValue(id, out double old))
+                        effectiveCounts[id] = old + contribution;
+                    else
+                        effectiveCounts[id] = contribution;
+                }
+
+                try
+                {
+                    // This remains a PHYSICAL-entity count for pressure/anomaly guards.
                     if (item.Prefab.CanCharacterBuy()) { managedBuyableItems++; }
                 }
                 catch
                 {
                     // A malformed modded prefab should not break the entire restock pass.
                 }
+            }
+
+            foreach (KeyValuePair<string, double> pair in effectiveCounts)
+            {
+                counts[pair.Key] = Math.Max(
+                    0,
+                    (int)Math.Floor(pair.Value + 1e-9));
             }
 
             return counts;
