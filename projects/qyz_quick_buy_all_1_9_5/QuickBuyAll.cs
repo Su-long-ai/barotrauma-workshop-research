@@ -1167,23 +1167,33 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
         {
             priceInfo = null;
             if (store == null || prefab == null) { return false; }
-            if (!prefab.CanBeBoughtFrom(store, out priceInfo)) { return false; }
-            if (!prefab.CanCharacterBuy()) { return false; }
 
-            if (reputationRequirementsMetMethod != null)
+            bool canBeBoughtFromStore = prefab.CanBeBoughtFrom(store, out priceInfo);
+            bool canCharacterBuy = canBeBoughtFromStore && prefab.CanCharacterBuy();
+
+            bool reputationMet = true;
+            if (canBeBoughtFromStore &&
+                canCharacterBuy &&
+                reputationRequirementsMetMethod != null)
             {
                 var faction = store.GetMerchantOrLocationFactionIdentifier();
-                bool reputationMet = (bool)reputationRequirementsMetMethod.Invoke(
+                reputationMet = (bool)reputationRequirementsMetMethod.Invoke(
                     null, new object[] { priceInfo, faction });
-                if (!reputationMet) { return false; }
             }
 
-            if (prefab.DefaultPrice.RequiresUnlock && !CargoManager.HasUnlockedStoreItem(prefab))
-            {
-                return false;
-            }
+            bool requiresUnlock =
+                canBeBoughtFromStore &&
+                prefab.DefaultPrice.RequiresUnlock;
+            bool hasUnlockedStoreItem =
+                !requiresUnlock ||
+                CargoManager.HasUnlockedStoreItem(prefab);
 
-            return true;
+            return QYZ.QuickBuyAll.V17.PurchaseEligibilityPolicy.IsEligible(
+                canBeBoughtFromStore,
+                canCharacterBuy,
+                reputationMet,
+                requiresUnlock,
+                hasUnlockedStoreItem);
         }
 
         private List<Need> BuildNeeds(
