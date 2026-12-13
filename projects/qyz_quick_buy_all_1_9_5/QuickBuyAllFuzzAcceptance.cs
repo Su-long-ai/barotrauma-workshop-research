@@ -386,6 +386,87 @@ public static class QuickBuyAllFuzzAcceptance
                 $"sale receipt balance match flag case={c}");
         }
 
+        int buyCartCases = 2000;
+        for (int c = 0; c < buyCartCases; c++)
+        {
+            int n = rng.Next(1, 30);
+            var entries = new List<BuyCrateReservationEntry>();
+            var expectedByItem = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var expectedByStoreItem = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            long expectedQuantity = 0;
+            long expectedCost = 0;
+
+            for (int i = 0; i < n; i++)
+            {
+                string store = "s" + rng.Next(0, 5);
+                string item = "cart" + rng.Next(0, 8);
+                int quantity = rng.Next(-3, 30);
+                int maxAvailable = rng.Next(-3, 30);
+                int unitPrice = rng.Next(-2, 500);
+                bool eligible = rng.NextDouble() >= 0.15;
+                entries.Add(new BuyCrateReservationEntry
+                {
+                    StoreKey = store,
+                    ItemId = item,
+                    Quantity = quantity,
+                    MaxAvailable = maxAvailable,
+                    UnitPrice = unitPrice,
+                    Eligible = eligible
+                });
+
+                if (!eligible || quantity <= 0 || unitPrice < 0) { continue; }
+                int accepted = Math.Min(Math.Max(0, quantity), Math.Max(0, maxAvailable));
+                if (accepted <= 0) { continue; }
+
+                if (!expectedByItem.TryGetValue(item, out int oldItem)) { oldItem = 0; }
+                expectedByItem[item] = oldItem + accepted;
+                string storeItem = store.ToLowerInvariant() + "|" + item.ToLowerInvariant();
+                if (!expectedByStoreItem.TryGetValue(storeItem, out int oldStoreItem)) { oldStoreItem = 0; }
+                expectedByStoreItem[storeItem] = oldStoreItem + accepted;
+                expectedQuantity += accepted;
+                expectedCost += (long)accepted * unitPrice;
+            }
+
+            BuyCrateReservations a = BuyCrateReservationPolicy.Build(entries);
+            BuyCrateReservations b = BuyCrateReservationPolicy.Build(entries);
+            Check(a.TotalQuantity == b.TotalQuantity && a.ReservedCost == b.ReservedCost,
+                $"cart deterministic totals case={c}");
+            Check(a.TotalQuantity == Math.Min(int.MaxValue, expectedQuantity),
+                $"cart quantity total case={c}");
+            Check(a.ReservedCost == expectedCost,
+                $"cart reserved cost case={c}");
+            foreach (var pair in expectedByItem)
+            {
+                Check(a.GetItemQuantity(pair.Key.ToUpperInvariant()) == pair.Value,
+                    $"cart item aggregate case={c} id={pair.Key}");
+            }
+            foreach (var pair in expectedByStoreItem)
+            {
+                string[] parts = pair.Key.Split('|');
+                Check(a.GetStoreItemQuantity(parts[0].ToUpperInvariant(), parts[1].ToUpperInvariant()) == pair.Value,
+                    $"cart store-item aggregate case={c} key={pair.Key}");
+            }
+
+            var pending = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < 8; i++)
+            {
+                pending["cart" + i] = rng.Next(-3, 20);
+            }
+            Dictionary<string, int> merged = BuyCrateReservationPolicy.MergeWithPending(pending, a);
+            foreach (var pair in expectedByItem)
+            {
+                int expectedPending = pending.TryGetValue(pair.Key, out int pv) ? Math.Max(0, pv) : 0;
+                Check(merged.TryGetValue(pair.Key, out int mv) && mv == expectedPending + pair.Value,
+                    $"cart pending merge case={c} id={pair.Key}");
+            }
+
+            int baseReserve = rng.Next(-1000, 100000);
+            int combined = BuyCrateReservationPolicy.CombinedCashReserve(baseReserve, a.ReservedCost);
+            long expectedReserve = Math.Max(0, baseReserve) + Math.Max(0L, a.ReservedCost);
+            Check(combined == (int)Math.Min(int.MaxValue, expectedReserve),
+                $"cart cash reserve composition case={c}");
+        }
+
         int budgetCases = 5000;
         for (int c = 0; c < budgetCases; c++)
         {
@@ -484,7 +565,7 @@ public static class QuickBuyAllFuzzAcceptance
             }
         }
 
-        Console.WriteLine($"FUZZ_RESULT checks={checks} failures={failures} buyCases={buyCases} tradeCases={tradeCases} saleReceiptCases={saleReceiptCases} budgetCases={budgetCases} plannerCases={plannerCases}");
+        Console.WriteLine($"FUZZ_RESULT checks={checks} failures={failures} buyCases={buyCases} tradeCases={tradeCases} saleReceiptCases={saleReceiptCases} buyCartCases={buyCartCases} budgetCases={budgetCases} plannerCases={plannerCases}");
         return failures == 0 ? 0 : 1;
     }
 }
