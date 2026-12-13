@@ -55,7 +55,8 @@ jobs:
           assert 'GetItems(alsoFromConnectedSubs: true)' in runtime
           assert '.Where(c => c != null && !c.IsDead)' in runtime
           assert 'character.TeamID != CharacterTeamType.Team1' in runtime
-          assert 'cargo.GetPurchasedItemCount(store, prefab)' in runtime
+          assert 'cargo.GetPurchasedItems(store)' in runtime
+          assert 'PendingPurchasePolicy.BuildCounts' in runtime
           assert 'GetCount(onboard, id) + GetCount(pending, id)' in runtime
           print('CONNECTED_SUB_CREW_PENDING_SCOPE_STATIC_GATE_PASS')
           assert 'reputationRequirementsMetMethod.Invoke' in runtime
