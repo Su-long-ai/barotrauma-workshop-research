@@ -271,7 +271,7 @@ namespace QYZ.QuickBuyAll.V17
                 .Where(x => x != null &&
                             !string.IsNullOrWhiteSpace(x.OfferKey) &&
                             !string.IsNullOrWhiteSpace(x.Family) &&
-                            x.UnitPrice > 0 &&
+                            x.UnitPrice >= 0 &&
                             x.Available > 0)
                 .Select(x => new OfferState(CloneOffer(x)))
                 .ToList();
@@ -325,7 +325,9 @@ namespace QYZ.QuickBuyAll.V17
                         x.Offer.UnitPrice <= result.RemainingSpendableBudget);
                     if (best == null) { break; }
 
-                    int affordable = result.RemainingSpendableBudget / best.Offer.UnitPrice;
+                    int affordable = best.Offer.UnitPrice == 0
+                        ? int.MaxValue
+                        : result.RemainingSpendableBudget / best.Offer.UnitPrice;
                     int quantity = Math.Min(shortage, Math.Min(best.Remaining, affordable));
                     if (quantity <= 0)
                     {
