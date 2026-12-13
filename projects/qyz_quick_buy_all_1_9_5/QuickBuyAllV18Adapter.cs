@@ -275,12 +275,7 @@ namespace QuickBuyAllMod
                     .Where(i => i?.Prefab != null)
                     .ToList() ?? new List<Item>();
                 List<Item> logisticsItems = GetV192LogisticsInventoryItems();
-                int crewCount = Math.Max(
-                    1,
-                    Character.CharacterList.Count(c =>
-                        c != null &&
-                        !c.IsDead &&
-                        c.TeamID == CharacterTeamType.Team1));
+                int crewCount = GetV192CrewCount();
 
                 List<StockSignal> signals = needs
                     .Where(IsV192AutoManagedNeed)
@@ -545,10 +540,7 @@ namespace QuickBuyAllMod
                 List<Item> allSubItems = Submarine.MainSub?.GetItems(alsoFromConnectedSubs: true)
                     .Where(i => i?.Prefab != null)
                     .ToList() ?? new List<Item>();
-                int crewCount = Math.Max(
-                    1,
-                    Character.CharacterList.Count(c =>
-                        c != null && !c.IsDead && c.TeamID == CharacterTeamType.Team1));
+                int crewCount = GetV192CrewCount();
 
                 List<StockSignal> signals = needs
                     .Where(IsV192AutoManagedNeed)
@@ -653,3 +645,4 @@ namespace QuickBuyAllMod
         }
     }
 }
+
