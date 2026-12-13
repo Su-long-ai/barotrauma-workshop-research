@@ -246,6 +246,18 @@ jobs:
           assert out['alive_when_terminal_status_observed'],out
           x=out['probe']
           assert x and x['status']=='PASS',out
+          live=x.get('live_scenarios') or {}
+          assert live.get('Status')=='PASS' or live.get('status')=='PASS',live
+          assert live.get('Ea45Present') is True or live.get('ea45_present') is True,live
+          assert live.get('Ea45FamilyPass') is True or live.get('ea45_family_pass') is True,live
+          assert live.get('Ea45StaticCompatibilityPass') is True or live.get('ea45_static_compatibility_pass') is True,live
+          assert live.get('Ea45LoosePublicSparePass') is True or live.get('ea45_loose_public_spare_pass') is True,live
+          assert live.get('Ea45LoadedNotPublicSparePass') is True or live.get('ea45_loaded_not_public_spare_pass') is True,live
+          assert live.get('Ea45LoadedStillCompatiblePass') is True or live.get('ea45_loaded_still_compatible_pass') is True,live
+          assert live.get('RevolverPresent') is True or live.get('revolver_present') is True,live
+          assert live.get('RevolverStaticCompatibilityPass') is True or live.get('revolver_static_compatibility_pass') is True,live
+          assert live.get('HarpoonPresent') is True or live.get('harpoon_present') is True,live
+          assert live.get('HarpoonStaticCompatibilityPass') is True or live.get('harpoon_static_compatibility_pass') is True,live
           assert not x.get('failure'),x
           ev=x['events']
           entered=[e for e in ev if e.get('kind')=='round_enter']
