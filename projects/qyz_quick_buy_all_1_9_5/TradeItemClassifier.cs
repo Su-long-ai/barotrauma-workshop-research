@@ -506,6 +506,29 @@ namespace QuickBuyAllMod
                      "sulfuricacid", "huskervenom"));
 
             string normalizedId = NormalizeToken(d.ItemId);
+
+            // Harmful/biological special items often carry "medical"/"chem" tags because
+            // Barotrauma exposes them through the health UI or medical fabricator. Those
+            // tags do NOT prove therapeutic value. Fail closed before broad medical
+            // matching so infection injectors, embryos and husk eggs are never stocked
+            // as routine medicine. Explicit antidotes remain exempt.
+            bool hazardousBiologicalSpecial =
+                !explicitAntidote &&
+                (normalizedId.IndexOf("infectionsyringe", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 normalizedId.IndexOf("embryo", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 normalizedId.IndexOf("huskegg", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                 normalizedId.IndexOf("royaljelly", StringComparison.OrdinalIgnoreCase) >= 0);
+            if (hazardousBiologicalSpecial)
+            {
+                c.Disposition = TradeDisposition.ProtectedHold;
+                c.SupplyKind = SupplyKind.Other;
+                c.BaseTarget = 0;
+                c.Criticality = 0.0;
+                c.Confidence = 0.99;
+                c.Reason = "explicit-hold-biological-or-scripted-special";
+                return c;
+            }
+
             bool canonicalBulkMaterial = IsBulkMaterialId(normalizedId);
             bool repairConsumable = Any(normalizedId, "repairpatch");
             bool medical = Any(text, MedicalTerms) ||
