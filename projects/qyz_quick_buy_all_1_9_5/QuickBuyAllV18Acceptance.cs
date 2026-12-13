@@ -58,6 +58,58 @@ namespace QuickBuyAllV18Acceptance
             result["station_epoch_isolates_different_campaign_saves"] =
                 StationTradeEpochPolicy.IsNewTradeEpoch(epoch0, otherSave);
 
+            Dictionary<string, int> authoritativePending =
+                PendingPurchasePolicy.BuildCounts(
+                    new[]
+                    {
+                        new PendingPurchaseEntry
+                        {
+                            ItemId = "scp_mgturretfmjbox",
+                            Quantity = 3,
+                            Delivered = false
+                        },
+                        new PendingPurchaseEntry
+                        {
+                            ItemId = "SCP_MGTURRETFMJBOX",
+                            Quantity = 2,
+                            Delivered = false
+                        },
+                        new PendingPurchaseEntry
+                        {
+                            ItemId = "removed_from_current_store_stock",
+                            Quantity = 4,
+                            Delivered = false
+                        },
+                        new PendingPurchaseEntry
+                        {
+                            ItemId = "already_delivered",
+                            Quantity = 9,
+                            Delivered = true
+                        },
+                        new PendingPurchaseEntry
+                        {
+                            ItemId = "zero_quantity",
+                            Quantity = 0,
+                            Delivered = false
+                        }
+                    },
+                    out int authoritativePendingTotal);
+
+            result["pending_ledger_survives_store_sku_refresh"] =
+                authoritativePending.TryGetValue(
+                    "removed_from_current_store_stock",
+                    out int refreshedSkuPending) &&
+                refreshedSkuPending == 4;
+            result["pending_ledger_merges_case_insensitive_same_item"] =
+                authoritativePending.TryGetValue(
+                    "scp_mgturretfmjbox",
+                    out int turretAmmoPending) &&
+                turretAmmoPending == 5;
+            result["pending_ledger_excludes_already_delivered_items"] =
+                !authoritativePending.ContainsKey("already_delivered");
+            result["pending_ledger_total_counts_only_undelivered_positive_quantity"] =
+                authoritativePendingTotal == 9;
+
             InventoryBands normal = InventoryBands.Compute(new BandInput
             {
                 BaseTarget = 10,
