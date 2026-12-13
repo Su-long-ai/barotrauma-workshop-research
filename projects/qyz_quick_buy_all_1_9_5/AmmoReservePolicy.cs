@@ -137,6 +137,46 @@ namespace QuickBuyAllMod
             return false;
         }
 
+        internal static double GetConditionBasedCriticalEquivalent(Item item)
+        {
+            if (item?.Prefab == null || item.Removed) { return 0.0; }
+            if (IsMarkedForDeconstruction(item)) { return 0.0; }
+
+            TradeItemClassification classification;
+            try { classification = TradeItemClassifier.Classify(item.Prefab); }
+            catch { return 1.0; }
+
+            if (classification.SupplyKind != SupplyKind.Critical) { return 1.0; }
+
+            bool conditionRepresentsRemainingResource = false;
+            try
+            {
+                TradeItemDescriptor descriptor = TradeItemDescriptor.FromPrefab(item.Prefab);
+                HashSet<string> tags = descriptor?.Tags ??
+                    new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+                conditionRepresentsRemainingResource =
+                    tags.Any(tag =>
+                        string.Equals(tag, "reactorfuel", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(tag, "divingsuitfuel", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(tag, "weldingfuel", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(tag, "weldingtoolfuel", StringComparison.OrdinalIgnoreCase) ||
+                        string.Equals(tag, "oxygensource", StringComparison.OrdinalIgnoreCase));
+            }
+            catch { }
+
+            if (!conditionRepresentsRemainingResource) { return 1.0; }
+
+            try
+            {
+                return Math.Clamp(item.ConditionPercentage / 100.0, 0.0, 1.0);
+            }
+            catch
+            {
+                return 1.0;
+            }
+        }
+
         internal static int CountInstalledTurretConsumers(
             ItemPrefab ammoPrefab,
             IEnumerable<Item> installedItems)
