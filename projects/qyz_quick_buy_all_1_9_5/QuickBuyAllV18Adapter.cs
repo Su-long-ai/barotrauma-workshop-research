@@ -628,6 +628,14 @@ namespace QuickBuyAllMod
 
                 SellCrateReservations sellReservations =
                     GetManualSubSellReservations(cargo, store);
+                if (sellReservations.TotalQuantity > 0)
+                {
+                    consoleService?.NewMessage(
+                        $"Safe auto-sell preserving manual SellSub cart: " +
+                        $"{sellReservations.TotalQuantity:N0} items / " +
+                        $"{sellReservations.ReservedMerchantBalance:N0} merchant Mk reserved.",
+                        Color.LightGray);
+                }
                 SmartTradeContext tradeContext = SmartTradePolicy.ContextFromSharedBudget(
                     buyContext,
                     balance,
