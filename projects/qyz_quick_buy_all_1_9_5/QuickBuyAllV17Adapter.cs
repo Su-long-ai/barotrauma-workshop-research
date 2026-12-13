@@ -889,6 +889,7 @@ namespace QuickBuyAllMod
                     signalById.TryGetValue(id, out StockSignal signal);
                     int on = GetCount(onboard, id);
                     int pend = GetCount(pending, id);
+                    int cart = cartReservations.GetItemQuantity(id);
                     int store = need.Offers.Sum(o => Math.Max(0, o.Available));
                     int target = signal?.FamilyTarget ?? -1;
                     int familyOwned = signal?.FamilyOwned ?? 0;
@@ -896,7 +897,7 @@ namespace QuickBuyAllMod
                     int consumers = binding.ConsumerCount;
 
                     rows.Add(
-                        $"{id} | onboard={on} pending={pend} store={store} " +
+                        $"{id} | onboard={on} pending={pend} cart={cart} store={store} " +
                         $"consumers={consumers} compatible={compatible} " +
                         $"family={family} familyStock={familyOwned}/{target} " +
                         $"learned={need.Learning?.LearnedTarget ?? 0}");
@@ -909,7 +910,8 @@ namespace QuickBuyAllMod
 
                 string header =
                     $"Quick Buy All ammo debug @ {DateTime.Now:O}\n" +
-                    $"location={location.NameIdentifier} crew={crewCount} rows={rows.Count}\n";
+                    $"location={location.NameIdentifier} crew={crewCount} rows={rows.Count} " +
+                    $"cart={cartReservations.TotalQuantity}/{cartReservations.ReservedCost}Mk\n";
                 string body = header + string.Join(Environment.NewLine, rows);
                 string path = Path.Combine("LocalMods", "QuickBuyAll", "ammo_debug.txt");
                 File.WriteAllText(path, body);
