@@ -294,6 +294,10 @@ namespace QuickBuyAllV18Acceptance
             result["logistics_preview_counts_cart_as_future_reserved_stock"] =
                 logisticsAdapterSource.Contains("BuyCrateReservationPolicy.MergeWithPending(", StringComparison.Ordinal) &&
                 logisticsAdapterSource.Contains("manual-cart=", StringComparison.Ordinal);
+            result["ammo_debug_exposes_manual_cart_separately"] =
+                purchaseAdapterSource.Contains("cart={cart}", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("cartReservations.TotalQuantity", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("cartReservations.ReservedCost", StringComparison.Ordinal);
 
             SaleReceipt fullSaleReceipt = SaleReceiptPolicy.Evaluate(
                 new[] { "101", "102" },
