@@ -929,22 +929,27 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
         {
             var pending = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             totalPending = 0;
-            if (location?.Stores == null) { return pending; }
+            if (location?.Stores == null || cargo == null) { return pending; }
 
             foreach (var store in location.Stores.Values)
             {
                 if (store == null) { continue; }
 
-                foreach (var stockItem in store.Stock)
+                // CargoManager.PurchasedItems is the authoritative pending-delivery
+                // ledger. Do not derive it from the merchant's current Stock: stores
+                // may refresh or remove a SKU after purchase while the cargo is still
+                // legitimately queued for the next round.
+                foreach (PurchasedItem purchase in
+                    cargo.GetPurchasedItems(store) ?? new List<PurchasedItem>())
                 {
-                    ItemPrefab prefab = stockItem?.ItemPrefab;
-                    if (prefab == null) { continue; }
+                    ItemPrefab prefab = purchase?.ItemPrefab;
+                    if (prefab == null || purchase.Quantity <= 0 || purchase.Delivered)
+                    {
+                        continue;
+                    }
 
-                    int count = cargo.GetPurchasedItemCount(store, prefab);
-                    if (count <= 0) { continue; }
-
-                    Increment(pending, prefab.Identifier.ToString(), count);
-                    totalPending += count;
+                    Increment(pending, prefab.Identifier.ToString(), purchase.Quantity);
+                    totalPending += purchase.Quantity;
                 }
             }
 
