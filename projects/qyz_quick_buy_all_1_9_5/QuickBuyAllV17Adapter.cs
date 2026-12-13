@@ -172,12 +172,14 @@ namespace QuickBuyAllMod
                         previewStore.Balance,
                         stationIndex);
 
+                    Dictionary<string, int> postPurchasePending =
+                        GetPendingCounts(location, cargo, out _);
                     List<EquipmentAsset> postPurchaseAssets = BuildOwnedDurableAssets(
                         cargo,
                         postPurchaseItems,
                         previewStore,
                         needs,
-                        pending);
+                        postPurchasePending);
                     EquipmentSalePlan postSale = SmartTradePolicy.BuildSalePlan(
                         postSaleContext,
                         postPurchaseAssets,
