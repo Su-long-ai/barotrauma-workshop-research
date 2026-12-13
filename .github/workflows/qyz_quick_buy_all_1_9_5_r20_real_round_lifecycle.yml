@@ -189,6 +189,8 @@ jobs:
           PY
 
       - name: Drive two self-driven real R20 round cycles inside DedicatedServer
+        env:
+          QYZ_QBA_REQUIRE_EXTENDED_AMMO_SCENARIOS: '1'
         run: |
           set -euxo pipefail
           cat > /tmp/monitor_qba_rounds.py <<'PY'
