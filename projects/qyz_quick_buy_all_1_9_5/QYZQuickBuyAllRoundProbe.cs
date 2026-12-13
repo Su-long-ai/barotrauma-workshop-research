@@ -14,7 +14,7 @@ using Barotrauma.Plugins;
 using Barotrauma.Items.Components;
 
 [assembly: System.Reflection.AssemblyTitle("QYZ QBA Round Lifecycle Probe")]
-[assembly: System.Reflection.AssemblyVersion("1.9.6.1")]
+[assembly: System.Reflection.AssemblyVersion("1.9.6.2")]
 [assembly: System.Reflection.AssemblyCompany("OpenAI")]
 [assembly: System.Reflection.AssemblyMetadata("Authors", "OpenAI")]
 [assembly: System.Reflection.AssemblyMetadata("GameVersion", "1.15.38.1")]
@@ -62,6 +62,13 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         public bool RevolverStaticCompatibilityPass { get; set; }
         public bool HarpoonPresent { get; set; }
         public bool HarpoonStaticCompatibilityPass { get; set; }
+        public bool MgTurretScenarioPresent { get; set; }
+        public bool MgTurretComponentPass { get; set; }
+        public bool MgTurretLoaderCompatibilityPass { get; set; }
+        public bool MgTurretLoosePublicSparePass { get; set; }
+        public bool MgTurretLoadedNotPublicSparePass { get; set; }
+        public bool MgTurretSpentExcludedPass { get; set; }
+        public bool MgTurretHalfEquivalentPass { get; set; }
         public string[] Diagnostics { get; set; } = Array.Empty<string>();
     }
 
@@ -318,6 +325,26 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                     out _);
             result.HarpoonStaticCompatibilityPass = harpoonCompat;
 
+            result.MgTurretScenarioPresent =
+                TryRunExternalLoaderScenario(
+                    "mg_turret",
+                    "sgt_mgturretgatling",
+                    "scp_machinegunturretloader",
+                    "scp_mgturretfmjbox",
+                    diagnostics,
+                    out bool mgTurretComponent,
+                    out bool mgLoaderCompat,
+                    out bool mgLoosePublic,
+                    out bool mgLoadedPrivate,
+                    out bool mgSpentExcluded,
+                    out bool mgHalfEquivalent);
+            result.MgTurretComponentPass = mgTurretComponent;
+            result.MgTurretLoaderCompatibilityPass = mgLoaderCompat;
+            result.MgTurretLoosePublicSparePass = mgLoosePublic;
+            result.MgTurretLoadedNotPublicSparePass = mgLoadedPrivate;
+            result.MgTurretSpentExcludedPass = mgSpentExcluded;
+            result.MgTurretHalfEquivalentPass = mgHalfEquivalent;
+
             bool eaPass =
                 result.Ea45Present &&
                 result.Ea45FamilyPass &&
@@ -326,8 +353,17 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                 result.Ea45LoadedNotPublicSparePass &&
                 result.Ea45LoadedStillCompatiblePass;
 
+            bool mgTurretPass =
+                result.MgTurretScenarioPresent &&
+                result.MgTurretComponentPass &&
+                result.MgTurretLoaderCompatibilityPass &&
+                result.MgTurretLoosePublicSparePass &&
+                result.MgTurretLoadedNotPublicSparePass &&
+                result.MgTurretSpentExcludedPass &&
+                result.MgTurretHalfEquivalentPass;
+
             bool pass =
-                (!requireExtendedAmmoScenarios || eaPass) &&
+                (!requireExtendedAmmoScenarios || (eaPass && mgTurretPass)) &&
                 result.RevolverPresent &&
                 result.RevolverStaticCompatibilityPass &&
                 result.HarpoonPresent &&
@@ -459,6 +495,167 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         }
 
         return true;
+    }
+
+    private static bool TryRunExternalLoaderScenario(
+        string label,
+        string turretId,
+        string loaderId,
+        string ammoId,
+        List<string> diagnostics,
+        out bool turretComponentPass,
+        out bool loaderCompatibilityPass,
+        out bool loosePublicSparePass,
+        out bool loadedNotPublicSparePass,
+        out bool spentExcludedPass,
+        out bool halfEquivalentPass)
+    {
+        turretComponentPass = false;
+        loaderCompatibilityPass = false;
+        loosePublicSparePass = false;
+        loadedNotPublicSparePass = false;
+        spentExcludedPass = false;
+        halfEquivalentPass = false;
+
+        ItemPrefab turretPrefab = ItemPrefab.Prefabs.FirstOrDefault(p =>
+            p != null && string.Equals(p.Identifier.ToString(), turretId, StringComparison.OrdinalIgnoreCase));
+        ItemPrefab loaderPrefab = ItemPrefab.Prefabs.FirstOrDefault(p =>
+            p != null && string.Equals(p.Identifier.ToString(), loaderId, StringComparison.OrdinalIgnoreCase));
+        ItemPrefab ammoPrefab = ItemPrefab.Prefabs.FirstOrDefault(p =>
+            p != null && string.Equals(p.Identifier.ToString(), ammoId, StringComparison.OrdinalIgnoreCase));
+
+        if (turretPrefab == null || loaderPrefab == null || ammoPrefab == null)
+        {
+            diagnostics.Add(
+                label + "=missing turret:" + (turretPrefab == null ? "1" : "0") +
+                ",loader:" + (loaderPrefab == null ? "1" : "0") +
+                ",ammo:" + (ammoPrefab == null ? "1" : "0"));
+            return false;
+        }
+
+        Item turret = null;
+        Item loader = null;
+        Item loose = null;
+        Item spent = null;
+        Item half = null;
+        try
+        {
+            turret = CreateProbeItem(turretPrefab);
+            loader = CreateProbeItem(loaderPrefab);
+            loose = CreateProbeItem(ammoPrefab);
+            spent = CreateProbeItem(ammoPrefab);
+            half = CreateProbeItem(ammoPrefab);
+
+            turretComponentPass = turret?.GetComponent<Turret>() != null;
+            ItemContainer container = loader?.GetComponent<ItemContainer>();
+            loaderCompatibilityPass =
+                container != null &&
+                AmmoReservePolicy.IsContainerCompatibleWithPrefab(container, ammoPrefab);
+            loosePublicSparePass =
+                loose != null &&
+                AmmoReservePolicy.IsPublicSpareAmmoItem(loose);
+
+            bool inserted = false;
+            if (container?.Inventory != null && loose != null)
+            {
+                MethodInfo put = container.Inventory.GetType()
+                    .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                    .FirstOrDefault(m =>
+                    {
+                        if (!string.Equals(m.Name, "TryPutItem", StringComparison.Ordinal)) { return false; }
+                        ParameterInfo[] p = m.GetParameters();
+                        return p.Length == 10 &&
+                               p[0].ParameterType == typeof(Item) &&
+                               p[1].ParameterType == typeof(int);
+                    });
+                if (put != null)
+                {
+                    object value = put.Invoke(
+                        container.Inventory,
+                        new object[]
+                        {
+                            loose, 0, true, false, null,
+                            false, false, false, false, false
+                        });
+                    inserted = value is bool ok && ok;
+                }
+            }
+
+            loadedNotPublicSparePass =
+                inserted &&
+                !AmmoReservePolicy.IsPublicSpareAmmoItem(loose);
+
+            bool spentSet = TrySetConditionPercentage(spent, 0.0);
+            spentExcludedPass =
+                spentSet &&
+                AmmoReservePolicy.GetPublicSpareEquivalent(spent) <= 0.0001 &&
+                !AmmoReservePolicy.IsPublicSpareAmmoItem(spent);
+
+            bool halfSet = TrySetConditionPercentage(half, 50.0);
+            double halfEq = AmmoReservePolicy.GetPublicSpareEquivalent(half);
+            halfEquivalentPass =
+                halfSet &&
+                Math.Abs(halfEq - 0.5) < 0.03;
+
+            diagnostics.Add(
+                label +
+                "=turret:" + turretComponentPass +
+                ",loaderCompat:" + loaderCompatibilityPass +
+                ",loosePublic:" + loosePublicSparePass +
+                ",inserted:" + inserted +
+                ",loadedPrivate:" + loadedNotPublicSparePass +
+                ",spentExcluded:" + spentExcludedPass +
+                ",halfEq:" + halfEq.ToString("0.000"));
+        }
+        finally
+        {
+            try { half?.Remove(); } catch { }
+            try { spent?.Remove(); } catch { }
+            try { loose?.Remove(); } catch { }
+            try { loader?.Remove(); } catch { }
+            try { turret?.Remove(); } catch { }
+        }
+
+        return true;
+    }
+
+    private static bool TrySetConditionPercentage(Item item, double percentage)
+    {
+        if (item == null) { return false; }
+        percentage = Math.Clamp(percentage, 0.0, 100.0);
+        const BindingFlags flags =
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        try
+        {
+            PropertyInfo percentageProperty =
+                item.GetType().GetProperty("ConditionPercentage", flags);
+            if (percentageProperty?.CanWrite == true)
+            {
+                object converted = Convert.ChangeType(
+                    percentage,
+                    percentageProperty.PropertyType,
+                    System.Globalization.CultureInfo.InvariantCulture);
+                percentageProperty.SetValue(item, converted);
+                return true;
+            }
+
+            PropertyInfo maxProperty = item.GetType().GetProperty("MaxCondition", flags);
+            PropertyInfo conditionProperty = item.GetType().GetProperty("Condition", flags);
+            if (maxProperty != null && conditionProperty?.CanWrite == true)
+            {
+                double max = Convert.ToDouble(
+                    maxProperty.GetValue(item),
+                    System.Globalization.CultureInfo.InvariantCulture);
+                object converted = Convert.ChangeType(
+                    max * percentage / 100.0,
+                    conditionProperty.PropertyType,
+                    System.Globalization.CultureInfo.InvariantCulture);
+                conditionProperty.SetValue(item, converted);
+                return true;
+            }
+        }
+        catch { }
+        return false;
     }
 
     private static Item CreateProbeItem(ItemPrefab prefab)
