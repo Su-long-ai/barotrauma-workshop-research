@@ -812,6 +812,25 @@ namespace QuickBuyAllMod
             }
         }
 
+        private static string ReadV17StationTradeEpoch()
+        {
+            try
+            {
+                string path = Path.GetFullPath(
+                    Path.Combine(
+                        "LocalMods",
+                        "QuickBuyAll",
+                        "station_trade_epoch.txt"));
+                if (!File.Exists(path)) { return "0"; }
+                string value = (File.ReadAllText(path) ?? "").Trim();
+                return string.IsNullOrWhiteSpace(value) ? "0" : value;
+            }
+            catch
+            {
+                return "0";
+            }
+        }
+
         private void PrepareV17StationPurchaseLedger(Location location)
         {
             if (state == null || location == null) { return; }
@@ -820,7 +839,8 @@ namespace QuickBuyAllMod
             string stationKey =
                 NormalizeId(Path.GetFullPath(savePath)) + "|" +
                 location.MapIndex.ToString() + "|" +
-                NormalizeId(location.NameIdentifier.ToString());
+                NormalizeId(location.NameIdentifier.ToString()) + "|" +
+                ReadV17StationTradeEpoch();
 
             if (!string.Equals(
                 state.LastPurchaseStationKey ?? "",
@@ -843,19 +863,6 @@ namespace QuickBuyAllMod
             }
         }
 
-        private void ResetV17StationPurchaseLedgerForRoundEnd()
-        {
-            if (state == null) { return; }
-
-            state.StationPurchased ??=
-                new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            state.StationPurchased.Clear();
-            state.StationRestockExecuted = false;
-
-            // Keep LastPurchaseStationKey only as location identity. The per-epoch
-            // purchase quantities above are what must be forgotten after a real round.
-            SaveState();
-        }
 
         private static string GetV17StationPurchaseLedgerKey(
             Location.StoreInfo store,
