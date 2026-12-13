@@ -231,23 +231,8 @@ namespace QuickBuyAllHotLoaderMod
                 // Remove our own previous registration before adding it again.
                 TryRemoveLuaCsHook(eventName, LoaderRoundEndHookId);
 
-                BindingFlags flags =
-                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-                MethodInfo add = hook.GetType()
-                    .GetMethods(flags)
-                    .FirstOrDefault(method =>
-                    {
-                        if (!string.Equals(method.Name, "Add", StringComparison.Ordinal))
-                        {
-                            return false;
-                        }
-
-                        ParameterInfo[] p = method.GetParameters();
-                        return p.Length == 3 &&
-                               p[0].ParameterType == typeof(string) &&
-                               p[1].ParameterType == typeof(string) &&
-                               typeof(Delegate).IsAssignableFrom(p[2].ParameterType);
-                    });
+                MethodInfo add =
+                    LuaCsHookReflectionPolicy.FindIdentifiedAddMethod(hook.GetType());
                 if (add == null) { return; }
 
                 MethodInfo callback = GetType().GetMethod(
@@ -264,7 +249,11 @@ namespace QuickBuyAllHotLoaderMod
 
                 add.Invoke(
                     hook,
-                    new object[] { eventName, LoaderRoundEndHookId, del });
+                    LuaCsHookReflectionPolicy.BuildIdentifiedAddArguments(
+                        add,
+                        eventName,
+                        LoaderRoundEndHookId,
+                        del));
                 luaCsHookObject = hook;
                 luaCsRoundEndDelegate = del;
 
