@@ -112,29 +112,61 @@ namespace QuickBuyAllMod
                     .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
 
                 const int DetailLimit = 1000;
-                var payload = new
-                {
-                    schema = "qyz-quickbuyall-trade-coverage-v192",
-                    generated_at = DateTime.Now.ToString("O"),
-                    station_map_index = location.MapIndex,
-                    unique_trade_prefabs = rows.Count,
-                    buyable_prefabs = buyableIds.Count,
-                    sellable_prefabs = sellableIds.Count,
-                    adaptive_consumables = adaptive,
-                    durable_portfolio = durable,
-                    surplus_commodity = commodity,
-                    explicit_hold = holds,
-                    unaccounted = unaccounted,
-                    gate_pass = unaccounted == 0,
-                    hold_reason_counts = holdReasonCounts,
-                    detail_limit = DetailLimit,
-                    detail_truncated = Math.Max(0, rows.Count - DetailLimit),
-                    items = rows.Take(DetailLimit).ToArray()
-                };
-
                 string path = Path.Combine("LocalMods", "QuickBuyAll", "trade_coverage_v192.json");
                 Directory.CreateDirectory(Path.GetDirectoryName(path) ?? ".");
-                File.WriteAllText(path, JsonSerializer.Serialize(payload, JsonOptions));
+                using (var buffer = new MemoryStream())
+                {
+                    using (var writer = new Utf8JsonWriter(
+                        buffer,
+                        new JsonWriterOptions { Indented = true }))
+                    {
+                        writer.WriteStartObject();
+                        writer.WriteString("schema", "qyz-quickbuyall-trade-coverage-v192");
+                        writer.WriteString("generated_at", DateTime.Now.ToString("O"));
+                        writer.WriteNumber("station_map_index", location.MapIndex);
+                        writer.WriteNumber("unique_trade_prefabs", rows.Count);
+                        writer.WriteNumber("buyable_prefabs", buyableIds.Count);
+                        writer.WriteNumber("sellable_prefabs", sellableIds.Count);
+                        writer.WriteNumber("adaptive_consumables", adaptive);
+                        writer.WriteNumber("durable_portfolio", durable);
+                        writer.WriteNumber("surplus_commodity", commodity);
+                        writer.WriteNumber("explicit_hold", holds);
+                        writer.WriteNumber("unaccounted", unaccounted);
+                        writer.WriteBoolean("gate_pass", unaccounted == 0);
+                        writer.WritePropertyName("hold_reason_counts");
+                        writer.WriteStartObject();
+                        foreach (KeyValuePair<string, int> group in holdReasonCounts)
+                        {
+                            writer.WriteNumber(group.Key, group.Value);
+                        }
+                        writer.WriteEndObject();
+                        writer.WriteNumber("detail_limit", DetailLimit);
+                        writer.WriteNumber("detail_truncated", Math.Max(0, rows.Count - DetailLimit));
+                        writer.WritePropertyName("items");
+                        writer.WriteStartArray();
+                        foreach (V192CoverageItem row in rows.Take(DetailLimit))
+                        {
+                            writer.WriteStartObject();
+                            writer.WriteString("Id", row.Id);
+                            writer.WriteBoolean("Buyable", row.Buyable);
+                            writer.WriteBoolean("Sellable", row.Sellable);
+                            writer.WriteString("Disposition", row.Disposition.ToString());
+                            writer.WriteString("SupplyKind", row.SupplyKind);
+                            writer.WriteString("DurableFamily", row.DurableFamily);
+                            writer.WriteNumber("BaseTarget", row.BaseTarget);
+                            writer.WriteNumber("Confidence", row.Confidence);
+                            writer.WriteString("Reason", row.Reason);
+                            writer.WritePropertyName("CapabilityTags");
+                            writer.WriteStartArray();
+                            foreach (string tag in row.CapabilityTags) { writer.WriteStringValue(tag); }
+                            writer.WriteEndArray();
+                            writer.WriteEndObject();
+                        }
+                        writer.WriteEndArray();
+                        writer.WriteEndObject();
+                    }
+                    File.WriteAllBytes(path, buffer.ToArray());
+                }
 
                 consoleService?.NewMessage(
                     $"QYZ trade coverage v1.9.4: {rows.Count:N0} unique trade prefabs; " +
