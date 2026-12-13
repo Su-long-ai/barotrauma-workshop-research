@@ -37,13 +37,13 @@ jobs:
           import pathlib, xml.etree.ElementTree as ET
           root=pathlib.Path('.')
           pkg=ET.parse(root/'package/filelist.xml').getroot()
-          assert pkg.attrib.get('modversion') == '1.9.5', pkg.attrib
+          assert pkg.attrib.get('modversion') == '1.9.6.1', pkg.attrib
           assert pkg.attrib.get('gameversion') == '1.15.38.1', pkg.attrib
           assert pkg.attrib.get('steamworkshopid') == '3854340017', pkg.attrib
 
           runtime=(root/'QuickBuyAll.cs').read_text(encoding='utf-8')
-          assert 'AssemblyVersion("1.9.5.0")' in runtime
-          assert 'AssemblyFileVersion("1.9.5.0")' in runtime
+          assert 'AssemblyVersion("1.9.6.1")' in runtime
+          assert 'AssemblyFileVersion("1.9.6.1")' in runtime
           assert 'AssemblyMetadata("Authors", "OpenAI")' in runtime
           assert 'AssemblyMetadata("GameVersion", "1.15.38.1")' in runtime
           assert 'Runtime 1.9.4' not in runtime
@@ -113,13 +113,18 @@ jobs:
           fi
           chmod +x /tmp/baroserver/DedicatedServer* || true
 
-      - name: Compile classifier against real DedicatedServer assemblies
+      - name: Compile current + historical regressions against real DedicatedServer assemblies
         run: |
           set -euxo pipefail
           dotnet build TradeClassifierServerAcceptance.csproj -c Release -p:ServerRoot=/tmp/baroserver
           cp /tmp/baroserver/*.dll bin_server_acceptance/ || true
           dotnet bin_server_acceptance/TradeClassifierServerAcceptance.dll | tee /tmp/server-classifier.log
-          grep -Eq 'RESULT [0-9]+ passed, 0 failed' /tmp/server-classifier.log
+          grep -q 'RESULT 102 passed, 0 failed' /tmp/server-classifier.log
+
+          dotnet build TradeClassifierLegacyServerAcceptance.csproj -c Release -p:ServerRoot=/tmp/baroserver
+          cp /tmp/baroserver/*.dll bin_server_legacy_acceptance/ || true
+          dotnet bin_server_legacy_acceptance/TradeClassifierLegacyServerAcceptance.dll | tee /tmp/server-legacy-classifier.log
+          grep -q 'RESULT 83 passed, 0 failed' /tmp/server-legacy-classifier.log
 
       - name: Build real server probe plugin
         run: |
@@ -223,6 +228,10 @@ jobs:
           assert x['utility_prefabs']>0, x
           assert x['nonutility_adaptive_prefabs']>0, x
           assert x['material_witnesses']>0 and x['ammo_witnesses']>0 and x['medical_witnesses']>0, x
+          assert x['pomegrenade_medical_pass'], x
+          assert x['meth_discontinuity_pass'], x
+          assert x['meth_legacy_sanitize_pass'], x
+          assert x['public_ammo_reserve_planner_pass'], x
           assert x['repeat_classifications'] >= x['total_prefabs'] * 40, x
           assert x['repeated_ms'] < 15000, x
           PY
@@ -277,6 +286,7 @@ jobs:
             /tmp/fuzz.log
             /tmp/server-install.log
             /tmp/server-classifier.log
+            /tmp/server-legacy-classifier.log
             /tmp/server-bootstrap.log
             /tmp/server-probe-1.log
             /tmp/server-probe-1.rc
