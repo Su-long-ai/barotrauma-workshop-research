@@ -1191,30 +1191,110 @@ namespace QuickBuyAllMod
         {
             if (ammoPrefab == null) { return new V192AmmoDemandBinding(); }
 
-            var consumerIds = new List<string>();
+            var semanticConsumerKeys = new List<string>();
+            int physicalConsumerCount = 0;
 
             if (Submarine.MainSub != null)
             {
-                foreach (Item item in Submarine.MainSub.GetItems(alsoFromConnectedSubs: true))
+                List<Item> installedItems = Submarine.MainSub
+                    .GetItems(alsoFromConnectedSubs: true)
+                    .Where(i => i?.Prefab != null && i.ParentInventory == null)
+                    .ToList();
+
+                // Turrets are the actual firing consumers. A single external loader can
+                // legally feed multiple linked turrets, so use the same shared production
+                // topology policy that the R20 dedicated-server gate exercises.
+                int linkedTurretConsumers =
+                    AmmoReservePolicy.CountInstalledTurretConsumers(ammoPrefab, installedItems);
+                physicalConsumerCount += linkedTurretConsumers;
+
+                foreach (Item turretItem in installedItems)
                 {
-                    if (item?.Prefab == null || item.ParentInventory != null) { continue; }
+                    if (turretItem.GetComponent<Turret>() == null) { continue; }
+
+                    string linkedLoaderFamily = "";
+                    bool compatible = false;
+                    try
+                    {
+                        ItemContainer direct = turretItem.GetComponent<ItemContainer>();
+                        if (direct != null &&
+                            AmmoReservePolicy.IsContainerCompatibleWithPrefab(direct, ammoPrefab))
+                        {
+                            compatible = true;
+                            linkedLoaderFamily = "direct";
+                        }
+                    }
+                    catch { }
+
+                    if (!compatible)
+                    {
+                        try
+                        {
+                            foreach (MapEntity linkedEntity in turretItem.linkedTo)
+                            {
+                                if (linkedEntity is not Item linkedItem || linkedItem.Prefab == null)
+                                {
+                                    continue;
+                                }
+                                ItemContainer linkedContainer = linkedItem.GetComponent<ItemContainer>();
+                                if (linkedContainer != null &&
+                                    AmmoReservePolicy.IsContainerCompatibleWithPrefab(
+                                        linkedContainer, ammoPrefab))
+                                {
+                                    compatible = true;
+                                    linkedLoaderFamily =
+                                        NormalizeId(linkedItem.Prefab.Identifier.ToString());
+                                    break;
+                                }
+                            }
+                        }
+                        catch { }
+                    }
+
+                    if (compatible)
+                    {
+                        semanticConsumerKeys.Add(
+                            "turret:" +
+                            NormalizeId(turretItem.Prefab.Identifier.ToString()) +
+                            "->" + linkedLoaderFamily);
+                    }
+                }
+
+                // Keep an unlinked compatible loader as one fallback consumer. Once a
+                // loader is linked to a compatible turret it must not be counted again,
+                // because the turret(s) above already represent the actual fire demand.
+                foreach (Item item in installedItems)
+                {
                     string id = NormalizeId(item.Prefab.Identifier.ToString());
-                    bool feedLike =
-                        ContainsAny(id, "loader", "ammosource") ||
-                        item.GetComponent<Turret>() != null;
-                    if (!feedLike) { continue; }
+                    bool loaderLike = ContainsAny(id, "loader", "ammosource");
+                    if (!loaderLike || item.GetComponent<Turret>() != null) { continue; }
 
                     ItemContainer container = item.GetComponent<ItemContainer>();
                     if (container == null) { continue; }
 
+                    bool compatible = false;
                     try
                     {
-                        if (AmmoReservePolicy.IsContainerCompatibleWithPrefab(container, ammoPrefab))
-                        {
-                            consumerIds.Add("fixed:" + id);
-                        }
+                        compatible =
+                            AmmoReservePolicy.IsContainerCompatibleWithPrefab(container, ammoPrefab);
                     }
                     catch { }
+                    if (!compatible) { continue; }
+
+                    bool feedsCompatibleTurret = false;
+                    try
+                    {
+                        feedsCompatibleTurret = item.linkedTo
+                            .OfType<Item>()
+                            .Any(linked => linked?.GetComponent<Turret>() != null);
+                    }
+                    catch { }
+
+                    semanticConsumerKeys.Add("fixed:" + id);
+                    if (!feedsCompatibleTurret)
+                    {
+                        physicalConsumerCount++;
+                    }
                 }
             }
 
@@ -1230,28 +1310,29 @@ namespace QuickBuyAllMod
                 {
                     if (AmmoReservePolicy.IsContainerCompatibleWithPrefab(container, ammoPrefab))
                     {
-                        consumerIds.Add(
+                        semanticConsumerKeys.Add(
                             "weapon:" + NormalizeId(item.Prefab.Identifier.ToString()));
+                        physicalConsumerCount++;
                     }
                 }
                 catch { }
             }
 
-            if (consumerIds.Count == 0)
+            if (semanticConsumerKeys.Count == 0 || physicalConsumerCount <= 0)
             {
                 return new V192AmmoDemandBinding();
             }
 
             string key = string.Join(
                 "+",
-                consumerIds
+                semanticConsumerKeys
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderBy(x => x, StringComparer.OrdinalIgnoreCase));
 
             return new V192AmmoDemandBinding
             {
                 Family = "ammoequip:" + key,
-                ConsumerCount = consumerIds.Count
+                ConsumerCount = physicalConsumerCount
             };
         }
 
