@@ -109,13 +109,24 @@ namespace QuickBuyAllMod
                 var durableRequirements = BuildDurableRequirements(
                     signals, needs, allSubItems, crewCount, buyContext.InventoryPressure);
                 var previewStore = SelectPreviewStore(location, onlyStore);
+                SellCrateReservations preSellReservations =
+                    GetManualSubSellReservations(cargo, previewStore);
+                int availableMerchantBalance =
+                    SellCrateReservationPolicy.AvailableMerchantBalance(
+                        previewStore?.Balance ?? 0,
+                        preSellReservations);
                 var preTradeContext = SmartTradePolicy.ContextFromSharedBudget(
                     buyContext,
                     startingBalance,
-                    previewStore?.Balance ?? 0,
+                    availableMerchantBalance,
                     stationIndex);
                 var ownedAssets = BuildOwnedDurableAssets(
-                    cargo, allSubItems, previewStore, needs, pending);
+                    cargo,
+                    allSubItems,
+                    previewStore,
+                    needs,
+                    pending,
+                    preSellReservations);
                 var preSale = SmartTradePolicy.BuildSalePlan(
                     preTradeContext,
                     ownedAssets,
@@ -145,7 +156,7 @@ namespace QuickBuyAllMod
 
                 SmartTradeContext tradeContext = cycle.OpenDurablePurchase(
                     balanceAfterConsumables,
-                    previewStore?.Balance ?? 0);
+                    availableMerchantBalance);
 
                 var offerBindings = BuildDurableOffers(needs);
                 var durableOffers = offerBindings.Values
@@ -188,10 +199,16 @@ namespace QuickBuyAllMod
                     int refreshedBalance = (int)Math.Max(
                         0,
                         Math.Min(int.MaxValue, campaign.GetBalance()));
+                    SellCrateReservations postSellReservations =
+                        GetManualSubSellReservations(cargo, previewStore);
+                    int postAvailableMerchantBalance =
+                        SellCrateReservationPolicy.AvailableMerchantBalance(
+                            previewStore.Balance,
+                            postSellReservations);
                     SmartTradeContext postSaleContext = SmartTradePolicy.ContextFromSharedBudget(
                         pinnedBuyContext,
                         refreshedBalance,
-                        previewStore.Balance,
+                        postAvailableMerchantBalance,
                         stationIndex);
 
                     Dictionary<string, int> postPurchasePending =
@@ -201,7 +218,8 @@ namespace QuickBuyAllMod
                         postPurchaseItems,
                         previewStore,
                         needs,
-                        postPurchasePending);
+                        postPurchasePending,
+                        postSellReservations);
                     EquipmentSalePlan postSale = SmartTradePolicy.BuildSalePlan(
                         postSaleContext,
                         postPurchaseAssets,
@@ -210,7 +228,8 @@ namespace QuickBuyAllMod
                         cargo,
                         previewStore,
                         postPurchaseItems,
-                        postSale);
+                        postSale,
+                        postSellReservations);
 
                     ReportSalePreview(postSale, prefix: "Post-shopping");
                     postSaleSold = ExecuteExactNativeSalePlan(
@@ -254,7 +273,9 @@ namespace QuickBuyAllMod
                     $"gross spend {totalSpent:N0} Mk, net cash cost {netCashCost:N0} Mk. " +
                     $"Used {startingHeadroom - headroom:N0}/{startingHeadroom:N0} item headroom. " +
                     $"Cash reserve {pinnedBuyContext.CashReserveAmount:N0} Mk " +
-                    $"(manual cart {cartReservations.TotalQuantity:N0} items / {cartReservations.ReservedCost:N0} Mk reserved). " +
+                    $"(manual Buy cart {cartReservations.TotalQuantity:N0} items / {cartReservations.ReservedCost:N0} Mk reserved; " +
+                    $"manual SellSub cart {preSellReservations.TotalQuantity:N0} items / " +
+                    $"{preSellReservations.ReservedMerchantBalance:N0} merchant Mk reserved). " +
                     $"Entity pressure {GetV18EntityPressureLabel(totalItems)}. " +
                     "Pre-shopping sale remains preview-only; crafting/deconstruction/compression remain recommendation-only.",
                     Color.LightGreen);
@@ -587,18 +608,88 @@ namespace QuickBuyAllMod
             };
         }
 
+        private SellCrateReservations GetManualSubSellReservations(
+            CargoManager cargo,
+            Location.StoreInfo store)
+        {
+            if (cargo == null || store == null)
+            {
+                return SellCrateReservationPolicy.Build(
+                    Array.Empty<SellCrateReservationEntry>());
+            }
+
+            List<Item> nativeSellable =
+                (cargo.GetSellableItemsFromSub() ?? Enumerable.Empty<Item>())
+                    .Where(i => i?.Prefab != null)
+                    .ToList();
+            var maxSellableById = nativeSellable
+                .GroupBy(
+                    i => NormalizeId(i.Prefab.Identifier.ToString()),
+                    StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g.Count(),
+                    StringComparer.OrdinalIgnoreCase);
+
+            List<PurchasedItem> cart =
+                cargo.GetSubCrateItems(store) ?? new List<PurchasedItem>();
+            ItemPrefab[] prefabs = cart
+                .Where(i => i?.ItemPrefab != null)
+                .Select(i => i.ItemPrefab)
+                .Distinct()
+                .ToArray();
+            Dictionary<ItemPrefab, int> values = prefabs.Length == 0
+                ? new Dictionary<ItemPrefab, int>()
+                : cargo.GetSellValuesAtCurrentLocation(store.Identifier, prefabs);
+
+            var entries = new List<SellCrateReservationEntry>();
+            foreach (PurchasedItem item in cart)
+            {
+                if (item?.ItemPrefab == null || item.Quantity <= 0) { continue; }
+                string id = NormalizeId(item.ItemPrefab.Identifier.ToString());
+                maxSellableById.TryGetValue(id, out int maxSellable);
+                values.TryGetValue(item.ItemPrefab, out int unitValue);
+                entries.Add(new SellCrateReservationEntry
+                {
+                    ItemId = id,
+                    Quantity = item.Quantity,
+                    MaxSellable = maxSellable,
+                    UnitValue = Math.Max(0, unitValue),
+                    Eligible = true
+                });
+            }
+
+            return SellCrateReservationPolicy.Build(entries);
+        }
+
         private List<EquipmentAsset> BuildOwnedDurableAssets(
             CargoManager cargo,
             List<Item> allSubItems,
             Location.StoreInfo previewStore,
             List<Need> needs,
-            Dictionary<string, int> pending)
+            Dictionary<string, int> pending,
+            SellCrateReservations manualSellReservations = null)
         {
             List<Item> nativeSellableOrdered =
                 (cargo.GetSellableItemsFromSub() ?? Enumerable.Empty<Item>())
                     .Where(i => i?.Prefab != null)
                     .ToList();
             var nativeSellable = new HashSet<Item>(nativeSellableOrdered);
+            var manualSellReservedInstances = new HashSet<Item>();
+            if (manualSellReservations != null && manualSellReservations.TotalQuantity > 0)
+            {
+                foreach (IGrouping<string, Item> group in nativeSellableOrdered
+                    .GroupBy(
+                        i => NormalizeId(i.Prefab.Identifier.ToString()),
+                        StringComparer.OrdinalIgnoreCase))
+                {
+                    int reserved = manualSellReservations.GetItemQuantity(group.Key);
+                    foreach (Item item in group.Take(reserved))
+                    {
+                        manualSellReservedInstances.Add(item);
+                    }
+                }
+            }
             var nativeSaleOrdinals = new Dictionary<Item, int>();
             var nativeOrdinalByPrefab = new Dictionary<ItemPrefab, int>();
             foreach (Item sellable in nativeSellableOrdered)
@@ -617,7 +708,9 @@ namespace QuickBuyAllMod
             var result = new List<EquipmentAsset>();
             foreach (Item item in allSubItems)
             {
-                if (item?.Prefab == null || !IsV17DurablePrefab(item.Prefab)) { continue; }
+                if (item?.Prefab == null ||
+                    manualSellReservedInstances.Contains(item) ||
+                    !IsV17DurablePrefab(item.Prefab)) { continue; }
                 string family = GetV17DurableFamily(item.Prefab);
                 if (string.IsNullOrWhiteSpace(family)) { continue; }
 
@@ -647,7 +740,10 @@ namespace QuickBuyAllMod
                     UsedRecently = false,
                     NativeSellable = nativeSellable.Contains(item),
                     NativeSaleOrdinal = nativeSaleOrdinal,
-                    Protected = IsV17ProtectedItem(item) || manualBuyDisabled,
+                    Protected =
+                        IsV17ProtectedItem(item) ||
+                        manualBuyDisabled ||
+                        (manualSellReservations?.ContainsItem(itemId) ?? false),
                     AcquiredStation = -999,
                     Origin = EquipmentOrigin.Submarine
                 });
@@ -784,19 +880,36 @@ namespace QuickBuyAllMod
                 var requirements = BuildDurableRequirements(
                     signals, needs, allSubItems, crewCount, buyContext.InventoryPressure);
                 Location.StoreInfo store = SelectPreviewStore(location, null);
+                SellCrateReservations sellReservations =
+                    GetManualSubSellReservations(cargo, store);
                 var tradeContext = SmartTradePolicy.ContextFromSharedBudget(
                     buyContext,
                     balance,
-                    store?.Balance ?? 0,
+                    SellCrateReservationPolicy.AvailableMerchantBalance(
+                        store?.Balance ?? 0,
+                        sellReservations),
                     location.MapIndex);
                 var assets = BuildOwnedDurableAssets(
-                    cargo, allSubItems, store, needs, pending);
+                    cargo,
+                    allSubItems,
+                    store,
+                    needs,
+                    pending,
+                    sellReservations);
                 var sale = SmartTradePolicy.BuildSalePlan(tradeContext, assets, requirements);
                 sale = AppendV192SurplusCommoditySale(
                     cargo,
                     store,
                     allSubItems,
-                    sale);
+                    sale,
+                    sellReservations);
+                if (sellReservations.TotalQuantity > 0)
+                {
+                    consoleService?.NewMessage(
+                        $"Manual SellSub cart preserved: {sellReservations.TotalQuantity:N0} items; " +
+                        $"{sellReservations.ReservedMerchantBalance:N0} Mk of merchant balance reserved.",
+                        Color.LightGray);
+                }
                 ReportSalePreview(sale, prefix: "Manual");
             }
             catch (Exception ex)

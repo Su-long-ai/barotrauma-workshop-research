@@ -434,6 +434,13 @@ namespace QuickBuyAllMod
                 return 0;
             }
 
+            SellCrateReservations manualSellReservations =
+                GetManualSubSellReservations(cargo, store);
+            int availableMerchantBalance =
+                SellCrateReservationPolicy.AvailableMerchantBalance(
+                    store.Balance,
+                    manualSellReservations);
+
             List<Item> currentSellable =
                 (cargo.GetSellableItemsFromSub() ?? Enumerable.Empty<Item>())
                     .Where(i => i?.Prefab != null)
@@ -448,6 +455,13 @@ namespace QuickBuyAllMod
             foreach (IGrouping<string, EquipmentSaleLine> plannedGroup in sale.Lines
                 .GroupBy(l => NormalizeId(l.ItemId), StringComparer.OrdinalIgnoreCase))
             {
+                if (manualSellReservations.ContainsItem(plannedGroup.Key))
+                {
+                    consoleService?.AddWarning(
+                        $"Safe auto-sell aborted: {plannedGroup.Key} is reserved in the manual SellSub cart.");
+                    return 0;
+                }
+
                 if (!nativeGroups.TryGetValue(plannedGroup.Key, out List<Item> nativeMatches) ||
                     nativeMatches.Count == 0)
                 {
@@ -488,10 +502,12 @@ namespace QuickBuyAllMod
             }
 
             if (itemsToSell.Count == 0) { return 0; }
-            if (quotedValue > store.Balance)
+            if (quotedValue > availableMerchantBalance)
             {
                 consoleService?.AddWarning(
-                    $"Safe auto-sell aborted: merchant balance {store.Balance:N0} Mk is below {quotedValue:N0} Mk.");
+                    $"Safe auto-sell aborted: merchant has {availableMerchantBalance:N0} Mk available after " +
+                    $"reserving {manualSellReservations.ReservedMerchantBalance:N0} Mk for the manual SellSub cart; " +
+                    $"QBA needs {quotedValue:N0} Mk.");
                 return 0;
             }
 
@@ -610,17 +626,30 @@ namespace QuickBuyAllMod
                     return;
                 }
 
+                SellCrateReservations sellReservations =
+                    GetManualSubSellReservations(cargo, store);
+                if (sellReservations.TotalQuantity > 0)
+                {
+                    consoleService?.NewMessage(
+                        $"Safe auto-sell preserving manual SellSub cart: " +
+                        $"{sellReservations.TotalQuantity:N0} items / " +
+                        $"{sellReservations.ReservedMerchantBalance:N0} merchant Mk reserved.",
+                        Color.LightGray);
+                }
                 SmartTradeContext tradeContext = SmartTradePolicy.ContextFromSharedBudget(
                     buyContext,
                     balance,
-                    store.Balance,
+                    SellCrateReservationPolicy.AvailableMerchantBalance(
+                        store.Balance,
+                        sellReservations),
                     location.MapIndex);
                 List<EquipmentAsset> assets = BuildOwnedDurableAssets(
                     cargo,
                     allSubItems,
                     store,
                     needs,
-                    pending);
+                    pending,
+                    sellReservations);
                 EquipmentSalePlan sale = SmartTradePolicy.BuildSalePlan(
                     tradeContext,
                     assets,
@@ -629,7 +658,8 @@ namespace QuickBuyAllMod
                     cargo,
                     store,
                     allSubItems,
-                    sale);
+                    sale,
+                    sellReservations);
 
                 if (sale.Lines.Count == 0)
                 {

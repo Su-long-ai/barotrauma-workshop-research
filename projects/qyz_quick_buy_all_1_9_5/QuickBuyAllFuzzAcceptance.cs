@@ -467,6 +467,70 @@ public static class QuickBuyAllFuzzAcceptance
                 $"cart cash reserve composition case={c}");
         }
 
+        int sellCartCases = 2000;
+        for (int c = 0; c < sellCartCases; c++)
+        {
+            int n = rng.Next(1, 30);
+            var entries = new List<SellCrateReservationEntry>();
+            var expectedByItem = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            long expectedQuantity = 0;
+            long expectedMerchantReserve = 0;
+
+            for (int i = 0; i < n; i++)
+            {
+                string item = "sellcart" + rng.Next(0, 8);
+                int quantity = rng.Next(-3, 30);
+                int maxSellable = rng.Next(-3, 30);
+                int unitValue = rng.Next(-2, 500);
+                bool eligible = rng.NextDouble() >= 0.15;
+                entries.Add(new SellCrateReservationEntry
+                {
+                    ItemId = item,
+                    Quantity = quantity,
+                    MaxSellable = maxSellable,
+                    UnitValue = unitValue,
+                    Eligible = eligible
+                });
+
+                if (!eligible || quantity <= 0 || unitValue < 0) { continue; }
+                int accepted = Math.Min(Math.Max(0, quantity), Math.Max(0, maxSellable));
+                if (accepted <= 0) { continue; }
+
+                if (!expectedByItem.TryGetValue(item, out int oldItem)) { oldItem = 0; }
+                expectedByItem[item] = oldItem + accepted;
+                expectedQuantity += accepted;
+                expectedMerchantReserve += (long)accepted * unitValue;
+            }
+
+            SellCrateReservations a = SellCrateReservationPolicy.Build(entries);
+            SellCrateReservations b = SellCrateReservationPolicy.Build(entries);
+            Check(a.TotalQuantity == b.TotalQuantity &&
+                  a.ReservedMerchantBalance == b.ReservedMerchantBalance,
+                $"sell cart deterministic totals case={c}");
+            Check(a.TotalQuantity == Math.Min(int.MaxValue, expectedQuantity),
+                $"sell cart quantity total case={c}");
+            Check(a.ReservedMerchantBalance ==
+                  (int)Math.Min(int.MaxValue, Math.Max(0L, expectedMerchantReserve)),
+                $"sell cart merchant reserve case={c}");
+            foreach (var pair in expectedByItem)
+            {
+                Check(a.GetItemQuantity(pair.Key.ToUpperInvariant()) == pair.Value,
+                    $"sell cart item aggregate case={c} id={pair.Key}");
+                Check(a.ContainsItem(pair.Key.ToUpperInvariant()),
+                    $"sell cart contains case={c} id={pair.Key}");
+            }
+
+            int merchantBalance = rng.Next(-1000, 100000);
+            int available = SellCrateReservationPolicy.AvailableMerchantBalance(
+                merchantBalance,
+                a);
+            long expectedAvailable =
+                (long)Math.Max(0, merchantBalance) -
+                Math.Max(0, a.ReservedMerchantBalance);
+            Check(available == (int)Math.Max(0L, Math.Min(int.MaxValue, expectedAvailable)),
+                $"sell cart available merchant balance case={c}");
+        }
+
         int budgetCases = 5000;
         for (int c = 0; c < budgetCases; c++)
         {
@@ -565,7 +629,7 @@ public static class QuickBuyAllFuzzAcceptance
             }
         }
 
-        Console.WriteLine($"FUZZ_RESULT checks={checks} failures={failures} buyCases={buyCases} tradeCases={tradeCases} saleReceiptCases={saleReceiptCases} buyCartCases={buyCartCases} budgetCases={budgetCases} plannerCases={plannerCases}");
+        Console.WriteLine($"FUZZ_RESULT checks={checks} failures={failures} buyCases={buyCases} tradeCases={tradeCases} saleReceiptCases={saleReceiptCases} buyCartCases={buyCartCases} sellCartCases={sellCartCases} budgetCases={budgetCases} plannerCases={plannerCases}");
         return failures == 0 ? 0 : 1;
     }
 }

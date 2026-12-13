@@ -249,9 +249,74 @@ namespace QuickBuyAllV18Acceptance
                 BuyCrateReservationPolicy.CombinedCashReserve(1000, 390) == 1390 &&
                 BuyCrateReservationPolicy.CombinedCashReserve(-50, -90) == 0;
 
+            SellCrateReservations sellCartReservations =
+                SellCrateReservationPolicy.Build(
+                    new[]
+                    {
+                        new SellCrateReservationEntry
+                        {
+                            ItemId = "tool",
+                            Quantity = 3,
+                            MaxSellable = 5,
+                            UnitValue = 100,
+                            Eligible = true
+                        },
+                        new SellCrateReservationEntry
+                        {
+                            ItemId = "TOOL",
+                            Quantity = 2,
+                            MaxSellable = 1,
+                            UnitValue = 90,
+                            Eligible = true
+                        },
+                        new SellCrateReservationEntry
+                        {
+                            ItemId = "free-disposal",
+                            Quantity = 4,
+                            MaxSellable = 4,
+                            UnitValue = 0,
+                            Eligible = true
+                        },
+                        new SellCrateReservationEntry
+                        {
+                            ItemId = "negative",
+                            Quantity = 4,
+                            MaxSellable = 4,
+                            UnitValue = -1,
+                            Eligible = true
+                        },
+                        new SellCrateReservationEntry
+                        {
+                            ItemId = "invalid",
+                            Quantity = 4,
+                            MaxSellable = 4,
+                            UnitValue = 100,
+                            Eligible = false
+                        }
+                    });
+            result["sell_cart_reservation_clamps_and_merges_case_insensitive"] =
+                sellCartReservations.GetItemQuantity("tool") == 4 &&
+                sellCartReservations.ContainsItem("TOOL");
+            result["sell_cart_reservation_preserves_zero_value_manual_sale"] =
+                sellCartReservations.GetItemQuantity("free-disposal") == 4;
+            result["sell_cart_reservation_rejects_negative_or_ineligible_entries"] =
+                !sellCartReservations.ContainsItem("negative") &&
+                !sellCartReservations.ContainsItem("invalid");
+            result["sell_cart_reservation_totals_quantity_and_merchant_cash"] =
+                sellCartReservations.TotalQuantity == 8 &&
+                sellCartReservations.ReservedMerchantBalance == 390;
+            result["sell_cart_reserves_merchant_balance_fail_closed"] =
+                SellCrateReservationPolicy.AvailableMerchantBalance(
+                    1000,
+                    sellCartReservations) == 610 &&
+                SellCrateReservationPolicy.AvailableMerchantBalance(
+                    100,
+                    sellCartReservations) == 0;
+
             string purchaseAdapterSource = File.ReadAllText("QuickBuyAllV17Adapter.cs");
             string purchaseFallbackSource = File.ReadAllText("QuickBuyAll.cs");
             string logisticsAdapterSource = File.ReadAllText("QuickBuyAllV18Adapter.cs");
+            string surplusSaleSource = File.ReadAllText("QuickBuyAllV192SurplusSale.cs");
             result["purchase_execution_uses_authoritative_before_after_receipt"] =
                 purchaseAdapterSource.Contains("PurchaseReceiptPolicy.AcceptedQuantity", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("GetPurchasedItemCount(bucket.Store, pair.Key)", StringComparison.Ordinal) &&
@@ -264,7 +329,8 @@ namespace QuickBuyAllV18Acceptance
             result["post_purchase_sale_refreshes_authoritative_pending_assets"] =
                 purchaseAdapterSource.Contains("Dictionary<string, int> postPurchasePending =", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("GetPendingCounts(location, cargo, out _)", StringComparison.Ordinal) &&
-                purchaseAdapterSource.Contains("postPurchasePending);", StringComparison.Ordinal);
+                purchaseAdapterSource.Contains("postPurchasePending,", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("postSellReservations);", StringComparison.Ordinal);
             result["durable_adapter_keeps_zero_price_eligible_offers"] =
                 purchaseAdapterSource.Contains("offer.UnitPrice < 0", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("SmartBuyPolicy.MaxAffordableQuantity(", StringComparison.Ordinal) &&
@@ -298,6 +364,22 @@ namespace QuickBuyAllV18Acceptance
                 purchaseAdapterSource.Contains("cart={cart}", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("cartReservations.TotalQuantity", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("cartReservations.ReservedCost", StringComparison.Ordinal);
+
+            result["manual_sell_cart_is_read_from_authoritative_cargo_manager"] =
+                purchaseAdapterSource.Contains("cargo.GetSubCrateItems(store)", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("GetManualSubSellReservations(", StringComparison.Ordinal);
+            result["manual_sell_cart_instances_are_removed_from_future_owned_assets"] =
+                purchaseAdapterSource.Contains("manualSellReservedInstances.Contains(item)", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("manualSellReservations?.ContainsItem(itemId)", StringComparison.Ordinal);
+            result["manual_sell_cart_reserves_merchant_cash_in_sale_plans"] =
+                purchaseAdapterSource.Contains("SellCrateReservationPolicy.AvailableMerchantBalance(", StringComparison.Ordinal) &&
+                logisticsAdapterSource.Contains("SellCrateReservationPolicy.AvailableMerchantBalance(", StringComparison.Ordinal);
+            result["auto_sell_fails_closed_on_same_prefab_manual_sell_cart"] =
+                logisticsAdapterSource.Contains("manualSellReservations.ContainsItem(plannedGroup.Key)", StringComparison.Ordinal) &&
+                logisticsAdapterSource.Contains("reserved in the manual SellSub cart", StringComparison.Ordinal);
+            result["surplus_sale_respects_manual_sell_cart_and_reserved_merchant_cash"] =
+                surplusSaleSource.Contains("manualSellReservations?.ContainsItem(id)", StringComparison.Ordinal) &&
+                surplusSaleSource.Contains("SellCrateReservationPolicy.AvailableMerchantBalance(", StringComparison.Ordinal);
 
             SaleReceipt fullSaleReceipt = SaleReceiptPolicy.Evaluate(
                 new[] { "101", "102" },
