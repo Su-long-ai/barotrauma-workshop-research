@@ -119,7 +119,7 @@ jobs:
           dotnet build TradeClassifierServerAcceptance.csproj -c Release -p:ServerRoot=/tmp/baroserver
           cp /tmp/baroserver/*.dll bin_server_acceptance/ || true
           dotnet bin_server_acceptance/TradeClassifierServerAcceptance.dll | tee /tmp/server-classifier.log
-          grep -q 'RESULT 109 passed, 0 failed' /tmp/server-classifier.log
+          grep -q 'RESULT 111 passed, 0 failed' /tmp/server-classifier.log
 
           dotnet build TradeClassifierLegacyServerAcceptance.csproj -c Release -p:ServerRoot=/tmp/baroserver
           cp /tmp/baroserver/*.dll bin_server_legacy_acceptance/ || true
