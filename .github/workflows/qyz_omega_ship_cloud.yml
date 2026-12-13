@@ -100,6 +100,16 @@ jobs:
         shell: pwsh
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r38_release.py
 
+      - name: R39 emergency diving-gear static gate
+        if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R39_RUNTIME/QYZ-OMEGA_RUNTIME_R39.sub') != ''
+        shell: pwsh
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r39_release.py
+
+      - name: R40 AI-accessible diving-gear placement static gate
+        if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R40_RUNTIME/QYZ-OMEGA_RUNTIME_R40.sub') != ''
+        shell: pwsh
+        run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r40_release.py
+
       - name: Install SteamCMD, current dedicated server, LuaCs, and optional private DLC asset
         if: github.event_name == 'workflow_dispatch' && inputs.run_runtime
         shell: pwsh
