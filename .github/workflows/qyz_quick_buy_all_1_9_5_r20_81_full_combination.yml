@@ -12,6 +12,8 @@ jobs:
     timeout-minutes: 95
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
@@ -157,16 +159,37 @@ jobs:
           pathlib.Path('/tmp/workshop-sizes.json').write_text(json.dumps(sizes,indent=2),encoding='utf-8')
           PY
 
-      - name: Stage Workshop packages and resolve 13 local support payloads
+      - name: Materialize historical release support sources
         run: |
           set -euxo pipefail
-          mkdir -p /tmp/baroserver/WorkshopMods/Installed /tmp/baroserver/LocalMods
+          OLD=60890d66644d370dc6e7962201cbc01f460b893e
+          OVERLAY=795f4f0792918551b8bb8bf3781a7c6d4f56f754
+          mkdir -p /tmp/oldtree
+          git archive "$OLD"             projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging             release/steam-ready-v1/workshop_packages             | tar -x -C /tmp/oldtree
+          git show "$OVERLAY:docs/preplay/client_acceptance/B1_R20_CLIENT_OVERLAY.json" > /tmp/r20-overlay.json
+
+      - name: Stage Workshop packages and resolve 13 source-equivalent support payloads
+        run: |
+          set -euxo pipefail
+          mkdir -p "$HOME/.local/share/Daedalic Entertainment GmbH/Barotrauma/WorkshopMods/Installed" /tmp/baroserver/LocalMods
           python3 - <<'PY'
-          import json,pathlib,shutil,xml.etree.ElementTree as ET,re
+          import hashlib,json,pathlib,shutil,xml.etree.ElementTree as ET,re
           repo=pathlib.Path('.')
+          old=pathlib.Path('/tmp/oldtree')
           shape=json.load(open('/tmp/r20-full-shape.json',encoding='utf-8'))
+          overlay=json.load(open('/tmp/r20-overlay.json',encoding='utf-8'))
+          expected={x['name']:x['tree_sha256'] for x in overlay['local_supports']}
           srcroot=pathlib.Path('/tmp/steamlib/steamapps/workshop/content/602960')
-          dstroot=pathlib.Path('/tmp/baroserver/WorkshopMods/Installed')
+          # WorkshopModsDir is hard-bound by Barotrauma to SaveUtil.DefaultSaveFolder.
+          # LocalMods is app-root relative, but WorkshopMods is NOT.
+          dstroot=pathlib.Path.home()/'.local/share/Daedalic Entertainment GmbH/Barotrauma/WorkshopMods/Installed'
+
+          def treehash(root):
+              h=hashlib.sha256()
+              for f in sorted(x for x in root.rglob('*') if x.is_file()):
+                  h.update(f.relative_to(root).as_posix().encode()); h.update(b'\0'); h.update(f.read_bytes())
+              return h.hexdigest()
+
           workshop_paths={}
           for wid in shape['download_ids']:
               src=srcroot/wid; dst=dstroot/wid
@@ -174,40 +197,66 @@ jobs:
               shutil.copytree(src,dst)
               fl=sorted([p for p in dst.rglob('*') if p.is_file() and p.name.lower()=='filelist.xml'],key=lambda p:(len(p.parts),str(p)))
               assert fl,(wid,'no filelist after copy')
-              workshop_paths[wid]=fl[0].relative_to(pathlib.Path('/tmp/baroserver')).as_posix()
+              workshop_paths[wid]=str(fl[0].resolve())
 
           wanted=set(shape['support_names'])
           found={}
-          parse_errors=[]
           skip={'.git','node_modules','bin','obj'}
-          for p in repo.rglob('filelist.xml'):
-              if any(x in skip for x in p.parts): continue
-              try:
-                  r=ET.parse(p).getroot()
-                  name=r.attrib.get('name','').strip()
-              except Exception as e:
-                  parse_errors.append((str(p),str(e))); continue
-              if name in wanted:
-                  found.setdefault(name,[]).append(p)
-          missing=sorted(wanted-set(found))
-          print('SUPPORT_MISSING',missing)
-          for name,paths in sorted(found.items()):
-              print('SUPPORT',name,[str(x) for x in paths])
-          assert not missing, missing
+          for base in [repo,old]:
+              for p in base.rglob('filelist.xml'):
+                  if any(x in skip for x in p.parts): continue
+                  try: name=ET.parse(p).getroot().attrib.get('name','').strip()
+                  except Exception: continue
+                  if name in wanted: found.setdefault(name,[]).append(p.parent)
+
+          preferred={
+            'QYZ Barotraumatic CN Delta 1.0.282':
+              old/'projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_Barotraumatic_CN_Delta_1.0.282',
+            'QYZ EA CN Delta 1.45':
+              old/'projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging/QYZ_Enhanced_Armaments_CN_Delta_1.45',
+            'QYZ LuaCs Settings CN 1.0':
+              old/'release/steam-ready-v1/workshop_packages/QYZ_LuaCs_Settings_CN_1.0',
+            'QYZ New Wrecks CN Runtime 1.0':
+              old/'release/steam-ready-v1/workshop_packages/QYZ_New_Wrecks_CN_Runtime_1.0',
+            'QYZ AdvancedArmor Repair Tag Bridge 1.15.34.1':
+              old/'release/steam-ready-v1/workshop_packages/QYZ_AdvancedArmor_Repair_Tag_Bridge_1.15.34.1',
+          }
 
           support_paths={}
+          receipt={}
+          missing=[]
           for name in shape['support_names']:
-              choices=found[name]
-              choices.sort(key=lambda p:(0 if 'support' in str(p).lower() else 1,len(p.parts),str(p)))
-              src=choices[0].parent
+              if name in preferred:
+                  src=preferred[name]
+                  if not (src/'filelist.xml').exists():
+                      missing.append(name); continue
+              else:
+                  choices=[p for p in found.get(name,[]) if not str(p).startswith('/tmp/oldtree/')]
+                  choices.sort(key=lambda p:(0 if 'docs/preplay/localization' in str(p).replace('\\','/') else 1,len(p.parts),str(p)))
+                  if not choices:
+                      missing.append(name); continue
+                  src=choices[0]
+              actual=treehash(src)
+              exp=expected.get(name,'')
               safe=re.sub(r'[\\/:*?"<>|]','_',name)
               dst=pathlib.Path('/tmp/baroserver/LocalMods')/safe
               if dst.exists(): shutil.rmtree(dst)
               shutil.copytree(src,dst)
               support_paths[name]=(dst/'filelist.xml').relative_to(pathlib.Path('/tmp/baroserver')).as_posix()
-
+              receipt[name]={
+                'source':str(src),
+                'source_tree_sha256':actual,
+                'owner_published_tree_sha256':exp,
+                'byte_exact_to_owner_raw':actual==exp,
+                'mode':'historical_publish_source' if name in preferred else 'current_repo_source'
+              }
+              print('SUPPORT_SOURCE',name,receipt[name])
+          print('SUPPORT_MISSING',missing)
+          assert not missing,missing
+          assert len(support_paths)==13,len(support_paths)
           out={'workshop_paths':workshop_paths,'support_paths':support_paths}
           pathlib.Path('/tmp/package-paths.json').write_text(json.dumps(out,indent=2,ensure_ascii=False),encoding='utf-8')
+          pathlib.Path('/tmp/support-source-receipt.json').write_text(json.dumps(receipt,indent=2,ensure_ascii=False),encoding='utf-8')
           PY
 
       - name: Build and stage QBA full-registry probe
