@@ -69,6 +69,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         public bool MgTurretLoadedNotPublicSparePass { get; set; }
         public bool MgTurretSpentExcludedPass { get; set; }
         public bool MgTurretHalfEquivalentPass { get; set; }
+        public bool MgTurretSharedLoaderConsumerCountPass { get; set; }
         public string[] Diagnostics { get; set; } = Array.Empty<string>();
     }
 
@@ -337,13 +338,15 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                     out bool mgLoosePublic,
                     out bool mgLoadedPrivate,
                     out bool mgSpentExcluded,
-                    out bool mgHalfEquivalent);
+                    out bool mgHalfEquivalent,
+                    out bool mgSharedLoaderCount);
             result.MgTurretComponentPass = mgTurretComponent;
             result.MgTurretLoaderCompatibilityPass = mgLoaderCompat;
             result.MgTurretLoosePublicSparePass = mgLoosePublic;
             result.MgTurretLoadedNotPublicSparePass = mgLoadedPrivate;
             result.MgTurretSpentExcludedPass = mgSpentExcluded;
             result.MgTurretHalfEquivalentPass = mgHalfEquivalent;
+            result.MgTurretSharedLoaderConsumerCountPass = mgSharedLoaderCount;
 
             bool eaPass =
                 result.Ea45Present &&
@@ -360,7 +363,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                 result.MgTurretLoosePublicSparePass &&
                 result.MgTurretLoadedNotPublicSparePass &&
                 result.MgTurretSpentExcludedPass &&
-                result.MgTurretHalfEquivalentPass;
+                result.MgTurretHalfEquivalentPass &&
+                result.MgTurretSharedLoaderConsumerCountPass;
 
             bool pass =
                 (!requireExtendedAmmoScenarios || (eaPass && mgTurretPass)) &&
@@ -508,7 +512,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         out bool loosePublicSparePass,
         out bool loadedNotPublicSparePass,
         out bool spentExcludedPass,
-        out bool halfEquivalentPass)
+        out bool halfEquivalentPass,
+        out bool sharedLoaderConsumerCountPass)
     {
         turretComponentPass = false;
         loaderCompatibilityPass = false;
@@ -516,6 +521,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         loadedNotPublicSparePass = false;
         spentExcludedPass = false;
         halfEquivalentPass = false;
+        sharedLoaderConsumerCountPass = false;
 
         ItemPrefab turretPrefab = ItemPrefab.Prefabs.FirstOrDefault(p =>
             p != null && string.Equals(p.Identifier.ToString(), turretId, StringComparison.OrdinalIgnoreCase));
@@ -534,6 +540,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         }
 
         Item turret = null;
+        Item turret2 = null;
         Item loader = null;
         Item loose = null;
         Item spent = null;
@@ -541,16 +548,35 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         try
         {
             turret = CreateProbeItem(turretPrefab);
+            turret2 = CreateProbeItem(turretPrefab);
             loader = CreateProbeItem(loaderPrefab);
             loose = CreateProbeItem(ammoPrefab);
             spent = CreateProbeItem(ammoPrefab);
             half = CreateProbeItem(ammoPrefab);
 
-            turretComponentPass = turret?.GetComponent<Turret>() != null;
+            turretComponentPass =
+                turret?.GetComponent<Turret>() != null &&
+                turret2?.GetComponent<Turret>() != null;
             ItemContainer container = loader?.GetComponent<ItemContainer>();
             loaderCompatibilityPass =
                 container != null &&
                 AmmoReservePolicy.IsContainerCompatibleWithPrefab(container, ammoPrefab);
+
+            // Mirror the user's real Little_Launch topology: two MG turrets share one
+            // external loader, with reciprocal linkedTo edges.
+            if (turret != null && turret2 != null && loader != null)
+            {
+                if (!turret.linkedTo.Contains(loader)) { turret.linkedTo.Add(loader); }
+                if (!turret2.linkedTo.Contains(loader)) { turret2.linkedTo.Add(loader); }
+                if (!loader.linkedTo.Contains(turret)) { loader.linkedTo.Add(turret); }
+                if (!loader.linkedTo.Contains(turret2)) { loader.linkedTo.Add(turret2); }
+
+                int actualConsumers = AmmoReservePolicy.CountInstalledTurretConsumers(
+                    ammoPrefab,
+                    new[] { turret, turret2, loader });
+                sharedLoaderConsumerCountPass = actualConsumers == 2;
+            }
+
             loosePublicSparePass =
                 loose != null &&
                 AmmoReservePolicy.IsPublicSpareAmmoItem(loose);
@@ -601,6 +627,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                 label +
                 "=turret:" + turretComponentPass +
                 ",loaderCompat:" + loaderCompatibilityPass +
+                ",sharedLoaderConsumers:" + sharedLoaderConsumerCountPass +
                 ",loosePublic:" + loosePublicSparePass +
                 ",inserted:" + inserted +
                 ",loadedPrivate:" + loadedNotPublicSparePass +
@@ -612,7 +639,16 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             try { half?.Remove(); } catch { }
             try { spent?.Remove(); } catch { }
             try { loose?.Remove(); } catch { }
+            try
+            {
+                if (loader != null && turret != null) { loader.linkedTo.Remove(turret); }
+                if (loader != null && turret2 != null) { loader.linkedTo.Remove(turret2); }
+                if (turret != null && loader != null) { turret.linkedTo.Remove(loader); }
+                if (turret2 != null && loader != null) { turret2.linkedTo.Remove(loader); }
+            }
+            catch { }
             try { loader?.Remove(); } catch { }
+            try { turret2?.Remove(); } catch { }
             try { turret?.Remove(); } catch { }
         }
 
