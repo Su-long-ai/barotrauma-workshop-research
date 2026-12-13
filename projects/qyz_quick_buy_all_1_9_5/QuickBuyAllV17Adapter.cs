@@ -112,7 +112,6 @@ namespace QuickBuyAllMod
                 var planned = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                 int startingHeadroom = headroom;
                 long consumableBudget = pinnedBuyContext.SpendableBudget;
-                long consumableBudgetStart = consumableBudget;
                 int consumableBought = ExecuteConsumablePlan(
                     cargo,
                     consumablePlan,
@@ -143,7 +142,6 @@ namespace QuickBuyAllMod
                     durableRequirements);
 
                 long durableBudget = tradeContext.SpendableBudget;
-                long durableBudgetStart = durableBudget;
                 int durableBought = ExecuteDurablePlan(
                     cargo,
                     durablePlan,
