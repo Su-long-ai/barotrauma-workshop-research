@@ -329,7 +329,8 @@ namespace QuickBuyAllV18Acceptance
             result["post_purchase_sale_refreshes_authoritative_pending_assets"] =
                 purchaseAdapterSource.Contains("Dictionary<string, int> postPurchasePending =", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("GetPendingCounts(location, cargo, out _)", StringComparison.Ordinal) &&
-                purchaseAdapterSource.Contains("postPurchasePending);", StringComparison.Ordinal);
+                purchaseAdapterSource.Contains("postPurchasePending,", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("postSellReservations);", StringComparison.Ordinal);
             result["durable_adapter_keeps_zero_price_eligible_offers"] =
                 purchaseAdapterSource.Contains("offer.UnitPrice < 0", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("SmartBuyPolicy.MaxAffordableQuantity(", StringComparison.Ordinal) &&
