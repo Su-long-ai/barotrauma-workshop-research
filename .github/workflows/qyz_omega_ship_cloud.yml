@@ -285,6 +285,8 @@ jobs:
           cp -a "$luacs" "$sv/LocalMods/LuaCsForBarotrauma"
           cp -a projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R40_RUNTIME                 "$sv/LocalMods/QYZ_OMEGA_R40_RUNTIME"
           cp -a projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_AI_CLOUD_PROBE                 "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE"
+          cp -a projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R40_AI_GEAR_EMERGENCY_PROBE   "$sv/LocalMods/QYZ_OMEGA_R40_AI_GEAR_EMERGENCY_PROBE"
+          cp -a projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R40_COMPOUND_CLEAN_PROBE      "$sv/LocalMods/QYZ_OMEGA_R40_COMPOUND_CLEAN_PROBE"
 
           echo "QYZ_LINUX_SERVER=$sv" >> "$GITHUB_ENV"
 
@@ -297,6 +299,8 @@ jobs:
           test -f "$sv/LocalMods/LuaCsForBarotrauma/filelist.xml"
           test -f "$sv/LocalMods/QYZ_OMEGA_R40_RUNTIME/filelist.xml"
           test -f "$sv/LocalMods/QYZ_OMEGA_AI_CLOUD_PROBE/filelist.xml"
+          test -f "$sv/LocalMods/QYZ_OMEGA_R40_AI_GEAR_EMERGENCY_PROBE/filelist.xml"
+          test -f "$sv/LocalMods/QYZ_OMEGA_R40_COMPOUND_CLEAN_PROBE/filelist.xml"
 
       - name: Upload Linux DLC-ready runtime base
         uses: actions/upload-artifact@v4
