@@ -11,8 +11,8 @@ using Microsoft.Xna.Framework.Input;
 [assembly: AssemblyTitle("QYZ Quick NPC Runtime")]
 [assembly: AssemblyProduct("QYZ Quick NPC Runtime")]
 [assembly: AssemblyCompany("QYZ")]
-[assembly: AssemblyVersion("0.2.0.0")]
-[assembly: AssemblyFileVersion("0.2.0.0")]
+[assembly: AssemblyVersion("0.2.1.0")]
+[assembly: AssemblyFileVersion("0.2.1.0")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QYZQuickNpcMod
@@ -43,6 +43,7 @@ namespace QYZQuickNpcMod
         private IDebugConsole console;
         private ISimpleHookService hooks;
         private GUIMessageBox picker;
+        private readonly List<GUIButton> pickerButtons = new List<GUIButton>();
         private float keyCooldown;
 
         private Character returnPlayer;
@@ -68,7 +69,7 @@ namespace QYZQuickNpcMod
                 _ => ReturnToSavedPosition());
 
             console.NewMessage(
-                "QYZ Quick NPC Runtime 0.2.0 loaded. F6 = NPC picker, F7 = return.",
+                "QYZ Quick NPC Runtime 0.2.1 loaded. F6 = NPC picker, F7 = return.",
                 Color.LightGreen);
         }
 
@@ -76,11 +77,36 @@ namespace QYZQuickNpcMod
 
         public void Dispose()
         {
+            // Hot-reload hygiene: GUI buttons live in Barotrauma's default assembly
+            // and their OnClicked delegates can otherwise keep this collectible
+            // Runtime AssemblyLoadContext alive after PluginLoader.UnloadPlugin.
+            DetachPickerCallbacksAndClose();
+
             try { hooks?.DeregisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate); } catch { }
-            try { console?.DeregisterCommand("qnpc|quicknpc"); } catch { }
-            try { console?.DeregisterCommand("qnpcback"); } catch { }
-            try { picker?.Close(); } catch { }
+            if (console != null)
+            {
+                try { console.DeregisterCommand("qnpc|quicknpc"); } catch { }
+                try { console.DeregisterCommand("qnpcback"); } catch { }
+            }
+
+            returnPlayer = null;
+            hasReturnPosition = false;
+            hooks = null;
+            console = null;
+        }
+
+        private void DetachPickerCallbacksAndClose()
+        {
+            foreach (GUIButton button in pickerButtons)
+            {
+                if (button == null) { continue; }
+                try { button.OnClicked = null; } catch { }
+            }
+            pickerButtons.Clear();
+
+            GUIMessageBox oldPicker = picker;
             picker = null;
+            try { oldPicker?.Close(); } catch { }
         }
 
         private void OnPreUpdate(float deltaTime)
@@ -159,8 +185,7 @@ namespace QYZQuickNpcMod
 
             if (picker != null && !picker.Closed)
             {
-                picker.Close();
-                picker = null;
+                DetachPickerCallbacksAndClose();
                 return;
             }
 
@@ -182,6 +207,8 @@ namespace QYZQuickNpcMod
                 hideCloseButton: false);
 
             GUIMessageBox currentPicker = picker;
+            pickerButtons.Clear();
+            pickerButtons.Add(currentPicker.Buttons[0]);
             currentPicker.Buttons[0].OnClicked = (_, __) =>
             {
                 try { currentPicker.Close(); } catch { }
@@ -262,6 +289,7 @@ namespace QYZQuickNpcMod
                     new RawLString(label),
                     Alignment.CenterLeft,
                     "ListBoxElement");
+                pickerButtons.Add(row);
 
                 row.RectTransform.Resize(
                     new Point(Math.Max(1, list.Content.Rect.Width - padding), rowHeight),
@@ -276,14 +304,14 @@ namespace QYZQuickNpcMod
                     if (!IsEligibleTarget(player, capturedTarget))
                     {
                         Warn("QYZ Quick NPC: target is no longer available; refreshing list.");
-                        try { box.Close(); } catch { }
-                        if (picker == box) { picker = null; }
+                        if (picker == box) { DetachPickerCallbacksAndClose(); }
+                        else { try { box.Close(); } catch { } }
                         OpenPicker();
                         return true;
                     }
 
-                    try { box.Close(); } catch { }
-                    if (picker == box) { picker = null; }
+                    if (picker == box) { DetachPickerCallbacksAndClose(); }
+                    else { try { box.Close(); } catch { } }
                     VisitTarget(player, capturedTarget);
                     return true;
                 };
