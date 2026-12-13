@@ -1,0 +1,237 @@
+{
+  "candidate": "R41",
+  "sha256": "135519312fc1873c89262280fe0ffb37d39ee3d1fe171d713c3889b3ba2593d1",
+  "new_item_count": 34,
+  "changed_existing": [
+    "2116",
+    "2301",
+    "2305",
+    "2309",
+    "2313",
+    "2317"
+  ],
+  "unexpected_existing": [],
+  "fast_out5": [
+    [
+      "2458",
+      "0"
+    ]
+  ],
+  "fast_out6": [
+    [
+      "2460",
+      "0"
+    ]
+  ],
+  "fast_out7": [],
+  "zones": [
+    {
+      "zone": "D1_Z1",
+      "hull": "1207",
+      "detector": "2301",
+      "original_pump": "2302",
+      "new_signal_links": [
+        "2462",
+        "2465"
+      ],
+      "extra_pumps": [
+        {
+          "id": "2461",
+          "rect": "1190,653,67,44",
+          "center": [
+            1223.5,
+            631.0
+          ],
+          "in_expected_hull": true,
+          "power_wire": "2463",
+          "signal_wire": "2462",
+          "maxflow": "120"
+        },
+        {
+          "id": "2464",
+          "rect": "1270,653,67,44",
+          "center": [
+            1303.5,
+            631.0
+          ],
+          "in_expected_hull": true,
+          "power_wire": "2466",
+          "signal_wire": "2465",
+          "maxflow": "120"
+        }
+      ],
+      "total_pumps_after": 3,
+      "ok": true
+    },
+    {
+      "zone": "D1_Z2",
+      "hull": "1209",
+      "detector": "2305",
+      "original_pump": "2306",
+      "new_signal_links": [
+        "2468",
+        "2471"
+      ],
+      "extra_pumps": [
+        {
+          "id": "2467",
+          "rect": "1990,653,67,44",
+          "center": [
+            2023.5,
+            631.0
+          ],
+          "in_expected_hull": true,
+          "power_wire": "2469",
+          "signal_wire": "2468",
+          "maxflow": "120"
+        },
+        {
+          "id": "2470",
+          "rect": "2070,653,67,44",
+          "center": [
+            2103.5,
+            631.0
+          ],
+          "in_expected_hull": true,
+          "power_wire": "2472",
+          "signal_wire": "2471",
+          "maxflow": "120"
+        }
+      ],
+      "total_pumps_after": 3,
+      "ok": true
+    },
+    {
+      "zone": "D1_Z3",
+      "hull": "1211",
+      "detector": "2309",
+      "original_pump": "2310",
+      "new_signal_links": [
+        "2474",
+        "2477"
+      ],
+      "extra_pumps": [
+        {
+          "id": "2473",
+          "rect": "2790,653,67,44",
+          "center": [
+            2823.5,
+            631.0
+          ],
+          "in_expected_hull": true,
+          "power_wire": "2475",
+          "signal_wire": "2474",
+          "maxflow": "120"
+        },
+        {
+          "id": "2476",
+          "rect": "2870,653,67,44",
+          "center": [
+            2903.5,
+            631.0
+          ],
+          "in_expected_hull": true,
+          "power_wire": "2478",
+          "signal_wire": "2477",
+          "maxflow": "120"
+        }
+      ],
+      "total_pumps_after": 3,
+      "ok": true
+    },
+    {
+      "zone": "D1_Z4",
+      "hull": "1213",
+      "detector": "2313",
+      "original_pump": "2314",
+      "new_signal_links": [
+        "2480",
+        "2483"
+      ],
+      "extra_pumps": [
+        {
+          "id": "2479",
+          "rect": "3590,653,67,44",
+          "center": [
+            3623.5,
+            631.0
+          ],
+          "in_expected_hull": true,
+          "power_wire": "2481",
+          "signal_wire": "2480",
+          "maxflow": "120"
+        },
+        {
+          "id": "2482",
+          "rect": "3670,653,67,44",
+          "center": [
+            3703.5,
+            631.0
+          ],
+          "in_expected_hull": true,
+          "power_wire": "2484",
+          "signal_wire": "2483",
+          "maxflow": "120"
+        }
+      ],
+      "total_pumps_after": 3,
+      "ok": true
+    },
+    {
+      "zone": "D1_Z5",
+      "hull": "1215",
+      "detector": "2317",
+      "original_pump": "2318",
+      "new_signal_links": [
+        "2486",
+        "2489"
+      ],
+      "extra_pumps": [
+        {
+          "id": "2485",
+          "rect": "4370,653,67,44",
+          "center": [
+            4403.5,
+            631.0
+          ],
+          "in_expected_hull": true,
+          "power_wire": "2487",
+          "signal_wire": "2486",
+          "maxflow": "120"
+        },
+        {
+          "id": "2488",
+          "rect": "4450,653,67,44",
+          "center": [
+            4483.5,
+            631.0
+          ],
+          "in_expected_hull": true,
+          "power_wire": "2490",
+          "signal_wire": "2489",
+          "maxflow": "120"
+        }
+      ],
+      "total_pumps_after": 3,
+      "ok": true
+    }
+  ],
+  "checks": {
+    "sha256": true,
+    "name": true,
+    "unique_direct_entity_ids": true,
+    "no_removed_base_items": true,
+    "exactly_34_new_items": true,
+    "only_expected_existing_link_additions": true,
+    "changed_existing_exact_set": true,
+    "ten_new_original_flow_pumps": true,
+    "two_new_independent_distributors": true,
+    "twenty_two_new_wires": true,
+    "fast_spares_5_6_used_7_preserved": true,
+    "distributor_a_five_outputs": true,
+    "distributor_b_five_outputs": true,
+    "five_d1_zones_each_total_three_pumps": true,
+    "r41_note_present": true
+  },
+  "pass": true
+}

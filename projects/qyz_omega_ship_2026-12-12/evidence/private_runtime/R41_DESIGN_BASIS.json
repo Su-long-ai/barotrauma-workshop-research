@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "baseline": "R40",
+  "baseline_sha256": "36dfa9467dc391bf4d3b9f71fa5dbc24b21b8b334f074cec188c7049d42ebac9",
+  "target": "R41",
+  "target_sha256": "135519312fc1873c89262280fe0ffb37d39ee3d1fe171d713c3889b3ba2593d1",
+  "finding": "three original-flow small pumps are the minimum tested D1 Z1 configuration that contains a sustained 95% outside-wall breach",
+  "weapon_harness_correction": {
+    "old_compound_weapon_loop_valid": false,
+    "reason": "continuous unaimed Turret.Use generated 68-94 gaps per run, mostly on non-target walls, with repeated Explosion.Explode stack traces; it repeatedly self-damaged the submarine after AI repairs",
+    "clean_compound_result": "with weapon self-damage removed, R40 recovered a 35%-water 20-hull event plus a real D1 breach by t15 and remained stable through t90"
+  },
+  "r40_single_pump_95pct_breach": {
+    "pump_count": 1,
+    "maxflow_each": 120,
+    "t1_water_pct": 9.57,
+    "t5_water_pct": 26.70,
+    "t10_water_pct": 46.50,
+    "t20_water_pct": 85.93,
+    "t30_water_pct": 104.87,
+    "contained": false
+  },
+  "private_p2d_experiment": {
+    "pump_count": 2,
+    "maxflow_each": 120,
+    "independent_extra_distributor": true,
+    "t1_water_pct": 8.3189,
+    "t10_water_pct": 23.1019,
+    "t20_water_pct": 34.6126,
+    "t30_water_pct": 46.3457,
+    "t45_water_pct": 63.8681,
+    "t60_water_pct": 81.3729,
+    "final_water_pct": 83.7108,
+    "final_total_abs_flow": 264.0629,
+    "contained": false,
+    "reason": "water remained below full saturation but continued rising throughout the observation window"
+  },
+  "private_p3d_experiment": {
+    "pump_count": 3,
+    "maxflow_each": 120,
+    "two_independent_extra_pump_branches": true,
+    "t1_water_pct": 7.2540,
+    "t3_water_pct": 6.6790,
+    "t5_water_pct": 6.1902,
+    "t10_water_pct": 15.7066,
+    "t20_water_pct": 9.2621,
+    "t30_water_pct": 7.5765,
+    "t45_water_pct": 9.8518,
+    "t60_water_pct": 6.7707,
+    "final_water_pct": 6.3214,
+    "final_total_abs_flow": 385.0359,
+    "contained": true,
+    "interpretation": "water-detector hysteresis cycles the pumps, but water remains bounded instead of accumulating"
+  },
+  "r41_scope": {
+    "d1_main_compartments": ["D1_Z1", "D1_Z2", "D1_Z3", "D1_Z4", "D1_Z5"],
+    "existing_pumps_per_compartment": 1,
+    "added_pumps_per_compartment": 2,
+    "total_pumps_per_compartment": 3,
+    "added_pumps_total": 10,
+    "prefab_maxflow_modified": false,
+    "prefab_power_consumption_modified": false,
+    "new_power_distributors": 2,
+    "fast_distributor_outputs_used": [5, 6],
+    "fast_distributor_output_7_preserved": true
+  },
+  "promotion_status": "static candidate only; exact R41 severe-breach AI runtime validation required",
+  "public_dlc_bytes_committed": false
+}

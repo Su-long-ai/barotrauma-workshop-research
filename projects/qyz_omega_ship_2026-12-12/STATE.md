@@ -160,3 +160,17 @@ Compound-disaster testing beyond the original single-axis gates exposed a real r
 - Exact R40 runtime validation is still required before promotion.
 
 Promotion rule: **R38 stays the product baseline until R40 proves native AI gear acquisition + improved compound-disaster recovery + no regression of cooling, drainage, mobility, weapons, AI repair, save/reload, and G6 campaign transition.**
+### R41 — measured severe-breach drain redundancy (experimental)
+
+R41 is built from exact R40 and is not promoted yet.
+
+- Exact candidate SHA-256: `135519312fc1873c89262280fe0ffb37d39ee3d1fe171d713c3889b3ba2593d1`.
+- A sustained 95% D1 Z1 outside-wall breach overwhelms one original small pump by ~30 s.
+- Two independently powered original pumps slow flooding but still rise to ~81.4% water at t60.
+- Three independently powered original pumps keep the same sustained 95% breach bounded: t30 ~7.58%, t45 ~9.85%, t60 ~6.77%, final ~6.32%.
+- All pumps remain original `descendantsmallpump` units with MaxFlow=120 and PowerConsumption=100; no prefab performance values are increased.
+- R41 therefore adds two extra original pumps to each D1 Z1-Z5 main compartment, raising each critical compartment from one to three pumps.
+- Two new drain distributors use previously free FAST DISTRIBUTOR outputs 5 and 6; output 7 remains spare.
+- Static release gate PASS. Exact R41 severe-breach native-AI runtime gate remains required before promotion.
+
+The earlier catastrophic all-weapons compound runs are not used as product evidence: the unaimed continuous-fire harness created dozens of unintended hull gaps and repeatedly self-damaged the submarine. Clean compound flooding without that harness recovered successfully through t90.
