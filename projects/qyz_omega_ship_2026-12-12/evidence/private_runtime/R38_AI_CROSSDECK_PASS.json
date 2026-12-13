@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "candidate": "乾元·极 [R38 RUNTIME]",
+  "sha256": "b606ad7c9c0eed70e36faefe9e407c3a6e40f1da672869e981f664a15141c28d",
+  "environment": "Windows DedicatedServer 1.15.38.1 + LuaCs + licensed Home & Harbor from local Steam install",
+  "test": "D1 Z3 real outside-wall breach section 4 + 3 server-native bots + native fixleaks orders",
+  "summary": {
+    "target_hull": "QYZ D1 Command / Medical Z3",
+    "target_ident": "dlcshellcurve1",
+    "target_section": 4,
+    "native_bots": 3,
+    "jobs": ["engineer", "mechanic", "captain"],
+    "initial_damage": 28,
+    "initial_leak": true,
+    "initial_gap_open": 0.05833334103226662,
+    "orders_set": 3,
+    "elapsed_seconds": 12,
+    "final_damage": 0,
+    "min_damage": 0,
+    "final_leak": false,
+    "final_gap_open": 0,
+    "reached_d1_count": 1,
+    "repairer": "Chuck Ashley"
+  },
+  "server_log_proof": [
+    "Created gap (ID 8664, section: 4) on wall 1320",
+    "Chuck Ashley equipped 焊接工具",
+    "Outer wall repaired by Chuck Ashley",
+    "Removing gap (ID 8664, section: 4) from wall 1320"
+  ],
+  "runner": {"server_started": true, "round_started": true, "done": true, "material_errors": []},
+  "pass": true
+}
