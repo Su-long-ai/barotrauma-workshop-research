@@ -179,6 +179,10 @@ namespace QuickBuyAllV18Acceptance
             result["fallback_purchase_path_uses_same_receipt_oracle"] =
                 purchaseFallbackSource.Contains("int acceptedTotal = SubmitPurchaseBuckets(", StringComparison.Ordinal) &&
                 purchaseFallbackSource.Contains("ref headroom);", StringComparison.Ordinal);
+            result["post_purchase_sale_refreshes_authoritative_pending_assets"] =
+                purchaseAdapterSource.Contains("Dictionary<string, int> postPurchasePending =", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("GetPendingCounts(location, cargo, out _)", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("postPurchasePending);", StringComparison.Ordinal);
 
             InventoryBands normal = InventoryBands.Compute(new BandInput
             {
