@@ -400,6 +400,17 @@ internal static class TradeClassifierV192Acceptance
             geneticSample.CapabilityTags.Contains("genetics") &&
             !geneticSample.AutoSellCandidate);
 
+        var sellOnlyGeneticHead = TradeItemClassifier.ClassifyDescriptor(
+            D("geneticmaterialhammerhead",
+              tags: new[] { "smallitem", "geneticmaterial" },
+              components: new[] { "GeneticMaterial", "Holdable" },
+              canBuy: false));
+        Check("sell-only genetic head sample stays protected genetic durable",
+            sellOnlyGeneticHead.Disposition == TradeDisposition.DurablePortfolio &&
+            sellOnlyGeneticHead.DurableFamily == "genetic_sample" &&
+            sellOnlyGeneticHead.CapabilityTags.Contains("genetics") &&
+            !sellOnlyGeneticHead.AutoSellCandidate);
+
         var growLight = TradeItemClassifier.ClassifyDescriptor(
             D("growlight",
               tags: new[] { "light", "smallitem" },
