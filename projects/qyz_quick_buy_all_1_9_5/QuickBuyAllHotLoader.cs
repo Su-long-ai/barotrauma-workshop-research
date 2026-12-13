@@ -104,6 +104,13 @@ namespace QuickBuyAllHotLoaderMod
             // roundEnd and expose only a file epoch to Runtime.
             TryRemoveLuaCsHook("roundEnd", LegacyRuntimeRoundEndHookId);
             TryRegisterRoundEndTradeEpochHook();
+            bool roundEpochHookBound = luaCsRoundEndDelegate != null;
+            if (!roundEpochHookBound)
+            {
+                console?.AddWarning(
+                    "QYZ hot-loader: roundEnd trade-epoch hook is not bound; " +
+                    "same-station purchase history will stay conservative until it binds.");
+            }
 
             console.RegisterCommand(
                 ReloadCommand,
@@ -123,9 +130,12 @@ namespace QuickBuyAllHotLoaderMod
             }
 
             string recovery = RecoverInterruptedReplacement();
+            string readyStatus =
+                "loader-ready; round-epoch-hook=" +
+                (roundEpochHookBound ? "bound" : "unavailable");
             WriteStatus(string.IsNullOrWhiteSpace(recovery)
-                ? "loader-ready"
-                : "loader-ready; " + recovery);
+                ? readyStatus
+                : readyStatus + "; " + recovery);
             if (!string.IsNullOrWhiteSpace(recovery))
             {
                 console.AddWarning("QYZ hot-loader: " + recovery);
