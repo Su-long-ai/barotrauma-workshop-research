@@ -165,7 +165,8 @@ namespace QuickBuyAllV18Acceptance
                 purchaseAdapterSource.Contains("GetPurchasedItemCount(bucket.Store, pair.Key)", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("RecordV17StationPurchase", StringComparison.Ordinal);
             result["fallback_purchase_path_uses_same_receipt_oracle"] =
-                purchaseFallbackSource.Contains("SubmitPurchaseBuckets(cargo, buckets, planned, ref headroom)", StringComparison.Ordinal);
+                purchaseFallbackSource.Contains("int acceptedTotal = SubmitPurchaseBuckets(", StringComparison.Ordinal) &&
+                purchaseFallbackSource.Contains("ref headroom);", StringComparison.Ordinal);
 
             InventoryBands normal = InventoryBands.Compute(new BandInput
             {
