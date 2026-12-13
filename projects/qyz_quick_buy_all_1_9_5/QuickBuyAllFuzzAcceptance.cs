@@ -228,7 +228,8 @@ public static class QuickBuyAllFuzzAcceptance
                 Check(group.Sum(x => x.Quantity) <= Math.Max(0, offer.Available), $"acq availability case={c} key={group.Key}");
                 foreach (EquipmentBuyLine line in group)
                 {
-                    Check(line.Quantity > 0 && line.UnitPrice > 0, $"acq positive line case={c} key={group.Key}");
+                    Check(line.Quantity > 0 && line.UnitPrice >= 0, $"acq nonnegative line case={c} key={group.Key}");
+                    Check(line.UnitPrice == offer.UnitPrice, $"acq price identity case={c} key={group.Key}");
                     Check(line.TotalCost == line.Quantity * line.UnitPrice, $"acq line cost case={c} key={group.Key}");
                     if (!string.IsNullOrWhiteSpace(line.ReplacesInstanceKey))
                     {
@@ -236,6 +237,11 @@ public static class QuickBuyAllFuzzAcceptance
                         Check(replaced != null && !replaced.Protected, $"acq never replaces protected case={c} key={group.Key}");
                     }
                 }
+            }
+            foreach (EquipmentOffer invalidOffer in offers.Where(x => x.UnitPrice < 0))
+            {
+                Check(!acq1.Lines.Any(x => x.OfferKey == invalidOffer.OfferKey),
+                    $"acq negative-price offer rejected case={c} key={invalidOffer.OfferKey}");
             }
 
             EquipmentSalePlan sale1 = SmartTradePolicy.BuildSalePlan(ctx, assets, reqs);
