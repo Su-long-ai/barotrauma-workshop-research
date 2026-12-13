@@ -99,3 +99,40 @@ All three fresh workflows passed:
 - dedicated-server acceptance: run **49088278365**
 - vanilla real-round lifecycle: run **49088282153**
 - R20 real-round lifecycle: run **49088286300**
+
+
+## Steam Workshop publication
+
+Production 1.9.5 was submitted to the existing private Workshop item **3854340017** on 2026-12-13. No new Workshop item was created.
+
+Publisher receipt:
+
+- result: **PASS**
+- file id: **3854340017**
+- legal agreement required: **false**
+- local version submitted: **1.9.5**
+- Steam client valid/logged on: **true / true**
+- local publish receipt time: **2026-12-13 17:03:41 +08:00**
+
+Independent post-publish Steamworks readback:
+
+- result: **PASS**
+- title: **QYZ Quick Buy All**
+- visibility: **Private** (unchanged)
+- remote latest update: **2026-12-13 09:03:39Z** / **17:03:39 +08:00**
+- downloaded raw Workshop directory: `steamapps/workshop/content/602960/3854340017`
+- raw `filelist.xml`: **modversion 1.9.5**
+- new Workshop manifest: **2062073418082958860**
+- Loader SHA-256: `4BF42761D489E3CED3BA98DB135705CE73CF84E863726F12C68A78A05E8B29D2`
+- Runtime SHA-256: `CC12A3C59CDC6C1DBFBDBA5A6A21A24C3AB2AAC15A5780A8D4E6FE2D4218C150`
+- Steam download result: **true**
+- `NeedsUpdate` after readback/download: **false**
+- item installed after readback/download: **true**
+
+A final normal Barotrauma startup with all temporary publisher/verifier packages removed loaded:
+
+- `QuickBuyAll Runtime 1.9.5 capability-family logistics controller loaded successfully`
+- installed Loader assembly version **1.9.5.0**, matching the production Loader SHA above
+- installed Runtime assembly version **1.9.5.0**, matching the production Runtime SHA above
+- no temporary publisher/verifier package remained enabled
+- client process count after acceptance: **0**
