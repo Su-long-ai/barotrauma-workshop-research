@@ -528,6 +528,21 @@ internal static class TradeClassifierV192Acceptance
             emField.Disposition == TradeDisposition.DurablePortfolio &&
             emField.DurableFamily == "armor_module_emfield");
 
+        var physicoriumChaingunBox = TradeItemClassifier.ClassifyDescriptor(
+            D("chaingunammoboxphysicorium",
+              tags: new[] { "ammobox", "chaingunammo", "chaingunequipment" }));
+        Check("material-named chaingun ammo box remains ammo",
+            physicoriumChaingunBox.Disposition == TradeDisposition.AdaptiveConsumable &&
+            physicoriumChaingunBox.SupplyKind.ToString() == "Ammo");
+
+        var dementoniteSpear = TradeItemClassifier.ClassifyDescriptor(
+            D("mcfe_explosivespeardementonite",
+              tags: new[] { "demolitionsexpert", "handheldammo", "harpoonammo", "mediumitem" },
+              modded: true));
+        Check("material-named handheld harpoon remains ammo",
+            dementoniteSpear.Disposition == TradeDisposition.AdaptiveConsumable &&
+            dementoniteSpear.SupplyKind.ToString() == "Ammo");
+
         var armorPlate = TradeItemClassifier.ClassifyDescriptor(
             D("advancedarmor_exosuit_armorplate",
               tags: new[] { "advancedarmorplate", "advancedarmorexosuitplate" },
