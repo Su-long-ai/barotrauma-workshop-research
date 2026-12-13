@@ -28,7 +28,84 @@ namespace QuickBuyAllMod
         {
             if (need?.Prefab == null) { return false; }
             int manualTarget = need.Learning?.ManualTarget ?? -1;
-            return TradeItemClassifier.IsAutoManaged(need.Prefab, manualTarget);
+            if (manualTarget > 0) { return true; }
+            if (manualTarget == 0) { return false; }
+
+            TradeItemClassification classification = TradeItemClassifier.Classify(need.Prefab);
+
+            if (string.Equals(classification.DurableFamily, "recipe_unlock", StringComparison.Ordinal))
+            {
+                GameSession session = GameMain.GameSession;
+                Character controlled = Character.Controlled;
+                if (session == null || controlled == null) { return false; }
+
+                try
+                {
+                    return TradeItemClassifier.HasLockedRecipe(
+                        TradeItemClassifier.GetUnlockRecipeIds(need.Prefab),
+                        recipeId => session.HasUnlockedRecipe(controlled, new Identifier(recipeId)));
+                }
+                catch
+                {
+                    // Recipe state is authoritative live session state. If it is not
+                    // available, fail closed instead of buying another blueprint.
+                    return false;
+                }
+            }
+
+            if (string.Equals(classification.DurableFamily, "training_book", StringComparison.Ordinal))
+            {
+                try
+                {
+                    List<Character> crew = GetV192CrewCharacters();
+                    HashSet<string> skills = TradeItemClassifier.GetTrainingSkillIds(need.Prefab);
+                    if (crew.Count == 0 || skills.Count == 0) { return false; }
+
+                    return TradeItemClassifier.HasTeamSkillGap(
+                        skills,
+                        skillId =>
+                        {
+                            Identifier id = new Identifier(skillId);
+                            float best = 0f;
+                            foreach (Character character in crew)
+                            {
+                                if (character == null || character.IsDead) { continue; }
+                                best = Math.Max(best, character.GetSkillLevel(id));
+                            }
+                            return best;
+                        },
+                        threshold: 40f);
+                }
+                catch
+                {
+                    // Training is optional. Missing/ambiguous crew skill state must
+                    // never turn a book into an automatic purchase.
+                    return false;
+                }
+            }
+
+            if (string.Equals(classification.DurableFamily, "genetic_sample", StringComparison.Ordinal))
+            {
+                try
+                {
+                    // Genes are useful only when the crew has the equipment to apply
+                    // them. This avoids buying rare samples as speculative collectibles.
+                    return GetV192LogisticsInventoryItems()
+                        .Any(item =>
+                        {
+                            string id = NormalizeId(item?.Prefab?.Identifier.ToString());
+                            return !string.IsNullOrWhiteSpace(id) &&
+                                   id.IndexOf("genesplicer", StringComparison.OrdinalIgnoreCase) >= 0 &&
+                                   id.IndexOf("blueprint", StringComparison.OrdinalIgnoreCase) < 0;
+                        });
+                }
+                catch
+                {
+                    return false;
+                }
+            }
+
+            return classification.AutoBuyEnabled;
         }
 
         private void ShowV192TradeCoverage()
