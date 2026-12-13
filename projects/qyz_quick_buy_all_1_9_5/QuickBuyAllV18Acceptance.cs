@@ -168,6 +168,87 @@ namespace QuickBuyAllV18Acceptance
             result["purchase_receipt_mp_cannot_persist_speculative_expected_state"] =
                 !PurchaseReceiptPolicy.CanPersistLocalReceiptState(isSingleplayer: false);
 
+            BuyCrateReservations cartReservations = BuyCrateReservationPolicy.Build(
+                new[]
+                {
+                    new BuyCrateReservationEntry
+                    {
+                        StoreKey = "StoreA",
+                        ItemId = "med",
+                        Quantity = 3,
+                        MaxAvailable = 5,
+                        UnitPrice = 100,
+                        Eligible = true
+                    },
+                    new BuyCrateReservationEntry
+                    {
+                        StoreKey = "StoreB",
+                        ItemId = "MED",
+                        Quantity = 2,
+                        MaxAvailable = 1,
+                        UnitPrice = 90,
+                        Eligible = true
+                    },
+                    new BuyCrateReservationEntry
+                    {
+                        StoreKey = "StoreA",
+                        ItemId = "freeammo",
+                        Quantity = 4,
+                        MaxAvailable = 4,
+                        UnitPrice = 0,
+                        Eligible = true
+                    },
+                    new BuyCrateReservationEntry
+                    {
+                        StoreKey = "StoreA",
+                        ItemId = "negative",
+                        Quantity = 4,
+                        MaxAvailable = 4,
+                        UnitPrice = -1,
+                        Eligible = true
+                    },
+                    new BuyCrateReservationEntry
+                    {
+                        StoreKey = "StoreA",
+                        ItemId = "locked",
+                        Quantity = 4,
+                        MaxAvailable = 4,
+                        UnitPrice = 100,
+                        Eligible = false
+                    }
+                });
+            result["buy_cart_reservation_clamps_per_store_availability"] =
+                cartReservations.GetItemQuantity("med") == 4 &&
+                cartReservations.GetStoreItemQuantity("storea", "MED") == 3 &&
+                cartReservations.GetStoreItemQuantity("STOREB", "med") == 1;
+            result["buy_cart_reservation_preserves_zero_price_quantity"] =
+                cartReservations.GetItemQuantity("freeammo") == 4;
+            result["buy_cart_reservation_rejects_negative_or_ineligible_entries"] =
+                cartReservations.GetItemQuantity("negative") == 0 &&
+                cartReservations.GetItemQuantity("locked") == 0;
+            result["buy_cart_reservation_totals_quantity_and_cost"] =
+                cartReservations.TotalQuantity == 8 &&
+                cartReservations.ReservedCost == 390;
+
+            Dictionary<string, int> pendingPlusCart =
+                BuyCrateReservationPolicy.MergeWithPending(
+                    new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+                    {
+                        ["MED"] = 2,
+                        ["pendingonly"] = 5
+                    },
+                    cartReservations);
+            result["buy_cart_merges_case_insensitive_with_pending"] =
+                pendingPlusCart.TryGetValue("med", out int medFuture) &&
+                medFuture == 6 &&
+                pendingPlusCart.TryGetValue("pendingonly", out int pendingOnly) &&
+                pendingOnly == 5 &&
+                pendingPlusCart.TryGetValue("freeammo", out int freeAmmoFuture) &&
+                freeAmmoFuture == 4;
+            result["buy_cart_cash_reserve_composes_with_existing_reserve"] =
+                BuyCrateReservationPolicy.CombinedCashReserve(1000, 390) == 1390 &&
+                BuyCrateReservationPolicy.CombinedCashReserve(-50, -90) == 0;
+
             string purchaseAdapterSource = File.ReadAllText("QuickBuyAllV17Adapter.cs");
             string purchaseFallbackSource = File.ReadAllText("QuickBuyAll.cs");
             string logisticsAdapterSource = File.ReadAllText("QuickBuyAllV18Adapter.cs");
@@ -198,6 +279,21 @@ namespace QuickBuyAllV18Acceptance
                 logisticsAdapterSource.Contains(
                     "CanBuy = signal.Available > 0 && signal.UnitPrice >= 0",
                     StringComparison.Ordinal);
+            result["manual_buy_cart_is_read_from_authoritative_cargo_manager"] =
+                purchaseFallbackSource.Contains("cargo.GetBuyCrateItems(store)", StringComparison.Ordinal) &&
+                purchaseFallbackSource.Contains("GetBuyCrateReservations(", StringComparison.Ordinal);
+            result["manual_buy_cart_reduces_offer_availability"] =
+                purchaseFallbackSource.Contains("GetStoreItemQuantity(", StringComparison.Ordinal) &&
+                purchaseFallbackSource.Contains("stockItem.Quantity - alreadyPurchased - cartReserved", StringComparison.Ordinal);
+            result["smart_purchase_never_consumes_manual_buy_cart"] =
+                purchaseAdapterSource.Contains("removeFromCrate: false", StringComparison.Ordinal) &&
+                !purchaseAdapterSource.Contains("removeFromCrate: true", StringComparison.Ordinal);
+            result["manual_buy_cart_reserves_cash_and_durable_coverage"] =
+                purchaseAdapterSource.Contains("BuyCrateReservationPolicy.CombinedCashReserve(", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("AppendBuyCrateDurableReservations(", StringComparison.Ordinal);
+            result["logistics_preview_counts_cart_as_future_reserved_stock"] =
+                logisticsAdapterSource.Contains("BuyCrateReservationPolicy.MergeWithPending(", StringComparison.Ordinal) &&
+                logisticsAdapterSource.Contains("manual-cart=", StringComparison.Ordinal);
 
             SaleReceipt fullSaleReceipt = SaleReceiptPolicy.Evaluate(
                 new[] { "101", "102" },
