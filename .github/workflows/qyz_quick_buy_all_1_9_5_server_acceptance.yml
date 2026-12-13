@@ -67,6 +67,19 @@ jobs:
 
           loader=(root/'QuickBuyAllHotLoader.cs').read_text(encoding='utf-8')
           assert 'AssemblyMetadata("Authors", "OpenAI")' in loader
+          assert 'AssemblyVersion("1.9.6.2")' in loader
+          assert 'LoaderRoundEndHookId' in loader
+          assert 'LegacyRuntimeRoundEndHookId' in loader
+          assert 'station_trade_epoch.txt' in loader
+          assert 'TryRemoveLuaCsHook("roundEnd", LegacyRuntimeRoundEndHookId);' in loader
+          assert loader.index('TryRemoveLuaCsHook("roundEnd", LegacyRuntimeRoundEndHookId);', loader.index('private void ReloadRuntime')) < loader.index('InvokeUnload(runtime);', loader.index('private void ReloadRuntime'))
+
+          assert 'LuaCsSetup' not in runtime
+          assert 'RoundEndLedgerReset' not in runtime
+          adapter=(root/'QuickBuyAllV17Adapter.cs').read_text(encoding='utf-8')
+          assert 'station_trade_epoch.txt' in adapter
+          assert 'ReadV17StationTradeEpoch()' in adapter
+          print('HOTRELOAD_ALC_OWNERSHIP_GATE_PASS')
 
           runtime_info=(root/'package/PluginInfo.Runtime.xml').read_text(encoding='utf-8')
           loader_info=(root/'package/PluginInfo.Loader.xml').read_text(encoding='utf-8')
