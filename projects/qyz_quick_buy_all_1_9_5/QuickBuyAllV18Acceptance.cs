@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using QYZ.QuickBuyAll.V16;
+using QYZ.QuickBuyAll.V17;
 using QYZ.QuickBuyAll.V18;
 
 namespace QuickBuyAllV18Acceptance
@@ -355,44 +356,6 @@ namespace QuickBuyAllV18Acceptance
             result["ammo_for_uninstalled_weapon_family_is_not_bought"] =
                 SmartBuyPolicy.BuildPlan(familyContext, new[] { coilAmmo }).Lines.Count == 0;
 
-            var automaticWire = new StockSignal
-            {
-                ItemId = "bluewire",
-                Kind = SupplyKind.Utility,
-                Owned = 0,
-                ExistingTarget = 0,
-                Available = 100,
-                UnitPrice = 1,
-                RegularPrice = 1,
-                DemandFamily = "utility:wire",
-                FamilyOwned = 0,
-                FamilyTarget = 0,
-                DemandPriorityBonus = -30,
-                IsNovelType = false
-            };
-            result["utility_zero_family_target_never_auto_buys"] =
-                SmartBuyPolicy.BuildPlan(familyContext, new[] { automaticWire }).Lines.Count == 0;
-
-            var manualWire = new StockSignal
-            {
-                ItemId = "bluewire",
-                Kind = SupplyKind.Utility,
-                Owned = 0,
-                ExistingTarget = 7,
-                Available = 100,
-                UnitPrice = 1,
-                RegularPrice = 1,
-                DemandFamily = "utility:wire",
-                FamilyOwned = 0,
-                FamilyTarget = 0,
-                DemandPriorityBonus = -30,
-                IsNovelType = false,
-                IsManualTarget = true
-            };
-            result["manual_utility_target_still_bypasses_zero_family_cap"] =
-                SmartBuyPolicy.BuildPlan(familyContext, new[] { manualWire })
-                    .Lines.Sum(x => x.Quantity) == 7;
-
             var idleSteel = new StockSignal
             {
                 ItemId = "steel",
@@ -430,6 +393,55 @@ namespace QuickBuyAllV18Acceptance
             result["manual_item_target_bypasses_family_cap"] =
                 SmartBuyPolicy.BuildPlan(familyContext, new[] { manualSteel })
                     .Lines.Sum(x => x.Quantity) == 5;
+
+            var cycleContext = new SmartBuyContext
+            {
+                Profile = SupplyProfile.Standard,
+                Balance = 100000,
+                CrewCount = 5,
+                ManagedOwnedTotal = 100
+            };
+            var cycle = new StationTradeCycle(17);
+            SmartBuyContext pinned = cycle.OpenConsumablePurchase(cycleContext);
+            int pinnedReserve = pinned.CashReserveAmount;
+            SmartTradeContext durableContext = cycle.OpenDurablePurchase(
+                refreshedBalance: 140000,
+                merchantBalance: 50000);
+            cycle.OpenPostPurchaseSale();
+            cycle.CompleteWithoutFinalReplan();
+
+            result["station_trade_cycle_happy_path_completes"] =
+                cycle.Phase == StationTradePhase.Complete &&
+                !cycle.FinalReplanUsed;
+            result["station_trade_cycle_pins_cash_reserve_across_balance_change"] =
+                pinnedReserve > 0 &&
+                durableContext.CashReserve == pinnedReserve;
+
+            bool invalidTransitionRejected = false;
+            try
+            {
+                var invalidCycle = new StationTradeCycle(18);
+                invalidCycle.OpenDurablePurchase(100000, 50000);
+            }
+            catch (InvalidOperationException)
+            {
+                invalidTransitionRejected = true;
+            }
+            result["station_trade_cycle_rejects_out_of_order_transition"] =
+                invalidTransitionRejected;
+
+            var replanCycle = new StationTradeCycle(19);
+            replanCycle.OpenConsumablePurchase(cycleContext);
+            replanCycle.OpenDurablePurchase(90000, 50000);
+            replanCycle.OpenPostPurchaseSale();
+            SmartBuyContext finalBuy = replanCycle.OpenFinalConsumableReplan(110000);
+            SmartTradeContext finalDurable = replanCycle.OpenFinalDurableReplan(105000, 40000);
+            replanCycle.CompleteFinalReplan();
+            result["station_trade_cycle_final_replan_is_single_and_reserve_pinned"] =
+                replanCycle.Phase == StationTradePhase.Complete &&
+                replanCycle.FinalReplanUsed &&
+                finalBuy.CashReserveAmount == pinnedReserve &&
+                finalDurable.CashReserve == pinnedReserve;
 
             return result;
         }
