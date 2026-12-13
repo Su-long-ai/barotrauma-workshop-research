@@ -91,7 +91,7 @@ jobs:
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r36_release.py
 
       - name: R37 propulsion power static gate
-        if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R41_RUNTIME/QYZ-OMEGA_RUNTIME_R37.sub') != ''
+        if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R37_RUNTIME/QYZ-OMEGA_RUNTIME_R37.sub') != ''
         shell: pwsh
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r37_release.py
 
@@ -106,7 +106,7 @@ jobs:
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r39_release.py
 
       - name: R40 AI-accessible diving-gear placement static gate
-        if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R41_RUNTIME/QYZ-OMEGA_RUNTIME_R40.sub') != ''
+        if: hashFiles('projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R40_RUNTIME/QYZ-OMEGA_RUNTIME_R40.sub') != ''
         shell: pwsh
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r40_release.py
 
