@@ -183,6 +183,9 @@ namespace QuickBuyAllV18Acceptance
                 purchaseAdapterSource.Contains("Dictionary<string, int> postPurchasePending =", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("GetPendingCounts(location, cargo, out _)", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("postPurchasePending);", StringComparison.Ordinal);
+            result["durable_adapter_keeps_zero_price_eligible_offers"] =
+                purchaseAdapterSource.Contains("offer.UnitPrice < 0", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("int affordable = price == 0", StringComparison.Ordinal);
 
             InventoryBands normal = InventoryBands.Compute(new BandInput
             {
@@ -538,6 +541,64 @@ namespace QuickBuyAllV18Acceptance
             result["manual_item_target_bypasses_family_cap"] =
                 SmartBuyPolicy.BuildPlan(familyContext, new[] { manualSteel })
                     .Lines.Sum(x => x.Quantity) == 5;
+
+            var zeroCashTradeContext = new SmartTradeContext
+            {
+                Balance = 0,
+                CashReserve = 0,
+                StoreBalance = 1000,
+                StationIndex = 1
+            };
+            var freeDurableOffer = new EquipmentOffer
+            {
+                OfferKey = "free-durable",
+                ItemId = "free-durable",
+                Family = "utility:free",
+                Utility = 25.0,
+                UtilityConfidence = 1.0,
+                UnitPrice = 0,
+                Available = 1
+            };
+            var paidDurableOffer = new EquipmentOffer
+            {
+                OfferKey = "paid-durable",
+                ItemId = "paid-durable",
+                Family = "utility:paid",
+                Utility = 25.0,
+                UtilityConfidence = 1.0,
+                UnitPrice = 1,
+                Available = 1
+            };
+            var freeRequirement = new EquipmentRequirement
+            {
+                Family = "utility:free",
+                Active = 1,
+                Reserve = 0,
+                MinUpgradeRatio = 0.15
+            };
+            var paidRequirement = new EquipmentRequirement
+            {
+                Family = "utility:paid",
+                Active = 1,
+                Reserve = 0,
+                MinUpgradeRatio = 0.15
+            };
+            EquipmentAcquisitionPlan freeDurablePlan = SmartTradePolicy.BuildAcquisitionPlan(
+                zeroCashTradeContext,
+                Array.Empty<EquipmentAsset>(),
+                new[] { freeDurableOffer },
+                new[] { freeRequirement });
+            EquipmentAcquisitionPlan paidDurablePlan = SmartTradePolicy.BuildAcquisitionPlan(
+                zeroCashTradeContext,
+                Array.Empty<EquipmentAsset>(),
+                new[] { paidDurableOffer },
+                new[] { paidRequirement });
+            result["zero_price_eligible_durable_remains_buyable"] =
+                freeDurablePlan.Lines.Sum(x => x.Quantity) == 1 &&
+                freeDurablePlan.TotalCost == 0 &&
+                freeDurablePlan.RemainingSpendableBudget == 0;
+            result["positive_price_durable_still_respects_zero_budget"] =
+                paidDurablePlan.Lines.Count == 0;
 
             var cycleContext = new SmartBuyContext
             {
