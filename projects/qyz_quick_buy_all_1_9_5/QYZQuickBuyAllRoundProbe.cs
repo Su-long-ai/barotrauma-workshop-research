@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -10,9 +11,10 @@ using QYZ.QuickBuyAll.V16;
 using QuickBuyAllMod;
 using Barotrauma;
 using Barotrauma.Plugins;
+using Barotrauma.Items.Components;
 
 [assembly: System.Reflection.AssemblyTitle("QYZ QBA Round Lifecycle Probe")]
-[assembly: System.Reflection.AssemblyVersion("1.9.5.0")]
+[assembly: System.Reflection.AssemblyVersion("1.9.6.1")]
 [assembly: System.Reflection.AssemblyCompany("OpenAI")]
 [assembly: System.Reflection.AssemblyMetadata("Authors", "OpenAI")]
 [assembly: System.Reflection.AssemblyMetadata("GameVersion", "1.15.38.1")]
@@ -44,6 +46,25 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
     private bool enableClassificationDigest = true;
     private string requestedSubName = "";
     private string selectedSubName = "";
+
+    private sealed class LiveScenarioResult
+    {
+        public string Status { get; set; } = "NOT_RUN";
+        public bool Ea45Present { get; set; }
+        public bool Ea45FamilyPass { get; set; }
+        public bool Ea45StaticCompatibilityPass { get; set; }
+        public bool Ea45LoosePublicSparePass { get; set; }
+        public bool Ea45LoadedNotPublicSparePass { get; set; }
+        public bool Ea45LoadedStillCompatiblePass { get; set; }
+        public bool RevolverPresent { get; set; }
+        public bool RevolverStaticCompatibilityPass { get; set; }
+        public bool HarpoonPresent { get; set; }
+        public bool HarpoonStaticCompatibilityPass { get; set; }
+        public string[] Diagnostics { get; set; } = Array.Empty<string>();
+    }
+
+    private bool liveScenariosCompleted;
+    private LiveScenarioResult liveScenarioResult = new LiveScenarioResult();
 
     public void Init()
     {
@@ -145,6 +166,10 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         if (!lastInRound.HasValue || lastInRound.Value != now)
         {
             lastInRound = now;
+            if (now && !liveScenariosCompleted)
+            {
+                RunLiveScenarios();
+            }
             Record(now ? "round_enter" : "round_exit", now);
         }
 
@@ -217,6 +242,227 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         {
             Fail(ex.GetBaseException().GetType().Name + ": " + ex.GetBaseException().Message);
         }
+    }
+
+    private void RunLiveScenarios()
+    {
+        liveScenariosCompleted = true;
+        var diagnostics = new List<string>();
+        var result = new LiveScenarioResult();
+
+        try
+        {
+            result.Ea45Present =
+                TryRunAmmoPairScenario(
+                    "ea45",
+                    "scp_meusoc",
+                    "scp_45mag",
+                    expectedAmmoFamily: "45",
+                    diagnostics,
+                    out bool eaFamily,
+                    out bool eaCompat,
+                    out bool eaLoosePublic,
+                    out bool eaLoadedPrivate,
+                    out bool eaLoadedCompat);
+            result.Ea45FamilyPass = eaFamily;
+            result.Ea45StaticCompatibilityPass = eaCompat;
+            result.Ea45LoosePublicSparePass = eaLoosePublic;
+            result.Ea45LoadedNotPublicSparePass = eaLoadedPrivate;
+            result.Ea45LoadedStillCompatiblePass = eaLoadedCompat;
+
+            result.RevolverPresent =
+                TryRunAmmoPairScenario(
+                    "revolver",
+                    "revolver",
+                    "revolverround",
+                    expectedAmmoFamily: "revolver",
+                    diagnostics,
+                    out _,
+                    out bool revolverCompat,
+                    out _,
+                    out _,
+                    out _);
+            result.RevolverStaticCompatibilityPass = revolverCompat;
+
+            result.HarpoonPresent =
+                TryRunAmmoPairScenario(
+                    "harpoon",
+                    "harpoongun",
+                    "spearwithoutrope",
+                    expectedAmmoFamily: "harpoon",
+                    diagnostics,
+                    out _,
+                    out bool harpoonCompat,
+                    out _,
+                    out _,
+                    out _);
+            result.HarpoonStaticCompatibilityPass = harpoonCompat;
+
+            bool pass =
+                result.Ea45Present &&
+                result.Ea45FamilyPass &&
+                result.Ea45StaticCompatibilityPass &&
+                result.Ea45LoosePublicSparePass &&
+                result.Ea45LoadedNotPublicSparePass &&
+                result.Ea45LoadedStillCompatiblePass &&
+                result.RevolverPresent &&
+                result.RevolverStaticCompatibilityPass &&
+                result.HarpoonPresent &&
+                result.HarpoonStaticCompatibilityPass;
+
+            result.Status = pass ? "PASS" : "FAIL";
+        }
+        catch (Exception ex)
+        {
+            result.Status = "FAIL";
+            diagnostics.Add("live_scenario_exception=" +
+                ex.GetBaseException().GetType().Name + ":" +
+                ex.GetBaseException().Message);
+        }
+
+        result.Diagnostics = diagnostics.ToArray();
+        liveScenarioResult = result;
+
+        if (!string.Equals(result.Status, "PASS", StringComparison.Ordinal))
+        {
+            Fail("R20 live ammo scenario failed: " + string.Join("; ", result.Diagnostics));
+        }
+    }
+
+    private static bool TryRunAmmoPairScenario(
+        string label,
+        string weaponId,
+        string ammoId,
+        string expectedAmmoFamily,
+        List<string> diagnostics,
+        out bool familyPass,
+        out bool staticCompatibilityPass,
+        out bool loosePublicSparePass,
+        out bool loadedNotPublicSparePass,
+        out bool loadedStillCompatiblePass)
+    {
+        familyPass = false;
+        staticCompatibilityPass = false;
+        loosePublicSparePass = false;
+        loadedNotPublicSparePass = false;
+        loadedStillCompatiblePass = false;
+
+        ItemPrefab weaponPrefab = ItemPrefab.Prefabs.FirstOrDefault(p =>
+            p != null &&
+            string.Equals(p.Identifier.ToString(), weaponId, StringComparison.OrdinalIgnoreCase));
+        ItemPrefab ammoPrefab = ItemPrefab.Prefabs.FirstOrDefault(p =>
+            p != null &&
+            string.Equals(p.Identifier.ToString(), ammoId, StringComparison.OrdinalIgnoreCase));
+
+        if (weaponPrefab == null || ammoPrefab == null)
+        {
+            diagnostics.Add(
+                label + "=missing weapon:" + (weaponPrefab == null ? "1" : "0") +
+                ",ammo:" + (ammoPrefab == null ? "1" : "0"));
+            return false;
+        }
+
+        TradeItemClassification ammoClass = TradeItemClassifier.Classify(ammoPrefab);
+        familyPass =
+            ammoClass.SupplyKind == SupplyKind.Ammo &&
+            string.Equals(
+                TradeItemClassifier.GetAmmoFamily(ammoPrefab),
+                expectedAmmoFamily,
+                StringComparison.OrdinalIgnoreCase);
+
+        Item weapon = null;
+        Item ammo = null;
+        try
+        {
+            weapon = CreateProbeItem(weaponPrefab);
+            ammo = CreateProbeItem(ammoPrefab);
+
+            ItemContainer container = weapon?.GetComponent<ItemContainer>();
+            staticCompatibilityPass =
+                container != null &&
+                AmmoReservePolicy.IsContainerCompatibleWithPrefab(container, ammoPrefab);
+
+            loosePublicSparePass =
+                ammo != null &&
+                AmmoReservePolicy.IsPublicSpareAmmoItem(ammo);
+
+            bool inserted = false;
+            if (container?.Inventory != null && ammo != null)
+            {
+                MethodInfo put = container.Inventory.GetType()
+                    .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                    .FirstOrDefault(m =>
+                    {
+                        if (!string.Equals(m.Name, "TryPutItem", StringComparison.Ordinal)) { return false; }
+                        ParameterInfo[] p = m.GetParameters();
+                        return p.Length == 10 &&
+                               p[0].ParameterType == typeof(Item) &&
+                               p[1].ParameterType == typeof(int);
+                    });
+
+                if (put != null)
+                {
+                    object value = put.Invoke(
+                        container.Inventory,
+                        new object[]
+                        {
+                            ammo, 0, true, false, null,
+                            false, false, false, false, false
+                        });
+                    inserted = value is bool ok && ok;
+                }
+            }
+
+            loadedNotPublicSparePass =
+                inserted &&
+                !AmmoReservePolicy.IsPublicSpareAmmoItem(ammo);
+            loadedStillCompatiblePass =
+                inserted &&
+                AmmoReservePolicy.IsContainerCompatibleWithPrefab(container, ammoPrefab);
+
+            diagnostics.Add(
+                label +
+                "=family:" + familyPass +
+                ",static:" + staticCompatibilityPass +
+                ",loosePublic:" + loosePublicSparePass +
+                ",inserted:" + inserted +
+                ",loadedPrivate:" + loadedNotPublicSparePass +
+                ",loadedStillCompat:" + loadedStillCompatiblePass);
+        }
+        finally
+        {
+            try { ammo?.Remove(); } catch { }
+            try { weapon?.Remove(); } catch { }
+        }
+
+        return true;
+    }
+
+    private static Item CreateProbeItem(ItemPrefab prefab)
+    {
+        ConstructorInfo ctor = typeof(Item)
+            .GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+            .FirstOrDefault(c =>
+            {
+                ParameterInfo[] p = c.GetParameters();
+                return p.Length == 5 && p[0].ParameterType == typeof(ItemPrefab);
+            });
+        if (ctor == null)
+        {
+            throw new MissingMethodException("Item(ItemPrefab, Vector2, Submarine, ushort, bool)");
+        }
+
+        ParameterInfo[] args = ctor.GetParameters();
+        object zeroVector = Activator.CreateInstance(args[1].ParameterType);
+        ushort id = checked((ushort)Entity.FindFreeIdBlock(1));
+        return (Item)ctor.Invoke(new object[]
+        {
+            prefab,
+            zeroVector,
+            Submarine.MainSub,
+            id,
+            false
+        });
     }
 
     private static string ComputeClassificationDigest()
@@ -307,6 +553,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             classification_digest_enabled = enableClassificationDigest,
             requested_sub_name = requestedSubName,
             selected_sub_name = selectedSubName,
+            live_scenarios = liveScenarioResult,
             event_count = events.Count,
             events
         }, new JsonSerializerOptions { WriteIndented = true }));
