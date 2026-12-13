@@ -605,6 +605,35 @@ namespace QuickBuyAllMod
             return false;
         }
 
+        private static List<Character> GetV192CrewCharacters()
+        {
+            try
+            {
+                IEnumerable<Character> crew = GameMain.GameSession?.CrewManager?.GetCharacters();
+                if (crew != null)
+                {
+                    List<Character> liveCrew = crew
+                        .Where(c => c != null && !c.IsDead)
+                        .Distinct()
+                        .ToList();
+                    if (liveCrew.Count > 0) { return liveCrew; }
+                }
+            }
+            catch { }
+
+            // Fail closed to the controlled character only. Never fall back to all
+            // Team1 characters: outpost/friendly NPC inventories are not player stock
+            // and can respawn differently across save/reload.
+            Character controlled = Character.Controlled;
+            if (controlled != null && !controlled.IsDead)
+            {
+                return new List<Character> { controlled };
+            }
+            return new List<Character>();
+        }
+
+        private static int GetV192CrewCount()
+            => Math.Max(1, GetV192CrewCharacters().Count);
         private static List<Item> GetV192LogisticsInventoryItems()
         {
             var result = new List<Item>();
@@ -643,7 +672,7 @@ namespace QuickBuyAllMod
             }
 
             // Crew-carried supplies and equipped portable gear are part of usable stock.
-            foreach (Character character in Character.CharacterList)
+            foreach (Character character in GetV192CrewCharacters())
             {
                 if (character == null || character.IsDead ||
                     character.TeamID != CharacterTeamType.Team1)
@@ -1432,3 +1461,4 @@ namespace QuickBuyAllMod
         }
     }
 }
+
