@@ -260,6 +260,13 @@ jobs:
           assert live.get('RevolverStaticCompatibilityPass') is True or live.get('revolver_static_compatibility_pass') is True,live
           assert live.get('HarpoonPresent') is True or live.get('harpoon_present') is True,live
           assert live.get('HarpoonStaticCompatibilityPass') is True or live.get('harpoon_static_compatibility_pass') is True,live
+          assert live.get('MgTurretScenarioPresent') is True or live.get('mg_turret_scenario_present') is True,live
+          assert live.get('MgTurretComponentPass') is True or live.get('mg_turret_component_pass') is True,live
+          assert live.get('MgTurretLoaderCompatibilityPass') is True or live.get('mg_turret_loader_compatibility_pass') is True,live
+          assert live.get('MgTurretLoosePublicSparePass') is True or live.get('mg_turret_loose_public_spare_pass') is True,live
+          assert live.get('MgTurretLoadedNotPublicSparePass') is True or live.get('mg_turret_loaded_not_public_spare_pass') is True,live
+          assert live.get('MgTurretSpentExcludedPass') is True or live.get('mg_turret_spent_excluded_pass') is True,live
+          assert live.get('MgTurretHalfEquivalentPass') is True or live.get('mg_turret_half_equivalent_pass') is True,live
           assert not x.get('failure'),x
           ev=x['events']
           entered=[e for e in ev if e.get('kind')=='round_enter']
