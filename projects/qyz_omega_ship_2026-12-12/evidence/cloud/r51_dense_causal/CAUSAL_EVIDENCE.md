@@ -34,3 +34,8 @@ Dense-only changes no non-WayPoint entity: **1996/1996 unchanged**. It adds eigh
 ## Product migration rule
 
 The cloud branch is an R41-derived hypothesis harness, not the true post-R45/R50 product baseline. Do **not** replace the product ship with this artifact. When the true local R50/R51 baseline becomes available, transplant only the dense Z3↔Z4 waypoint topology, then rerun the local coverage and broader regression gates.
+
+
+## Repeated bidirectional stress
+
+A single mechanic was kept alive in one dedicated-server round and the same Z3↔Z4 boundary was damaged/repaired **10 consecutive times**, alternating direction every cycle. Result: **10/10 PASS**. Cycle times were 4.5, 4.0, 3.0, 6.0, 4.0, 4.5, 4.5, 3.5, 4.0 and 4.5 seconds. Every cycle reached the opposite hull and ended with `leak=false`; no path-cache or repeated-order deadlock appeared.
