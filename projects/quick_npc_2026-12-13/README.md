@@ -1,41 +1,34 @@
-# QYZ Quick NPC 0.2.1
+# QYZ Quick NPC 0.2.2
 
 Fast outpost NPC access for Barotrauma 1.15.38.1.
 
-## 0.2.1 hot-reload unload fix
+## 0.2.2 UI polish
 
-The Runtime now explicitly tracks every GUIButton created by the F6 picker. On Runtime disposal it first sets all Runtime-owned `OnClicked` delegates to null, closes the picker, clears transient player references, then deregisters hooks and console commands.
+- Interaction type labels are now Chinese instead of raw enum names:
+  - Store -> 商店
+  - MedicalClinic -> 医疗
+  - Upgrade -> 潜艇升级
+  - Cargo -> 货运
+  - PurchaseSub -> 购买潜艇
+  - Map -> 航线地图
+  - Crew -> 招募船员
+  - Talk -> 对话
+  - Examine -> 查看
+- F6 picker no longer nests a custom list inside GUIMessageBox.
+- The picker is now a dedicated centered panel with title, hint, one full-height scroll list, and one close button.
+- NPC rows use the full list width; the duplicate outer scroll area is removed.
 
-This prevents Barotrauma's default-context GUI objects from keeping the collectible `QYZQuickNpc_Runtime` AssemblyLoadContext alive after an F6 picker has been opened/clicked.
+## Hot-reload
 
-## Hot-reload architecture
-
-- `bin/QYZQuickNpc_Loader.dll` — permanent loader (0.2.0).
-- `bin/QYZQuickNpc_Runtime.dll` — hot-reloadable runtime (0.2.1).
-- `bin/QYZQuickNpc_Runtime.next.dll` — staged replacement.
-- `bin/QYZQuickNpc_Runtime.previous.dll` — rollback copy.
-- `hotreload.request` — background trigger.
+Permanent Loader + collectible Runtime architecture remains unchanged.
+0.2.2 also retains the 0.2.1 Runtime unload cleanup that detaches all Runtime-owned GUI OnClicked delegates before unload.
 
 Commands:
-- `qnpchotreload` / `qnpcreload`
-- `qnpchotstatus`
+- qnpchotreload / qnpcreload
+- qnpchotstatus
 
-A failed replacement rolls back automatically. Interrupted replacements recover on the next load.
+Controls:
+- F6: NPC picker
+- F7: return to previous position
 
-### Migration
-
-0.1.x -> 0.2.x requires loading the permanent Loader once. A Runtime that was already loaded before the 0.2.1 GUI-unpin fix may itself be unable to unload if it has previously created picker buttons. After 0.2.1 is loaded once, Runtime-only updates are designed to unload cleanly.
-
-## Controls
-
-- **F6**: open a scrollable NPC picker.
-- **F7**: return to the position saved before the last successful visit.
-- Console: `qnpc`, `qnpc list`, `qnpc <index>`, `qnpc <name>`, `qnpcback`.
-
-## Interaction design
-
-The mod does not remote-force shop/dialog UI. It moves the local player to a safe nearby point, requires vanilla `Character.CanInteractWith` to pass, then invokes the NPC's native interaction callback.
-
-0.2.x supports singleplayer and host first. Remote multiplayer clients are rejected.
-
-No dependency on Quick Buy All.
+Interaction still uses physical repositioning + vanilla Character.CanInteractWith + the NPC's native callback. No remote-forced shop/dialog UI.
