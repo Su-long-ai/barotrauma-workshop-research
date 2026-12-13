@@ -141,7 +141,7 @@ namespace QuickBuyAllHotLoaderMod
                 console.AddWarning("QYZ hot-loader: " + recovery);
             }
             console.NewMessage(
-                "Quick Buy All 1.9.5 hot-loader ready. Runtime can now be replaced without restarting the game.",
+                "Quick Buy All 1.9.6.2 hot-loader ready. Runtime can now be replaced without restarting the game.",
                 Color.LightGreen);
         }
 
