@@ -202,15 +202,20 @@ namespace QuickBuyAllMod
                 cycle.CompleteWithoutFinalReplan();
 
                 int totalBought = consumableBought + durableBought;
-                if (totalBought > 0 || postSaleSold > 0)
+                bool canPersistLocalReceiptState =
+                    PurchaseReceiptPolicy.CanPersistLocalReceiptState(GameMain.IsSingleplayer);
+                if (canPersistLocalReceiptState && (totalBought > 0 || postSaleSold > 0))
                 {
                     MarkV17StationRestockExecuted();
                 }
 
+                Dictionary<string, int> committedPlanned = canPersistLocalReceiptState
+                    ? planned
+                    : new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                 CommitExpectedCounts(
                     onboard,
                     pending,
-                    planned,
+                    committedPlanned,
                     totalItems,
                     managedItems,
                     pendingItems);
