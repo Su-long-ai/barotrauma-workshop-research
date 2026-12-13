@@ -107,3 +107,15 @@ Regression policy is now deliberately split:
 - preserved 1.9.5 historical suite: **83/83 PASS** against the current implementation.
 
 The old suite is retained as `TradeClassifierV195LegacyAcceptance.csproj` so locale/ration, hidden-dangerous-prefab, Utility=0, skillbook and v3 migration protections cannot silently disappear during future test refactors.
+
+
+## 1.9.6.1 final server acceptance
+
+Final evidence: [SERVER_ACCEPTANCE_1_9_6_1_2026-12-13.md](SERVER_ACCEPTANCE_1_9_6_1_2026-12-13.md)
+
+- Dedicated Server: run `49120437993` — PASS
+- Vanilla two-round lifecycle: run `49119828896` — PASS
+- R20 two-round full-modpack lifecycle: run `49119833709` — PASS
+- Current regressions: 102/102 PASS
+- Historical regressions: 83/83 PASS
+- R20 real-object EA .45 / revolver / harpoon ammo reserve scenarios: PASS
