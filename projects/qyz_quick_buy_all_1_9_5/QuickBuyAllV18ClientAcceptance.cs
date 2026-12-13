@@ -240,25 +240,29 @@ namespace QuickBuyAllMod
             if (campaign == null || location?.Stores == null || location.Stores.Count == 0 ||
                 cargo == null || sub == null) { return false; }
 
-            var pendingById = new SortedDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            int pendingTotal = 0;
+            var pendingEntries = new List<QYZ.QuickBuyAll.V17.PendingPurchaseEntry>();
             foreach (var store in location.Stores.Values)
             {
                 if (store == null) { continue; }
                 foreach (PurchasedItem purchase in
                     cargo.GetPurchasedItems(store) ?? new List<PurchasedItem>())
                 {
-                    var prefab = purchase?.ItemPrefab;
-                    if (prefab == null || purchase.Quantity <= 0 || purchase.Delivered)
+                    if (purchase?.ItemPrefab == null) { continue; }
+                    pendingEntries.Add(new QYZ.QuickBuyAll.V17.PendingPurchaseEntry
                     {
-                        continue;
-                    }
-                    string id = prefab.Identifier.ToString();
-                    pendingById.TryGetValue(id, out int old);
-                    pendingById[id] = old + purchase.Quantity;
-                    pendingTotal += purchase.Quantity;
+                        ItemId = purchase.ItemPrefab.Identifier.ToString(),
+                        Quantity = purchase.Quantity,
+                        Delivered = purchase.Delivered
+                    });
                 }
             }
+            Dictionary<string, int> pendingCounts =
+                QYZ.QuickBuyAll.V17.PendingPurchasePolicy.BuildCounts(
+                    pendingEntries,
+                    out int pendingTotal);
+            var pendingById = new SortedDictionary<string, int>(
+                pendingCounts,
+                StringComparer.OrdinalIgnoreCase);
 
             var onboardById = new SortedDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
