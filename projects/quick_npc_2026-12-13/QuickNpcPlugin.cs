@@ -8,11 +8,11 @@ using Barotrauma.Plugins;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
-[assembly: AssemblyTitle("QYZ Quick NPC")]
-[assembly: AssemblyProduct("QYZ Quick NPC")]
+[assembly: AssemblyTitle("QYZ Quick NPC Runtime")]
+[assembly: AssemblyProduct("QYZ Quick NPC Runtime")]
 [assembly: AssemblyCompany("QYZ")]
-[assembly: AssemblyVersion("0.1.1.0")]
-[assembly: AssemblyFileVersion("0.1.1.0")]
+[assembly: AssemblyVersion("0.2.0.0")]
+[assembly: AssemblyFileVersion("0.2.0.0")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QYZQuickNpcMod
@@ -68,7 +68,7 @@ namespace QYZQuickNpcMod
                 _ => ReturnToSavedPosition());
 
             console.NewMessage(
-                "QYZ Quick NPC 0.1 loaded. F6 = NPC picker, F7 = return.",
+                "QYZ Quick NPC Runtime 0.2.0 loaded. F6 = NPC picker, F7 = return.",
                 Color.LightGreen);
         }
 
