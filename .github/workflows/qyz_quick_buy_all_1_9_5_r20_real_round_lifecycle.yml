@@ -275,6 +275,11 @@ jobs:
           assert consumers > 0, live
           assert pairs > 0, live
           assert misclassified == 0, live
+          assert live.get('SemanticSafetyMatrixPass') is True or live.get('semantic_safety_matrix_pass') is True,live
+          semantic_checked = live.get('SemanticSafetyCheckedPrefabs', live.get('semantic_safety_checked_prefabs', 0))
+          semantic_violations = live.get('SemanticSafetyViolations', live.get('semantic_safety_violations', -1))
+          assert semantic_checked > 0, live
+          assert semantic_violations == 0, live
           assert not x.get('failure'),x
           ev=x['events']
           entered=[e for e in ev if e.get('kind')=='round_enter']
