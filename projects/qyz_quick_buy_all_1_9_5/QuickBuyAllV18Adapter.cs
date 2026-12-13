@@ -269,8 +269,20 @@ namespace QuickBuyAllMod
                     location,
                     cargo,
                     out int pendingItems);
+                BuyCrateReservations cartReservations =
+                    GetBuyCrateReservations(location, cargo);
+                Dictionary<string, int> futureReserved =
+                    BuyCrateReservationPolicy.MergeWithPending(
+                        pending,
+                        cartReservations);
 
-                List<Need> needs = BuildNeeds(location, cargo, onboard, pending, onlyStore: null);
+                List<Need> needs = BuildNeeds(
+                    location,
+                    cargo,
+                    onboard,
+                    futureReserved,
+                    cartReservations,
+                    onlyStore: null);
                 List<Item> physicalSubItems = Submarine.MainSub?.GetItems(alsoFromConnectedSubs: true)
                     .Where(i => i?.Prefab != null)
                     .ToList() ?? new List<Item>();
@@ -305,7 +317,7 @@ namespace QuickBuyAllMod
                         need,
                         signal,
                         onboard,
-                        pending,
+                        futureReserved,
                         canSell: sellableIds.Contains(signal.ItemId),
                         canDeconstruct: deconstructableIds.Contains(signal.ItemId),
                         // IO/deep-storage support is intentionally not claimed until a
@@ -347,7 +359,8 @@ namespace QuickBuyAllMod
                     $"dynamic budget {budget.Soft:N0}/{budget.Warning:N0}/{budget.Hard:N0}; " +
                     $"structure={budget.StructuralBaseline:N0}; fixed-storage={budget.FixedStorageContainers:N0} containers/" +
                     $"{budget.FixedStorageSlots:N0} slots; storage-cap={budget.StorageDerivedHard:N0}; " +
-                    $"performance-cap={budget.PerformanceDerivedHard:N0}; pressure={pressure}; pending={pendingItems:N0}. " +
+                    $"performance-cap={budget.PerformanceDerivedHard:N0}; pressure={pressure}; pending={pendingItems:N0}; " +
+                    $"manual-cart={cartReservations.TotalQuantity:N0}/{cartReservations.ReservedCost:N0} Mk reserved. " +
                     $"No campaign state was changed.",
                     pressure >= EntityPressureBand.Warning ? Color.Orange : Color.LightGreen);
 
@@ -553,7 +566,15 @@ namespace QuickBuyAllMod
                     out int totalItems,
                     out int managedItems);
                 Dictionary<string, int> pending = GetPendingCounts(location, cargo, out int pendingItems);
-                List<Need> needs = BuildNeeds(location, cargo, onboard, pending, onlyStore: null);
+                BuyCrateReservations cartReservations =
+                    GetBuyCrateReservations(location, cargo);
+                List<Need> needs = BuildNeeds(
+                    location,
+                    cargo,
+                    onboard,
+                    pending,
+                    cartReservations,
+                    onlyStore: null);
                 List<Item> allSubItems = Submarine.MainSub?.GetItems(alsoFromConnectedSubs: true)
                     .Where(i => i?.Prefab != null)
                     .ToList() ?? new List<Item>();
