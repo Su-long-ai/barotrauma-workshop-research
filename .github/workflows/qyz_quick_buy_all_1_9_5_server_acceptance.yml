@@ -73,6 +73,8 @@ jobs:
           assert 'LoaderRoundEndHookId' in loader
           assert 'LegacyRuntimeRoundEndHookId' in loader
           assert 'station_trade_epoch.txt' in loader
+          assert 'LuaCsHookReflectionPolicy.FindIdentifiedAddMethod' in loader
+          assert 'LuaCsHookReflectionPolicy.BuildIdentifiedAddArguments' in loader
           assert 'TryRemoveLuaCsHook("roundEnd", LegacyRuntimeRoundEndHookId);' in loader
           assert loader.index('TryRemoveLuaCsHook("roundEnd", LegacyRuntimeRoundEndHookId);', loader.index('private void ReloadRuntime')) < loader.index('InvokeUnload(runtime);', loader.index('private void ReloadRuntime'))
 
