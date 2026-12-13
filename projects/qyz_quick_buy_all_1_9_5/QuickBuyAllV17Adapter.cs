@@ -347,7 +347,10 @@ namespace QuickBuyAllMod
                     if (accepted > 0)
                     {
                         acceptedTotal += accepted;
-                        RecordV17StationPurchase(bucket.Store, id, accepted);
+                        if (PurchaseReceiptPolicy.ShouldPersistStationLedger(GameMain.IsSingleplayer, accepted))
+                        {
+                            RecordV17StationPurchase(bucket.Store, id, accepted);
+                        }
                     }
 
                     if (rejected > 0)
