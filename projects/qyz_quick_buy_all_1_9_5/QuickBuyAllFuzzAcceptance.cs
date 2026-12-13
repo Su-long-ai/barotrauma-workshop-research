@@ -318,6 +318,74 @@ public static class QuickBuyAllFuzzAcceptance
             }
         }
 
+        int saleReceiptCases = 3000;
+        for (int c = 0; c < saleReceiptCases; c++)
+        {
+            int keyCount = rng.Next(1, 20);
+            string[] universe = Enumerable.Range(0, keyCount)
+                .Select(i => $"sr{c}_{i}")
+                .ToArray();
+
+            var planned = universe.Where(_ => rng.NextDouble() < 0.65).ToList();
+            if (planned.Count == 0) { planned.Add(universe[0]); }
+
+            var before = universe.Where(_ => rng.NextDouble() < 0.25).ToHashSet(StringComparer.Ordinal);
+            var newlyAccepted = planned
+                .Where(k => !before.Contains(k) && rng.NextDouble() < 0.70)
+                .ToHashSet(StringComparer.Ordinal);
+            var after = new HashSet<string>(before, StringComparer.Ordinal);
+            after.UnionWith(newlyAccepted);
+            foreach (string key in universe.Where(_ => rng.NextDouble() < 0.15))
+            {
+                after.Add(key);
+            }
+            after.Add($"unrelated_{c}");
+
+            long beforePlayer = rng.Next(0, 100000);
+            int playerGain = rng.Next(-100, 5000);
+            long afterPlayer = beforePlayer + playerGain;
+            int beforeMerchant = rng.Next(0, 100000);
+            int merchantDebit = rng.Next(-100, 5000);
+            int afterMerchant = beforeMerchant - merchantDebit;
+            int quote = rng.Next(-100, 5000);
+
+            SaleReceipt receipt = SaleReceiptPolicy.Evaluate(
+                planned,
+                before,
+                after,
+                beforePlayer,
+                afterPlayer,
+                beforeMerchant,
+                afterMerchant,
+                quote);
+
+            int expectedAccepted = planned
+                .Distinct(StringComparer.Ordinal)
+                .Count(k => !before.Contains(k) && after.Contains(k));
+            int expectedPlayerGain = playerGain <= 0 ? 0 : playerGain;
+            int expectedMerchantDebit = merchantDebit <= 0 ? 0 : merchantDebit;
+            int expectedQuote = Math.Max(0, quote);
+
+            Check(receipt.PlannedCount == planned.Distinct(StringComparer.Ordinal).Count(),
+                $"sale receipt planned count case={c}");
+            Check(receipt.AcceptedCount == expectedAccepted,
+                $"sale receipt authoritative ledger delta case={c}");
+            Check(receipt.AcceptedCount >= 0 && receipt.AcceptedCount <= receipt.PlannedCount,
+                $"sale receipt accepted bounds case={c}");
+            Check(receipt.ActualPlayerGain == expectedPlayerGain,
+                $"sale receipt player gain clamp case={c}");
+            Check(receipt.ActualMerchantDebit == expectedMerchantDebit,
+                $"sale receipt merchant debit clamp case={c}");
+            Check(receipt.QuotedValue == expectedQuote,
+                $"sale receipt quote clamp case={c}");
+            Check(receipt.QuantityMatched == (expectedAccepted == receipt.PlannedCount),
+                $"sale receipt quantity match flag case={c}");
+            Check(receipt.QuoteMatched == (expectedPlayerGain == expectedQuote),
+                $"sale receipt quote match flag case={c}");
+            Check(receipt.BalanceMatched == (expectedPlayerGain == expectedMerchantDebit),
+                $"sale receipt balance match flag case={c}");
+        }
+
         int budgetCases = 5000;
         for (int c = 0; c < budgetCases; c++)
         {
@@ -416,7 +484,7 @@ public static class QuickBuyAllFuzzAcceptance
             }
         }
 
-        Console.WriteLine($"FUZZ_RESULT checks={checks} failures={failures} buyCases={buyCases} tradeCases={tradeCases} budgetCases={budgetCases} plannerCases={plannerCases}");
+        Console.WriteLine($"FUZZ_RESULT checks={checks} failures={failures} buyCases={buyCases} tradeCases={tradeCases} saleReceiptCases={saleReceiptCases} budgetCases={budgetCases} plannerCases={plannerCases}");
         return failures == 0 ? 0 : 1;
     }
 }
