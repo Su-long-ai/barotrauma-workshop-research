@@ -243,7 +243,7 @@ namespace QuickBuyAllMod
         /// </summary>
         private void ShowV18LogisticsPreview()
         {
-            string stateSnapshot = null;
+            SmartState stateSnapshot = null;
             try
             {
                 var campaign = GameMain.GameSession?.Campaign;
@@ -260,7 +260,7 @@ namespace QuickBuyAllMod
                     return;
                 }
 
-                stateSnapshot = JsonSerializer.Serialize(state, JsonOptions);
+                stateSnapshot = CloneState(state);
 
                 Dictionary<string, int> onboard = GetCurrentSubCounts(
                     out int totalItems,
@@ -403,25 +403,7 @@ namespace QuickBuyAllMod
             }
             finally
             {
-                if (!string.IsNullOrEmpty(stateSnapshot))
-                {
-                    try
-                    {
-                        SmartState restored = JsonSerializer.Deserialize<SmartState>(
-                            stateSnapshot,
-                            JsonOptions);
-                        if (restored != null)
-                        {
-                            state = NormalizeState(restored);
-                        }
-                    }
-                    catch (Exception ex)
-                    {
-                        consoleService?.AddWarning(
-                            "QYZ Logistics preview could not restore the in-memory learning snapshot: " +
-                            ex.Message);
-                    }
-                }
+                if (stateSnapshot != null) { state = stateSnapshot; }
             }
         }
 
@@ -518,7 +500,7 @@ namespace QuickBuyAllMod
 
         private void ExecuteV17SafeAutoSellCommand()
         {
-            string stateSnapshot = null;
+            SmartState stateSnapshot = null;
             try
             {
                 CampaignMode campaign = GameMain.GameSession?.Campaign;
@@ -530,7 +512,7 @@ namespace QuickBuyAllMod
                     return;
                 }
 
-                stateSnapshot = JsonSerializer.Serialize(state, JsonOptions);
+                stateSnapshot = CloneState(state);
 
                 Dictionary<string, int> onboard = GetCurrentSubCounts(
                     out int totalItems,
@@ -625,22 +607,7 @@ namespace QuickBuyAllMod
             }
             finally
             {
-                if (!string.IsNullOrEmpty(stateSnapshot))
-                {
-                    try
-                    {
-                        SmartState restored = JsonSerializer.Deserialize<SmartState>(
-                            stateSnapshot,
-                            JsonOptions);
-                        if (restored != null) { state = NormalizeState(restored); }
-                    }
-                    catch (Exception ex)
-                    {
-                        consoleService?.AddWarning(
-                            "Safe auto-sell could not restore the in-memory learning snapshot: " +
-                            ex.Message);
-                    }
-                }
+                if (stateSnapshot != null) { state = stateSnapshot; }
             }
         }
     }
