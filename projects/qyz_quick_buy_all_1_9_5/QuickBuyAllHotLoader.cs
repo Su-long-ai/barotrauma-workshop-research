@@ -10,8 +10,8 @@ using Microsoft.Xna.Framework;
 [assembly: AssemblyTitle("QuickBuyAll Hot Loader")]
 [assembly: AssemblyProduct("QuickBuyAll")]
 [assembly: AssemblyCompany("OpenAI")]
-[assembly: AssemblyVersion("1.9.5.0")]
-[assembly: AssemblyFileVersion("1.9.5.0")]
+[assembly: AssemblyVersion("1.9.6.2")]
+[assembly: AssemblyFileVersion("1.9.6.2")]
 [assembly: AssemblyMetadata("Authors", "OpenAI")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
@@ -25,11 +25,16 @@ namespace QuickBuyAllHotLoaderMod
         private const string StatusCommand = "buyhotstatus";
         private const string LegacyRequestRelativePath = "LocalMods\\QuickBuyAll\\hotreload.request";
         private const string LegacyStatusRelativePath = "LocalMods\\QuickBuyAll\\hotreload_status.txt";
+        private const string TradeEpochRelativePath = "LocalMods\\QuickBuyAll\\station_trade_epoch.txt";
+        private const string LegacyRuntimeRoundEndHookId = "QYZ.QuickBuyAll.RoundEndLedgerReset";
+        private const string LoaderRoundEndHookId = "QYZ.QuickBuyAll.Loader.RoundEndTradeEpoch";
 
         private IDebugConsole console;
         private ISimpleHookService hooks;
         private float requestPollAccumulator;
         private ReloadSession reloadSession;
+        private object luaCsHookObject;
+        private Delegate luaCsRoundEndDelegate;
 
         private enum ReloadPhase
         {
@@ -92,6 +97,14 @@ namespace QuickBuyAllHotLoaderMod
             hooks = PluginServiceProvider.GetService<ISimpleHookService>();
 
             hooks.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
+
+            // Runtime assemblies are collectible. A global LuaCs hook must never retain
+            // a delegate owned by Runtime, otherwise hot-reload cannot collect its ALC.
+            // Clean the legacy Runtime hook first, then let this permanent Loader own
+            // roundEnd and expose only a file epoch to Runtime.
+            TryRemoveLuaCsHook("roundEnd", LegacyRuntimeRoundEndHookId);
+            TryRegisterRoundEndTradeEpochHook();
+
             console.RegisterCommand(
                 ReloadCommand,
                 "Hot-reloads the QuickBuyAll runtime. If QuickBuyAll_Runtime.next.dll exists, activates it atomically with automatic rollback on load failure.",
@@ -126,10 +139,190 @@ namespace QuickBuyAllHotLoaderMod
 
         public void Dispose()
         {
+            TryRemoveRoundEndTradeEpochHook();
             try { hooks?.DeregisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate); } catch { }
             try { console?.DeregisterCommand(ReloadCommand); } catch { }
             try { console?.DeregisterCommand(StatusCommand); } catch { }
             WriteStatus("loader-disposed");
+        }
+
+        private static object TryGetLuaCsHookObject()
+        {
+            try
+            {
+                Type setupType = AppDomain.CurrentDomain.GetAssemblies()
+                    .SelectMany(assembly =>
+                    {
+                        try { return assembly.GetTypes(); }
+                        catch (ReflectionTypeLoadException ex)
+                        {
+                            return ex.Types.Where(type => type != null);
+                        }
+                        catch { return Array.Empty<Type>(); }
+                    })
+                    .FirstOrDefault(type =>
+                        type != null &&
+                        string.Equals(type.Name, "LuaCsSetup", StringComparison.Ordinal));
+                if (setupType == null) { return null; }
+
+                BindingFlags staticFlags =
+                    BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+                object setup =
+                    setupType.GetProperty("Instance", staticFlags)?.GetValue(null) ??
+                    setupType.GetField("Instance", staticFlags)?.GetValue(null);
+                if (setup == null) { return null; }
+
+                BindingFlags instanceFlags =
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                return
+                    setup.GetType().GetProperty("Hook", instanceFlags)?.GetValue(setup) ??
+                    setup.GetType().GetField("Hook", instanceFlags)?.GetValue(setup);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
+        private static bool TryRemoveLuaCsHook(string eventName, string hookId)
+        {
+            try
+            {
+                object hook = TryGetLuaCsHookObject();
+                if (hook == null) { return false; }
+
+                BindingFlags flags =
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                MethodInfo remove = hook.GetType()
+                    .GetMethods(flags)
+                    .FirstOrDefault(method =>
+                    {
+                        if (!string.Equals(method.Name, "Remove", StringComparison.Ordinal))
+                        {
+                            return false;
+                        }
+
+                        ParameterInfo[] p = method.GetParameters();
+                        return p.Length == 2 &&
+                               p[0].ParameterType == typeof(string) &&
+                               p[1].ParameterType == typeof(string);
+                    });
+                if (remove == null) { return false; }
+
+                remove.Invoke(hook, new object[] { eventName, hookId });
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private void TryRegisterRoundEndTradeEpochHook()
+        {
+            const string eventName = "roundEnd";
+
+            try
+            {
+                object hook = TryGetLuaCsHookObject();
+                if (hook == null) { return; }
+
+                // Loader can be reinitialized during content/plugin lifecycle changes.
+                // Remove our own previous registration before adding it again.
+                TryRemoveLuaCsHook(eventName, LoaderRoundEndHookId);
+
+                BindingFlags flags =
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                MethodInfo add = hook.GetType()
+                    .GetMethods(flags)
+                    .FirstOrDefault(method =>
+                    {
+                        if (!string.Equals(method.Name, "Add", StringComparison.Ordinal))
+                        {
+                            return false;
+                        }
+
+                        ParameterInfo[] p = method.GetParameters();
+                        return p.Length == 3 &&
+                               p[0].ParameterType == typeof(string) &&
+                               p[1].ParameterType == typeof(string) &&
+                               typeof(Delegate).IsAssignableFrom(p[2].ParameterType);
+                    });
+                if (add == null) { return; }
+
+                MethodInfo callback = GetType().GetMethod(
+                    nameof(OnLuaCsRoundEndTradeEpoch),
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                if (callback == null) { return; }
+
+                Delegate del = Delegate.CreateDelegate(
+                    add.GetParameters()[2].ParameterType,
+                    this,
+                    callback,
+                    throwOnBindFailure: false);
+                if (del == null) { return; }
+
+                add.Invoke(
+                    hook,
+                    new object[] { eventName, LoaderRoundEndHookId, del });
+                luaCsHookObject = hook;
+                luaCsRoundEndDelegate = del;
+
+                EnsureTradeEpochFile();
+            }
+            catch (Exception ex)
+            {
+                console?.AddWarning(
+                    "QYZ hot-loader: roundEnd trade-epoch hook unavailable: " +
+                    ex.GetBaseException().Message);
+            }
+        }
+
+        private object OnLuaCsRoundEndTradeEpoch(object[] args)
+        {
+            try
+            {
+                string path = Path.GetFullPath(TradeEpochRelativePath);
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                string temp = path + ".tmp";
+                File.WriteAllText(
+                    temp,
+                    DateTime.UtcNow.Ticks.ToString(
+                        System.Globalization.CultureInfo.InvariantCulture));
+                File.Move(temp, path, overwrite: true);
+            }
+            catch (Exception ex)
+            {
+                console?.AddWarning(
+                    "QYZ hot-loader: failed to advance station trade epoch: " +
+                    ex.GetBaseException().Message);
+            }
+            return null;
+        }
+
+        private static void EnsureTradeEpochFile()
+        {
+            try
+            {
+                string path = Path.GetFullPath(TradeEpochRelativePath);
+                if (File.Exists(path)) { return; }
+                Directory.CreateDirectory(Path.GetDirectoryName(path));
+                File.WriteAllText(path, "0");
+            }
+            catch { }
+        }
+
+        private void TryRemoveRoundEndTradeEpochHook()
+        {
+            try
+            {
+                TryRemoveLuaCsHook("roundEnd", LoaderRoundEndHookId);
+            }
+            finally
+            {
+                luaCsHookObject = null;
+                luaCsRoundEndDelegate = null;
+            }
         }
 
         private void OnPreUpdate(float deltaTime)
@@ -235,6 +428,12 @@ namespace QuickBuyAllHotLoaderMod
                 console?.NewMessage(
                     $"QYZ hot-loader: unloading runtime {fromVersion} -> {toVersion}...",
                     Color.LightGray);
+
+                // 1.9.6.2 migration safety: remove any legacy Runtime-owned LuaCs
+                // roundEnd delegate from outside the collectible context before unload.
+                // This is deliberately idempotent and remains safe after all clients have
+                // migrated to the Loader-owned epoch hook.
+                TryRemoveLuaCsHook("roundEnd", LegacyRuntimeRoundEndHookId);
 
                 InvokeUnload(runtime);
                 PurgeAndCollect();
