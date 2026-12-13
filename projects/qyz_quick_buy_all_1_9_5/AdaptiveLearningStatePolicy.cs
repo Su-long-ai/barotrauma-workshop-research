@@ -41,8 +41,13 @@ namespace QuickBuyAllMod
             bool nonLearnableUtility =
                 classification.Disposition == TradeDisposition.AdaptiveConsumable &&
                 !classification.AdaptiveConsumptionLearningEnabled;
+            bool dominantLegacyDiscontinuity =
+                ConsumptionObservationPolicy.LooksLikeLegacyDominantDiscontinuity(
+                    classification,
+                    peakUse,
+                    totalObservedUse);
 
-            if (!protectedHold && !nonLearnableUtility)
+            if (!protectedHold && !nonLearnableUtility && !dominantLegacyDiscontinuity)
             {
                 return new LearningSanitizeResult
                 {
