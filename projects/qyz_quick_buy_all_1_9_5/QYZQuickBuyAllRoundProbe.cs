@@ -69,6 +69,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         public bool MgTurretLoadedNotPublicSparePass { get; set; }
         public bool MgTurretSpentExcludedPass { get; set; }
         public bool MgTurretHalfEquivalentPass { get; set; }
+        public bool MgTurretConditionCurvePass { get; set; }
+        public bool MgTurretDeconstructionExcludedPass { get; set; }
         public bool MgTurretSharedLoaderConsumerCountPass { get; set; }
         public bool AmmoCompatibilityMatrixPass { get; set; }
         public int AmmoCompatibilityConsumerPrefabs { get; set; }
@@ -347,6 +349,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                     out bool mgLoadedPrivate,
                     out bool mgSpentExcluded,
                     out bool mgHalfEquivalent,
+                    out bool mgConditionCurve,
+                    out bool mgDeconstructionExcluded,
                     out bool mgSharedLoaderCount);
             result.MgTurretComponentPass = mgTurretComponent;
             result.MgTurretLoaderCompatibilityPass = mgLoaderCompat;
@@ -354,6 +358,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             result.MgTurretLoadedNotPublicSparePass = mgLoadedPrivate;
             result.MgTurretSpentExcludedPass = mgSpentExcluded;
             result.MgTurretHalfEquivalentPass = mgHalfEquivalent;
+            result.MgTurretConditionCurvePass = mgConditionCurve;
+            result.MgTurretDeconstructionExcludedPass = mgDeconstructionExcluded;
             result.MgTurretSharedLoaderConsumerCountPass = mgSharedLoaderCount;
 
             result.AmmoCompatibilityMatrixPass =
@@ -392,6 +398,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                 result.MgTurretLoadedNotPublicSparePass &&
                 result.MgTurretSpentExcludedPass &&
                 result.MgTurretHalfEquivalentPass &&
+                result.MgTurretConditionCurvePass &&
+                result.MgTurretDeconstructionExcludedPass &&
                 result.MgTurretSharedLoaderConsumerCountPass;
 
             bool pass =
@@ -862,6 +870,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         out bool loadedNotPublicSparePass,
         out bool spentExcludedPass,
         out bool halfEquivalentPass,
+        out bool conditionCurvePass,
+        out bool deconstructionExcludedPass,
         out bool sharedLoaderConsumerCountPass)
     {
         turretComponentPass = false;
@@ -870,6 +880,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         loadedNotPublicSparePass = false;
         spentExcludedPass = false;
         halfEquivalentPass = false;
+        conditionCurvePass = false;
+        deconstructionExcludedPass = false;
         sharedLoaderConsumerCountPass = false;
 
         ItemPrefab turretPrefab = ItemPrefab.Prefabs.FirstOrDefault(p =>
@@ -894,6 +906,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         Item loose = null;
         Item spent = null;
         Item half = null;
+        Item deconstruction = null;
         try
         {
             turret = CreateProbeItem(turretPrefab);
@@ -902,6 +915,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             loose = CreateProbeItem(ammoPrefab);
             spent = CreateProbeItem(ammoPrefab);
             half = CreateProbeItem(ammoPrefab);
+            deconstruction = CreateProbeItem(ammoPrefab);
 
             turretComponentPass =
                 turret?.GetComponent<Turret>() != null &&
@@ -972,6 +986,31 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                 halfSet &&
                 Math.Abs(halfEq - 0.5) < 0.03;
 
+            conditionCurvePass = true;
+            var curveDiagnostics = new List<string>();
+            foreach (double percentage in new[] { 1.0, 10.0, 25.0, 50.0, 99.0, 100.0 })
+            {
+                bool set = TrySetConditionPercentage(half, percentage);
+                double equivalent = AmmoReservePolicy.GetPublicSpareEquivalent(half);
+                bool pointPass =
+                    set &&
+                    Math.Abs(equivalent - percentage / 100.0) < 0.03 &&
+                    AmmoReservePolicy.IsPublicSpareAmmoItem(half);
+                conditionCurvePass &= pointPass;
+                curveDiagnostics.Add(
+                    percentage.ToString("0") + "%=" +
+                    equivalent.ToString("0.000") +
+                    (pointPass ? "" : "!"));
+            }
+
+            bool deconConditionSet = TrySetConditionPercentage(deconstruction, 100.0);
+            bool deconMarked = TrySetMarkedForDeconstruction(deconstruction, true);
+            deconstructionExcludedPass =
+                deconConditionSet &&
+                deconMarked &&
+                AmmoReservePolicy.GetPublicSpareEquivalent(deconstruction) <= 0.0001 &&
+                !AmmoReservePolicy.IsPublicSpareAmmoItem(deconstruction);
+
             diagnostics.Add(
                 label +
                 "=turret:" + turretComponentPass +
@@ -981,10 +1020,13 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                 ",inserted:" + inserted +
                 ",loadedPrivate:" + loadedNotPublicSparePass +
                 ",spentExcluded:" + spentExcludedPass +
-                ",halfEq:" + halfEq.ToString("0.000"));
+                ",halfEq:" + halfEq.ToString("0.000") +
+                ",curve:" + string.Join("/", curveDiagnostics) +
+                ",deconstructionExcluded:" + deconstructionExcludedPass);
         }
         finally
         {
+            try { deconstruction?.Remove(); } catch { }
             try { half?.Remove(); } catch { }
             try { spent?.Remove(); } catch { }
             try { loose?.Remove(); } catch { }
@@ -1002,6 +1044,25 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         }
 
         return true;
+    }
+
+    private static bool TrySetMarkedForDeconstruction(Item item, bool marked)
+    {
+        if (item == null) { return false; }
+        const BindingFlags flags =
+            BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        try
+        {
+            PropertyInfo property =
+                item.GetType().GetProperty("MarkedForDeconstruction", flags);
+            if (property?.CanWrite != true) { return false; }
+            property.SetValue(item, marked);
+            return Convert.ToBoolean(property.GetValue(item));
+        }
+        catch
+        {
+            return false;
+        }
     }
 
     private static bool TrySetConditionPercentage(Item item, double percentage)
