@@ -71,3 +71,17 @@ Current Barotrauma Dedicated Server 1.15.38.1 validation on GitHub Actions:
 - repeated registry classification and cross-restart semantic determinism: PASS
 
 The exact private/local owner-support layer is validated on the real Windows client rather than falsely represented as reproducible on an anonymous Linux runner.
+
+
+## Published Workshop build
+
+**1.9.5 is published to the existing private Steam Workshop item 3854340017.** No replacement/new item was created, so collection references remain valid.
+
+Post-publish Steamworks readback:
+
+- remote latest update: 2026-12-13 09:03:39Z
+- Workshop manifest: `2062073418082958860`
+- raw Workshop `filelist.xml`: `modversion="1.9.5"`
+- Loader and Runtime SHA-256 hashes exactly match the production artifacts documented above
+- Steam reports the item installed and not needing an update
+- a clean ordinary Barotrauma startup loads Runtime 1.9.5 successfully
