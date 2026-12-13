@@ -101,6 +101,12 @@ namespace QYZ.QuickBuyAll.ServerProbe
             var actualUtilitySignals = new List<StockSignal>();
             var actualBuyableUtilitySignals = new List<StockSignal>();
 
+            bool pomegrenadeMedicalPass = false;
+            bool methDiscontinuityPass = false;
+            bool methLegacySanitizePass = false;
+            bool publicAmmoReservePlannerPass = false;
+            var scenarioDiagnostics = new List<string>();
+
             Stopwatch firstPass = Stopwatch.StartNew();
             foreach (ItemPrefab prefab in prefabs)
             {
@@ -267,6 +273,117 @@ namespace QYZ.QuickBuyAll.ServerProbe
             }
             firstPass.Stop();
 
+            // 1.9.6.1 live-incident regressions, executed against the real
+            // DedicatedServer prefab registry and the exact production policies.
+            try
+            {
+                ItemPrefab pome = prefabs.FirstOrDefault(p =>
+                    string.Equals(p.Identifier.ToString(), "pomegrenadeextract", StringComparison.OrdinalIgnoreCase));
+                if (pome != null)
+                {
+                    TradeItemClassification c = TradeItemClassifier.Classify(pome);
+                    pomegrenadeMedicalPass =
+                        c.Disposition == TradeDisposition.AdaptiveConsumable &&
+                        c.SupplyKind == SupplyKind.Medical;
+                    scenarioDiagnostics.Add(
+                        "pomegrenadeextract=" + c.Disposition + "/" + c.SupplyKind + "/" + c.Reason);
+                }
+                else
+                {
+                    scenarioDiagnostics.Add("pomegrenadeextract=missing");
+                }
+
+                ItemPrefab meth = prefabs.FirstOrDefault(p =>
+                    string.Equals(p.Identifier.ToString(), "meth", StringComparison.OrdinalIgnoreCase));
+                if (meth != null)
+                {
+                    TradeItemClassification methClass = TradeItemClassifier.Classify(meth);
+                    ConsumptionObservationDecision cliff = ConsumptionObservationPolicy.Evaluate(
+                        methClass,
+                        previousCount: 106,
+                        currentCount: 10,
+                        crewCount: 10);
+                    methDiscontinuityPass =
+                        cliff.Quarantined &&
+                        cliff.AcceptedUse == 0 &&
+                        cliff.RawDrop == 96;
+
+                    LearningSanitizeResult clean = AdaptiveLearningStatePolicy.Evaluate(
+                        methClass,
+                        manualTarget: -1,
+                        maxManualTarget: 2500,
+                        learnedTarget: 201,
+                        emaUse: 39.744,
+                        peakUse: 86.4,
+                        depletionScore: 0.85,
+                        totalObservedUse: 96,
+                        observations: 34,
+                        lastEffectiveCount: 10);
+                    methLegacySanitizePass =
+                        clean.Applies &&
+                        clean.Changed &&
+                        clean.EmaUse == 0 &&
+                        clean.PeakUse == 0 &&
+                        clean.TotalObservedUse == 0 &&
+                        clean.Observations == 0 &&
+                        clean.LastEffectiveCount == -1;
+
+                    scenarioDiagnostics.Add(
+                        "meth_cliff=raw:" + cliff.RawDrop +
+                        ",limit:" + cliff.CredibleLimit +
+                        ",quarantined:" + cliff.Quarantined +
+                        "; sanitize_target:" + clean.LearnedTarget);
+                }
+                else
+                {
+                    scenarioDiagnostics.Add("meth=missing");
+                }
+
+                PurchasePlan ammoPlan = SmartBuyPolicy.BuildPlan(
+                    new SmartBuyContext
+                    {
+                        Profile = SupplyProfile.Standard,
+                        Balance = 100000,
+                        CrewCount = 10,
+                        ManagedOwnedTotal = 100,
+                        AllowNewNovelTypes = false
+                    },
+                    new[]
+                    {
+                        new StockSignal
+                        {
+                            ItemId = "revolverround",
+                            Kind = SupplyKind.Ammo,
+                            Behavior = StockBehavior.Consumable,
+                            Owned = 30,
+                            InCart = 0,
+                            ExistingTarget = 16,
+                            Available = 13,
+                            UnitPrice = 100,
+                            RegularPrice = 100,
+                            EquipmentCompatible = true,
+                            DemandFamily = "ammoequip:weapon:revolver",
+                            FamilyOwned = 0,
+                            FamilyTarget = 12,
+                            IsNovelType = true
+                        }
+                    });
+                publicAmmoReservePlannerPass =
+                    ammoPlan.Lines.Count == 1 &&
+                    string.Equals(ammoPlan.Lines[0].ItemId, "revolverround", StringComparison.OrdinalIgnoreCase) &&
+                    ammoPlan.Lines[0].Quantity == 12;
+                scenarioDiagnostics.Add(
+                    "public_ammo_plan=" +
+                    (ammoPlan.Lines.Count == 0
+                        ? "none"
+                        : ammoPlan.Lines[0].ItemId + "x" + ammoPlan.Lines[0].Quantity));
+            }
+            catch (Exception scenarioEx)
+            {
+                scenarioDiagnostics.Add(
+                    "scenario_exception=" + scenarioEx.GetType().Name + ":" + scenarioEx.Message);
+            }
+
             // Reclassify the entire runtime registry repeatedly. This catches mutable
             // classifier state, order dependence and pathological performance regressions.
             const int repeatPasses = 40;
@@ -375,6 +492,10 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 actualBuyableUtilitySignals.Count > 0 &&
                 runtimeUtilityAutoBuyQuantity == 0 &&
                 runtimeUtilityManualBuyQuantity == 7 &&
+                pomegrenadeMedicalPass &&
+                methDiscontinuityPass &&
+                methLegacySanitizePass &&
+                publicAmmoReservePlannerPass &&
                 repeated.ElapsedMilliseconds < 15000;
 
             Directory.CreateDirectory(Path.GetDirectoryName(ResultPath) ?? ".");
@@ -419,6 +540,11 @@ namespace QYZ.QuickBuyAll.ServerProbe
                 runtime_utility_auto_buy_quantity = runtimeUtilityAutoBuyQuantity,
                 runtime_utility_manual_buy_quantity = runtimeUtilityManualBuyQuantity,
                 runtime_utility_manual_witness = runtimeUtilityManualWitness,
+                pomegrenade_medical_pass = pomegrenadeMedicalPass,
+                meth_discontinuity_pass = methDiscontinuityPass,
+                meth_legacy_sanitize_pass = methLegacySanitizePass,
+                public_ammo_reserve_planner_pass = publicAmmoReservePlannerPass,
+                scenario_diagnostics = scenarioDiagnostics,
                 enabled_package_count = enabledPackageNames.Length,
                 enabled_package_names = enabledPackageNames,
                 bad_utility = badUtility.Take(50).ToArray(),
