@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using Barotrauma;
 using Barotrauma.Items.Components;
 using Microsoft.Xna.Framework;
@@ -1490,7 +1491,60 @@ namespace QuickBuyAllMod
         private static bool IsV17ProtectedItem(Item item)
         {
             if (item?.Prefab == null) { return true; }
-            return TradeItemClassifier.Classify(item.Prefab).Disposition == TradeDisposition.ProtectedHold;
+
+            // Never auto-sell a semantically protected prefab.
+            if (TradeItemClassifier.Classify(item.Prefab).Disposition == TradeDisposition.ProtectedHold)
+            {
+                return true;
+            }
+
+            // Crew-carried/equipped gear is active equipment, not warehouse surplus.
+            try
+            {
+                if (item.ParentInventory?.Owner is Character) { return true; }
+            }
+            catch { }
+
+            // A container/tool with contents must be treated as one protected instance.
+            // Native SellItems may otherwise remove the outer item together with useful
+            // batteries, tanks, ammunition or other nested inventory.
+            try
+            {
+                if (item.OwnInventory?.AllItems?.Any(x => x != null && !x.Removed) == true)
+                {
+                    return true;
+                }
+            }
+            catch { return true; }
+
+            // Do not race another explicit player action.
+            try
+            {
+                PropertyInfo marked = item.GetType().GetProperty(
+                    "MarkedForDeconstruction",
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                if (marked?.GetValue(item) is bool deconstruct && deconstruct) { return true; }
+            }
+            catch { return true; }
+
+            // Preserve quality-bearing instances. The portfolio scorer currently knows
+            // prefab utility + condition but not item-quality modifiers, so selling a
+            // high-quality duplicate as if it were ordinary would be unsafe.
+            try
+            {
+                PropertyInfo quality = item.GetType().GetProperty(
+                    "Quality",
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+                object raw = quality?.GetValue(item);
+                if (raw != null &&
+                    Convert.ToDouble(raw, System.Globalization.CultureInfo.InvariantCulture) > 0.0)
+                {
+                    return true;
+                }
+            }
+            catch { return true; }
+
+            return false;
         }
 
         private static string GetV17SearchText(ItemPrefab prefab)
