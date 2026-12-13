@@ -709,6 +709,33 @@ namespace QuickBuyAllMod
                 return c;
             }
 
+            bool sellOnlyCreatureTrophyHead =
+                !d.CanBeBoughtSomewhere &&
+                normalizedId.EndsWith("head", StringComparison.OrdinalIgnoreCase) &&
+                components.Contains("holdable") &&
+                !components.Contains("wearable") &&
+                !components.Contains("rangedweapon") &&
+                !components.Contains("meleeweapon") &&
+                !AnyExactTag(tags, "wearable", "clothing", "armor", "helmet");
+
+            if (sellOnlyCreatureTrophyHead)
+            {
+                string holdReason = GetExplicitHoldReason(d, text, tags, components);
+                bool onlyFallbackHold =
+                    holdReason == "explicit-hold-unknown-modded-trade-item" ||
+                    holdReason == "explicit-hold-unrecognized-trade-item";
+                if (onlyFallbackHold)
+                {
+                    c.Disposition = TradeDisposition.SurplusCommodity;
+                    c.SupplyKind = SupplyKind.Material;
+                    c.BaseTarget = 4;
+                    c.Criticality = 1.0;
+                    c.Confidence = 0.92;
+                    c.Reason = "sell-only-creature-trophy";
+                    return c;
+                }
+            }
+
             if (durable)
             {
                 c.Disposition = TradeDisposition.DurablePortfolio;
