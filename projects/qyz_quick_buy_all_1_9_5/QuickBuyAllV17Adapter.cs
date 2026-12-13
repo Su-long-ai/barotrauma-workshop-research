@@ -980,7 +980,7 @@ namespace QuickBuyAllMod
                 // spare stock, so counting loaded/personal ammo here suppresses exactly
                 // the purchases we need.
                 if (family.StartsWith("ammo", StringComparison.OrdinalIgnoreCase) &&
-                    !IsV192PublicSpareAmmoItem(item))
+                    !AmmoReservePolicy.IsPublicSpareAmmoItem(item))
                 {
                     continue;
                 }
@@ -1205,7 +1205,7 @@ namespace QuickBuyAllMod
 
                     try
                     {
-                        if (IsV192ContainerCompatibleWithPrefab(container, ammoPrefab))
+                        if (AmmoReservePolicy.IsContainerCompatibleWithPrefab(container, ammoPrefab))
                         {
                             consumerIds.Add("fixed:" + id);
                         }
@@ -1224,7 +1224,7 @@ namespace QuickBuyAllMod
 
                 try
                 {
-                    if (IsV192ContainerCompatibleWithPrefab(container, ammoPrefab))
+                    if (AmmoReservePolicy.IsContainerCompatibleWithPrefab(container, ammoPrefab))
                     {
                         consumerIds.Add(
                             "weapon:" + NormalizeId(item.Prefab.Identifier.ToString()));
@@ -1249,104 +1249,6 @@ namespace QuickBuyAllMod
                 Family = "ammoequip:" + key,
                 ConsumerCount = consumerIds.Count
             };
-        }
-
-        private static bool IsV192PublicSpareAmmoItem(Item item)
-        {
-            if (item?.Prefab == null || item.Removed) { return false; }
-
-            var seen = new HashSet<Item>();
-            Item current = item;
-
-            while (current?.ParentInventory != null)
-            {
-                Entity owner = current.ParentInventory.Owner;
-                if (owner is Character)
-                {
-                    return false;
-                }
-
-                if (owner is Item ownerItem)
-                {
-                    if (!seen.Add(ownerItem)) { return false; }
-
-                    try
-                    {
-                        TradeItemClassification ownerClass = TradeItemClassifier.Classify(ownerItem.Prefab);
-                        if (ownerClass.SupplyKind == SupplyKind.Ammo)
-                        {
-                            // Magazine payload/projectile inside an ammo container is not
-                            // an additional spare unit; count the outer magazine/round pack.
-                            return false;
-                        }
-                    }
-                    catch { }
-
-                    try
-                    {
-                        if (ownerItem.GetComponent<RangedWeapon>() != null ||
-                            ownerItem.GetComponent<Turret>() != null)
-                        {
-                            return false;
-                        }
-                    }
-                    catch { }
-
-                    string ownerId = NormalizeId(ownerItem.Prefab?.Identifier.ToString());
-                    if (ContainsAny(ownerId, "loader", "ammosource"))
-                    {
-                        return false;
-                    }
-
-                    current = ownerItem;
-                    continue;
-                }
-
-                break;
-            }
-
-            return true;
-        }
-
-        private static bool IsV192ContainerCompatibleWithPrefab(
-            ItemContainer container,
-            ItemPrefab prefab)
-        {
-            if (container == null || prefab == null) { return false; }
-
-            // IMPORTANT: do not use ItemContainer.CanBeContained(prefab) here.
-            // That API answers whether the item can be inserted *right now* and can
-            // return false when the weapon/loader is already full. Restock demand
-            // needs static compatibility independent of current slot occupancy.
-            try
-            {
-                if (container.ContainableItemIdentifiers != null &&
-                    container.ContainableItemIdentifiers.Contains(prefab.Identifier))
-                {
-                    return true;
-                }
-            }
-            catch { }
-
-            try
-            {
-                foreach (RelatedItem related in container.ContainableItems ?? new List<RelatedItem>())
-                {
-                    if (related != null && related.MatchesItem(prefab)) { return true; }
-                }
-            }
-            catch { }
-
-            try
-            {
-                foreach (RelatedItem related in container.AllSubContainableItems ?? new List<RelatedItem>())
-                {
-                    if (related != null && related.MatchesItem(prefab)) { return true; }
-                }
-            }
-            catch { }
-
-            return false;
         }
 
         private static Dictionary<string, int> GetV192InstalledAmmoFamilyCounts(
