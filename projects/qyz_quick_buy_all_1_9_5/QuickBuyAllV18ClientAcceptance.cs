@@ -31,6 +31,7 @@ namespace QuickBuyAllMod
         private static readonly string ModDir = Path.Combine("LocalMods", "QuickBuyAll");
         private static readonly string RequestPath = Path.Combine(ModDir, "acceptance_v18_request.flag");
         private static readonly string ResultPath = Path.Combine(ModDir, "acceptance_v18_client_result.json");
+        private static readonly string ProgressPath = Path.Combine(ModDir, "acceptance_v18_progress.json");
         private static readonly string CapacityRequestPath = Path.Combine(ModDir, "capacity_v181_request.flag");
         private static readonly string CapacityResultPath = Path.Combine(ModDir, "capacity_v181_result.json");
 
@@ -47,6 +48,7 @@ namespace QuickBuyAllMod
             catch { }
 
             active = true;
+            WriteProgress("armed");
             hookService.RegisterHook<PluginOnPreUpdateDelegate>(OnV18AcceptanceTick);
             consoleService?.NewMessage(
                 capacityDiagnostic
@@ -61,6 +63,10 @@ namespace QuickBuyAllMod
             try
             {
                 ticks++;
+                if (ticks == 1 || ticks % 120 == 0)
+                {
+                    WriteProgress("tick");
+                }
                 switch (stage)
                 {
                     case 0:
@@ -122,6 +128,33 @@ namespace QuickBuyAllMod
                 WriteFailure(ex);
                 active = false;
             }
+        }
+
+        private void WriteProgress(string note)
+        {
+            try
+            {
+                bool hasLoaded = false;
+                string screen = "";
+                try { hasLoaded = GameMain.Instance?.HasLoaded == true; } catch { }
+                try { screen = Screen.Selected?.GetType().Name ?? ""; } catch { }
+
+                File.WriteAllText(
+                    ProgressPath,
+                    JsonSerializer.Serialize(new
+                    {
+                        utc = DateTime.UtcNow.ToString("O"),
+                        note = note ?? "",
+                        stage,
+                        ticks,
+                        active,
+                        capacity_diagnostic = capacityDiagnostic,
+                        game_has_loaded = hasLoaded,
+                        has_game_session = GameMain.GameSession != null,
+                        selected_screen = screen
+                    }, new JsonSerializerOptions { WriteIndented = true }));
+            }
+            catch { }
         }
 
         private void SaveRuntimeSubAndReload()
