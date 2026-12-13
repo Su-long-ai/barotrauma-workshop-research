@@ -1496,11 +1496,16 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 planned,
                 ref headroom);
 
-            if (acceptedTotal > 0)
+            bool canPersistLocalReceiptState =
+                QYZ.QuickBuyAll.V17.PurchaseReceiptPolicy.CanPersistLocalReceiptState(GameMain.IsSingleplayer);
+            if (canPersistLocalReceiptState && acceptedTotal > 0)
             {
                 MarkV17StationRestockExecuted();
             }
-            CommitExpectedCounts(onboard, pending, planned, totalItems, managedItems, pendingItems);
+            Dictionary<string, int> committedPlanned = canPersistLocalReceiptState
+                ? planned
+                : new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            CommitExpectedCounts(onboard, pending, committedPlanned, totalItems, managedItems, pendingItems);
 
             long spent = Math.Max(0L, startingBalance - campaign.GetBalance());
             totalPlanned = acceptedTotal;
