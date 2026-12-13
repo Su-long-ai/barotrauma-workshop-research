@@ -843,6 +843,20 @@ namespace QuickBuyAllMod
             }
         }
 
+        private void ResetV17StationPurchaseLedgerForRoundEnd()
+        {
+            if (state == null) { return; }
+
+            state.StationPurchased ??=
+                new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            state.StationPurchased.Clear();
+            state.StationRestockExecuted = false;
+
+            // Keep LastPurchaseStationKey only as location identity. The per-epoch
+            // purchase quantities above are what must be forgotten after a real round.
+            SaveState();
+        }
+
         private static string GetV17StationPurchaseLedgerKey(
             Location.StoreInfo store,
             string itemId)
