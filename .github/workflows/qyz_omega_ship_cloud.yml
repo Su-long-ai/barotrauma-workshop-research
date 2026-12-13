@@ -120,6 +120,12 @@ jobs:
         shell: pwsh
         run: python projects/qyz_omega_ship_2026-12-12/scripts/validate_r41_release.py
 
+      - name: R52 minimal dense Z3-Z4 static gate
+        shell: pwsh
+        run: |
+          python projects/qyz_omega_ship_2026-12-12/scripts/build_r52_minimal_dense_z3z4.py
+          Get-Content projects/qyz_omega_ship_2026-12-12/evidence/cloud/r51_dense_causal/MINIMAL_DENSE_STATIC_RESULT.json
+
       - name: Install SteamCMD, current dedicated server, LuaCs, and optional private DLC asset
         if: github.event_name == 'workflow_dispatch' && inputs.run_runtime
         shell: pwsh
