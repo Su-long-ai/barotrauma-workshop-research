@@ -1,6 +1,24 @@
-# QYZ Quick NPC 0.1.1
+# QYZ Quick NPC 0.2.0
 
 Fast outpost NPC access for Barotrauma 1.15.38.1.
+
+## Hot-reload architecture
+
+0.2.0 migrates the mod from a single locked code DLL to a permanent Loader + unloadable Runtime:
+
+- `bin/QYZQuickNpc_Loader.dll` — stable loader, normally changed rarely.
+- `bin/QYZQuickNpc_Runtime.dll` — NPC logic/UI, can be replaced while the game is running.
+- `bin/QYZQuickNpc_Runtime.next.dll` — staged replacement.
+- `bin/QYZQuickNpc_Runtime.previous.dll` — automatic rollback copy.
+- `hotreload.request` — background reload trigger.
+
+Commands:
+- `qnpchotreload` / `qnpcreload`: activate a staged Runtime immediately.
+- `qnpchotstatus`: show active/staged Runtime state.
+
+A failed replacement automatically rolls back to the previous known-good Runtime. Interrupted replacements are recovered on the next load.
+
+**Migration note:** upgrading from 0.1.x (single DLL) to 0.2.0 requires one normal plugin/game reload so the permanent Loader can be loaded. After this bootstrap, Runtime-only fixes do not require restarting the game.
 
 ## Controls
 
@@ -21,12 +39,12 @@ When you choose an NPC it:
 
 If no candidate passes the native gate, the player is restored to the original position.
 
-## 0.1.1 UI fix
+## 0.1.1 UI fix retained
 
-The NPC picker now uses a proper scrollable vertical list instead of GUIMessageBox's horizontal action-button strip. This fixes NPC labels being compressed into tiny unreadable bars when multiple NPCs are available.
+The NPC picker uses a proper scrollable vertical list instead of GUIMessageBox's horizontal action-button strip.
 
 ## Scope
 
-0.1.x intentionally supports **singleplayer and host** first. Remote multiplayer clients are rejected instead of pretending a client-side teleport is authoritative.
+0.2.0 supports **singleplayer and host** first. Remote multiplayer clients are rejected instead of pretending a client-side teleport is authoritative.
 
 No dependency on Quick Buy All.
