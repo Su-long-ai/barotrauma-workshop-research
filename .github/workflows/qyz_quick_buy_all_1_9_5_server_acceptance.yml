@@ -236,6 +236,7 @@ jobs:
           assert x['partial_ammo_equivalent_pass'], x
           assert x['spent_ammo_excluded_pass'], x
           assert x['deconstruction_ammo_excluded_pass'], x
+          assert x['critical_condition_equivalent_pass'], x
           assert x['repeat_classifications'] >= x['total_prefabs'] * 40, x
           assert x['repeated_ms'] < 15000, x
           PY
