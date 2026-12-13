@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -218,7 +218,7 @@ namespace QuickBuyAllMod
                 long netCashCost = totalSpent - postSaleValue;
 
                 consoleService.NewMessage(
-                    $"Quick Buy All Runtime v1.9.6.1: bought {totalBought:N0} items " +
+                    $"Quick Buy All Runtime v1.9.6.2: bought {totalBought:N0} items " +
                     $"({consumableBought:N0} consumable, {durableBought:N0} durable), " +
                     $"auto-sold {postSaleSold:N0} exact-prefix redundant durable items for {postSaleValue:N0} Mk; " +
                     $"gross spend {totalSpent:N0} Mk, net cash cost {netCashCost:N0} Mk. " +
@@ -968,25 +968,26 @@ namespace QuickBuyAllMod
             // Family ownership is based on real portable inventory, not installed
             // submarine fixtures. Ammo is mapped through the actual compatible
             // loader/weapon binding when available.
-            var familyOwned = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            var familyOwnedEffective = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
             foreach (Item item in allLogisticsItems.Where(i => i?.Prefab != null))
             {
                 string family = ResolveFamily(item.Prefab);
                 if (string.IsNullOrWhiteSpace(family)) { continue; }
 
-                // Ammo family stock means PUBLIC SPARES, not rounds/magazines already
-                // committed to a crewmember, weapon, loader, or nested inside another
-                // ammo item. Kubek/AI can only solve a reload shortage from accessible
-                // spare stock, so counting loaded/personal ammo here suppresses exactly
-                // the purchases we need.
-                if (family.StartsWith("ammo", StringComparison.OrdinalIgnoreCase) &&
-                    !AmmoReservePolicy.IsPublicSpareAmmoItem(item))
+                double contribution = 1.0;
+                if (family.StartsWith("ammo", StringComparison.OrdinalIgnoreCase))
                 {
-                    continue;
+                    // Count public ammo by usable fill/condition, not by shell entity.
+                    // Loaded/carried/loader-contained/empty/deconstruction-marked ammo
+                    // contributes zero through the shared production policy.
+                    contribution = AmmoReservePolicy.GetPublicSpareEquivalent(item);
+                    if (contribution <= 0.0001) { continue; }
                 }
 
-                if (familyOwned.TryGetValue(family, out int old)) familyOwned[family] = old + 1;
-                else familyOwned[family] = 1;
+                if (familyOwnedEffective.TryGetValue(family, out double old))
+                    familyOwnedEffective[family] = old + contribution;
+                else
+                    familyOwnedEffective[family] = contribution;
             }
 
             // Need.Current = onboard + pending. Add only pending to the already-counted
@@ -1002,10 +1003,10 @@ namespace QuickBuyAllMod
                 int pending = Math.Max(0, signal.Owned - onboard);
                 if (pending > 0)
                 {
-                    if (familyOwned.TryGetValue(signal.DemandFamily, out int old))
-                        familyOwned[signal.DemandFamily] = old + pending;
+                    if (familyOwnedEffective.TryGetValue(signal.DemandFamily, out double old))
+                        familyOwnedEffective[signal.DemandFamily] = old + pending;
                     else
-                        familyOwned[signal.DemandFamily] = pending;
+                        familyOwnedEffective[signal.DemandFamily] = pending;
                 }
             }
 
@@ -1016,7 +1017,9 @@ namespace QuickBuyAllMod
                 .GroupBy(x => x.DemandFamily, StringComparer.OrdinalIgnoreCase))
             {
                 string family = group.Key;
-                int owned = familyOwned.TryGetValue(family, out int n) ? n : 0;
+                int owned = familyOwnedEffective.TryGetValue(family, out double n)
+                    ? Math.Max(0, (int)Math.Floor(n + 1e-9))
+                    : 0;
                 double ema = group.Sum(x => Math.Max(0.0, x.LearnedAverageConsumption));
                 double peak = group.Max(x => Math.Max(0.0, x.RecentPeakConsumption));
                 double nearEmpty = group.Max(x => Math.Max(0.0, x.NearEmptyRate));
@@ -1507,3 +1510,5 @@ namespace QuickBuyAllMod
         }
     }
 }
+
+
