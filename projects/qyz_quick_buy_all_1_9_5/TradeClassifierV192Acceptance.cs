@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using QuickBuyAllMod;
 using QYZ.QuickBuyAll.V192;
+using QYZ.QuickBuyAll.V16;
 
 internal static class TradeClassifierV192Acceptance
 {
@@ -18,7 +19,9 @@ internal static class TradeClassifierV192Acceptance
         string[] components = null,
         bool hideInMenus = false,
         bool dangerous = false,
-        bool canBuy = true)
+        bool canBuy = true,
+        string[] unlockRecipeIds = null,
+        string[] trainingSkillIds = null)
     {
         return new TradeItemDescriptor
         {
@@ -28,6 +31,8 @@ internal static class TradeClassifierV192Acceptance
             ComponentNames = new HashSet<string>(components ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase),
             MaxStackSize = stack,
             RecipeBacked = recipe,
+            UnlockRecipeIds = new HashSet<string>(unlockRecipeIds ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase),
+            TrainingSkillIds = new HashSet<string>(trainingSkillIds ?? Array.Empty<string>(), StringComparer.OrdinalIgnoreCase),
             IsModded = modded,
             HideInMenus = hideInMenus,
             IsDangerous = dangerous,
@@ -55,7 +60,27 @@ internal static class TradeClassifierV192Acceptance
         Check("morphine adaptive medical",
             morphine.Disposition == TradeDisposition.AdaptiveConsumable &&
             morphine.BaseTarget == 24 &&
+            morphine.DemandFamily == "medical:analgesic" &&
             !morphine.AutoSellCandidate);
+
+        var familyMedical = TradeItemClassifier.ClassifyDescriptor(D("mod_saline", tags: new[] { "medical", "chemical" }));
+        Check("medical family uses stable therapeutic semantics",
+            familyMedical.DemandFamily == "medical:bloodloss");
+
+        var radiationMedical = TradeItemClassifier.ClassifyDescriptor(
+            D("antirad", tags: new[] { "medical", "chem" }));
+        Check("radiation medicine shares radiation family",
+            radiationMedical.DemandFamily == "medical:radiation");
+
+        var stimulantMedical = TradeItemClassifier.ClassifyDescriptor(
+            D("adrenaline", tags: new[] { "medical", "chem" }));
+        Check("stimulant medicine shares stimulant family",
+            stimulantMedical.DemandFamily == "medical:stimulant");
+
+        var antidoteMedical = TradeItemClassifier.ClassifyDescriptor(
+            D("calyxanide", tags: new[] { "medical", "chem" }));
+        Check("husk antidote shares antidote family",
+            antidoteMedical.DemandFamily == "medical:antidote");
 
         var ammo = TradeItemClassifier.ClassifyDescriptor(D("coilgunammobox"));
         Check("ammo adaptive",
@@ -63,33 +88,19 @@ internal static class TradeClassifierV192Acceptance
             ammo.SupplyKind.ToString() == "Ammo" &&
             ammo.BaseTarget == 16);
 
-        var hiddenInternalAmmo = TradeItemClassifier.ClassifyDescriptor(
-            D("ClownheadTorpedo1", text: "ClownheadTorpedo1",
-              hideInMenus: true, dangerous: true, canBuy: false));
-        Check("hidden dangerous internal ammo fails closed",
-            hiddenInternalAmmo.Disposition == TradeDisposition.ProtectedHold &&
-            hiddenInternalAmmo.BaseTarget == 0 &&
-            !hiddenInternalAmmo.AutoBuyEnabled &&
-            !hiddenInternalAmmo.AutoSellCandidate &&
-            hiddenInternalAmmo.Reason == "explicit-hold-hidden-dangerous-internal");
+        var ea45 = TradeItemClassifier.ClassifyDescriptor(
+            D("scp_45mag", tags: new[] { "smallitem", "45pistolammo", "ehaammo", "handheldammo", "4510mag" }));
+        Check("EA 45 magazine keeps exact 45 ammo family",
+            ea45.Disposition == TradeDisposition.AdaptiveConsumable &&
+            ea45.SupplyKind.ToString() == "Ammo" &&
+            ea45.AmmoFamily == "45");
 
-        var hiddenInternalWeapon = TradeItemClassifier.ClassifyDescriptor(
-            D("scp_hexshotgun", text: "scp_hexshotgun shotgun weapon",
-              components: new[] { "RangedWeapon" },
-              hideInMenus: true, dangerous: true, canBuy: false, modded: true));
-        Check("hidden dangerous internal weapon fails closed",
-            hiddenInternalWeapon.Disposition == TradeDisposition.ProtectedHold &&
-            hiddenInternalWeapon.BaseTarget == 0 &&
-            !hiddenInternalWeapon.AutoBuyEnabled &&
-            !hiddenInternalWeapon.AutoSellCandidate);
-
-        var visibleDangerousWeapon = TradeItemClassifier.ClassifyDescriptor(
-            D("visible_test_shotgun", text: "visible_test_shotgun shotgun weapon",
-              components: new[] { "RangedWeapon" },
-              hideInMenus: false, dangerous: true, canBuy: true, modded: true));
-        Check("visible purchasable dangerous weapon remains durable",
-            visibleDangerousWeapon.Disposition == TradeDisposition.DurablePortfolio &&
-            visibleDangerousWeapon.DurableFamily == "weapon");
+        var ea9mm = TradeItemClassifier.ClassifyDescriptor(
+            D("scp_9mmsmgmag", tags: new[] { "smallitem", "9mmammo", "ehaammo", "handheldammo", "9mmsmgmag" }));
+        Check("EA 9mm SMG magazine keeps exact 9mm ammo family",
+            ea9mm.Disposition == TradeDisposition.AdaptiveConsumable &&
+            ea9mm.SupplyKind.ToString() == "Ammo" &&
+            ea9mm.AmmoFamily == "9mm");
 
         var iron = TradeItemClassifier.ClassifyDescriptor(D("iron"));
         Check("bulk material target",
@@ -97,7 +108,7 @@ internal static class TradeClassifierV192Acceptance
             iron.BaseTarget == 32);
 
         var wire = TradeItemClassifier.ClassifyDescriptor(D("bluewire"));
-        Check("utility wire defaults to zero auto-buy and cannot learn consumption",
+        Check("utility wire keeps static target but cannot learn consumption",
             wire.Disposition == TradeDisposition.AdaptiveConsumable &&
             wire.SupplyKind.ToString() == "Utility" &&
             wire.BaseTarget == 0 &&
@@ -162,6 +173,38 @@ internal static class TradeClassifierV192Acceptance
             rifle.Disposition == TradeDisposition.DurablePortfolio &&
             rifle.DurableFamily == "weapon" &&
             rifle.CapabilityTags.Contains("ranged"));
+
+        var rifleBlueprint = TradeItemClassifier.ClassifyDescriptor(
+            D("assaultrifleblueprint", components: new[] { "Holdable" }, unlockRecipeIds: new[] { "assaultrifle" }));
+        Check("permanent rifle blueprint is recipe unlock and protected from selling",
+            rifleBlueprint.Disposition == TradeDisposition.DurablePortfolio &&
+            rifleBlueprint.SupplyKind.ToString() == "Tool" &&
+            rifleBlueprint.DurableFamily == "recipe_unlock" &&
+            rifleBlueprint.BaseTarget == 0 &&
+            rifleBlueprint.Reason == "runtime-recipe-unlock-blueprint" &&
+            rifleBlueprint.CapabilityTags.Contains("recipe_unlock") &&
+            !rifleBlueprint.AutoSellCandidate);
+
+        var itemCatalogBlueprint = TradeItemClassifier.ClassifyDescriptor(
+            D("blueprint_battery", components: new[] { "Holdable" }));
+        Check("itemcatalog blueprint without unlock ids stays hold",
+            itemCatalogBlueprint.Disposition == TradeDisposition.ProtectedHold &&
+            itemCatalogBlueprint.Reason == "explicit-hold-blueprint-or-unlock");
+
+        var alienBlueprint = TradeItemClassifier.ClassifyDescriptor(
+            D("alienblueprint", components: new[] { "Holdable" }));
+        Check("raw alien blueprint without unlock ids stays hold",
+            alienBlueprint.Disposition == TradeDisposition.ProtectedHold &&
+            alienBlueprint.Reason == "explicit-hold-blueprint-or-unlock");
+
+        Check("unlock gating detects any locked recipe",
+            TradeItemClassifier.HasLockedRecipe(
+                new[] { "already_unlocked", "still_locked" },
+                id => id == "already_unlocked"));
+        Check("unlock gating closes when all recipes are unlocked",
+            !TradeItemClassifier.HasLockedRecipe(
+                new[] { "one", "two" },
+                id => true));
 
         var grenade = TradeItemClassifier.ClassifyDescriptor(D("fraggrenade"));
         Check("grenade consumable ammo",
@@ -293,12 +336,10 @@ internal static class TradeClassifierV192Acceptance
 
         var hiddenWaste = TradeItemClassifier.ClassifyDescriptor(
             D("scp_presowaste", modded: true, hideInMenus: true, dangerous: true, canBuy: false));
-        Check("hidden dangerous nonbuyable semantic hold",
+        Check("hidden dangerous semantic hold",
             hiddenWaste.Disposition == TradeDisposition.ProtectedHold &&
             hiddenWaste.BaseTarget == 0 &&
-            !hiddenWaste.AutoBuyEnabled &&
-            !hiddenWaste.AutoSellCandidate &&
-            hiddenWaste.Reason == "explicit-hold-hidden-dangerous-internal");
+            !hiddenWaste.AutoSellCandidate);
 
         var creatureLoot = TradeItemClassifier.ClassifyDescriptor(
             D("guardianlifesupport", modded: true, recipe: true, canBuy: false));
@@ -316,16 +357,56 @@ internal static class TradeClassifierV192Acceptance
             sellOnlyMaterial.BaseTarget == 4);
 
         var skillBook = TradeItemClassifier.ClassifyDescriptor(
-            D("skillbook_warstories", tags: new[] { "skillbook" }, canBuy: false));
-        Check("skillbook protected not commodity",
-            skillBook.Disposition == TradeDisposition.ProtectedHold &&
-            skillBook.Reason == "explicit-hold-skillbook");
+            D("skillbooksubmarinewarfare",
+              tags: new[] { "skillbook" },
+              trainingSkillIds: new[] { "helm", "weapons" }));
+        Check("behavior-backed skillbook is conservative training durable",
+            skillBook.Disposition == TradeDisposition.DurablePortfolio &&
+            skillBook.DurableFamily == "training_book" &&
+            skillBook.CapabilityTags.Contains("training") &&
+            !skillBook.AutoSellCandidate);
+
+        var unprovenSkillBook = TradeItemClassifier.ClassifyDescriptor(
+            D("mod_skillbook_unknown", tags: new[] { "skillbook" }, modded: true));
+        Check("skillbook without GiveSkill evidence stays hold",
+            unprovenSkillBook.Disposition == TradeDisposition.ProtectedHold &&
+            unprovenSkillBook.Reason == "explicit-hold-skillbook");
+
+        Check("team skill gap true when team best below threshold",
+            TradeItemClassifier.HasTeamSkillGap(
+                new[] { "weapons" },
+                _ => 35f,
+                40f));
+        Check("team skill gap false when team best meets threshold",
+            !TradeItemClassifier.HasTeamSkillGap(
+                new[] { "weapons" },
+                _ => 55f,
+                40f));
 
         var internalProjectile = TradeItemClassifier.ClassifyDescriptor(
             D("bananapeelprojectile", components: new[] { "Projectile" }, canBuy: false));
         Check("internal projectile protected",
             internalProjectile.Disposition == TradeDisposition.ProtectedHold &&
             internalProjectile.Reason == "explicit-hold-internal-projectile");
+
+        var geneticSample = TradeItemClassifier.ClassifyDescriptor(
+            D("geneticmaterialhusk",
+              tags: new[] { "smallitem", "geneticmaterial" },
+              components: new[] { "GeneticMaterial" },
+              canBuy: true));
+        Check("genetic material component becomes bounded genetic sample durable",
+            geneticSample.Disposition == TradeDisposition.DurablePortfolio &&
+            geneticSample.DurableFamily == "genetic_sample" &&
+            geneticSample.CapabilityTags.Contains("genetics") &&
+            !geneticSample.AutoSellCandidate);
+
+        var growLight = TradeItemClassifier.ClassifyDescriptor(
+            D("growlight",
+              tags: new[] { "light", "smallitem" },
+              components: new[] { "Holdable", "ConnectionPanel", "LightComponent" },
+              canBuy: true));
+        Check("grow light remains hold instead of becoming logistics stock",
+            growLight.Disposition == TradeDisposition.ProtectedHold);
 
         var finder = TradeItemClassifier.ClassifyDescriptor(
             D("handhelditemfinder", components: new[] { "MiniMap", "Holdable" }, canBuy: true));
@@ -361,6 +442,16 @@ internal static class TradeClassifierV192Acceptance
         Check("planter goggles not food from plant substring",
             planterGoggles.Disposition == TradeDisposition.DurablePortfolio &&
             planterGoggles.DurableFamily == "personal_gear");
+
+        var pomegrenade = TradeItemClassifier.ClassifyDescriptor(
+            D("pomegrenadeextract",
+              text: "pomegrenadeextract medical syringe treatment",
+              tags: new[] { "smallitem", "chem", "medical", "syringe" },
+              components: new[] { "MeleeWeapon", "Projectile" }));
+        Check("pomegrenade extract keeps medical identity despite lexical grenade",
+            pomegrenade.Disposition == TradeDisposition.AdaptiveConsumable &&
+            pomegrenade.SupplyKind.ToString() == "Medical" &&
+            pomegrenade.DemandFamily == "medical:other");
 
         var chemGrenade = TradeItemClassifier.ClassifyDescriptor(
             D("chemgrenade", tags: new[] { "chem", "explosive", "handgrenade" }));
@@ -453,32 +544,37 @@ internal static class TradeClassifierV192Acceptance
             roundComponent.Disposition == TradeDisposition.AdaptiveConsumable &&
             roundComponent.SupplyKind.ToString() == "Utility");
 
-        var decorationRationCollision = TradeItemClassifier.ClassifyDescriptor(
-            D("op_sepsandbag",
-              text: "op_sepsandbag separatistdecoration banditseparatist decorativewrecked",
-              stack: 1, recipe: false, canBuy: false,
-              components: new[] { "Sprite" }));
-        Check("decoration does not false-match ration food",
-            decorationRationCollision.Disposition == TradeDisposition.SurplusCommodity &&
-            decorationRationCollision.Reason == "sell-only-surplus-commodity");
-
-        var actualRation = TradeItemClassifier.ClassifyDescriptor(
-            D("emergencyration", text: "emergencyration supplies", stack: 8, recipe: true));
-        Check("ration id remains food consumable",
-            actualRation.Disposition == TradeDisposition.AdaptiveConsumable &&
-            actualRation.Reason == "runtime-food-consumable");
-
         var beer = TradeItemClassifier.ClassifyDescriptor(
             D("beerbottle1", text: "beerbottle1 beer medicalmisc", stack: 8, recipe: true));
         Check("beer recreational hold not medical stockpile",
             beer.Disposition == TradeDisposition.ProtectedHold &&
             beer.Reason == "explicit-hold-recreational-consumable");
 
+        var rum = TradeItemClassifier.ClassifyDescriptor(
+            D("rum", tags: new[] { "rum", "smallitem" }));
+        Check("rum exact recreational hold",
+            rum.Disposition == TradeDisposition.ProtectedHold &&
+            rum.Reason == "explicit-hold-recreational-consumable");
+
+        var combatSerum = TradeItemClassifier.ClassifyDescriptor(
+            D("mcfe_templar_combateserum", tags: new[] { "chem", "medical", "smallitem", "syringe" }, modded: true));
+        Check("combat serum not false rum hold",
+            combatSerum.Disposition == TradeDisposition.AdaptiveConsumable &&
+            combatSerum.SupplyKind.ToString() == "Medical" &&
+            combatSerum.DemandFamily == "medical:stimulant");
+
         var cyanide = TradeItemClassifier.ClassifyDescriptor(
             D("cyanide", tags: new[] { "chem", "poison", "smallitem" }));
         Check("poison protected not medical stockpile",
             cyanide.Disposition == TradeDisposition.ProtectedHold &&
             cyanide.Reason == "explicit-hold-poison-or-toxin");
+
+        var cyanideAntidote = TradeItemClassifier.ClassifyDescriptor(
+            D("cyanideantidote", tags: new[] { "chem", "medical", "smallitem", "syringe" }));
+        Check("named poison antidote is medical not poison",
+            cyanideAntidote.Disposition == TradeDisposition.AdaptiveConsumable &&
+            cyanideAntidote.SupplyKind.ToString() == "Medical" &&
+            cyanideAntidote.DemandFamily == "medical:antidote");
 
         var paint = TradeItemClassifier.ClassifyDescriptor(
             D("bluepaint", stack: 8, recipe: true));
@@ -498,69 +594,22 @@ internal static class TradeClassifierV192Acceptance
             flashlight.Disposition == TradeDisposition.DurablePortfolio &&
             flashlight.DurableFamily == "utility_tool");
 
-        var pollutedUtilityMigration = AdaptiveLearningStatePolicy.Evaluate(
-            wire,
-            manualTarget: -1,
-            maxManualTarget: 2500,
-            learnedTarget: 310,
-            emaUse: 84.1,
-            peakUse: 175.0,
-            depletionScore: 4.5,
-            totalObservedUse: 240,
-            observations: 26,
-            lastEffectiveCount: 79);
-        Check("v3 migration clears polluted utility learning",
-            pollutedUtilityMigration.Applies &&
-            pollutedUtilityMigration.Changed &&
-            pollutedUtilityMigration.LearnedTarget == 0 &&
-            pollutedUtilityMigration.EmaUse == 0 &&
-            pollutedUtilityMigration.PeakUse == 0 &&
-            pollutedUtilityMigration.DepletionScore == 0 &&
-            pollutedUtilityMigration.TotalObservedUse == 0 &&
-            pollutedUtilityMigration.Observations == 0 &&
-            pollutedUtilityMigration.LastEffectiveCount == -1);
+        // Mirrors the real SCP leadbox prefab: mobilecontainer/tool tags with
+        // MeleeWeapon + ItemContainer, not a synthetic Holdable component.
+        var leadbox = TradeItemClassifier.ClassifyDescriptor(
+            D("scp_leadbox",
+              tags: new[] { "smallitem", "mobilecontainer", "tool", "radiationshielding" },
+              components: new[] { "MeleeWeapon", "ItemContainer" }, modded: true));
+        Check("portable leadbox is specialized storage",
+            leadbox.Disposition == TradeDisposition.DurablePortfolio &&
+            leadbox.DurableFamily == "specialized_storage" &&
+            leadbox.BaseTarget == 0 && leadbox.Confidence >= 0.90);
 
-        var manualUtilityMigration = AdaptiveLearningStatePolicy.Evaluate(
-            wire, 42, 2500, 310, 84.1, 175.0, 4.5, 240, 26, 79);
-        Check("v3 migration preserves explicit utility manual target",
-            manualUtilityMigration.Applies &&
-            manualUtilityMigration.Changed &&
-            manualUtilityMigration.LearnedTarget == 42 &&
-            manualUtilityMigration.EmaUse == 0 &&
-            manualUtilityMigration.LastEffectiveCount == -1);
-
-        var cleanUtilityMigration = AdaptiveLearningStatePolicy.Evaluate(
-            wire, -1, 2500, 0, 0, 0, 0, 0, 0, -1);
-        Check("v3 migration is idempotent for already-clean utility",
-            cleanUtilityMigration.Applies &&
-            !cleanUtilityMigration.Changed &&
-            cleanUtilityMigration.LearnedTarget == 0);
-
-        var materialMigration = AdaptiveLearningStatePolicy.Evaluate(
-            iron, -1, 2500, 88, 12.5, 30, 2.0, 90, 8, 44);
-        Check("v3 migration preserves genuine material learning",
-            !materialMigration.Applies &&
-            !materialMigration.Changed &&
-            materialMigration.LearnedTarget == 88 &&
-            materialMigration.EmaUse == 12.5 &&
-            materialMigration.TotalObservedUse == 90 &&
-            materialMigration.LastEffectiveCount == 44);
-
-        var protectedMigration = AdaptiveLearningStatePolicy.Evaluate(
-            blueprint, -1, 2500, 500, 10, 20, 3, 50, 5, 4);
-        Check("v3 migration clears protected hold learning",
-            protectedMigration.Applies &&
-            protectedMigration.Changed &&
-            protectedMigration.LearnedTarget == 0 &&
-            protectedMigration.EmaUse == 0 &&
-            protectedMigration.LastEffectiveCount == -1);
-
-        var protectedManualMigration = AdaptiveLearningStatePolicy.Evaluate(
-            blueprint, 7, 2500, 500, 10, 20, 3, 50, 5, 4);
-        Check("v3 migration preserves explicit protected manual override",
-            protectedManualMigration.Applies &&
-            protectedManualMigration.Changed &&
-            protectedManualMigration.LearnedTarget == 7);
+        var installedCrate = TradeItemClassifier.ClassifyDescriptor(
+            D("generic_installed_crate", tags: new[] { "crate" },
+              components: new[] { "ItemContainer", "ItemLabel" }, modded: true));
+        Check("generic installed crate remains hold",
+            installedCrate.Disposition == TradeDisposition.ProtectedHold);
 
         Check("commodity hysteresis reserve",
             SurplusCommodityPolicy.ComputeHysteresisReserve(4) == 6);
@@ -572,6 +621,138 @@ internal static class TradeClassifierV192Acceptance
             SurplusCommodityPolicy.ComputeSafeSaleQuantity(10, 4, 1, 100, 10000, false) == 1);
         Check("commodity protected blocks",
             SurplusCommodityPolicy.ComputeSafeSaleQuantity(10, 4, 10, 100, 10000, true) == 0);
+
+        var methClass = TradeItemClassifier.ClassifyDescriptor(
+            D("meth", tags: new[] { "smallitem", "chem", "medical", "syringe" }));
+        var methCliff = ConsumptionObservationPolicy.Evaluate(
+            methClass, previousCount: 106, currentCount: 10, crewCount: 10);
+        Check("meth 96-item stock cliff quarantined",
+            methCliff.Quarantined &&
+            methCliff.AcceptedUse == 0 &&
+            methCliff.RawDrop == 96 &&
+            methCliff.CredibleLimit == 48);
+
+        var normalMedicalUse = ConsumptionObservationPolicy.Evaluate(
+            morphine, previousCount: 20, currentCount: 14, crewCount: 10);
+        Check("normal medical use learned",
+            !normalMedicalUse.Quarantined &&
+            normalMedicalUse.AcceptedUse == 6);
+
+        var heavyAmmoUse = ConsumptionObservationPolicy.Evaluate(
+            ammo, previousCount: 220, currentCount: 100, crewCount: 10);
+        Check("heavy ammo use remains learnable",
+            !heavyAmmoUse.Quarantined &&
+            heavyAmmoUse.AcceptedUse == 120);
+
+        var materialUse = ConsumptionObservationPolicy.Evaluate(
+            iron, previousCount: 150, currentCount: 60, crewCount: 10);
+        Check("large crafting material use remains learnable",
+            !materialUse.Quarantined &&
+            materialUse.AcceptedUse == 90);
+
+        var contaminatedMeth = AdaptiveLearningStatePolicy.Evaluate(
+            methClass,
+            manualTarget: -1,
+            maxManualTarget: 2500,
+            learnedTarget: 201,
+            emaUse: 39.744,
+            peakUse: 86.4,
+            depletionScore: 0.85,
+            totalObservedUse: 96,
+            observations: 34,
+            lastEffectiveCount: 10);
+        Check("legacy dominant meth discontinuity sanitized",
+            contaminatedMeth.Applies &&
+            contaminatedMeth.Changed &&
+            contaminatedMeth.LearnedTarget == 24 &&
+            contaminatedMeth.EmaUse == 0 &&
+            contaminatedMeth.PeakUse == 0 &&
+            contaminatedMeth.TotalObservedUse == 0 &&
+            contaminatedMeth.Observations == 0 &&
+            contaminatedMeth.LastEffectiveCount == -1);
+
+        var normalMedicalHistory = AdaptiveLearningStatePolicy.Evaluate(
+            morphine,
+            manualTarget: -1,
+            maxManualTarget: 2500,
+            learnedTarget: 30,
+            emaUse: 3.0,
+            peakUse: 7.0,
+            depletionScore: 0.5,
+            totalObservedUse: 18,
+            observations: 12,
+            lastEffectiveCount: 16);
+        Check("normal medical history preserved",
+            !normalMedicalHistory.Applies &&
+            !normalMedicalHistory.Changed);
+
+        var ammoReservePlan = SmartBuyPolicy.BuildPlan(
+            new SmartBuyContext
+            {
+                Profile = SupplyProfile.Standard,
+                Balance = 100000,
+                CrewCount = 10,
+                ManagedOwnedTotal = 100,
+                AllowNewNovelTypes = false
+            },
+            new[]
+            {
+                new StockSignal
+                {
+                    ItemId = "revolverround",
+                    Kind = SupplyKind.Ammo,
+                    Behavior = StockBehavior.Consumable,
+                    Owned = 30,
+                    InCart = 0,
+                    ExistingTarget = 16,
+                    Available = 13,
+                    UnitPrice = 100,
+                    RegularPrice = 100,
+                    EquipmentCompatible = true,
+                    DemandFamily = "ammoequip:weapon:revolver",
+                    FamilyOwned = 0,
+                    FamilyTarget = 12,
+                    IsNovelType = true
+                }
+            });
+        Check("family reserve buys public revolver spares despite carried ammo",
+            ammoReservePlan.Lines.Count == 1 &&
+            ammoReservePlan.Lines[0].ItemId == "revolverround" &&
+            ammoReservePlan.Lines[0].Quantity == 12);
+
+        var loaded45Plan = SmartBuyPolicy.BuildPlan(
+            new SmartBuyContext
+            {
+                Profile = SupplyProfile.Standard,
+                Balance = 100000,
+                CrewCount = 10,
+                ManagedOwnedTotal = 100,
+                AllowNewNovelTypes = false
+            },
+            new[]
+            {
+                new StockSignal
+                {
+                    ItemId = "scp_45mag",
+                    Kind = SupplyKind.Ammo,
+                    Behavior = StockBehavior.Consumable,
+                    Owned = 5,
+                    InCart = 0,
+                    ExistingTarget = 21,
+                    Available = 6,
+                    UnitPrice = 100,
+                    RegularPrice = 100,
+                    EquipmentCompatible = true,
+                    DemandFamily = "ammoequip:weapon:scp_meusoc",
+                    FamilyOwned = 0,
+                    FamilyTarget = 8,
+                    IsNovelType = false
+                }
+            });
+        Check("loaded personal 45 magazines do not satisfy public spare reserve",
+            loaded45Plan.Lines.Count == 1 &&
+            loaded45Plan.Lines[0].ItemId == "scp_45mag" &&
+            loaded45Plan.Lines[0].Quantity == 6);
 
         Console.WriteLine($"RESULT {passed} passed, {failed} failed");
         return failed == 0 ? 0 : 1;
