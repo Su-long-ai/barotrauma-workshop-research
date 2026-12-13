@@ -30,6 +30,7 @@ namespace QuickBuyAllMod
                 out var cargo,
                 out var onboard,
                 out var pending,
+                out var cartReservations,
                 out int totalItems,
                 out int managedItems,
                 out int pendingItems,
@@ -40,7 +41,17 @@ namespace QuickBuyAllMod
 
             try
             {
-                var needs = BuildNeeds(location, cargo, onboard, pending, onlyStore);
+                Dictionary<string, int> futureReserved =
+                    BuyCrateReservationPolicy.MergeWithPending(
+                        pending,
+                        cartReservations);
+                var needs = BuildNeeds(
+                    location,
+                    cargo,
+                    onboard,
+                    futureReserved,
+                    cartReservations,
+                    onlyStore);
                 var allSubItems = GetV192LogisticsInventoryItems();
                 int crewCount = GetV192CrewCount();
 
@@ -60,7 +71,7 @@ namespace QuickBuyAllMod
                         signals,
                         needs,
                         onboard,
-                        pending,
+                        futureReserved,
                         totalItems,
                         allSubItems);
                 }
@@ -81,10 +92,16 @@ namespace QuickBuyAllMod
                     ShipScale = 1.0,
                     DepartureEnvironmentRisk = EstimateV17EnvironmentRisk(location),
                     RecentOperationalStress = 0.0,
-                    ManagedOwnedTotal = Math.Max(0, managedItems + pendingItems),
+                    ManagedOwnedTotal = Math.Max(
+                        0,
+                        managedItems + pendingItems + cartReservations.TotalQuantity),
                     DelegateDurableExecutionToTradePolicy = true,
                     AllowNewNovelTypes = !(state?.StationRestockExecuted ?? false)
                 };
+                buyContext.CashReserveOverride =
+                    BuyCrateReservationPolicy.CombinedCashReserve(
+                        buyContext.CashReserveAmount,
+                        cartReservations.ReservedCost);
 
                 int stationIndex = location.MapIndex;
                 var cycle = new StationTradeCycle(stationIndex);
@@ -135,9 +152,14 @@ namespace QuickBuyAllMod
                     .Select(b => BuildEquipmentOffer(b))
                     .ToList();
 
+                List<EquipmentAsset> acquisitionAssets =
+                    AppendBuyCrateDurableReservations(
+                        ownedAssets,
+                        needs,
+                        cartReservations);
                 EquipmentAcquisitionPlan durablePlan = SmartTradePolicy.BuildAcquisitionPlan(
                     tradeContext,
-                    ownedAssets,
+                    acquisitionAssets,
                     durableOffers,
                     durableRequirements);
 
@@ -231,7 +253,8 @@ namespace QuickBuyAllMod
                     $"auto-sold {postSaleSold:N0} exact-prefix redundant durable items for {postSaleValue:N0} Mk; " +
                     $"gross spend {totalSpent:N0} Mk, net cash cost {netCashCost:N0} Mk. " +
                     $"Used {startingHeadroom - headroom:N0}/{startingHeadroom:N0} item headroom. " +
-                    $"Cash reserve {pinnedBuyContext.CashReserveAmount:N0} Mk. " +
+                    $"Cash reserve {pinnedBuyContext.CashReserveAmount:N0} Mk " +
+                    $"(manual cart {cartReservations.TotalQuantity:N0} items / {cartReservations.ReservedCost:N0} Mk reserved). " +
                     $"Entity pressure {GetV18EntityPressureLabel(totalItems)}. " +
                     "Pre-shopping sale remains preview-only; crafting/deconstruction/compression remain recommendation-only.",
                     Color.LightGreen);
@@ -342,7 +365,7 @@ namespace QuickBuyAllMod
                     .Select(pair => new PurchasedItem(pair.Key, pair.Value) { DeliverImmediately = false })
                     .ToList();
 
-                cargo.PurchaseItems(bucket.Store.Identifier, purchased, removeFromCrate: true);
+                cargo.PurchaseItems(bucket.Store.Identifier, purchased, removeFromCrate: false);
 
                 foreach (var pair in requested)
                 {
@@ -662,6 +685,49 @@ namespace QuickBuyAllMod
             return result;
         }
 
+        private List<EquipmentAsset> AppendBuyCrateDurableReservations(
+            List<EquipmentAsset> source,
+            List<Need> needs,
+            BuyCrateReservations cartReservations)
+        {
+            var result = source?.ToList() ?? new List<EquipmentAsset>();
+            if (cartReservations == null || cartReservations.TotalQuantity <= 0 || needs == null)
+            {
+                return result;
+            }
+
+            foreach (Need need in needs)
+            {
+                if (need?.Prefab == null || !IsV17DurablePrefab(need.Prefab)) { continue; }
+                int cartCount = cartReservations.GetItemQuantity(need.Id);
+                if (cartCount <= 0) { continue; }
+
+                string family = GetV17DurableFamily(need.Prefab);
+                for (int i = 0; i < cartCount; i++)
+                {
+                    result.Add(new EquipmentAsset
+                    {
+                        InstanceKey = "cart:" + need.Id + ":" + i,
+                        ItemId = need.Id,
+                        Family = family,
+                        Utility = GetV17Utility(need.Prefab),
+                        UtilityConfidence = GetV17UtilityConfidence(need.Prefab),
+                        Condition01 = 1.0,
+                        SellValue = 0,
+                        AmmoFamily = GetV17AmmoFamily(need.Prefab),
+                        CapabilityTags = GetV17CapabilityTags(need.Prefab),
+                        UsedRecently = false,
+                        NativeSellable = false,
+                        Protected = true,
+                        AcquiredStation = 0,
+                        Origin = EquipmentOrigin.Submarine
+                    });
+                }
+            }
+
+            return result;
+        }
+
         private void ShowV17TradePreview()
         {
             try
@@ -672,6 +738,7 @@ namespace QuickBuyAllMod
                     out var cargo,
                     out var onboard,
                     out var pending,
+                    out var cartReservations,
                     out int totalItems,
                     out int managedItems,
                     out int pendingItems,
@@ -680,7 +747,17 @@ namespace QuickBuyAllMod
                     return;
                 }
 
-                var needs = BuildNeeds(location, cargo, onboard, pending, onlyStore: null);
+                Dictionary<string, int> futureReserved =
+                    BuyCrateReservationPolicy.MergeWithPending(
+                        pending,
+                        cartReservations);
+                var needs = BuildNeeds(
+                    location,
+                    cargo,
+                    onboard,
+                    futureReserved,
+                    cartReservations,
+                    onlyStore: null);
                 var allSubItems = GetV192LogisticsInventoryItems();
                 int crewCount = GetV192CrewCount();
 
@@ -694,11 +771,15 @@ namespace QuickBuyAllMod
                     Profile = V17Profile,
                     Balance = balance,
                     CrewCount = crewCount,
-                    ManagedOwnedTotal = managedItems + pendingItems,
+                    ManagedOwnedTotal = managedItems + pendingItems + cartReservations.TotalQuantity,
                     DepartureEnvironmentRisk = EstimateV17EnvironmentRisk(location),
                     DelegateDurableExecutionToTradePolicy = true,
                     AllowNewNovelTypes = !(state?.StationRestockExecuted ?? false)
                 };
+                buyContext.CashReserveOverride =
+                    BuyCrateReservationPolicy.CombinedCashReserve(
+                        buyContext.CashReserveAmount,
+                        cartReservations.ReservedCost);
 
                 var requirements = BuildDurableRequirements(
                     signals, needs, allSubItems, crewCount, buyContext.InventoryPressure);
@@ -756,6 +837,7 @@ namespace QuickBuyAllMod
                 out var cargo,
                 out var onboard,
                 out var pending,
+                out var cartReservations,
                 out int totalItems,
                 out int managedItems,
                 out int pendingItems,
@@ -766,7 +848,17 @@ namespace QuickBuyAllMod
 
             try
             {
-                List<Need> needs = BuildNeeds(location, cargo, onboard, pending, onlyStore: null);
+                Dictionary<string, int> futureReserved =
+                    BuyCrateReservationPolicy.MergeWithPending(
+                        pending,
+                        cartReservations);
+                List<Need> needs = BuildNeeds(
+                    location,
+                    cargo,
+                    onboard,
+                    futureReserved,
+                    cartReservations,
+                    onlyStore: null);
                 List<Item> allItems = GetV192LogisticsInventoryItems();
                 int crewCount = GetV192CrewCount();
 
@@ -797,6 +889,7 @@ namespace QuickBuyAllMod
                     signalById.TryGetValue(id, out StockSignal signal);
                     int on = GetCount(onboard, id);
                     int pend = GetCount(pending, id);
+                    int cart = cartReservations.GetItemQuantity(id);
                     int store = need.Offers.Sum(o => Math.Max(0, o.Available));
                     int target = signal?.FamilyTarget ?? -1;
                     int familyOwned = signal?.FamilyOwned ?? 0;
@@ -804,7 +897,7 @@ namespace QuickBuyAllMod
                     int consumers = binding.ConsumerCount;
 
                     rows.Add(
-                        $"{id} | onboard={on} pending={pend} store={store} " +
+                        $"{id} | onboard={on} pending={pend} cart={cart} store={store} " +
                         $"consumers={consumers} compatible={compatible} " +
                         $"family={family} familyStock={familyOwned}/{target} " +
                         $"learned={need.Learning?.LearnedTarget ?? 0}");
@@ -817,7 +910,8 @@ namespace QuickBuyAllMod
 
                 string header =
                     $"Quick Buy All ammo debug @ {DateTime.Now:O}\n" +
-                    $"location={location.NameIdentifier} crew={crewCount} rows={rows.Count}\n";
+                    $"location={location.NameIdentifier} crew={crewCount} rows={rows.Count} " +
+                    $"cart={cartReservations.TotalQuantity}/{cartReservations.ReservedCost}Mk\n";
                 string body = header + string.Join(Environment.NewLine, rows);
                 string path = Path.Combine("LocalMods", "QuickBuyAll", "ammo_debug.txt");
                 File.WriteAllText(path, body);

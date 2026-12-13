@@ -109,6 +109,17 @@ Regression policy is now deliberately split:
 The old suite is retained as `TradeClassifierV195LegacyAcceptance.csproj` so locale/ration, hidden-dangerous-prefab, Utility=0, skillbook and v3 migration protections cannot silently disappear during future test refactors.
 
 
+## Manual store cart preservation hardening
+
+Current mainline development also preserves the player's manual **Buy** shopping crate instead of treating it as QBA-owned state:
+
+- eligible manual cart quantities count as future reserved stock, so Quick Buy does not duplicate the same shortage;
+- cart quantities reserve future entity headroom and their current store cost reserves cash;
+- durable items already placed in the manual cart count toward acquisition coverage, but never justify auto-selling existing equipment;
+- QBA purchase transactions use `removeFromCrate: false`, so automated purchases do not silently decrement the player's manual cart;
+- stale/ineligible/negative-price cart entries fail closed; valid zero-price cart entries still reserve quantity and capacity;
+- `buyammodebug` reports onboard / pending / **cart** / remaining store availability separately.
+
 ## 1.9.6.1 final server acceptance
 
 Final evidence: [SERVER_ACCEPTANCE_1_9_6_1_2026-12-13.md](SERVER_ACCEPTANCE_1_9_6_1_2026-12-13.md)
