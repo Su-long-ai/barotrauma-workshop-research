@@ -29,6 +29,8 @@ jobs:
           grep -q 'RESULT 11/11' /tmp/v19.log
           dotnet run -c Release --project QuickBuyAllFuzzAcceptance.csproj | tee /tmp/fuzz.log
           grep -q 'failures=0' /tmp/fuzz.log
+          dotnet run -c Release --project LuaCsHookReflectionAcceptance.csproj | tee /tmp/luacs-hook-reflection.log
+          grep -q 'RESULT 5/5' /tmp/luacs-hook-reflection.log
 
       - name: Production metadata and source consistency
         run: |
@@ -306,6 +308,7 @@ jobs:
             /tmp/v18.log
             /tmp/v19.log
             /tmp/fuzz.log
+            /tmp/luacs-hook-reflection.log
             /tmp/server-install.log
             /tmp/server-classifier.log
             /tmp/server-legacy-classifier.log
