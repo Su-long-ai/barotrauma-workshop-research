@@ -48,6 +48,8 @@ namespace QuickBuyAllMod
         private IDebugConsole consoleService;
         private PropertyInfo activeStoreProperty;
         private bool hotkeyWasDown;
+        private object luaCsHookObject;
+        private Delegate luaCsRoundEndDelegate;
         private SmartState state;
         private HashSet<string> adaptiveConsumptionLearningIds;
         private bool learningStateSanitizedForCurrentContent;
@@ -75,6 +77,12 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 "QuickBuyAll Runtime 1.9.6.2 discontinuity-safe + public-ammo-reserve logistics controller loaded successfully at " + DateTime.Now.ToString("O"));
 
             hookService.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
+
+            // A completed round starts a fresh station trade epoch even when the
+            // campaign returns to the same MapIndex/location. Bind the LuaCs roundEnd
+            // hook reflectively: LuaCsSetup is injected at runtime and is intentionally
+            // absent from the vanilla compile-time Barotrauma assemblies.
+            TryRegisterRoundEndLedgerResetHook();
 
             consoleService.RegisterCommand(
                 "buyall|buyallstation",
@@ -173,6 +181,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             // Hot-reload hygiene: do not leave any delegate or command owned by this
             // collectible runtime assembly reachable after PluginLoader.UnloadPlugin.
             try { hookService?.DeregisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate); } catch { }
+            TryRemoveRoundEndLedgerResetHook();
 
             if (consoleService != null)
             {
@@ -194,6 +203,126 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 {
                     try { consoleService.DeregisterCommand(command); } catch { }
                 }
+            }
+        }
+
+        private void TryRegisterRoundEndLedgerResetHook()
+        {
+            const string eventName = "roundEnd";
+            const string hookId = "QYZ.QuickBuyAll.RoundEndLedgerReset";
+
+            try
+            {
+                Type setupType = AppDomain.CurrentDomain.GetAssemblies()
+                    .SelectMany(assembly =>
+                    {
+                        try { return assembly.GetTypes(); }
+                        catch (ReflectionTypeLoadException ex)
+                        {
+                            return ex.Types.Where(type => type != null);
+                        }
+                        catch { return Array.Empty<Type>(); }
+                    })
+                    .FirstOrDefault(type =>
+                        type != null &&
+                        string.Equals(type.Name, "LuaCsSetup", StringComparison.Ordinal));
+
+                if (setupType == null) { return; }
+
+                BindingFlags staticFlags =
+                    BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+                object setup =
+                    setupType.GetProperty("Instance", staticFlags)?.GetValue(null) ??
+                    setupType.GetField("Instance", staticFlags)?.GetValue(null);
+                if (setup == null) { return; }
+
+                BindingFlags instanceFlags =
+                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                object hook =
+                    setup.GetType().GetProperty("Hook", instanceFlags)?.GetValue(setup) ??
+                    setup.GetType().GetField("Hook", instanceFlags)?.GetValue(setup);
+                if (hook == null) { return; }
+
+                MethodInfo add = hook.GetType()
+                    .GetMethods(instanceFlags)
+                    .FirstOrDefault(method =>
+                    {
+                        if (!string.Equals(method.Name, "Add", StringComparison.Ordinal))
+                        {
+                            return false;
+                        }
+
+                        ParameterInfo[] p = method.GetParameters();
+                        return p.Length == 3 &&
+                               p[0].ParameterType == typeof(string) &&
+                               p[1].ParameterType == typeof(string) &&
+                               typeof(Delegate).IsAssignableFrom(p[2].ParameterType);
+                    });
+                if (add == null) { return; }
+
+                MethodInfo callback = GetType().GetMethod(
+                    nameof(OnLuaCsRoundEndLedgerReset),
+                    BindingFlags.Instance | BindingFlags.NonPublic);
+                if (callback == null) { return; }
+
+                Delegate del = Delegate.CreateDelegate(
+                    add.GetParameters()[2].ParameterType,
+                    this,
+                    callback,
+                    throwOnBindFailure: false);
+                if (del == null) { return; }
+
+                add.Invoke(hook, new object[] { eventName, hookId, del });
+                luaCsHookObject = hook;
+                luaCsRoundEndDelegate = del;
+            }
+            catch (Exception ex)
+            {
+                consoleService?.AddWarning(
+                    "Quick Buy All: round-end ledger reset hook unavailable: " +
+                    ex.GetBaseException().Message);
+            }
+        }
+
+        private object OnLuaCsRoundEndLedgerReset(object[] args)
+        {
+            try { ResetV17StationPurchaseLedgerForRoundEnd(); }
+            catch { }
+            return null;
+        }
+
+        private void TryRemoveRoundEndLedgerResetHook()
+        {
+            const string eventName = "roundEnd";
+            const string hookId = "QYZ.QuickBuyAll.RoundEndLedgerReset";
+
+            try
+            {
+                if (luaCsHookObject != null)
+                {
+                    BindingFlags flags =
+                        BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+                    MethodInfo remove = luaCsHookObject.GetType()
+                        .GetMethods(flags)
+                        .FirstOrDefault(method =>
+                        {
+                            if (!string.Equals(method.Name, "Remove", StringComparison.Ordinal))
+                            {
+                                return false;
+                            }
+                            ParameterInfo[] p = method.GetParameters();
+                            return p.Length == 2 &&
+                                   p[0].ParameterType == typeof(string) &&
+                                   p[1].ParameterType == typeof(string);
+                        });
+                    remove?.Invoke(luaCsHookObject, new object[] { eventName, hookId });
+                }
+            }
+            catch { }
+            finally
+            {
+                luaCsHookObject = null;
+                luaCsRoundEndDelegate = null;
             }
         }
 
