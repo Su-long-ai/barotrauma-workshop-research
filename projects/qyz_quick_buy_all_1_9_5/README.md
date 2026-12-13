@@ -120,6 +120,17 @@ Current mainline development also preserves the player's manual **Buy** shopping
 - stale/ineligible/negative-price cart entries fail closed; valid zero-price cart entries still reserve quantity and capacity;
 - `buyammodebug` reports onboard / pending / **cart** / remaining store availability separately.
 
+## Manual SellSub cart preservation hardening
+
+Current mainline development also treats the player's manual **SellSub** shopping crate as user-owned intent:
+
+- manual SellSub quantities are clamped to currently sellable inventory and modeled as future removals for durable coverage;
+- QBA will not auto-sell any prefab that is present in the manual SellSub cart, because Barotrauma's native `SellItems` would otherwise decrement that cart automatically;
+- the merchant balance required by the manual cart is reserved before QBA plans any automatic sale;
+- surplus-commodity auto-sale obeys the same item and merchant-balance reservation;
+- execution re-reads the cart immediately before the irreversible native sale and fails closed if a planned prefab became manually reserved;
+- previews and safe-auto-sell diagnostics report the preserved cart quantity and merchant balance.
+
 ## 1.9.6.1 final server acceptance
 
 Final evidence: [SERVER_ACCEPTANCE_1_9_6_1_2026-12-13.md](SERVER_ACCEPTANCE_1_9_6_1_2026-12-13.md)
