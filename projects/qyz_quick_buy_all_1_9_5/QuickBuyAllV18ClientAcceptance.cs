@@ -7,6 +7,7 @@ using System.Text.Json;
 using Barotrauma;
 using Barotrauma.Plugins;
 using Microsoft.Xna.Framework;
+using QYZ.QuickBuyAll.V16;
 using QYZ.QuickBuyAll.V18;
 
 namespace QuickBuyAllMod
@@ -245,6 +246,57 @@ namespace QuickBuyAllMod
                 .ToList();
             int physicalTotal = allSubItems.Count;
 
+            // Ask the same production planner what SHOULD be bought before the
+            // acceptance action. A no-op F8 must not pass when the planner has
+            // actionable deficits.
+            Dictionary<string, int> productionOnboard =
+                GetCurrentSubCounts(out int productionTotal, out int productionManaged);
+            Dictionary<string, int> productionPending =
+                GetPendingCounts(location, cargo, out int productionPendingTotal);
+            List<Need> productionNeeds =
+                BuildNeeds(location, cargo, productionOnboard, productionPending, onlyStore: null);
+            int productionCrewCount = GetV192CrewCount();
+            List<StockSignal> productionSignals = productionNeeds
+                .Where(IsV192AutoManagedNeed)
+                .Select(n => BuildV16Signal(n, logisticsItems, productionCrewCount))
+                .ToList();
+            ApplyV192CapabilityDemand(
+                productionSignals,
+                productionNeeds,
+                logisticsItems,
+                productionCrewCount);
+
+            int planningBalance = (int)Math.Max(0, Math.Min(int.MaxValue, campaign.GetBalance()));
+            var planningContext = new QYZ.QuickBuyAll.V16.SmartBuyContext
+            {
+                Profile = V17Profile,
+                Balance = planningBalance,
+                CrewCount = productionCrewCount,
+                ManagedOwnedTotal = Math.Max(0, productionManaged + productionPendingTotal),
+                DepartureEnvironmentRisk = EstimateV17EnvironmentRisk(location),
+                DelegateDurableExecutionToTradePolicy = true,
+                AllowNewNovelTypes = !(state?.StationRestockExecuted ?? false)
+            };
+            QYZ.QuickBuyAll.V16.PurchasePlan expectedConsumablePlan =
+                QYZ.QuickBuyAll.V16.SmartBuyPolicy.BuildPlan(planningContext, productionSignals);
+            string[] expectedConsumablePurchaseIds = expectedConsumablePlan.Lines
+                .Where(line => line != null && line.Quantity > 0)
+                .Select(line => line.ItemId)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(id => id, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+            string[] requiredAmmoPurchaseIds = productionSignals
+                .Where(signal =>
+                    signal != null &&
+                    signal.Kind == QYZ.QuickBuyAll.V16.SupplyKind.Ammo &&
+                    signal.EquipmentCompatible &&
+                    signal.FamilyTarget > signal.FamilyOwned &&
+                    signal.Available > 0)
+                .Select(signal => signal.ItemId)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(id => id, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
             EntityBudgetProfile budget = BuildV18EntityBudgetProfile(
                 allSubItems,
                 physicalTotal);
@@ -265,6 +317,8 @@ namespace QuickBuyAllMod
                 FixedStorageContainers = budget.FixedStorageContainers,
                 PendingById = pendingById,
                 OnboardById = onboardById,
+                ExpectedConsumablePurchaseIds = expectedConsumablePurchaseIds,
+                RequiredAmmoPurchaseIds = requiredAmmoPurchaseIds,
                 TrackedSources = BuildTrackedSources(logisticsItems)
             };
             return true;
@@ -410,7 +464,7 @@ namespace QuickBuyAllMod
 
             HashSet<string> firstPurchaseIds = GetPositivePendingDeltaIds(
                 beforePreview,
-                afterSecond);
+                afterFirst);
             HashSet<string> postReloadPurchaseIds = GetPositivePendingDeltaIds(
                 afterReload,
                 afterReloadSecond);
@@ -434,9 +488,24 @@ namespace QuickBuyAllMod
                 afterReloadSecond.Balance <= afterReload.Balance &&
                 afterSecondReloadBuy.Balance <= afterSecondReload.Balance;
 
+            var expectedConsumableIds = new HashSet<string>(
+                beforePreview.ExpectedConsumablePurchaseIds ?? Array.Empty<string>(),
+                StringComparer.OrdinalIgnoreCase);
+            var requiredAmmoIds = new HashSet<string>(
+                beforePreview.RequiredAmmoPurchaseIds ?? Array.Empty<string>(),
+                StringComparer.OrdinalIgnoreCase);
+
+            bool expectedPurchaseExecuted =
+                expectedConsumableIds.Count == 0 ||
+                (firstPendingDelta > 0 && firstPurchaseIds.Overlaps(expectedConsumableIds));
+            bool criticalAmmoPurchaseSatisfied =
+                requiredAmmoIds.Count == 0 ||
+                (firstPendingDelta > 0 && firstPurchaseIds.Overlaps(requiredAmmoIds));
+
             bool passed =
                 previewNoMutation &&
-                firstPendingDelta >= 0 &&
+                expectedPurchaseExecuted &&
+                criticalAmmoPurchaseSatisfied &&
                 immediateNoDuplicate &&
                 postReloadNoDuplicate &&
                 reloadPreservedPurchasedItems &&
@@ -460,7 +529,11 @@ namespace QuickBuyAllMod
                 second_immediate_pending_delta = secondPendingDelta,
                 post_reload_new_shortage_pending_delta = postReloadPendingDelta,
                 second_reload_new_shortage_pending_delta = secondReloadPendingDelta,
+                expected_consumable_purchase_ids = expectedConsumableIds.OrderBy(x => x).ToArray(),
+                required_ammo_purchase_ids = requiredAmmoIds.OrderBy(x => x).ToArray(),
                 first_purchase_ids = firstPurchaseIds.OrderBy(x => x).ToArray(),
+                expected_purchase_executed = expectedPurchaseExecuted,
+                critical_ammo_purchase_satisfied = criticalAmmoPurchaseSatisfied,
                 post_reload_purchase_ids = postReloadPurchaseIds.OrderBy(x => x).ToArray(),
                 second_reload_purchase_ids = secondReloadPurchaseIds.OrderBy(x => x).ToArray(),
                 no_duplicate_immediate = immediateNoDuplicate,
@@ -551,6 +624,8 @@ namespace QuickBuyAllMod
             public int FixedStorageContainers { get; set; }
             public SortedDictionary<string, int> PendingById { get; set; }
             public SortedDictionary<string, int> OnboardById { get; set; }
+            public string[] ExpectedConsumablePurchaseIds { get; set; } = Array.Empty<string>();
+            public string[] RequiredAmmoPurchaseIds { get; set; } = Array.Empty<string>();
             public SortedDictionary<string, List<string>> TrackedSources { get; set; }
         }
     }
