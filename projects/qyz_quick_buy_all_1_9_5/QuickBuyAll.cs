@@ -1490,34 +1490,20 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 return;
             }
 
-            foreach (var bucket in buckets.Values)
-            {
-                var purchased = bucket.Quantities
-                    .Where(p => p.Value > 0)
-                    .Select(p => new PurchasedItem(p.Key, p.Value) { DeliverImmediately = false })
-                    .ToList();
+            int acceptedTotal = SubmitPurchaseBuckets(
+                cargo,
+                buckets,
+                planned,
+                ref headroom);
 
-                if (purchased.Count > 0)
-                {
-                    cargo.PurchaseItems(bucket.Store.Identifier, purchased, removeFromCrate: true);
-                    foreach (var pair in bucket.Quantities.Where(p => p.Value > 0))
-                    {
-                        RecordV17StationPurchase(
-                            bucket.Store,
-                            NormalizeId(pair.Key.Identifier.ToString()),
-                            pair.Value);
-                    }
-                }
-            }
-
-            GameMain.Client?.SendCampaignState();
-            if (planned.Values.Any(v => v > 0))
+            if (acceptedTotal > 0)
             {
                 MarkV17StationRestockExecuted();
             }
             CommitExpectedCounts(onboard, pending, planned, totalItems, managedItems, pendingItems);
 
-            long spent = startingBalance - moneyBudget;
+            long spent = Math.Max(0L, startingBalance - campaign.GetBalance());
+            totalPlanned = acceptedTotal;
             int productTypes = planned.Count(p => p.Value > 0);
 
             var top = needs
