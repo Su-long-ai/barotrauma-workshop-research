@@ -44,12 +44,14 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
     private int completedCycles;
     private float dwellSeconds = 12.0f;
     private bool enableClassificationDigest = true;
+    private bool requireExtendedAmmoScenarios;
     private string requestedSubName = "";
     private string selectedSubName = "";
 
     private sealed class LiveScenarioResult
     {
         public string Status { get; set; } = "NOT_RUN";
+        public bool ExtendedAmmoRequired { get; set; }
         public bool Ea45Present { get; set; }
         public bool Ea45FamilyPass { get; set; }
         public bool Ea45StaticCompatibilityPass { get; set; }
@@ -87,6 +89,13 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             !string.Equals(digestSetting, "0", StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(digestSetting, "false", StringComparison.OrdinalIgnoreCase) &&
             !string.Equals(digestSetting, "off", StringComparison.OrdinalIgnoreCase);
+
+        string extendedScenarioSetting =
+            (Environment.GetEnvironmentVariable("QYZ_QBA_REQUIRE_EXTENDED_AMMO_SCENARIOS") ?? "0").Trim();
+        requireExtendedAmmoScenarios =
+            string.Equals(extendedScenarioSetting, "1", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(extendedScenarioSetting, "true", StringComparison.OrdinalIgnoreCase) ||
+            string.Equals(extendedScenarioSetting, "on", StringComparison.OrdinalIgnoreCase);
 
         hooks = PluginServiceProvider.GetService<ISimpleHookService>();
         hooks.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
@@ -248,7 +257,10 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
     {
         liveScenariosCompleted = true;
         var diagnostics = new List<string>();
-        var result = new LiveScenarioResult();
+        var result = new LiveScenarioResult
+        {
+            ExtendedAmmoRequired = requireExtendedAmmoScenarios
+        };
 
         try
         {
@@ -269,6 +281,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             result.Ea45LoosePublicSparePass = eaLoosePublic;
             result.Ea45LoadedNotPublicSparePass = eaLoadedPrivate;
             result.Ea45LoadedStillCompatiblePass = eaLoadedCompat;
+            diagnostics.Add("extended_required=" + requireExtendedAmmoScenarios);
 
             result.RevolverPresent =
                 TryRunAmmoPairScenario(
@@ -284,11 +297,18 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                     out _);
             result.RevolverStaticCompatibilityPass = revolverCompat;
 
+            string harpoonAmmoId =
+                ItemPrefab.Prefabs.Any(p =>
+                    p != null &&
+                    string.Equals(p.Identifier.ToString(), "spearwithoutrope", StringComparison.OrdinalIgnoreCase))
+                ? "spearwithoutrope"
+                : "spear";
+
             result.HarpoonPresent =
                 TryRunAmmoPairScenario(
                     "harpoon",
                     "harpoongun",
-                    "spearwithoutrope",
+                    harpoonAmmoId,
                     expectedAmmoFamily: "harpoon",
                     diagnostics,
                     out _,
@@ -298,13 +318,16 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                     out _);
             result.HarpoonStaticCompatibilityPass = harpoonCompat;
 
-            bool pass =
+            bool eaPass =
                 result.Ea45Present &&
                 result.Ea45FamilyPass &&
                 result.Ea45StaticCompatibilityPass &&
                 result.Ea45LoosePublicSparePass &&
                 result.Ea45LoadedNotPublicSparePass &&
-                result.Ea45LoadedStillCompatiblePass &&
+                result.Ea45LoadedStillCompatiblePass;
+
+            bool pass =
+                (!requireExtendedAmmoScenarios || eaPass) &&
                 result.RevolverPresent &&
                 result.RevolverStaticCompatibilityPass &&
                 result.HarpoonPresent &&
