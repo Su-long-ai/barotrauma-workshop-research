@@ -287,7 +287,7 @@ namespace QuickBuyAllMod
             ref long moneyBudget,
             Dictionary<string, int> planned)
         {
-            if (plan == null || plan.Lines.Count == 0 || headroom <= 0 || moneyBudget <= 0)
+            if (plan == null || plan.Lines.Count == 0 || headroom <= 0)
             {
                 return 0;
             }
