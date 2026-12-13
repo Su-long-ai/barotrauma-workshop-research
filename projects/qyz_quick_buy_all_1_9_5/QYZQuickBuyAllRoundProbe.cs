@@ -71,6 +71,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         public bool MgTurretHalfEquivalentPass { get; set; }
         public bool MgTurretConditionCurvePass { get; set; }
         public bool MgTurretDeconstructionExcludedPass { get; set; }
+        public bool MgTurretInactiveSwapAmmoExcludedPass { get; set; }
         public bool MgTurretSharedLoaderConsumerCountPass { get; set; }
         public bool AmmoCompatibilityMatrixPass { get; set; }
         public int AmmoCompatibilityConsumerPrefabs { get; set; }
@@ -351,6 +352,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                     out bool mgHalfEquivalent,
                     out bool mgConditionCurve,
                     out bool mgDeconstructionExcluded,
+                    out bool mgInactiveSwapExcluded,
                     out bool mgSharedLoaderCount);
             result.MgTurretComponentPass = mgTurretComponent;
             result.MgTurretLoaderCompatibilityPass = mgLoaderCompat;
@@ -360,6 +362,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             result.MgTurretHalfEquivalentPass = mgHalfEquivalent;
             result.MgTurretConditionCurvePass = mgConditionCurve;
             result.MgTurretDeconstructionExcludedPass = mgDeconstructionExcluded;
+            result.MgTurretInactiveSwapAmmoExcludedPass = mgInactiveSwapExcluded;
             result.MgTurretSharedLoaderConsumerCountPass = mgSharedLoaderCount;
 
             result.AmmoCompatibilityMatrixPass =
@@ -400,6 +403,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                 result.MgTurretHalfEquivalentPass &&
                 result.MgTurretConditionCurvePass &&
                 result.MgTurretDeconstructionExcludedPass &&
+                result.MgTurretInactiveSwapAmmoExcludedPass &&
                 result.MgTurretSharedLoaderConsumerCountPass;
 
             bool pass =
@@ -872,6 +876,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         out bool halfEquivalentPass,
         out bool conditionCurvePass,
         out bool deconstructionExcludedPass,
+        out bool inactiveSwapAmmoExcludedPass,
         out bool sharedLoaderConsumerCountPass)
     {
         turretComponentPass = false;
@@ -882,6 +887,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         halfEquivalentPass = false;
         conditionCurvePass = false;
         deconstructionExcludedPass = false;
+        inactiveSwapAmmoExcludedPass = false;
         sharedLoaderConsumerCountPass = false;
 
         ItemPrefab turretPrefab = ItemPrefab.Prefabs.FirstOrDefault(p =>
@@ -890,13 +896,20 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             p != null && string.Equals(p.Identifier.ToString(), loaderId, StringComparison.OrdinalIgnoreCase));
         ItemPrefab ammoPrefab = ItemPrefab.Prefabs.FirstOrDefault(p =>
             p != null && string.Equals(p.Identifier.ToString(), ammoId, StringComparison.OrdinalIgnoreCase));
+        ItemPrefab inactiveSwapAmmoPrefab = ItemPrefab.Prefabs.FirstOrDefault(p =>
+            p != null && string.Equals(
+                p.Identifier.ToString(),
+                "coilgunammobox",
+                StringComparison.OrdinalIgnoreCase));
 
-        if (turretPrefab == null || loaderPrefab == null || ammoPrefab == null)
+        if (turretPrefab == null || loaderPrefab == null || ammoPrefab == null ||
+            inactiveSwapAmmoPrefab == null)
         {
             diagnostics.Add(
                 label + "=missing turret:" + (turretPrefab == null ? "1" : "0") +
                 ",loader:" + (loaderPrefab == null ? "1" : "0") +
-                ",ammo:" + (ammoPrefab == null ? "1" : "0"));
+                ",ammo:" + (ammoPrefab == null ? "1" : "0") +
+                ",inactiveSwapAmmo:" + (inactiveSwapAmmoPrefab == null ? "1" : "0"));
             return false;
         }
 
@@ -938,6 +951,11 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                     ammoPrefab,
                     new[] { turret, turret2, loader });
                 sharedLoaderConsumerCountPass = actualConsumers == 2;
+
+                int staleSwapConsumers = AmmoReservePolicy.CountInstalledTurretConsumers(
+                    inactiveSwapAmmoPrefab,
+                    new[] { turret, turret2, loader });
+                inactiveSwapAmmoExcludedPass = staleSwapConsumers == 0;
             }
 
             loosePublicSparePass =
@@ -1016,6 +1034,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                 "=turret:" + turretComponentPass +
                 ",loaderCompat:" + loaderCompatibilityPass +
                 ",sharedLoaderConsumers:" + sharedLoaderConsumerCountPass +
+                ",inactiveSwapAmmoExcluded:" + inactiveSwapAmmoExcludedPass +
                 ",loosePublic:" + loosePublicSparePass +
                 ",inserted:" + inserted +
                 ",loadedPrivate:" + loadedNotPublicSparePass +
