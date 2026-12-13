@@ -73,3 +73,29 @@ Before real client hot-reload acceptance:
 ## Loader timeout hardening
 
 If the old runtime has not released its collectible context/file handle before the bounded timeout, the loader reloads the unchanged known-good runtime and clears the transaction marker because the active DLL was never replaced. The staged next DLL is retained for an explicit retry. This prevents a safe timeout from being misclassified as an interrupted replacement on the next startup.
+
+
+## Final post-fix rerun
+
+After replacing generic runtime-owned JsonSerializer usage and finalizing Loader 1.9.5.0, the full disposable Windows client transaction was rerun from the current production sources.
+
+Result: **PASS**
+
+- first purchase pending delta: 28
+- immediate duplicate purchase delta: 0
+- first native save/reload new shortage: 0
+- second native save/reload new shortage: 0
+- no same-item repurchase after reload: true
+- purchased items preserved across both native save/reload cycles: true
+- balance never increased during buy: true
+- real crew count: 8 / 8 / 8
+- production Runtime restored after the acceptance harness: `CC12A3C59CDC6C1DBFBDBA5A6A21A24C3AB2AAC15A5780A8D4E6FE2D4218C150`
+- no Barotrauma client process left running
+
+## Final cloud reruns on the hot-reload-hardened head
+
+All three fresh workflows passed:
+
+- dedicated-server acceptance: run **49088278365**
+- vanilla real-round lifecycle: run **49088282153**
+- R20 real-round lifecycle: run **49088286300**
