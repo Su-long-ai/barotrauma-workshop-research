@@ -110,6 +110,42 @@ namespace QuickBuyAllV18Acceptance
             result["pending_ledger_total_counts_only_undelivered_positive_quantity"] =
                 authoritativePendingTotal == 9;
 
+            result["purchase_eligibility_allows_normal_store_item"] =
+                PurchaseEligibilityPolicy.IsEligible(
+                    canBeBoughtFromStore: true,
+                    canCharacterBuy: true,
+                    reputationMet: true,
+                    requiresUnlock: false,
+                    hasUnlockedStoreItem: false);
+            result["purchase_eligibility_rejects_low_reputation"] =
+                !PurchaseEligibilityPolicy.IsEligible(
+                    canBeBoughtFromStore: true,
+                    canCharacterBuy: true,
+                    reputationMet: false,
+                    requiresUnlock: false,
+                    hasUnlockedStoreItem: false);
+            result["purchase_eligibility_rejects_locked_item"] =
+                !PurchaseEligibilityPolicy.IsEligible(
+                    canBeBoughtFromStore: true,
+                    canCharacterBuy: true,
+                    reputationMet: true,
+                    requiresUnlock: true,
+                    hasUnlockedStoreItem: false);
+            result["purchase_eligibility_allows_unlocked_item"] =
+                PurchaseEligibilityPolicy.IsEligible(
+                    canBeBoughtFromStore: true,
+                    canCharacterBuy: true,
+                    reputationMet: true,
+                    requiresUnlock: true,
+                    hasUnlockedStoreItem: true);
+            result["purchase_eligibility_rejects_character_forbidden_item"] =
+                !PurchaseEligibilityPolicy.IsEligible(
+                    canBeBoughtFromStore: true,
+                    canCharacterBuy: false,
+                    reputationMet: true,
+                    requiresUnlock: false,
+                    hasUnlockedStoreItem: true);
+
             InventoryBands normal = InventoryBands.Compute(new BandInput
             {
                 BaseTarget = 10,
