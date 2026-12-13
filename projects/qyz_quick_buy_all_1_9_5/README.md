@@ -85,3 +85,25 @@ Post-publish Steamworks readback:
 - Loader and Runtime SHA-256 hashes exactly match the production artifacts documented above
 - Steam reports the item installed and not needing an update
 - a clean ordinary Barotrauma startup loads Runtime 1.9.5 successfully
+
+
+## 1.9.6.1 live-audit integration
+
+The historical directory name remains `qyz_quick_buy_all_1_9_5`, but this is still the canonical production source tree.
+
+1.9.6.1 integrates the 2026-12-13 live-campaign audit without discarding the prior 1.9.5 work:
+
+- impossible single-item inventory cliffs are quarantined before they can become learned consumption;
+- legacy learning dominated by one impossible drop is sanitized;
+- pomegrenadeextract remains medical despite lexical "grenade";
+- handheld ammo compatibility uses static container restrictions rather than current free-slot state;
+- Enhanced Armaments .45 / 9mm fallback families are explicit;
+- ammo family ownership now means public accessible spare reserve, excluding crew-carried, already-loaded, nested-payload and loader-committed ammo;
+- `buyammodebug` exposes per-ammo onboard/pending/store/consumer/family diagnostics.
+
+Regression policy is now deliberately split:
+
+- current 1.9.6.1 suite: **102/102 PASS**;
+- preserved 1.9.5 historical suite: **83/83 PASS** against the current implementation.
+
+The old suite is retained as `TradeClassifierV195LegacyAcceptance.csproj` so locale/ration, hidden-dangerous-prefab, Utility=0, skillbook and v3 migration protections cannot silently disappear during future test refactors.
