@@ -836,16 +836,15 @@ namespace QuickBuyAllMod
             if (state == null || location == null) { return; }
 
             string savePath = GameMain.GameSession?.DataPath.SavePath ?? "";
-            string stationKey =
-                NormalizeId(Path.GetFullPath(savePath)) + "|" +
-                location.MapIndex.ToString() + "|" +
-                NormalizeId(location.NameIdentifier.ToString()) + "|" +
-                ReadV17StationTradeEpoch();
+            string stationKey = StationTradeEpochPolicy.BuildStationKey(
+                Path.GetFullPath(savePath),
+                location.MapIndex,
+                location.NameIdentifier.ToString(),
+                ReadV17StationTradeEpoch());
 
-            if (!string.Equals(
-                state.LastPurchaseStationKey ?? "",
-                stationKey,
-                StringComparison.OrdinalIgnoreCase))
+            if (StationTradeEpochPolicy.IsNewTradeEpoch(
+                state.LastPurchaseStationKey,
+                stationKey))
             {
                 state.LastPurchaseStationKey = stationKey;
                 state.StationPurchased ??=
