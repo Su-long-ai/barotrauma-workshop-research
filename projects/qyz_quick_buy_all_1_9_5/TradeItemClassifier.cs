@@ -20,6 +20,7 @@ namespace QuickBuyAllMod
         public string ItemId { get; set; } = "";
         public TradeDisposition Disposition { get; set; } = TradeDisposition.ProtectedHold;
         public SupplyKind SupplyKind { get; set; } = SupplyKind.Other;
+        public string DemandFamily { get; set; } = "";
         public string DurableFamily { get; set; } = "";
         public int BaseTarget { get; set; }
         public double Criticality { get; set; } = 1.0;
@@ -35,7 +36,11 @@ namespace QuickBuyAllMod
             Disposition == TradeDisposition.AdaptiveConsumable &&
             SupplyKind != SupplyKind.Utility;
         public bool AutoSellCandidate =>
-            (Disposition == TradeDisposition.DurablePortfolio && Confidence >= 0.60) ||
+            (Disposition == TradeDisposition.DurablePortfolio &&
+             !string.Equals(DurableFamily, "recipe_unlock", StringComparison.Ordinal) &&
+             !string.Equals(DurableFamily, "training_book", StringComparison.Ordinal) &&
+             !string.Equals(DurableFamily, "genetic_sample", StringComparison.Ordinal) &&
+             Confidence >= 0.60) ||
             (Disposition == TradeDisposition.SurplusCommodity && Confidence >= 0.70);
         public bool Accounted => !string.IsNullOrWhiteSpace(Reason);
     }
@@ -48,6 +53,8 @@ namespace QuickBuyAllMod
         public HashSet<string> ComponentNames { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public int MaxStackSize { get; set; } = 1;
         public bool RecipeBacked { get; set; }
+        public HashSet<string> UnlockRecipeIds { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        public HashSet<string> TrainingSkillIds { get; set; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         public bool IsModded { get; set; }
         public bool HideInMenus { get; set; }
         public bool IsDangerous { get; set; }
@@ -88,6 +95,44 @@ namespace QuickBuyAllMod
             try { subcategory = TradeItemClassifier.NormalizeToken(prefab.Subcategory); } catch { }
             string category = TradeItemClassifier.NormalizeToken(prefab.Category.ToString());
 
+            var unlockRecipeIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var trainingSkillIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                foreach (Identifier recipeId in prefab.UnlockedRecipeInToolTip ?? Array.Empty<Identifier>())
+                {
+                    string normalized = TradeItemClassifier.NormalizeToken(recipeId.ToString());
+                    if (!string.IsNullOrWhiteSpace(normalized)) { unlockRecipeIds.Add(normalized); }
+                }
+
+                // Mod authors do not always mirror unlockrecipe into
+                // UnlockedRecipeInToolTip. The actual StatusEffect is stronger evidence:
+                // it is the behavior that permanently unlocks the recipe on use.
+                if (prefab.ConfigElement != null)
+                {
+                    foreach (ContentXElement descendant in prefab.ConfigElement.Descendants())
+                    {
+                        string raw = descendant.GetAttributeString("unlockrecipe", "");
+                        if (!string.IsNullOrWhiteSpace(raw))
+                        {
+                            foreach (string token in raw.Split(new[] { ',', ';' }, StringSplitOptions.RemoveEmptyEntries))
+                            {
+                                string normalized = TradeItemClassifier.NormalizeToken(token);
+                                if (!string.IsNullOrWhiteSpace(normalized)) { unlockRecipeIds.Add(normalized); }
+                            }
+                        }
+
+                        if (descendant.Name.LocalName.Equals("GiveSkill", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string skillId = TradeItemClassifier.NormalizeToken(
+                                descendant.GetAttributeString("skillidentifier", ""));
+                            if (!string.IsNullOrWhiteSpace(skillId)) { trainingSkillIds.Add(skillId); }
+                        }
+                    }
+                }
+            }
+            catch { }
+
             bool recipeBacked = false;
             try
             {
@@ -126,6 +171,8 @@ namespace QuickBuyAllMod
                 ComponentNames = components,
                 MaxStackSize = Math.Max(1, prefab.MaxStackSize),
                 RecipeBacked = recipeBacked,
+                UnlockRecipeIds = unlockRecipeIds,
+                TrainingSkillIds = trainingSkillIds,
                 IsModded = TradeItemClassifier.ReadOptionalBool(prefab, "IsModded"),
                 HideInMenus = prefab.HideInMenus,
                 IsDangerous = prefab.IsDangerous,
@@ -153,6 +200,46 @@ namespace QuickBuyAllMod
             "antidama", "calyxanide", "antibleeding", "antibloodloss", "antinarc",
             "antirad", "antipsychosis", "medicine", "antidote",
             "painkiller", "bandage", "steroid", "hyperzine"
+        };
+
+        private static readonly string[] BleedingTerms =
+        {
+            "antibleeding", "bandage", "tourniquet", "bleeding"
+        };
+
+        private static readonly string[] BloodVolumeTerms =
+        {
+            "antibloodloss", "bloodpack", "bloodbag", "saline", "bloodvolume", "transfusion"
+        };
+
+        private static readonly string[] AnalgesicTerms =
+        {
+            "morphine", "opium", "fentanyl", "diamorphine", "painkiller", "analgesic"
+        };
+
+        private static readonly string[] InfectionTerms =
+        {
+            "antibiotic", "antimicrobial", "infection"
+        };
+
+        private static readonly string[] StabilizationTerms =
+        {
+            "stabilozine", "stabilization", "trauma", "medkit", "firstaid", "medicalkit"
+        };
+
+        private static readonly string[] AntidoteTerms =
+        {
+            "antidote", "antinarc", "antitoxin", "antipoison", "antidama", "calyxanide", "toxin", "poison"
+        };
+
+        private static readonly string[] RadiationTerms =
+        {
+            "antirad", "radiation", "radiationproof", "radiationshield", "radaway"
+        };
+
+        private static readonly string[] StimulantTerms =
+        {
+            "adrenaline", "hyperzine", "steroid", "stimulant", "combateserum", "performance", "ethanol", "tonic"
         };
 
         private static readonly string[] AmmoTerms =
@@ -326,6 +413,47 @@ namespace QuickBuyAllMod
                 return c;
             }
 
+            if (d.UnlockRecipeIds != null && d.UnlockRecipeIds.Count > 0)
+            {
+                c.Disposition = TradeDisposition.DurablePortfolio;
+                c.SupplyKind = SupplyKind.Tool;
+                c.DurableFamily = "recipe_unlock";
+                c.BaseTarget = 0;
+                c.Criticality = 3.0;
+                c.Confidence = 0.98;
+                c.Reason = "runtime-recipe-unlock-blueprint";
+                c.CapabilityTags.Add("recipe_unlock");
+                return c;
+            }
+
+            if (AnyExactTag(tags, "skillbook") &&
+                d.TrainingSkillIds != null &&
+                d.TrainingSkillIds.Count > 0)
+            {
+                c.Disposition = TradeDisposition.DurablePortfolio;
+                c.SupplyKind = SupplyKind.Tool;
+                c.DurableFamily = "training_book";
+                c.BaseTarget = 0;
+                c.Criticality = 1.8;
+                c.Confidence = 0.96;
+                c.Reason = "runtime-skill-training-book";
+                c.CapabilityTags.Add("training");
+                return c;
+            }
+
+            if (components.Contains("geneticmaterial"))
+            {
+                c.Disposition = TradeDisposition.DurablePortfolio;
+                c.SupplyKind = SupplyKind.Tool;
+                c.DurableFamily = "genetic_sample";
+                c.BaseTarget = 0;
+                c.Criticality = 1.6;
+                c.Confidence = 0.97;
+                c.Reason = "runtime-genetic-material";
+                c.CapabilityTags.Add("genetics");
+                return c;
+            }
+
             // Special semantic classes must win before broad lexical matching.
             // Otherwise ids such as "advancedgenesplicerblueprint" are mistaken for
             // medical items and "mcfe_blueprint...exosuit" for diving equipment.
@@ -337,9 +465,19 @@ namespace QuickBuyAllMod
                 return c;
             }
 
-            if (Any(text,
-                "beerbottle", "pipetobacco", "cigarette", "clowncig",
-                "captainspipe", "rum ", " vodka", "scp_vodka"))
+            string stableItemId = NormalizeToken(d.ItemId);
+            bool recreationalConsumable =
+                stableItemId.StartsWith("beerbottle", StringComparison.OrdinalIgnoreCase) ||
+                stableItemId.Equals("pipetobacco", StringComparison.OrdinalIgnoreCase) ||
+                stableItemId.StartsWith("cigarette", StringComparison.OrdinalIgnoreCase) ||
+                stableItemId.StartsWith("clowncig", StringComparison.OrdinalIgnoreCase) ||
+                stableItemId.Equals("captainspipe", StringComparison.OrdinalIgnoreCase) ||
+                stableItemId.Equals("rum", StringComparison.OrdinalIgnoreCase) ||
+                stableItemId.Equals("vodka", StringComparison.OrdinalIgnoreCase) ||
+                stableItemId.Equals("scp_vodka", StringComparison.OrdinalIgnoreCase) ||
+                AnyExactTag(tags, "rum", "alcohol", "tobacco", "cigarette");
+
+            if (recreationalConsumable)
             {
                 c.Disposition = TradeDisposition.ProtectedHold;
                 c.Confidence = 0.98;
@@ -356,19 +494,25 @@ namespace QuickBuyAllMod
                 return c;
             }
 
+            bool explicitAntidote =
+                Any(text, "antidote", "antitoxin", "antipoison") ||
+                AnyExactTag(tags, "antidote", "antitoxin", "antipoison");
+
             bool poisonOrToxin =
-                AnyExactTag(tags, "poison", "toxin") ||
-                Any(text, "cyanide", "morbusine", "sufforin", "radiotoxin",
-                    "paralyzant", "chloralhydrate", "deliriumine", "sulphuricacid",
-                    "sulfuricacid", "huskervenom");
+                !explicitAntidote &&
+                (AnyExactTag(tags, "poison", "toxin") ||
+                 Any(text, "cyanide", "morbusine", "sufforin", "radiotoxin",
+                     "paralyzant", "chloralhydrate", "deliriumine", "sulphuricacid",
+                     "sulfuricacid", "huskervenom"));
 
             string normalizedId = NormalizeToken(d.ItemId);
             bool canonicalBulkMaterial = IsBulkMaterialId(normalizedId);
             bool repairConsumable = Any(normalizedId, "repairpatch");
             bool medical = Any(text, MedicalTerms) ||
                            AnyExactTag(tags, "medical", "medicine", "drug", "chemical", "chem", "genetic");
-            bool ammo = Any(text, AmmoTerms) ||
-                        AnyTag(tags, "ammo", "ammunition", "projectile", "grenade", "explosive");
+            bool explicitAmmoTag =
+                AnyTag(tags, "ammo", "ammunition", "projectile", "grenade", "explosive");
+            bool ammo = explicitAmmoTag || Any(text, AmmoTerms);
             bool critical = Any(text, CriticalTerms) ||
                             AnyTag(tags, "fuelrod", "reactorfuel", "oxygen", "weldingfuel", "batterycell");
             bool material =
@@ -412,6 +556,7 @@ namespace QuickBuyAllMod
             }
 
             bool durableLexical = Any(text, DurableTerms);
+            bool specializedStorage = IsStrongPortableStorage(d, text, tags, components);
             bool portableElectrical =
                 components.Contains("holdable") &&
                 components.Contains("connectionpanel") &&
@@ -444,7 +589,20 @@ namespace QuickBuyAllMod
             // The prefab's primary identity wins over secondary capability tags:
             // raw steel/lead can be loaded into some weapons but remain materials;
             // a harpoon gun contains "harpoon" but is still a durable weapon.
-            if (canonicalBulkMaterial || repairConsumable)
+            if (specializedStorage)
+            {
+                c.Disposition = TradeDisposition.DurablePortfolio;
+                c.SupplyKind = SupplyKind.Tool;
+                c.DurableFamily = "specialized_storage";
+                c.BaseTarget = 0;
+                c.Criticality = 3.0;
+                c.Confidence = 0.96;
+                c.Reason = "runtime-specialized-portable-storage";
+                AddCapabilities(c.CapabilityTags, text, tags, components);
+                c.CapabilityTags.Add("specialized_storage");
+                return c;
+            }
+            else if (canonicalBulkMaterial || repairConsumable)
             {
                 ammo = false;
                 medical = false;
@@ -475,9 +633,12 @@ namespace QuickBuyAllMod
                 food = false;
                 utilityConsumable = true;
             }
-            else if (medical && !ammo)
+            else if (medical && !explicitAmmoTag)
             {
-                // Medical identity outranks generic recipe/category material hints.
+                // Explicit medical identity outranks lexical ammo words in names/descriptions.
+                // Example: vanilla pomegrenadeextract is a syringe treatment whose identifier
+                // happens to contain "grenade"; real explosive/grenade tags still win.
+                ammo = false;
                 material = false;
             }
 
@@ -495,6 +656,9 @@ namespace QuickBuyAllMod
                     : material ? SupplyKind.Material
                     : utilityConsumable ? SupplyKind.Utility
                     : SupplyKind.Other;
+                c.DemandFamily = c.SupplyKind == SupplyKind.Medical
+                    ? GetMedicalDemandFamily(text, tags, components)
+                    : "";
 
                 bool bulk = canonicalBulkMaterial;
                 c.BaseTarget = ammo ? 16
@@ -676,6 +840,41 @@ namespace QuickBuyAllMod
             return Classify(prefab).AutoBuyEnabled;
         }
 
+        internal static bool HasLockedRecipe(
+            IEnumerable<string> recipeIds,
+            Func<string, bool> isUnlocked)
+        {
+            if (recipeIds == null || isUnlocked == null) { return false; }
+            foreach (string recipeId in recipeIds)
+            {
+                if (!string.IsNullOrWhiteSpace(recipeId) && !isUnlocked(recipeId))
+                    return true;
+            }
+            return false;
+        }
+
+        internal static HashSet<string> GetUnlockRecipeIds(ItemPrefab prefab)
+            => TradeItemDescriptor.FromPrefab(prefab)?.UnlockRecipeIds ??
+               new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        internal static HashSet<string> GetTrainingSkillIds(ItemPrefab prefab)
+            => TradeItemDescriptor.FromPrefab(prefab)?.TrainingSkillIds ??
+               new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        internal static bool HasTeamSkillGap(
+            IEnumerable<string> skillIds,
+            Func<string, float> getTeamBestSkill,
+            float threshold)
+        {
+            if (skillIds == null || getTeamBestSkill == null || threshold <= 0f) { return false; }
+            foreach (string skillId in skillIds)
+            {
+                if (string.IsNullOrWhiteSpace(skillId)) { continue; }
+                if (getTeamBestSkill(skillId) < threshold) { return true; }
+            }
+            return false;
+        }
+
         public static string GetDurableFamily(ItemPrefab prefab)
             => Classify(prefab).DurableFamily;
 
@@ -684,6 +883,54 @@ namespace QuickBuyAllMod
 
         public static string GetAmmoFamily(ItemPrefab prefab)
             => Classify(prefab).AmmoFamily;
+
+        public static string GetDemandFamily(ItemPrefab prefab)
+            => Classify(prefab).DemandFamily;
+
+        internal static string GetDemandFamily(TradeItemDescriptor descriptor)
+            => ClassifyDescriptor(descriptor).DemandFamily;
+
+        private static string GetMedicalDemandFamily(
+            string text,
+            HashSet<string> tags,
+            HashSet<string> components)
+        {
+            string value = (text ?? "") + " " + string.Join(" ", tags ?? new HashSet<string>()) + " " +
+                string.Join(" ", components ?? new HashSet<string>());
+            if (Any(value, BleedingTerms)) return "medical:bleeding";
+            if (Any(value, BloodVolumeTerms)) return "medical:bloodloss";
+            if (Any(value, AnalgesicTerms)) return "medical:analgesic";
+            if (Any(value, InfectionTerms)) return "medical:infection";
+            if (Any(value, StabilizationTerms)) return "medical:stabilization";
+            if (Any(value, AntidoteTerms)) return "medical:antidote";
+            if (Any(value, RadiationTerms)) return "medical:radiation";
+            if (Any(value, StimulantTerms)) return "medical:stimulant";
+            return "medical:other";
+        }
+
+        private static bool IsStrongPortableStorage(
+            TradeItemDescriptor d,
+            string text,
+            HashSet<string> tags,
+            HashSet<string> components)
+        {
+            if (d == null || components == null || tags == null) return false;
+
+            // "mobilecontainer" is a strong content-side promise that this is portable
+            // inventory, unlike generic crate/locker/container tags used by installed
+            // submarine/outpost fixtures. Do not require a Holdable component: several
+            // real mods implement portable boxes through MeleeWeapon/Pickable behavior
+            // while still exposing ItemContainer + mobilecontainer.
+            bool container = components.Contains("itemcontainer");
+            bool mobileContainer = AnyExactTag(tags, "mobilecontainer");
+            bool portableSemantic =
+                AnyExactTag(tags, "smallitem", "tool") ||
+                components.Contains("pickable") ||
+                components.Contains("holdable") ||
+                components.Contains("meleeweapon");
+
+            return container && mobileContainer && portableSemantic;
+        }
 
         private static string GetDurableFamily(
             string text,
@@ -739,6 +986,8 @@ namespace QuickBuyAllMod
             if (Any(value, "depthcharge", "depthdecoy", "boardingpod")) return "depthcharge";
             if (Any(value, "mgturret", "machinegunturret", "machinegunammo")) return "mgturret";
             if (Any(value, "357round", ".357", "357ammo")) return "357";
+            if (Any(value, "45pistolammo", "45ammo", "4510mag", "45acp", "45cal")) return "45";
+            if (Any(value, "9mmammo", "9mmpistolammo", "9mmsmgmag", "9x19", "9mmmag")) return "9mm";
 
             foreach (string family in new[]
             {
@@ -785,4 +1034,3 @@ namespace QuickBuyAllMod
         }
     }
 }
-
