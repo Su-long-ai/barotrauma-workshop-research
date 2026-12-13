@@ -14,8 +14,8 @@ using QYZ.QuickBuyAll.V18;
 [assembly: AssemblyTitle("QuickBuyAll")]
 [assembly: AssemblyProduct("QuickBuyAll")]
 [assembly: AssemblyCompany("OpenAI")]
-[assembly: AssemblyVersion("1.9.5.0")]
-[assembly: AssemblyFileVersion("1.9.5.0")]
+[assembly: AssemblyVersion("1.9.6.1")]
+[assembly: AssemblyFileVersion("1.9.6.1")]
 [assembly: AssemblyMetadata("Authors", "OpenAI")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
@@ -72,7 +72,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
 
             File.WriteAllText(
                 Path.Combine("LocalMods", "QuickBuyAll", "loaded.txt"),
-                "QuickBuyAll Runtime 1.9.5 capability-family logistics controller loaded successfully at " + DateTime.Now.ToString("O"));
+                "QuickBuyAll Runtime 1.9.6.1 discontinuity-safe + public-ammo-reserve logistics controller loaded successfully at " + DateTime.Now.ToString("O"));
 
             hookService.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
 
@@ -142,8 +142,14 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 CommandFlags.DoNotRelayToServer,
                 _ => ShowV20CraftPreview());
 
+            consoleService.RegisterCommand(
+                "buyammodebug",
+                "Shows handheld/turret ammo demand: onboard, pending, store stock, static compatible consumers, and family target. Also writes ammo_debug.txt.",
+                CommandFlags.DoNotRelayToServer,
+                _ => ShowAmmoDebug());
+
             consoleService.NewMessage(
-                "Quick Buy All Runtime 1.9.5 loaded: equipment/capability-family demand + universal runtime trade coverage + exact-prefix safe durable auto-sell; " +
+                "Quick Buy All Runtime 1.9.6.1 loaded: equipment/capability-family demand + universal runtime trade coverage + exact-prefix safe durable auto-sell; " +
                 "crafting, deconstruction and compression remain recommendation-only.",
                 Color.LightGreen);
 
@@ -182,7 +188,8 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                     "buylogisticspreview|buylogpreview",
                     "buyautosellsafe|buysellsafe",
                     "buytradecoverage|buycoverage",
-                    "buycraftpreview"
+                    "buycraftpreview",
+                    "buyammodebug"
                 })
                 {
                     try { consoleService.DeregisterCommand(command); } catch { }
@@ -945,31 +952,78 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                     return;
                 }
             }
+
             HashSet<string> learnableIds = GetAdaptiveConsumptionLearningIds();
             var keys = new HashSet<string>(state.Items.Keys, StringComparer.OrdinalIgnoreCase);
             foreach (string key in onboard.Keys) { keys.Add(key); }
             foreach (string key in pending.Keys) { keys.Add(key); }
 
-            bool meaningfulCycle = false;
+            var classifications = new Dictionary<string, TradeItemClassification>(
+                StringComparer.OrdinalIgnoreCase);
+            try
+            {
+                foreach (ItemPrefab prefab in ItemPrefab.Prefabs)
+                {
+                    if (prefab == null) { continue; }
+                    string id = NormalizeId(prefab.Identifier.ToString());
+                    if (string.IsNullOrWhiteSpace(id) || classifications.ContainsKey(id)) { continue; }
+                    classifications[id] = TradeItemClassifier.Classify(prefab);
+                }
+            }
+            catch { }
+
+            int crewCount = GetV192CrewCount();
+            var decisions = new Dictionary<string, ConsumptionObservationDecision>(
+                StringComparer.OrdinalIgnoreCase);
+            var quarantined = new List<string>();
+
             foreach (string id in keys)
             {
                 if (!learnableIds.Contains(id)) { continue; }
-                var record = GetLearning(id);
+
+                LearningRecord record = GetLearning(id);
+                if (record.LastEffectiveCount < 0) { continue; }
+
                 int current = GetCount(onboard, id) + GetCount(pending, id);
-                if (record.LastEffectiveCount >= 0 && current < record.LastEffectiveCount)
+                if (current >= record.LastEffectiveCount) { continue; }
+
+                classifications.TryGetValue(id, out TradeItemClassification classification);
+                ConsumptionObservationDecision decision =
+                    ConsumptionObservationPolicy.Evaluate(
+                        classification,
+                        record.LastEffectiveCount,
+                        current,
+                        crewCount);
+                decisions[id] = decision;
+
+                if (decision.Quarantined)
                 {
-                    meaningfulCycle = true;
-                    break;
+                    quarantined.Add(
+                        $"{id} drop={decision.RawDrop:N0}>credible={decision.CredibleLimit:N0}");
                 }
             }
 
+            bool meaningfulCycle = decisions.Values.Any(d => d.AcceptedUse > 0);
+
+            if (quarantined.Count > 0)
+            {
+                string sample = string.Join(", ", quarantined.Take(4));
+                string more = quarantined.Count > 4 ? $" (+{quarantined.Count - 4} more)" : "";
+                consoleService?.AddWarning(
+                    "Quick Buy All: ignored implausible single-item inventory discontinuity; " +
+                    "rebasing without learning it as consumption: " + sample + more);
+            }
+
             // Repeated F8 presses at the same station do not decay the model.
+            // A cycle containing only quarantined discontinuities also does not decay:
+            // CommitExpectedCounts will rebuild the baseline after planning.
             if (!meaningfulCycle) { return; }
 
             foreach (string id in keys)
             {
                 if (!learnableIds.Contains(id)) { continue; }
-                var record = GetLearning(id);
+
+                LearningRecord record = GetLearning(id);
                 int current = GetCount(onboard, id) + GetCount(pending, id);
 
                 if (record.LastEffectiveCount < 0)
@@ -977,8 +1031,16 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                     continue;
                 }
 
-                int rawUsed = Math.Max(0, record.LastEffectiveCount - current);
-                int used = Math.Min(rawUsed, MaxObservedUsePerCycle);
+                if (decisions.TryGetValue(id, out ConsumptionObservationDecision decision) &&
+                    decision.Quarantined)
+                {
+                    record.LastSeenUtc = DateTime.UtcNow.ToString("O");
+                    continue;
+                }
+
+                int used = decisions.TryGetValue(id, out decision)
+                    ? decision.AcceptedUse
+                    : 0;
 
                 if (used > 0)
                 {
