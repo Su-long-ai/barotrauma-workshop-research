@@ -46,6 +46,8 @@ namespace QYZ.QuickBuyAll.AICache
             new HashSet<AIObjectiveGetItem>();
         private readonly Dictionary<string, long> prefetchRetryAfterMs =
             new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<ushort, PendingRefillRescan> pendingRefillRescans =
+            new Dictionary<ushort, PendingRefillRescan>();
         private static readonly FieldInfo CheckInventoryField =
             typeof(AIObjectiveGetItem).GetField("checkInventory",
                 BindingFlags.Instance | BindingFlags.NonPublic);
@@ -77,6 +79,8 @@ namespace QYZ.QuickBuyAll.AICache
             "QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL", 1, 1, 8);
         private readonly int maxHotSourcesPerDemand = ReadEnvInt(
             "QYZ_QBA_AI_CACHE_HOT_SOURCES", 3, 1, 8);
+        private readonly long refillRescanTimeoutMs = (long)(1000.0 * ReadEnvDouble(
+            "QYZ_QBA_AI_CACHE_REFILL_RESCAN_TIMEOUT_SECONDS", 1.5, 0.25, 10.0));
         private readonly bool directPrefetchEnabled = ReadEnvBool(
             "QYZ_QBA_AI_CACHE_DIRECT_PREFETCH", false);
         private readonly int hybridPrefetchManagerThreshold = ReadEnvInt(
@@ -291,6 +295,47 @@ namespace QYZ.QuickBuyAll.AICache
                     metrics.GetItemObjectives++;
                     if (getItem.TargetItem == null) { metrics.UnresolvedGetItemObjectives++; }
 
+                    if (!directPrefetchEnabled &&
+                        pendingRefillRescans.TryGetValue(
+                            character.ID,
+                            out PendingRefillRescan pendingRescan))
+                    {
+                        if (!ReferenceEquals(pendingRescan.Objective, getItem) ||
+                            getItem.TargetItem != null)
+                        {
+                            pendingRefillRescans.Remove(character.ID);
+                        }
+                        else
+                        {
+                            bool ready = pendingRescan.Sources.Any(
+                                SourceHasPhysicalItem);
+                            bool timedOut =
+                                Environment.TickCount64 -
+                                pendingRescan.QueuedAtMs >=
+                                refillRescanTimeoutMs;
+                            if (!ready && !timedOut)
+                            {
+                                metrics.RefillRescanAwaitPolls++;
+                                continue;
+                            }
+
+                            pendingRefillRescans.Remove(character.ID);
+                            getItem.Reset();
+                            metrics.ObjectiveSearchResets++;
+                            if (ready)
+                            {
+                                metrics.RefillReadySearchResets++;
+                            }
+                            else
+                            {
+                                metrics.RefillTimeoutSearchResets++;
+                            }
+                            // Give vanilla AI one full update after Reset() before
+                            // touching the same objective again.
+                            continue;
+                        }
+                    }
+
                     string[] requests = getItem.IdentifiersOrTags?
                         .Select(x => Normalize(x.ToString()))
                         .Where(x => !string.IsNullOrWhiteSpace(x))
@@ -386,8 +431,14 @@ namespace QYZ.QuickBuyAll.AICache
                     }
                     if (refillQueued)
                     {
-                        getItem.Reset();
-                        metrics.ObjectiveSearchResets++;
+                        pendingRefillRescans[character.ID] =
+                            new PendingRefillRescan
+                            {
+                                Objective = getItem,
+                                Sources = hotSources.ToList(),
+                                QueuedAtMs = Environment.TickCount64
+                            };
+                        metrics.RefillRescansScheduled++;
                     }
                 }
             }
@@ -955,6 +1006,33 @@ namespace QYZ.QuickBuyAll.AICache
             return resolved;
         }
 
+        private static bool SourceHasPhysicalItem(SlotRef source)
+        {
+            if (source?.Owner == null || source.Owner.Removed ||
+                string.IsNullOrWhiteSpace(source.ItemId))
+            {
+                return false;
+            }
+
+            try
+            {
+                ItemContainer container =
+                    source.Owner.GetComponent<ItemContainer>();
+                if (container?.Inventory == null) { return false; }
+                return container.Inventory.AllItems.Any(item =>
+                    item != null &&
+                    !item.Removed &&
+                    string.Equals(
+                        Normalize(item.Prefab?.Identifier.ToString()),
+                        source.ItemId,
+                        StringComparison.OrdinalIgnoreCase));
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private bool TouchAndRefill(SlotRef slot)
         {
             ushort ownerId = slot.Owner.ID;
@@ -1079,6 +1157,7 @@ namespace QYZ.QuickBuyAll.AICache
                 metrics.MetricsIntervalSeconds = metricsIntervalSeconds;
                 metrics.MaxPrefetchPerPoll = maxPrefetchPerPoll;
                 metrics.MaxHotSourcesPerDemand = maxHotSourcesPerDemand;
+                metrics.RefillRescanTimeoutMs = refillRescanTimeoutMs;
                 metrics.DirectPrefetchEnabled = directPrefetchEnabled;
                 metrics.HybridPrefetchManagerThreshold =
                     hybridPrefetchManagerThreshold;
@@ -1091,6 +1170,7 @@ namespace QYZ.QuickBuyAll.AICache
         public void Dispose()
         {
             try { RestoreAllLeases(); } catch { }
+            pendingRefillRescans.Clear();
             try { hooks?.DeregisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate); } catch { }
             WriteMetrics();
         }
@@ -1143,6 +1223,13 @@ namespace QYZ.QuickBuyAll.AICache
             public int Slot;
             public string ItemId;
             public int VirtualCount;
+        }
+
+        internal sealed class PendingRefillRescan
+        {
+            public AIObjectiveGetItem Objective;
+            public List<SlotRef> Sources = new List<SlotRef>();
+            public long QueuedAtMs;
         }
 
         internal sealed class ManagerLease
@@ -1531,6 +1618,7 @@ namespace QYZ.QuickBuyAll.AICache
         public double MetricsIntervalSeconds { get; set; }
         public int MaxPrefetchPerPoll { get; set; }
         public int MaxHotSourcesPerDemand { get; set; }
+        public long RefillRescanTimeoutMs { get; set; }
         public bool DirectPrefetchEnabled { get; set; }
         public int HybridPrefetchManagerThreshold { get; set; }
         public long HybridPrefetchActivations { get; set; }
@@ -1551,6 +1639,10 @@ namespace QYZ.QuickBuyAll.AICache
         public long ImmediateRefillQueued { get; set; }
         public long HotSourceTouches { get; set; }
         public long ObjectiveSearchResets { get; set; }
+        public long RefillRescansScheduled { get; set; }
+        public long RefillRescanAwaitPolls { get; set; }
+        public long RefillReadySearchResets { get; set; }
+        public long RefillTimeoutSearchResets { get; set; }
         public long ManagerRestores { get; set; }
         public long PrefetchQueued { get; set; }
         public long PrefetchSucceeded { get; set; }
