@@ -263,6 +263,20 @@ jobs:
           if s.count(ingame_anchor) != 1:
               raise SystemExit(f"fakeclient UPDATE_INGAME float anchor count={s.count(ingame_anchor)}")
           s=s.replace(ingame_anchor,"        msg.ReadSingle(); msg.ReadSingle(); msg.ReadSingle(); // send time, end round timer, server round duration")
+          # Full R21 level generation can take a few seconds after STARTGAME. The
+          # upstream load client finalizes after one second and, while waiting,
+          # emits lobby updates at 20 Hz. On a heavy transition this can race the
+          # server's GameStarted flag and eventually hit the rate limiter. Keep
+          # normal lobby/ingame cadence, but throttle only the transient loading
+          # state and defer the first finalize request until the server is ready.
+          finalize_anchor="finalizeAt = DateTime.UtcNow.AddSeconds(1 + index * 0.05); // \"loading\" time"
+          if s.count(finalize_anchor) != 1:
+              raise SystemExit(f"fakeclient finalize anchor count={s.count(finalize_anchor)}")
+          s=s.replace(finalize_anchor,'finalizeAt = DateTime.UtcNow.AddSeconds(5 + index * 0.05); // heavy-profile loading grace')
+          cadence_anchor="nextSend = DateTime.UtcNow.AddSeconds(1.0 / 20);"
+          if s.count(cadence_anchor) != 1:
+              raise SystemExit(f"fakeclient cadence anchor count={s.count(cadence_anchor)}")
+          s=s.replace(cadence_anchor,'nextSend = DateTime.UtcNow.AddSeconds(gameStarted && !finalized ? 0.5 : 1.0 / 20);')
           # The upstream load client always reports campaign-save id 0, which makes
           # a campaign server resend the same save every few seconds. Mirror the real
           # client's campaign SyncIds acknowledgement using the values supplied in
