@@ -49,7 +49,9 @@ jobs:
 
       - uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: |\n            8.0.x\n            9.0.x
+          dotnet-version: |
+            8.0.x
+            9.0.x
 
       - name: Install harness dependencies
         run: pip install --disable-pip-version-check pexpect
@@ -80,7 +82,9 @@ jobs:
           for e in ET.parse(p).getroot():
               if e.tag.split("}")[-1]=="Workshop" and e.attrib["id"] not in ids:
                   ids.append(e.attrib["id"])
-          for dep in ("2772926011","3846940041"):\n              if dep not in ids: ids.append(dep)\n          pathlib.Path("g6_all_roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
+          for dep in ("2772926011","3846940041"):
+              if dep not in ids: ids.append(dep)
+          pathlib.Path("g6_all_roots.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
           pathlib.Path("g6_pending.txt").write_text("\n".join(ids)+"\n",encoding="utf-8")
           print("initial roots",len(ids))
           PY
