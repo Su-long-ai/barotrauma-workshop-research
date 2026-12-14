@@ -1,6 +1,12 @@
-# QYZ Quick NPC 0.2.8
+# QYZ Quick NPC 0.2.9
 
 Fast outpost NPC access for Barotrauma 1.15.38.1.
+
+## 0.2.9 persistent picker visibility
+
+- Re-adds the root picker GUIFrame to Barotrauma's GUI update/draw list every PostUpdate while the picker is open.
+- Fixes the one-frame flash seen in 0.2.8: Barotrauma rebuilds the GUI update list every frame, so a one-time AddToGUIUpdateList call is not persistent.
+- Keeps the 0.2.8 initial add for immediate first-frame visibility.
 
 ## 0.2.8 picker visibility fix
 

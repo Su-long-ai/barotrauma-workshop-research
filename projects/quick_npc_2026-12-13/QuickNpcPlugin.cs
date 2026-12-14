@@ -14,8 +14,8 @@ using Microsoft.Xna.Framework.Input;
 [assembly: AssemblyTitle("QYZ Quick NPC Runtime")]
 [assembly: AssemblyProduct("QYZ Quick NPC Runtime")]
 [assembly: AssemblyCompany("QYZ")]
-[assembly: AssemblyVersion("0.2.8.0")]
-[assembly: AssemblyFileVersion("0.2.8.0")]
+[assembly: AssemblyVersion("0.2.9.0")]
+[assembly: AssemblyFileVersion("0.2.9.0")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QYZQuickNpcMod
@@ -99,7 +99,7 @@ namespace QYZQuickNpcMod
                 _ => ReturnToSavedPosition());
 
             console.NewMessage(
-                "QYZ Quick NPC Runtime 0.2.8 loaded. F6 = NPC picker, F7 = return, Ctrl+Shift+N = fallback picker.",
+                "QYZ Quick NPC Runtime 0.2.9 loaded. F6 = NPC picker, F7 = return, Ctrl+Shift+N = fallback picker.",
                 Color.LightGreen);
         }
 
@@ -219,12 +219,19 @@ namespace QYZQuickNpcMod
 
         private void OnPostUpdate(float deltaTime)
         {
+            // Barotrauma rebuilds the GUI update list every frame. A plain GUIFrame
+            // must therefore be re-added while it is meant to stay visible.
+            if (picker != null)
+            {
+                picker.AddToGUIUpdateList(ignoreChildren: false, order: 100);
+            }
+
             postUpdateTicks++;
             if (!postUpdateAliveReported && postUpdateTicks >= 120)
             {
                 postUpdateAliveReported = true;
                 console?.NewMessage(
-                    "QYZ Quick NPC 0.2.8 hotkey worker active. F6 / F7 / Ctrl+Shift+N.",
+                    "QYZ Quick NPC 0.2.9 hotkey worker active. F6 / F7 / Ctrl+Shift+N.",
                     Color.LightGreen);
             }
 
