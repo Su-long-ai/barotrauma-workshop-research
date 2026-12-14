@@ -410,6 +410,12 @@ jobs:
             units_per_box: '1000'
             direct_prefetch: '1'
             max_prefetch: '2'
+          - name: direct-500k-6bot
+            bots: '6'
+            boxes: '500'
+            units_per_box: '1000'
+            direct_prefetch: '1'
+            max_prefetch: '2'
           - name: bump-200k-8bot-200box
             bots: '8'
             boxes: '200'
@@ -601,6 +607,12 @@ jobs:
           assert r['VirtualUnitsBeforeDemand']>=logical-max_physical, r
           assert r['PhysicalSteelBeforeDemand']<=max_physical, r
           assert r['RealItemGrowthForStress']<=r['ConfiguredMaxRealGrowth'], r
+          assert r['QbaVirtualStockReaderAvailable'], r
+          assert r['QbaVirtualStockReaderFailures']==0, r
+          assert r['QbaVirtualManagersSeen']>=int(r['ConfiguredBoxCount']), r
+          assert r['QbaVirtualSteelSeen']==r['VirtualUnitsBeforeDemand'], r
+          assert r['QbaLogicalSteelSeen']==logical, r
+          assert r['QbaVirtualInventoryAccountingPassed'], r
           assert r['BotsSatisfied']==bots, r
           assert r['AiDemandBridgePassed'], r
           assert r['OffSubSourceScopePassed'], r
