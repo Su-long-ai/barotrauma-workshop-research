@@ -223,6 +223,29 @@ namespace QuickBuyAllMod
             return count;
         }
 
+        public static bool IsAnyContainerCompatibleWithPrefab(
+            Item item,
+            ItemPrefab prefab)
+        {
+            if (item == null || prefab == null) { return false; }
+
+            try
+            {
+                foreach (ItemContainer container in
+                    item.GetComponents<ItemContainer>() ?? Array.Empty<ItemContainer>())
+                {
+                    if (container != null &&
+                        IsContainerCompatibleWithPrefab(container, prefab))
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch { }
+
+            return false;
+        }
+
         public static bool IsContainerCompatibleWithPrefab(
             ItemContainer container,
             ItemPrefab prefab)
