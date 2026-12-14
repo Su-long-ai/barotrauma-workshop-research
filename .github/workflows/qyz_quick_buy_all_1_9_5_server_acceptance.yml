@@ -2,6 +2,14 @@ name: QYZ Quick Buy All 1.9.5 dedicated server acceptance
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - 'projects/qyz_quick_buy_all_1_9_5/IOStorageAICacheBridge.cs'
+      - 'projects/qyz_quick_buy_all_1_9_5/IOStorageAICacheBridge.csproj'
+      - 'projects/qyz_quick_buy_all_1_9_5/QYZIOStorageAICacheProbe.cs'
+      - 'projects/qyz_quick_buy_all_1_9_5/QYZIOStorageAICacheProbe.csproj'
+      - 'projects/qyz_quick_buy_all_1_9_5/cache_package/**'
+      - '.github/workflows/qyz_quick_buy_all_1_9_5_server_acceptance.yml'
 
 permissions:
   contents: read
@@ -355,4 +363,324 @@ jobs:
             /tmp/server-probe-2.rc
             /tmp/qba-server-probe-1.json
             /tmp/qba-server-probe-2.json
+          if-no-files-found: warn
+
+  ai-cache-server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: projects/qyz_quick_buy_all_1_9_5
+    env:
+      BARO_SERVER: /tmp/qyz-ai-cache-server
+      STEAMCMD_ROOT: /tmp/qyz-steamcmd
+      WORKSHOP_ROOT: /tmp/qyz-workshop
+      IO_STORAGE_ID: '3646358075'
+      QYZ_QBA_AI_CACHE_POLL_SECONDS: '0.10'
+      QYZ_QBA_AI_CACHE_INDEX_SECONDS: '0.50'
+      # Keep acceptance rounds short while still exercising cache expiry.
+      QYZ_QBA_AI_CACHE_TTL_SECONDS: '2'
+      QYZ_QBA_AI_CACHE_PRESERVE_MIN: '8'
+      QYZ_QBA_AI_CACHE_HOT_SOURCES: '3'
+      QYZ_QBA_AI_CACHE_METRICS_SECONDS: '0.25'
+      QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL: '1'
+      QYZ_QBA_AI_CACHE_DIRECT_PREFETCH: '0'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install SteamCMD, dedicated server, and IO Storage
+        run: |
+          set -euxo pipefail
+          mkdir -p "$STEAMCMD_ROOT" "$BARO_SERVER" "$WORKSHOP_ROOT"
+          curl -L --retry 3 -o "$STEAMCMD_ROOT/steamcmd_linux.tar.gz"             https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$STEAMCMD_ROOT/steamcmd_linux.tar.gz" -C "$STEAMCMD_ROOT"
+
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            set +e
+            "$STEAMCMD_ROOT/steamcmd.sh"               +force_install_dir "$BARO_SERVER"               +login anonymous               +app_update 1026340 validate               +quit 2>&1 | tee -a /tmp/ai-cache-server-install.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" -eq 0 ] && [ -f "$BARO_SERVER/DedicatedServer.dll" ]; then
+              ok=1
+              break
+            fi
+            sleep $((i * 3))
+          done
+          test "$ok" -eq 1
+
+          : > /tmp/ai-cache-workshop-install.log
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            set +e
+            "$STEAMCMD_ROOT/steamcmd.sh"               +force_install_dir "$WORKSHOP_ROOT"               +login anonymous               +workshop_download_item 602960 "$IO_STORAGE_ID" validate               +quit 2>&1 | tee -a /tmp/ai-cache-workshop-install.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            IO_DIR="$WORKSHOP_ROOT/steamapps/workshop/content/602960/$IO_STORAGE_ID"
+            if [ "$rc" -eq 0 ] && [ -f "$IO_DIR/filelist.xml" ]; then
+              ok=1
+              break
+            fi
+            sleep $((i * 3))
+          done
+          test "$ok" -eq 1
+
+          mkdir -p "$HOME/.steam/sdk64"
+          if [ -f "$BARO_SERVER/linux64/steamclient.so" ]; then
+            cp "$BARO_SERVER/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          elif [ -f "$STEAMCMD_ROOT/linux64/steamclient.so" ]; then
+            cp "$STEAMCMD_ROOT/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          fi
+          chmod +x "$BARO_SERVER"/DedicatedServer* || true
+
+      - name: Build bridge and real-round probe
+        run: |
+          set -euxo pipefail
+          dotnet build IOStorageAICacheBridge.csproj -c Release -p:ServerRoot="$BARO_SERVER"
+          dotnet build QYZIOStorageAICacheProbe.csproj -c Release -p:ServerRoot="$BARO_SERVER"
+          test -f bin_ai_cache/QYZIOStorageAICacheBridge.dll
+          test -f bin_ai_cache_probe/QYZIOStorageAICacheProbe.dll
+
+      - name: Stage IO Storage, bridge, and probe packages
+        run: |
+          set -euxo pipefail
+          IO_DIR="$WORKSHOP_ROOT/steamapps/workshop/content/602960/$IO_STORAGE_ID"
+          mkdir -p "$BARO_SERVER/LocalMods"
+          cp -a "$IO_DIR" "$BARO_SERVER/LocalMods/$IO_STORAGE_ID"
+
+          mkdir -p "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/bin"
+          cp bin_ai_cache/QYZIOStorageAICacheBridge.dll             "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/bin/"
+          cp cache_package/filelist.xml             "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/filelist.xml"
+          cp cache_package/PluginInfo.xml             "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/PluginInfo.xml"
+
+          mkdir -p "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/bin"
+          cp bin_ai_cache_probe/QYZIOStorageAICacheProbe.dll             "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/bin/"
+          cat > "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/filelist.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ContentPackage name="QYZ IO Storage AI Cache Probe" modversion="0.1.0" corepackage="False" gameversion="1.15.38.1">
+            <PluginInfo file="%ModDir%/PluginInfo.xml" />
+          </ContentPackage>
+          XML
+          cat > "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/PluginInfo.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <PluginInfo notSyncedInMultiplayer="true">
+            <MainAssemblyInfo AssemblyPath="%ModDir%/bin/QYZIOStorageAICacheProbe.dll" Platforms="Linux" Targets="Server" />
+          </PluginInfo>
+          XML
+
+      - name: Bootstrap isolated server config
+        run: |
+          set +e
+          cd "$BARO_SERVER"
+          tail -f /dev/null | timeout 25s ./DedicatedServer 2>&1 | tee /tmp/ai-cache-bootstrap.log
+          exit 0
+
+      - name: Enable acceptance packages
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+
+          root=os.environ['BARO_SERVER']
+          cfg=os.path.join(root,'config_player.xml')
+          if not os.path.exists(cfg):
+              raise SystemExit('config_player.xml not generated')
+
+          tree=ET.parse(cfg)
+          x=tree.getroot()
+          cp=x.find('contentpackages')
+          if cp is None:
+              cp=ET.SubElement(x,'contentpackages')
+          rp=cp.find('regularpackages')
+          if rp is None:
+              rp=ET.SubElement(cp,'regularpackages')
+          rp.clear()
+          for path in (
+              'LocalMods/3646358075/filelist.xml',
+              'LocalMods/QYZ_QBA_AICache/filelist.xml',
+              'LocalMods/QYZ_QBA_AICacheProbe/filelist.xml',
+          ):
+              ET.SubElement(rp,'package',{'path':path})
+          tree.write(cfg,encoding='utf-8',xml_declaration=True)
+          PY
+
+      - name: Dedicated server AI-cache acceptance run 1
+        run: |
+          set -euxo pipefail
+          rm -f "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/result.json"
+          rm -f "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/cache_metrics.json"
+          cd "$BARO_SERVER"
+          set +e
+          tail -f /dev/null | timeout 120s ./DedicatedServer             -name QYZCacheCI1 -port 27222 -queryport 27223 -public false -nopassword             2>&1 | tee /tmp/ai-cache-run-1.log
+          set -e
+          test -f LocalMods/QYZ_QBA_AICacheProbe/result.json
+          cp LocalMods/QYZ_QBA_AICacheProbe/result.json /tmp/ai-cache-result-1.json
+          cp LocalMods/QYZ_QBA_AICache/cache_metrics.json /tmp/ai-cache-metrics-1.json
+
+      - name: Validate acceptance run 1
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import json
+          r=json.load(open('/tmp/ai-cache-result-1.json',encoding='utf-8'))
+          m=json.load(open('/tmp/ai-cache-metrics-1.json',encoding='utf-8'))
+
+          assert r['Status']=='PASS', r
+          assert r['RoundSeen'] is True, r
+          assert r['BotsObserved']==4, r
+          assert r['LogicalUnitsBeforeDemand']==50000, r
+          assert r['VirtualUnitsBeforeDemand']>=49750, r
+          assert r['PhysicalSteelBeforeDemand']<=250, r
+          assert r['RealItemGrowthForStress']<400, r
+          assert r['BotsSatisfied']==4, r
+          assert r['AiDemandBridgePassed'], r
+          assert r['OffSubSourceScopePassed'], r
+          assert r['OffSubConsumeDelta']==0, r
+          assert r['LogicalUnitsFinal']==50000, r
+          assert r['NegativeVirtualSlots']==0, r
+          assert r['ConservationPassed'], r
+          assert r['LeaseRestorePassed'], r
+          assert r['PerformancePassed'], r
+          assert r['BridgeDirectPrefetchEnabled'] is False, r
+          assert r['BridgeManagerBumps']>0, r
+          assert r['BridgeImmediateRefillQueued']>0, r
+          assert r['BridgeObjectiveSearchResets']>0, r
+          assert r['BridgeManagerRestores']>0, r
+          assert r['BridgePrefetchSucceeded']==0, r
+          assert r['BridgePrefetchVirtualConsumed']==0, r
+          assert r['BridgeReflectionFailures']==0, r
+          assert r['BridgePrefetchRestoreFailures']==0, r
+          assert r['BridgePrefetchQueueFailures']==0, r
+          assert r['BridgePrefetchCallbackFailures']==0, r
+          assert r['MaxPhysicalSteelObserved']<=350, r
+          assert r['BridgePollAverageMs']<20.0, r
+          assert r['BridgeMaxPollMs']<100.0, r
+          assert r['BridgeMaxIndexMs']<100.0, r
+
+          assert m['IoStorageDetected'] is True, m
+          assert m['DirectPrefetchEnabled'] is False, m
+          assert m['MaxHotSourcesPerDemand']==3, m
+          assert m['ManagerBumps']>0, m
+          assert m['ImmediateRefillQueued']>0, m
+          assert m['ObjectiveSearchResets']>0, m
+          assert m['ManagerRestores']>0, m
+          assert m['PrefetchSucceeded']==0, m
+          assert m['PrefetchVirtualConsumed']==0, m
+          assert m['ReflectionFailures']==0, m
+          assert m['LastError']=='', m
+          PY
+          ! grep -Eqi 'Unhandled exception|Fatal error|IO Storage AI Cache Probe.*FAIL' /tmp/ai-cache-run-1.log
+
+      - name: Dedicated server AI-cache acceptance run 2
+        run: |
+          set -euxo pipefail
+          rm -f "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/result.json"
+          rm -f "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/cache_metrics.json"
+          cd "$BARO_SERVER"
+          set +e
+          tail -f /dev/null | timeout 120s ./DedicatedServer             -name QYZCacheCI2 -port 27222 -queryport 27223 -public false -nopassword             2>&1 | tee /tmp/ai-cache-run-2.log
+          set -e
+          test -f LocalMods/QYZ_QBA_AICacheProbe/result.json
+          cp LocalMods/QYZ_QBA_AICacheProbe/result.json /tmp/ai-cache-result-2.json
+          cp LocalMods/QYZ_QBA_AICache/cache_metrics.json /tmp/ai-cache-metrics-2.json
+
+      - name: Validate restart determinism
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import json
+          for idx in (1,2):
+              r=json.load(open(f'/tmp/ai-cache-result-{idx}.json',encoding='utf-8'))
+              assert r['Status']=='PASS', r
+              assert r['LogicalUnitsFinal']==50000, r
+              assert r['ConservationPassed'], r
+              assert r['PerformancePassed'], r
+              assert r['BotsSatisfied']==4, r
+              assert r['AiDemandBridgePassed'], r
+              assert r['OffSubSourceScopePassed'], r
+              assert r['LeaseRestorePassed'], r
+              assert r['BridgeDirectPrefetchEnabled'] is False, r
+              assert r['BridgeManagerBumps']>0, r
+              assert r['BridgeObjectiveSearchResets']>0, r
+              assert r['BridgePrefetchSucceeded']==0, r
+              assert r['BridgePrefetchVirtualConsumed']==0, r
+              assert r['BridgeReflectionFailures']==0, r
+              assert r['BridgeMaxPollMs']<100.0, r
+              assert r['BridgeMaxIndexMs']<100.0, r
+
+              m=json.load(open(f'/tmp/ai-cache-metrics-{idx}.json',encoding='utf-8'))
+              assert m['DirectPrefetchEnabled'] is False, m
+              assert m['MaxHotSourcesPerDemand']==3, m
+              assert m['ManagerBumps']>0, m
+              assert m['ImmediateRefillQueued']>0, m
+              assert m['ObjectiveSearchResets']>0, m
+              assert m['ManagerRestores']>0, m
+              assert m['PrefetchSucceeded']==0, m
+              assert m['PrefetchVirtualConsumed']==0, m
+              assert m['PrefetchRestoreFailures']==0, m
+              assert m['ReflectionFailures']==0, m
+          PY
+          ! grep -Eqi 'Unhandled exception|Fatal error|IO Storage AI Cache Probe.*FAIL' /tmp/ai-cache-run-2.log
+
+      - name: Missing IO Storage is a safe no-op
+        run: |
+          set -euxo pipefail
+          cp "$BARO_SERVER/config_player.xml" /tmp/ai-cache-config-with-io.xml
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          cfg=os.path.join(os.environ['BARO_SERVER'],'config_player.xml')
+          tree=ET.parse(cfg)
+          x=tree.getroot()
+          cp=x.find('contentpackages')
+          rp=cp.find('regularpackages')
+          rp.clear()
+          ET.SubElement(rp,'package',{'path':'LocalMods/QYZ_QBA_AICache/filelist.xml'})
+          tree.write(cfg,encoding='utf-8',xml_declaration=True)
+          PY
+
+          rm -f "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/cache_metrics.json"
+          cd "$BARO_SERVER"
+          set +e
+          tail -f /dev/null | timeout 25s ./DedicatedServer             -name QYZCacheNoIO -port 27222 -queryport 27223 -public false -nopassword             2>&1 | tee /tmp/ai-cache-no-io.log
+          set -e
+
+          test -f LocalMods/QYZ_QBA_AICache/cache_metrics.json
+          cp LocalMods/QYZ_QBA_AICache/cache_metrics.json /tmp/ai-cache-no-io-metrics.json
+          python3 - <<'PY'
+          import json
+          m=json.load(open('/tmp/ai-cache-no-io-metrics.json',encoding='utf-8'))
+          assert m['IoStorageDetected'] is False, m
+          assert m['Polls']==0, m
+          assert m['PrefetchQueued']==0, m
+          assert m['IndexRebuilds']==0, m
+          assert m['ReflectionFailures']==0, m
+          assert m['LastError']=='', m
+          PY
+          ! grep -Eqi 'Unhandled exception|Fatal error' /tmp/ai-cache-no-io.log
+          cp /tmp/ai-cache-config-with-io.xml "$BARO_SERVER/config_player.xml"
+
+      - name: Upload dedicated-server evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-io-storage-ai-cache-server-acceptance
+          path: |
+            /tmp/ai-cache-server-install.log
+            /tmp/ai-cache-workshop-install.log
+            /tmp/ai-cache-bootstrap.log
+            /tmp/ai-cache-run-1.log
+            /tmp/ai-cache-run-2.log
+            /tmp/ai-cache-no-io.log
+            /tmp/ai-cache-result-1.json
+            /tmp/ai-cache-result-2.json
+            /tmp/ai-cache-metrics-1.json
+            /tmp/ai-cache-metrics-2.json
+            /tmp/ai-cache-no-io-metrics.json
           if-no-files-found: warn
