@@ -4,44 +4,57 @@ Server-side companion for **IO Storage** (Workshop `3646358075`).
 
 ## What it does
 
-The bridge treats IO Storage as a cold backing store and a bot's ordinary inventory as a tiny hot cache.
+IO Storage remains the authoritative cold store. This bridge adds only a small AI-facing hot-cache controller.
 
-When a player-team bot is actively running a vanilla `AIObjectiveGetItem` objective and the request is eligible for inventory lookup, the bridge:
+When a player-team bot is actively running vanilla `AIObjectiveGetItem` and the requested identifier/tag exists only in an IO Storage virtual slot, the production path:
 
-1. matches the objective's identifiers/tags against IO Storage virtual slots;
-2. consumes exactly one matching virtual unit;
-3. preserves the stored condition and quality;
-4. spawns that item into the requesting bot's ordinary inventory;
-5. lets vanilla `AIObjectiveGetItem.CheckInventory()` take over from there.
+1. finds the nearest legal virtual sources on the bot's own/connected submarine;
+2. temporarily raises the physical preserve floor on at most a few nearby source slots;
+3. asks IO Storage to materialize those items **in the original storage boxes**;
+4. refreshes the bot's existing item-search snapshot only when new entities were queued;
+5. stops touching the objective as soon as vanilla AI selects a real target;
+6. lets vanilla pathfinding, access checks, container interaction and pickup finish normally;
+7. restores the source's original preserve bounds after the demand TTL.
 
-The bridge does **not** replace the bot objective system and does not implement a second virtual-storage database.
+There is no second virtual-inventory database and the normal production path does **not** teleport items into bot inventories.
 
-If the spawned item fails the objective's semantics (`ItemFilter`, ignored tags, condition, `RequireNonEmpty`, objective changed, etc.), it is removed and exactly one unit is restored to the original virtual slot.
+## Why this helps
 
-## Performance controls
+A huge logical stock can remain mostly virtual instead of becoming tens of thousands of Barotrauma `Item` entities. Bot item searches therefore scan a small real working set rather than the full logical stock.
 
-- Default bot poll interval: 100 ms.
-- Default virtual-slot index interval: 500 ms.
-- At most **one IO Storage materialization per poll** by default, so simultaneous cache misses are spread across short polls instead of creating one large server-frame spike.
-- IO Storage's internal source index is preferred. If it cannot see a carrier, the fallback scans only the current **real** `Item.ItemList` and caches that scan for two seconds.
-- Rejected objectives are remembered so a permanently failing `ItemFilter` does not cause spawn/rollback thrash.
+The dedicated-server fixture stores 50,000 steel units as roughly 49,800 virtual + 200 physical at rest. Under four simultaneous bot requests the hot working set stayed in the low hundreds of physical items and returned to 200 after the cache expired.
+
+## Production defaults
+
+- bot demand poll: 100 ms;
+- virtual-slot index refresh: 500 ms;
+- demand preserve floor: 8 physical items per hot slot;
+- hot sources per demand: at most 3;
+- demand TTL: 30 seconds;
+- IO Storage's own virtual-source index is preferred;
+- a real-item fallback manager scan is cached for two seconds and depends on real entity count, not virtual quantity.
 
 Environment overrides:
 
 - `QYZ_QBA_AI_CACHE_POLL_SECONDS`
 - `QYZ_QBA_AI_CACHE_INDEX_SECONDS`
+- `QYZ_QBA_AI_CACHE_TTL_SECONDS`
+- `QYZ_QBA_AI_CACHE_PRESERVE_MIN`
+- `QYZ_QBA_AI_CACHE_HOT_SOURCES`
 - `QYZ_QBA_AI_CACHE_METRICS_SECONDS`
-- `QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL`
+
+An old direct-to-bot prefetch path is retained only as an explicit diagnostic fallback via `QYZ_QBA_AI_CACHE_DIRECT_PREFETCH=1`. It is **disabled by default** because it changes vanilla acquisition semantics and is not part of the production acceptance gate.
 
 ## Safety behavior
 
 The bridge fails closed:
 
 - no IO Storage assembly -> safe no-op;
-- `checkInventory=false` -> no injection;
-- objective condition cannot be met -> no virtual consumption;
-- bot inventory unavailable/full -> retry cooldown, no virtual consumption;
-- validation failure after spawn -> remove spawned item, then restore the virtual unit;
-- all virtual mutations are finalized through IO Storage itself.
+- no matching virtual source -> no mutation;
+- sources outside the requesting bot's own/connected submarine -> rejected;
+- hostile/illegitimate sources remain subject to vanilla team/stealing rules;
+- once a real target exists, the bridge stops resetting or mutating the objective;
+- all virtual counts, persistence, condition/quality and network synchronization remain owned by IO Storage;
+- source preserve settings are restored after the demand TTL.
 
-See `AI_CACHE_SERVER_ACCEPTANCE_2026-12-14.md` for the dedicated-server evidence.
+See `AI_CACHE_SERVER_ACCEPTANCE_2026-12-14.md` and `.github/workflows/qyz_quick_buy_all_ai_cache_server_acceptance.yml` for the real dedicated-server gates.

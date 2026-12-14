@@ -28,10 +28,13 @@ jobs:
       IO_STORAGE_ID: '3646358075'
       QYZ_QBA_AI_CACHE_POLL_SECONDS: '0.10'
       QYZ_QBA_AI_CACHE_INDEX_SECONDS: '0.50'
-      QYZ_QBA_AI_CACHE_TTL_SECONDS: '30'
-      QYZ_QBA_AI_CACHE_PRESERVE_MIN: '2'
+      # Keep acceptance rounds short while still exercising cache expiry.
+      QYZ_QBA_AI_CACHE_TTL_SECONDS: '2'
+      QYZ_QBA_AI_CACHE_PRESERVE_MIN: '8'
+      QYZ_QBA_AI_CACHE_HOT_SOURCES: '3'
       QYZ_QBA_AI_CACHE_METRICS_SECONDS: '0.25'
       QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL: '1'
+      QYZ_QBA_AI_CACHE_DIRECT_PREFETCH: '0'
 
     steps:
       - uses: actions/checkout@v4
@@ -186,31 +189,39 @@ jobs:
           assert r['PhysicalSteelBeforeDemand']<=250, r
           assert r['RealItemGrowthForStress']<400, r
           assert r['BotsSatisfied']==4, r
-          assert r['TagDemandPassed'], r
-          assert r['MultiDemandPassed'], r
-          assert r['FilterRejectRollbackPassed'], r
-          assert r['FilterRejectConsumeDelta']==1, r
-          assert r['FilterRejectRestoreDelta']==1, r
-          assert r['ConditionRejectPassed'], r
-          assert r['UnsupportedDemandPassed'], r
+          assert r['AiDemandBridgePassed'], r
+          assert r['OffSubSourceScopePassed'], r
+          assert r['OffSubConsumeDelta']==0, r
           assert r['LogicalUnitsFinal']==50000, r
           assert r['NegativeVirtualSlots']==0, r
           assert r['ConservationPassed'], r
+          assert r['LeaseRestorePassed'], r
           assert r['PerformancePassed'], r
+          assert r['BridgeDirectPrefetchEnabled'] is False, r
+          assert r['BridgeManagerBumps']>0, r
+          assert r['BridgeImmediateRefillQueued']>0, r
+          assert r['BridgeObjectiveSearchResets']>0, r
+          assert r['BridgeManagerRestores']>0, r
+          assert r['BridgePrefetchSucceeded']==0, r
+          assert r['BridgePrefetchVirtualConsumed']==0, r
           assert r['BridgeReflectionFailures']==0, r
           assert r['BridgePrefetchRestoreFailures']==0, r
           assert r['BridgePrefetchQueueFailures']==0, r
           assert r['BridgePrefetchCallbackFailures']==0, r
+          assert r['MaxPhysicalSteelObserved']<=350, r
           assert r['BridgePollAverageMs']<20.0, r
           assert r['BridgeMaxPollMs']<100.0, r
           assert r['BridgeMaxIndexMs']<100.0, r
 
           assert m['IoStorageDetected'] is True, m
-          assert m['MaxPrefetchPerPoll']==1, m
-          assert m['PrefetchSucceeded']>=8, m
-          assert m['PrefetchVirtualConsumed']>=9, m
-          assert m['PrefetchVirtualRestored']>=1, m
-          assert m['PrefetchBudgetDeferrals']>0, m
+          assert m['DirectPrefetchEnabled'] is False, m
+          assert m['MaxHotSourcesPerDemand']==3, m
+          assert m['ManagerBumps']>0, m
+          assert m['ImmediateRefillQueued']>0, m
+          assert m['ObjectiveSearchResets']>0, m
+          assert m['ManagerRestores']>0, m
+          assert m['PrefetchSucceeded']==0, m
+          assert m['PrefetchVirtualConsumed']==0, m
           assert m['ReflectionFailures']==0, m
           assert m['LastError']=='', m
           PY
@@ -241,16 +252,27 @@ jobs:
               assert r['ConservationPassed'], r
               assert r['PerformancePassed'], r
               assert r['BotsSatisfied']==4, r
-              assert r['TagDemandPassed'] and r['MultiDemandPassed'], r
-              assert r['FilterRejectRollbackPassed'], r
-              assert r['ConditionRejectPassed'] and r['UnsupportedDemandPassed'], r
+              assert r['AiDemandBridgePassed'], r
+              assert r['OffSubSourceScopePassed'], r
+              assert r['LeaseRestorePassed'], r
+              assert r['BridgeDirectPrefetchEnabled'] is False, r
+              assert r['BridgeManagerBumps']>0, r
+              assert r['BridgeObjectiveSearchResets']>0, r
+              assert r['BridgePrefetchSucceeded']==0, r
+              assert r['BridgePrefetchVirtualConsumed']==0, r
               assert r['BridgeReflectionFailures']==0, r
               assert r['BridgeMaxPollMs']<100.0, r
               assert r['BridgeMaxIndexMs']<100.0, r
 
               m=json.load(open(f'/tmp/ai-cache-metrics-{idx}.json',encoding='utf-8'))
-              assert m['PrefetchSucceeded']>=8, m
-              assert m['PrefetchVirtualConsumed']-m['PrefetchVirtualRestored']==8, m
+              assert m['DirectPrefetchEnabled'] is False, m
+              assert m['MaxHotSourcesPerDemand']==3, m
+              assert m['ManagerBumps']>0, m
+              assert m['ImmediateRefillQueued']>0, m
+              assert m['ObjectiveSearchResets']>0, m
+              assert m['ManagerRestores']>0, m
+              assert m['PrefetchSucceeded']==0, m
+              assert m['PrefetchVirtualConsumed']==0, m
               assert m['PrefetchRestoreFailures']==0, m
               assert m['ReflectionFailures']==0, m
           PY

@@ -40,6 +40,10 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             WaitingConditionReject,
             IssuingUnsupportedDemand,
             WaitingUnsupportedDemand,
+            SpawningOffSubSource,
+            WaitingOffSubSource,
+            IssuingOffSubDemand,
+            WaitingOffSubDemand,
             WaitingLeaseRestore,
             Passed,
             Failed
@@ -67,6 +71,11 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         private readonly ProbeResult result = new ProbeResult();
         private ItemPrefab boxPrefab;
         private ItemPrefab steelPrefab;
+        private ItemPrefab remoteOnlyPrefab;
+        private Item offSubBox;
+        private object offSubManager;
+        private int offSubVirtualBeforeDemand;
+        private int offSubBotItemBefore;
         private string failure = "";
 
         private int tagSteelBefore;
@@ -80,6 +89,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         private long scenarioBlockedBase;
         private long scenarioConditionRejectBase;
         private long scenarioUnsupportedBase;
+        private long scenarioSourceScopeBase;
 
         public void Init()
         {
@@ -179,6 +189,18 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                         break;
                     case Phase.WaitingUnsupportedDemand:
                         TickWaitingUnsupportedDemand();
+                        break;
+                    case Phase.SpawningOffSubSource:
+                        SpawnOffSubSource();
+                        break;
+                    case Phase.WaitingOffSubSource:
+                        TickWaitingOffSubSource();
+                        break;
+                    case Phase.IssuingOffSubDemand:
+                        IssueOffSubDemand();
+                        break;
+                    case Phase.WaitingOffSubDemand:
+                        TickWaitingOffSubDemand();
                         break;
                     case Phase.WaitingLeaseRestore:
                         TickWaitingLeaseRestore();
@@ -281,18 +303,22 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 return;
             }
 
-            Character anchor = testBots[0];
             for (int i = 0; i < BoxCount; i++)
             {
-                int boxIndex = i;
-                var position = anchor.WorldPosition;
-                position.X += (boxIndex % 10) * 25f;
-                position.Y += (boxIndex / 10) * 20f;
+                // Distribute stress storage across the crew's actual working
+                // areas instead of piling every test box around bot #0. That keeps
+                // this an AI-cache test rather than a random door/path bottleneck.
+                Character anchor = testBots[i % testBots.Count];
+                int localIndex = i / testBots.Count;
+                Submarine anchorSub = anchor.Submarine ?? Submarine.MainSub;
+                var position = anchor.Position;
+                position.X += 30f + (localIndex % 4) * 30f;
+                position.Y += (localIndex / 4) * 24f;
 
                 Entity.Spawner.AddItemToSpawnQueue(
                     boxPrefab,
                     position,
-                    Submarine.MainSub,
+                    anchorSub,
                     onSpawned: item =>
                     {
                         spawnCallbacks++;
@@ -403,6 +429,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 {
                     BasePriority = AIObjectiveManager.MaxObjectivePriority
                 };
+                IgnoreStressPhysicalSteel(objective);
                 om.AddObjective(objective);
                 om.WaitTimer = 0f;
                 om.SortObjectives();
@@ -436,6 +463,43 @@ namespace QYZ.QuickBuyAll.AICacheProbe
 
             BridgeMetricsSnapshot bridge = ReadBridgeMetrics();
             ApplyBridgeMetrics(bridge);
+
+            if (!bridge.DirectPrefetchEnabled)
+            {
+                if (satisfied >= TargetBotCount &&
+                    bridge.GetItemObjectives > 0 &&
+                    bridge.VirtualDemandMatches > 0 &&
+                    bridge.ManagerBumps > 0 &&
+                    bridge.ImmediateRefillCalls > 0 &&
+                    bridge.ObjectiveSearchResets > 0 &&
+                    bridge.PrefetchSucceeded == 0 &&
+                    bridge.PrefetchVirtualConsumed == 0)
+                {
+                    result.AiDemandBridgePassed = true;
+                    result.LogicalUnitsAfterBots =
+                        snapshot.TotalUnits + CountBotHeldStressSteel();
+                    if (result.LogicalUnitsAfterBots != ExpectedLogicalUnits)
+                    {
+                        Fail("conservation-after-bots expected=" +
+                             ExpectedLogicalUnits + " got=" +
+                             result.LogicalUnitsAfterBots);
+                        return;
+                    }
+                    SetPhase(Phase.SpawningOffSubSource);
+                    return;
+                }
+
+                if (phaseSeconds > 25f)
+                {
+                    Fail("materialize-demand-timeout satisfied=" + satisfied +
+                         " bridgeGet=" + bridge.GetItemObjectives +
+                         " bridgeMatch=" + bridge.VirtualDemandMatches +
+                         " bumps=" + bridge.ManagerBumps +
+                         " refillCalls=" + bridge.ImmediateRefillCalls +
+                         " prefetched=" + bridge.PrefetchSucceeded);
+                }
+                return;
+            }
 
             if (satisfied >= TargetBotCount &&
                 bridge.GetItemObjectives > 0 &&
@@ -478,6 +542,35 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             scenarioBlockedBase = bridge.PrefetchObjectiveBlockedAfterValidation;
             scenarioConditionRejectBase = bridge.PrefetchConditionRejected;
             scenarioUnsupportedBase = bridge.PrefetchUnsupportedObjective;
+            scenarioSourceScopeBase = bridge.SourceScopeRejections;
+        }
+
+        private void IgnoreStressPhysicalSteel(
+            AIObjectiveGetItem objective)
+        {
+            if (objective == null || steelPrefab == null) { return; }
+
+            foreach (ProbeManagerRef managerRef in managers)
+            {
+                if (managerRef?.Box == null || managerRef.Box.Removed)
+                {
+                    continue;
+                }
+
+                ItemContainer container =
+                    managerRef.Box.GetComponent<ItemContainer>();
+                if (container?.Inventory == null) { continue; }
+
+                foreach (Item item in container.Inventory.AllItems)
+                {
+                    if (item != null &&
+                        !item.Removed &&
+                        item.Prefab.Identifier == steelPrefab.Identifier)
+                    {
+                        objective.ignoredItems.Add(item);
+                    }
+                }
+            }
         }
 
         private AIObjectiveManager GetObjectiveManager(Character bot)
@@ -519,6 +612,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                     item != null &&
                     item.Prefab.Identifier == steelPrefab.Identifier
             };
+            IgnoreStressPhysicalSteel(objective);
             AddHighPriorityObjective(bot, objective);
             result.TagDemandIssued = true;
             SetPhase(Phase.WaitingTagDemand);
@@ -567,6 +661,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             {
                 ItemCount = multiSteelBefore + 3
             };
+            IgnoreStressPhysicalSteel(objective);
             AddHighPriorityObjective(bot, objective);
             result.MultiDemandIssued = true;
             SetPhase(Phase.WaitingMultiDemand);
@@ -749,7 +844,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             {
                 result.UnsupportedDemandPassed = true;
                 if (!CheckConservation("unsupported")) { return; }
-                SetPhase(Phase.WaitingLeaseRestore);
+                SetPhase(Phase.SpawningOffSubSource);
                 return;
             }
 
@@ -758,6 +853,204 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 Fail("unsupported-demand-timeout unsupportedDelta=" +
                      unsupportedDelta + " consumedDelta=" + consumedDelta);
             }
+        }
+
+        private void SpawnOffSubSource()
+        {
+            if (Entity.Spawner == null || testBots.Count == 0)
+            {
+                Fail("off-sub-source-spawner-missing");
+                return;
+            }
+
+            string[] candidates =
+            {
+                "physicorium", "fulgurium", "dementonite", "sulphurite"
+            };
+
+            foreach (string id in candidates)
+            {
+                ItemPrefab prefab = ItemPrefab.Prefabs.FirstOrDefault(p =>
+                    string.Equals(
+                        p.Identifier.ToString(),
+                        id,
+                        StringComparison.OrdinalIgnoreCase));
+                if (prefab == null) { continue; }
+
+                bool alreadyOnSearchableSub = false;
+                try
+                {
+                    alreadyOnSearchableSub =
+                        testBots[0].Submarine?.GetItems(alsoFromConnectedSubs: true)
+                            .Any(item =>
+                                item != null &&
+                                !item.Removed &&
+                                item.Prefab.Identifier == prefab.Identifier) == true;
+                }
+                catch { }
+
+                if (!alreadyOnSearchableSub)
+                {
+                    remoteOnlyPrefab = prefab;
+                    break;
+                }
+            }
+
+            if (remoteOnlyPrefab == null)
+            {
+                Fail("no-remote-only-prefab-candidate");
+                return;
+            }
+
+            result.OffSubItemId = remoteOnlyPrefab.Identifier.ToString();
+            var position = testBots[0].WorldPosition;
+            // Deliberately place the carrier far outside the player's hulls so
+            // Item.Submarine and CurrentHull cannot accidentally make it part of
+            // the vanilla GetItems(alsoFromConnectedSubs:true) search domain.
+            position.X += 10000f;
+            position.Y += 10000f;
+
+            Entity.Spawner.AddItemToSpawnQueue(
+                boxPrefab,
+                position,
+                (Submarine)null,
+                onSpawned: item =>
+                {
+                    try
+                    {
+                        offSubBox = item;
+                        io.TryInitialize();
+                        offSubManager = io.FindManager(item);
+                        if (offSubBox == null || offSubBox.Removed ||
+                            offSubManager == null)
+                        {
+                            return;
+                        }
+
+                        bool seeded = io.TryRestoreVirtualCount(
+                            offSubManager,
+                            0,
+                            100,
+                            remoteOnlyPrefab.Identifier,
+                            100f,
+                            0,
+                            "QYZCacheProbeRemoteSeed",
+                            "QYZIOStorageAICacheProbe.cs");
+                        result.OffSubSourceSeeded = seeded;
+                    }
+                    catch (Exception ex)
+                    {
+                        result.OffSubSourceError =
+                            ex.GetBaseException().Message;
+                    }
+                });
+
+            result.OffSubSourceSpawnRequested = true;
+            SetPhase(Phase.WaitingOffSubSource);
+        }
+
+        private void TickWaitingOffSubSource()
+        {
+            if (offSubBox != null &&
+                !offSubBox.Removed &&
+                offSubManager != null &&
+                offSubBox.Submarine == null &&
+                phaseSeconds >= 1.5f)
+            {
+                int virtualCount =
+                    io.GetVirtualCount(offSubManager, 0);
+                if (virtualCount > 0)
+                {
+                    offSubVirtualBeforeDemand = virtualCount;
+                    offSubBotItemBefore =
+                        CountItem(testBots[0], remoteOnlyPrefab);
+                    result.OffSubVirtualBeforeDemand =
+                        offSubVirtualBeforeDemand;
+                    SnapshotScenarioMetrics();
+                    SetPhase(Phase.IssuingOffSubDemand);
+                    return;
+                }
+            }
+
+            if (phaseSeconds > 12f)
+            {
+                Fail("off-sub-source-not-ready seeded=" +
+                     result.OffSubSourceSeeded +
+                     " error=" + result.OffSubSourceError);
+            }
+        }
+
+        private void IssueOffSubDemand()
+        {
+            Character bot = testBots[0];
+            AIObjectiveManager om = GetObjectiveManager(bot);
+            var objective = new AIObjectiveGetItem(
+                bot,
+                remoteOnlyPrefab.Identifier,
+                om,
+                equip: false,
+                checkInventory: true,
+                priorityModifier: 1f,
+                spawnItemIfNotFound: false)
+            {
+                ItemCount = offSubBotItemBefore + 1
+            };
+            AddHighPriorityObjective(bot, objective);
+            result.OffSubDemandIssued = true;
+            SetPhase(Phase.WaitingOffSubDemand);
+        }
+
+        private void TickWaitingOffSubDemand()
+        {
+            BridgeMetricsSnapshot bridge = ReadBridgeMetrics();
+            ApplyBridgeMetrics(bridge);
+
+            long scopeDelta =
+                bridge.SourceScopeRejections -
+                scenarioSourceScopeBase;
+            long consumedDelta =
+                bridge.PrefetchVirtualConsumed -
+                scenarioConsumeBase;
+            int botDelta =
+                CountItem(testBots[0], remoteOnlyPrefab) -
+                offSubBotItemBefore;
+            int currentVirtual =
+                offSubManager == null
+                    ? -1
+                    : io.GetVirtualCount(offSubManager, 0);
+
+            if (phaseSeconds >= 2.0f &&
+                scopeDelta >= 1 &&
+                consumedDelta == 0 &&
+                botDelta == 0 &&
+                currentVirtual == offSubVirtualBeforeDemand)
+            {
+                result.OffSubSourceScopePassed = true;
+                result.OffSubScopeRejectionDelta = scopeDelta;
+                result.OffSubConsumeDelta = consumedDelta;
+                result.OffSubVirtualAfterDemand = currentVirtual;
+                if (!CheckConservation("off-sub-source")) { return; }
+                SetPhase(Phase.WaitingLeaseRestore);
+                return;
+            }
+
+            if (phaseSeconds > 12f)
+            {
+                Fail("off-sub-source-timeout scopeDelta=" +
+                     scopeDelta + " consumedDelta=" + consumedDelta +
+                     " botDelta=" + botDelta +
+                     " beforeVirtual=" + offSubVirtualBeforeDemand +
+                     " currentVirtual=" + currentVirtual);
+            }
+        }
+
+        private int CountItem(Character bot, ItemPrefab prefab)
+        {
+            if (bot?.Inventory == null || prefab == null) { return 0; }
+            return bot.Inventory.AllItems.Count(item =>
+                item != null &&
+                !item.Removed &&
+                item.Prefab.Identifier == prefab.Identifier);
         }
 
         private bool CheckConservation(string stage)
@@ -796,17 +1089,28 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                     bridge.MaxPollMs < 100.0 &&
                     bridge.MaxIndexMs < 100.0;
 
-                bool bridgeClean =
-                    result.TagDemandPassed &&
-                    result.MultiDemandPassed &&
-                    result.FilterRejectRollbackPassed &&
-                    result.ConditionRejectPassed &&
-                    result.UnsupportedDemandPassed &&
-                    bridge.ReflectionFailures == 0 &&
-                    bridge.PrefetchRestoreFailures == 0 &&
-                    bridge.PrefetchQueueFailures == 0 &&
-                    bridge.PrefetchCallbackFailures == 0 &&
-                    bridge.PrefetchSucceeded >= TargetBotCount;
+                bool bridgeClean = bridge.DirectPrefetchEnabled
+                    ? result.TagDemandPassed &&
+                      result.MultiDemandPassed &&
+                      result.FilterRejectRollbackPassed &&
+                      result.ConditionRejectPassed &&
+                      result.UnsupportedDemandPassed &&
+                      result.OffSubSourceScopePassed &&
+                      bridge.ReflectionFailures == 0 &&
+                      bridge.PrefetchRestoreFailures == 0 &&
+                      bridge.PrefetchQueueFailures == 0 &&
+                      bridge.PrefetchCallbackFailures == 0 &&
+                      bridge.PrefetchSucceeded >= TargetBotCount
+                    : result.OffSubSourceScopePassed &&
+                      bridge.ReflectionFailures == 0 &&
+                      bridge.ManagerBumps > 0 &&
+                      bridge.ImmediateRefillCalls > 0 &&
+                      bridge.ObjectiveSearchResets > 0 &&
+                      bridge.PrefetchSucceeded == 0 &&
+                      bridge.PrefetchVirtualConsumed == 0 &&
+                      bridge.PrefetchRestoreFailures == 0 &&
+                      bridge.PrefetchQueueFailures == 0 &&
+                      bridge.PrefetchCallbackFailures == 0;
 
                 if (!result.ConservationPassed)
                 {
@@ -917,12 +1221,18 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         {
             if (m == null) { return; }
             result.BridgeIoStorageDetected = m.IoStorageDetected;
+            result.BridgeDirectPrefetchEnabled = m.DirectPrefetchEnabled;
             result.BridgeGetItemObjectives = m.GetItemObjectives;
             result.BridgeUnresolvedGetItemObjectives = m.UnresolvedGetItemObjectives;
             result.BridgeVirtualDemandMatches = m.VirtualDemandMatches;
+            result.BridgeSourceScopeRejections = m.SourceScopeRejections;
+            result.BridgeSourceTeamRejections = m.SourceTeamRejections;
+            result.BridgeSourceIllegitimateRejections =
+                m.SourceIllegitimateRejections;
             result.BridgeManagerBumps = m.ManagerBumps;
             result.BridgeImmediateRefillCalls = m.ImmediateRefillCalls;
             result.BridgeImmediateRefillQueued = m.ImmediateRefillQueued;
+            result.BridgeObjectiveSearchResets = m.ObjectiveSearchResets;
             result.BridgeManagerRestores = m.ManagerRestores;
             result.BridgePrefetchQueued = m.PrefetchQueued;
             result.BridgePrefetchSucceeded = m.PrefetchSucceeded;
@@ -1132,12 +1442,17 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         private sealed class BridgeMetricsSnapshot
         {
             public bool IoStorageDetected { get; set; }
+            public bool DirectPrefetchEnabled { get; set; }
             public long GetItemObjectives { get; set; }
             public long UnresolvedGetItemObjectives { get; set; }
             public long VirtualDemandMatches { get; set; }
+            public long SourceScopeRejections { get; set; }
+            public long SourceTeamRejections { get; set; }
+            public long SourceIllegitimateRejections { get; set; }
             public long ManagerBumps { get; set; }
             public long ImmediateRefillCalls { get; set; }
             public long ImmediateRefillQueued { get; set; }
+            public long ObjectiveSearchResets { get; set; }
             public long ManagerRestores { get; set; }
             public long PrefetchQueued { get; set; }
             public long PrefetchSucceeded { get; set; }
@@ -1200,12 +1515,17 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public bool ConservationPassed { get; set; }
             public bool PerformancePassed { get; set; }
             public bool BridgeIoStorageDetected { get; set; }
+            public bool BridgeDirectPrefetchEnabled { get; set; }
             public long BridgeGetItemObjectives { get; set; }
             public long BridgeUnresolvedGetItemObjectives { get; set; }
             public long BridgeVirtualDemandMatches { get; set; }
+            public long BridgeSourceScopeRejections { get; set; }
+            public long BridgeSourceTeamRejections { get; set; }
+            public long BridgeSourceIllegitimateRejections { get; set; }
             public long BridgeManagerBumps { get; set; }
             public long BridgeImmediateRefillCalls { get; set; }
             public long BridgeImmediateRefillQueued { get; set; }
+            public long BridgeObjectiveSearchResets { get; set; }
             public long BridgeManagerRestores { get; set; }
             public long BridgePrefetchQueued { get; set; }
             public long BridgePrefetchSucceeded { get; set; }
@@ -1243,6 +1563,16 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public bool ConditionRejectPassed { get; set; }
             public bool UnsupportedDemandIssued { get; set; }
             public bool UnsupportedDemandPassed { get; set; }
+            public bool OffSubSourceSpawnRequested { get; set; }
+            public bool OffSubSourceSeeded { get; set; }
+            public string OffSubSourceError { get; set; } = "";
+            public string OffSubItemId { get; set; } = "";
+            public int OffSubVirtualBeforeDemand { get; set; }
+            public bool OffSubDemandIssued { get; set; }
+            public bool OffSubSourceScopePassed { get; set; }
+            public long OffSubScopeRejectionDelta { get; set; }
+            public long OffSubConsumeDelta { get; set; }
+            public int OffSubVirtualAfterDemand { get; set; }
             public string LastConservationStage { get; set; } = "";
             public long LastConservationTotal { get; set; }
             public string LastBridgeMetricsReadError { get; set; } = "";

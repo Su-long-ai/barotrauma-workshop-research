@@ -70,11 +70,15 @@ namespace QYZ.QuickBuyAll.AICache
         private readonly long demandTtlMs = (long)(1000.0 * ReadEnvDouble(
             "QYZ_QBA_AI_CACHE_TTL_SECONDS", 30.0, 1.0, 600.0));
         private readonly int demandPreserveMin = ReadEnvInt(
-            "QYZ_QBA_AI_CACHE_PRESERVE_MIN", 2, 1, 8);
+            "QYZ_QBA_AI_CACHE_PRESERVE_MIN", 8, 1, 16);
         private readonly double metricsIntervalSeconds = ReadEnvDouble(
             "QYZ_QBA_AI_CACHE_METRICS_SECONDS", 5.0, 0.25, 30.0);
         private readonly int maxPrefetchPerPoll = ReadEnvInt(
             "QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL", 1, 1, 8);
+        private readonly int maxHotSourcesPerDemand = ReadEnvInt(
+            "QYZ_QBA_AI_CACHE_HOT_SOURCES", 3, 1, 8);
+        private readonly bool directPrefetchEnabled = ReadEnvBool(
+            "QYZ_QBA_AI_CACHE_DIRECT_PREFETCH", false);
 
         public void Init()
         {
@@ -275,8 +279,9 @@ namespace QYZ.QuickBuyAll.AICache
 
                     metrics.BotsObserved++;
 
-                    AIObjective active = controller.ObjectiveManager?.GetActiveObjective();
-                    if (!(active is AIObjectiveGetItem getItem))
+                    AIObjectiveGetItem getItem =
+                        controller.ObjectiveManager?.GetLastActiveObjective<AIObjectiveGetItem>();
+                    if (getItem == null)
                     {
                         continue;
                     }
@@ -292,25 +297,61 @@ namespace QYZ.QuickBuyAll.AICache
 
                     if (requests.Length == 0) { continue; }
 
-                    // Reject unsupported, already-satisfied, or previously
-                    // blocked objectives before touching the virtual-slot index.
-                    if (!CanUseL1Prefetch(getItem, character))
+                    // Once vanilla AI has selected a concrete real item, stop
+                    // touching the cache for this objective. Repeated Reset() calls
+                    // here would invalidate a valid target before the bot can walk
+                    // to and pick it up.
+                    if (!directPrefetchEnabled && getItem.TargetItem != null)
                     {
                         continue;
                     }
 
-                    SlotRef best = FindBestSlot(requests, character);
-                    if (best == null || best.VirtualCount <= 0)
+                    List<SlotRef> hotSources = FindBestSlots(
+                        requests,
+                        character,
+                        getItem,
+                        directPrefetchEnabled ? 1 : maxHotSourcesPerDemand);
+                    if (hotSources.Count == 0)
                     {
                         metrics.CacheMissNoVirtualSource++;
                         continue;
                     }
 
+                    SlotRef best = hotSources[0];
                     metrics.VirtualDemandMatches++;
 
-                    // Bound expensive IO Storage mutations per poll. Concurrent
-                    // cache misses are spread across subsequent polls instead of
-                    // stacking into one frame spike.
+                    if (!directPrefetchEnabled)
+                    {
+                        // Production behavior: warm a bounded physical working set
+                        // at a few nearby legal source locations. This gives vanilla
+                        // AI alternatives when the geometrically nearest box is not
+                        // path-reachable, without running extra pathfinders here.
+                        bool refillQueued = false;
+                        foreach (SlotRef source in hotSources)
+                        {
+                            metrics.HotSourceTouches++;
+                            refillQueued |= TouchAndRefill(source);
+                        }
+                        if (refillQueued)
+                        {
+                            // AIObjectiveGetItem snapshots the submarine item list
+                            // while searching. Force a fresh scan after materializing.
+                            getItem.Reset();
+                            metrics.ObjectiveSearchResets++;
+                        }
+                        continue;
+                    }
+
+                    // Experimental fallback only. Disabled by default because it
+                    // changes vanilla acquisition semantics by spawning directly in
+                    // the requesting bot's inventory. Do not also warm physical
+                    // sources in this mode: that would duplicate work and create
+                    // unnecessary frame spikes.
+                    if (!CanUseL1Prefetch(getItem, character))
+                    {
+                        continue;
+                    }
+
                     if (prefetchesThisPoll >= maxPrefetchPerPoll)
                     {
                         metrics.PrefetchBudgetDeferrals++;
@@ -341,21 +382,44 @@ namespace QYZ.QuickBuyAll.AICache
             }
         }
 
-        private SlotRef FindBestSlot(IEnumerable<string> requests, Character character)
+        private List<SlotRef> FindBestSlots(
+            IEnumerable<string> requests,
+            Character character,
+            AIObjectiveGetItem objective,
+            int maxCount)
         {
-            SlotRef best = null;
-            float bestDistanceSq = float.MaxValue;
+            var ranked = new List<(SlotRef slot, float distanceSq)>();
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            bool foundDirectRequest = false;
 
             foreach (string request in requests)
             {
+                bool directRequest = slotIndex.ContainsKey(request);
                 foreach (string itemId in ExpandRequest(request))
                 {
-                    if (!slotIndex.TryGetValue(itemId, out List<SlotRef> refs)) { continue; }
+                    if (!slotIndex.TryGetValue(itemId, out List<SlotRef> refs))
+                    {
+                        continue;
+                    }
 
                     foreach (SlotRef candidate in refs)
                     {
-                        if (candidate == null || candidate.Owner == null || candidate.Owner.Removed ||
-                            candidate.VirtualCount <= 0)
+                        if (candidate == null || candidate.Owner == null ||
+                            candidate.Owner.Removed || candidate.VirtualCount <= 0)
+                        {
+                            continue;
+                        }
+
+                        if (!IsSourceInVanillaSearchDomain(
+                                candidate.Owner,
+                                character,
+                                objective))
+                        {
+                            continue;
+                        }
+
+                        string key = candidate.Owner.ID + ":" + candidate.Slot;
+                        if (!seen.Add(key))
                         {
                             continue;
                         }
@@ -371,22 +435,78 @@ namespace QYZ.QuickBuyAll.AICache
                         }
                         catch { }
 
-                        if (best == null || d < bestDistanceSq)
-                        {
-                            best = candidate;
-                            bestDistanceSq = d;
-                        }
+                        ranked.Add((candidate, d));
                     }
                 }
 
-                if (best != null && slotIndex.ContainsKey(request))
+                if (directRequest && ranked.Count > 0)
                 {
-                    // Direct identifier match beats a tag expansion.
+                    foundDirectRequest = true;
                     break;
                 }
             }
 
-            return best;
+            if (!foundDirectRequest && ranked.Count == 0)
+            {
+                return new List<SlotRef>();
+            }
+
+            return ranked
+                .OrderBy(x => x.distanceSq)
+                .Take(Math.Max(1, maxCount))
+                .Select(x => x.slot)
+                .ToList();
+        }
+
+        private bool IsSourceInVanillaSearchDomain(
+            Item sourceOwner,
+            Character character,
+            AIObjectiveGetItem objective)
+        {
+            if (sourceOwner == null || character == null || objective == null)
+            {
+                metrics.SourceScopeRejections++;
+                return false;
+            }
+
+            Submarine mySub = character.Submarine;
+
+            // Use the same entity-domain predicate that Submarine.GetItems()
+            // ultimately relies on. This correctly handles loose portable items
+            // whose Item.Submarine may be null while CurrentHull still places
+            // them inside the player's submarine.
+            if (mySub == null ||
+                !mySub.IsEntityFoundOnThisSub(
+                    sourceOwner,
+                    includingConnectedSubs: true))
+            {
+                metrics.SourceScopeRejections++;
+                return false;
+            }
+
+            Submarine sourceSub =
+                sourceOwner.Submarine ??
+                sourceOwner.CurrentHull?.Submarine ??
+                sourceOwner.ParentInventory?.Owner?.Submarine;
+
+            if (sourceSub == null ||
+                !character.IsOnFriendlyTeam(sourceSub.TeamID))
+            {
+                metrics.SourceTeamRejections++;
+                return false;
+            }
+
+            // Virtualized units do not expose their own Illegitimate flag.
+            // Requiring the carrier itself to be legitimate is conservative and
+            // prevents the cache from turning a forbidden storage box into a
+            // free remote source when stealing is disabled.
+            if (!objective.AllowStealing && sourceOwner.Illegitimate)
+            {
+                metrics.SourceIllegitimateRejections++;
+                return false;
+            }
+
+            return true;
         }
 
         private IEnumerable<string> ExpandRequest(string request)
@@ -807,7 +927,7 @@ namespace QYZ.QuickBuyAll.AICache
             return resolved;
         }
 
-        private void TouchAndRefill(SlotRef slot)
+        private bool TouchAndRefill(SlotRef slot)
         {
             ushort ownerId = slot.Owner.ID;
             long nowMs = Environment.TickCount64;
@@ -845,10 +965,15 @@ namespace QYZ.QuickBuyAll.AICache
             }
 
             metrics.ImmediateRefillCalls++;
-            if (io.TryImmediateRefill(slot.Manager, slot.Slot, "qyz-ai-cache"))
+            bool queued = io.TryImmediateRefill(
+                slot.Manager,
+                slot.Slot,
+                "qyz-ai-cache");
+            if (queued)
             {
                 metrics.ImmediateRefillQueued++;
             }
+            return queued;
         }
 
         private void ExpireLeases()
@@ -925,6 +1050,8 @@ namespace QYZ.QuickBuyAll.AICache
                 metrics.DemandPreserveMin = demandPreserveMin;
                 metrics.MetricsIntervalSeconds = metricsIntervalSeconds;
                 metrics.MaxPrefetchPerPoll = maxPrefetchPerPoll;
+                metrics.MaxHotSourcesPerDemand = maxHotSourcesPerDemand;
+                metrics.DirectPrefetchEnabled = directPrefetchEnabled;
                 File.WriteAllText(MetricsPath, JsonSerializer.Serialize(metrics,
                     new JsonSerializerOptions { WriteIndented = true }));
             }
@@ -957,6 +1084,26 @@ namespace QYZ.QuickBuyAll.AICache
             string raw = Environment.GetEnvironmentVariable(name);
             if (!int.TryParse(raw, out int value)) { value = fallback; }
             return Math.Max(min, Math.Min(max, value));
+        }
+
+        private static bool ReadEnvBool(string name, bool fallback)
+        {
+            string raw = Environment.GetEnvironmentVariable(name);
+            if (string.IsNullOrWhiteSpace(raw)) { return fallback; }
+            if (bool.TryParse(raw, out bool value)) { return value; }
+            if (string.Equals(raw, "1", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(raw, "yes", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(raw, "on", StringComparison.OrdinalIgnoreCase))
+            {
+                return true;
+            }
+            if (string.Equals(raw, "0", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(raw, "no", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(raw, "off", StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+            return fallback;
         }
 
         internal sealed class SlotRef
@@ -1078,7 +1225,13 @@ namespace QYZ.QuickBuyAll.AICache
         {
             if (!Available) { yield break; }
 
-            var indexedManagers = new List<object>();
+            // Prefer IO Storage's own index, but merge a low-frequency real-item
+            // fallback as well. The internal index intentionally excludes some
+            // dynamically spawned or temporarily non-interactable carriers; using
+            // it as an exclusive source would make those stores invisible as soon
+            // as any other indexed manager exists.
+            var merged = new HashSet<object>();
+
             try
             {
                 object result = getActiveManagers.Invoke(null, null);
@@ -1088,27 +1241,16 @@ namespace QYZ.QuickBuyAll.AICache
                     {
                         if (value != null && managerType.IsInstanceOfType(value))
                         {
-                            indexedManagers.Add(value);
+                            merged.Add(value);
                         }
                     }
                 }
             }
             catch
             {
-                // Fall through to the public Item list fallback below.
+                // Continue with the real-item fallback.
             }
 
-            if (indexedManagers.Count > 0)
-            {
-                foreach (object manager in indexedManagers) { yield return manager; }
-                yield break;
-            }
-
-            // IO Storage's internal VirtualSourceIndex intentionally filters out
-            // some dynamically spawned/temporarily non-interactable carriers.
-            // For resilience, fall back to scanning only the *real* Item list.
-            // Cache that reflection scan for two seconds: logical stock may be 50k+
-            // while the real Item list remains only hundreds/thousands.
             long now = Environment.TickCount64;
             bool cacheFresh =
                 fallbackManagerCache.Count > 0 &&
@@ -1119,33 +1261,42 @@ namespace QYZ.QuickBuyAll.AICache
             if (cacheFresh)
             {
                 FallbackCacheHits++;
-                foreach (object manager in fallbackManagerCache.ToArray())
-                {
-                    if (manager == null || !managerType.IsInstanceOfType(manager))
-                    {
-                        continue;
-                    }
-                    Item owner = null;
-                    try { owner = GetManagerItem(manager); } catch { }
-                    if (owner != null && !owner.Removed) { yield return manager; }
-                }
-                yield break;
             }
-
-            Item[] items;
-            try { items = Item.ItemList?.ToArray() ?? Array.Empty<Item>(); }
-            catch { items = Array.Empty<Item>(); }
-
-            fallbackManagerCache.Clear();
-            foreach (Item item in items)
+            else
             {
-                object manager = FindManager(item);
-                if (manager != null) { fallbackManagerCache.Add(manager); }
-            }
-            lastFallbackRefreshMs = now;
-            FallbackScans++;
+                Item[] items;
+                try { items = Item.ItemList?.ToArray() ?? Array.Empty<Item>(); }
+                catch { items = Array.Empty<Item>(); }
 
-            foreach (object manager in fallbackManagerCache)
+                fallbackManagerCache.Clear();
+                foreach (Item item in items)
+                {
+                    object manager = FindManager(item);
+                    if (manager != null)
+                    {
+                        fallbackManagerCache.Add(manager);
+                    }
+                }
+                lastFallbackRefreshMs = now;
+                FallbackScans++;
+            }
+
+            foreach (object manager in fallbackManagerCache.ToArray())
+            {
+                if (manager == null || !managerType.IsInstanceOfType(manager))
+                {
+                    continue;
+                }
+
+                Item owner = null;
+                try { owner = GetManagerItem(manager); } catch { }
+                if (owner != null && !owner.Removed)
+                {
+                    merged.Add(manager);
+                }
+            }
+
+            foreach (object manager in merged)
             {
                 yield return manager;
             }
@@ -1349,15 +1500,22 @@ namespace QYZ.QuickBuyAll.AICache
         public int DemandPreserveMin { get; set; }
         public double MetricsIntervalSeconds { get; set; }
         public int MaxPrefetchPerPoll { get; set; }
+        public int MaxHotSourcesPerDemand { get; set; }
+        public bool DirectPrefetchEnabled { get; set; }
         public long Polls { get; set; }
         public long BotsObserved { get; set; }
         public long GetItemObjectives { get; set; }
         public long UnresolvedGetItemObjectives { get; set; }
         public long VirtualDemandMatches { get; set; }
         public long CacheMissNoVirtualSource { get; set; }
+        public long SourceScopeRejections { get; set; }
+        public long SourceTeamRejections { get; set; }
+        public long SourceIllegitimateRejections { get; set; }
         public long ManagerBumps { get; set; }
         public long ImmediateRefillCalls { get; set; }
         public long ImmediateRefillQueued { get; set; }
+        public long HotSourceTouches { get; set; }
+        public long ObjectiveSearchResets { get; set; }
         public long ManagerRestores { get; set; }
         public long PrefetchQueued { get; set; }
         public long PrefetchSucceeded { get; set; }
