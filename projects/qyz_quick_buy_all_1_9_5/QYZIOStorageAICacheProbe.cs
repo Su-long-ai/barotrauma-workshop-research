@@ -135,6 +135,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         private int multiSkuSpawnCallbacks;
         private int multiSkuSeededSources;
         private long multiSkuPrefetchBase;
+        private long multiSkuHybridPrefetchBase;
         private long multiSkuManagerBumpBase;
 
         private static int ReadProbeInt(
@@ -871,14 +872,23 @@ namespace QYZ.QuickBuyAll.AICacheProbe
 
             if (!bridge.DirectPrefetchEnabled)
             {
+                bool hybridScale =
+                    bridge.HybridPrefetchManagerThreshold > 0 &&
+                    bridge.ManagerCount >=
+                        bridge.HybridPrefetchManagerThreshold;
+                bool pathPassed = hybridScale
+                    ? bridge.HybridPrefetchSucceeded >= TargetBotCount &&
+                      bridge.PrefetchVirtualConsumed >= TargetBotCount
+                    : bridge.ManagerBumps > 0 &&
+                      bridge.ImmediateRefillCalls > 0 &&
+                      bridge.ObjectiveSearchResets > 0 &&
+                      bridge.PrefetchSucceeded == 0 &&
+                      bridge.PrefetchVirtualConsumed == 0;
+
                 if (satisfied >= TargetBotCount &&
                     bridge.GetItemObjectives > 0 &&
                     bridge.VirtualDemandMatches > 0 &&
-                    bridge.ManagerBumps > 0 &&
-                    bridge.ImmediateRefillCalls > 0 &&
-                    bridge.ObjectiveSearchResets > 0 &&
-                    bridge.PrefetchSucceeded == 0 &&
-                    bridge.PrefetchVirtualConsumed == 0)
+                    pathPassed)
                 {
                     result.AiDemandBridgePassed = true;
                     result.LogicalUnitsAfterBots =
@@ -899,6 +909,11 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                     Fail("materialize-demand-timeout satisfied=" + satisfied +
                          " bridgeGet=" + bridge.GetItemObjectives +
                          " bridgeMatch=" + bridge.VirtualDemandMatches +
+                         " managers=" + bridge.ManagerCount +
+                         " hybridThreshold=" +
+                         bridge.HybridPrefetchManagerThreshold +
+                         " hybridSucceeded=" +
+                         bridge.HybridPrefetchSucceeded +
                          " bumps=" + bridge.ManagerBumps +
                          " refillCalls=" + bridge.ImmediateRefillCalls +
                          " prefetched=" + bridge.PrefetchSucceeded);
@@ -1467,6 +1482,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             multiSkuSeededSources = 0;
             BridgeMetricsSnapshot bridge = ReadBridgeMetrics();
             multiSkuPrefetchBase = bridge.PrefetchSucceeded;
+            multiSkuHybridPrefetchBase = bridge.HybridPrefetchSucceeded;
             multiSkuManagerBumpBase = bridge.ManagerBumps;
 
             for (int i = 0; i < MultiSkuIdentifiers.Length; i++)
@@ -1619,6 +1635,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         {
             BridgeMetricsSnapshot bridge = ReadBridgeMetrics();
             multiSkuPrefetchBase = bridge.PrefetchSucceeded;
+            multiSkuHybridPrefetchBase = bridge.HybridPrefetchSucceeded;
             multiSkuManagerBumpBase = bridge.ManagerBumps;
 
             foreach (MultiSkuCase testCase in multiSkuCases)
@@ -1694,14 +1711,25 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             ApplyBridgeMetrics(bridge);
             long prefetchDelta =
                 bridge.PrefetchSucceeded - multiSkuPrefetchBase;
+            long hybridDelta =
+                bridge.HybridPrefetchSucceeded -
+                multiSkuHybridPrefetchBase;
             long bumpDelta =
                 bridge.ManagerBumps - multiSkuManagerBumpBase;
             result.MultiSkuPrefetchDelta = prefetchDelta;
+            result.MultiSkuHybridPrefetchDelta = hybridDelta;
             result.MultiSkuManagerBumpDelta = bumpDelta;
 
+            bool hybridScale =
+                !bridge.DirectPrefetchEnabled &&
+                bridge.HybridPrefetchManagerThreshold > 0 &&
+                bridge.ManagerCount >=
+                    bridge.HybridPrefetchManagerThreshold;
             bool bridgePathPassed = bridge.DirectPrefetchEnabled
                 ? prefetchDelta >= MultiSkuIdentifiers.Length
-                : bumpDelta >= MultiSkuIdentifiers.Length;
+                : hybridScale
+                    ? hybridDelta >= MultiSkuIdentifiers.Length
+                    : bumpDelta >= MultiSkuIdentifiers.Length;
 
             if (satisfied == MultiSkuIdentifiers.Length &&
                 conservation &&
@@ -1724,6 +1752,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 Fail("multi-sku-demand-timeout satisfied=" + satisfied +
                      " conservation=" + conservation +
                      " prefetchDelta=" + prefetchDelta +
+                     " hybridDelta=" + hybridDelta +
                      " bumpDelta=" + bumpDelta +
                      " state=" + string.Join("|", multiSkuCases.Select(c =>
                          c.Identifier + ":v" + c.FinalVirtual +
@@ -1777,6 +1806,11 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                     bridge.MaxPollMs < 100.0 &&
                     bridge.MaxIndexMs < 100.0;
 
+                bool hybridScale =
+                    !bridge.DirectPrefetchEnabled &&
+                    bridge.HybridPrefetchManagerThreshold > 0 &&
+                    bridge.ManagerCount >=
+                        bridge.HybridPrefetchManagerThreshold;
                 bool bridgeClean = bridge.DirectPrefetchEnabled
                     ? result.TagDemandPassed &&
                       result.MultiDemandPassed &&
@@ -1790,17 +1824,25 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                       bridge.PrefetchQueueFailures == 0 &&
                       bridge.PrefetchCallbackFailures == 0 &&
                       bridge.PrefetchSucceeded >= TargetBotCount
-                    : result.OffSubSourceScopePassed &&
-                      result.MultiSkuPassed &&
-                      bridge.ReflectionFailures == 0 &&
-                      bridge.ManagerBumps > 0 &&
-                      bridge.ImmediateRefillCalls > 0 &&
-                      bridge.ObjectiveSearchResets > 0 &&
-                      bridge.PrefetchSucceeded == 0 &&
-                      bridge.PrefetchVirtualConsumed == 0 &&
-                      bridge.PrefetchRestoreFailures == 0 &&
-                      bridge.PrefetchQueueFailures == 0 &&
-                      bridge.PrefetchCallbackFailures == 0;
+                    : hybridScale
+                        ? result.OffSubSourceScopePassed &&
+                          result.MultiSkuPassed &&
+                          bridge.ReflectionFailures == 0 &&
+                          bridge.HybridPrefetchSucceeded >= TargetBotCount &&
+                          bridge.PrefetchRestoreFailures == 0 &&
+                          bridge.PrefetchQueueFailures == 0 &&
+                          bridge.PrefetchCallbackFailures == 0
+                        : result.OffSubSourceScopePassed &&
+                          result.MultiSkuPassed &&
+                          bridge.ReflectionFailures == 0 &&
+                          bridge.ManagerBumps > 0 &&
+                          bridge.ImmediateRefillCalls > 0 &&
+                          bridge.ObjectiveSearchResets > 0 &&
+                          bridge.PrefetchSucceeded == 0 &&
+                          bridge.PrefetchVirtualConsumed == 0 &&
+                          bridge.PrefetchRestoreFailures == 0 &&
+                          bridge.PrefetchQueueFailures == 0 &&
+                          bridge.PrefetchCallbackFailures == 0;
 
                 if (!result.ConservationPassed)
                 {
@@ -1912,6 +1954,17 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             if (m == null) { return; }
             result.BridgeIoStorageDetected = m.IoStorageDetected;
             result.BridgeDirectPrefetchEnabled = m.DirectPrefetchEnabled;
+            result.BridgeHybridPrefetchManagerThreshold =
+                m.HybridPrefetchManagerThreshold;
+            result.BridgeHybridPrefetchActivations =
+                m.HybridPrefetchActivations;
+            result.BridgeHybridPrefetchAttempts =
+                m.HybridPrefetchAttempts;
+            result.BridgeHybridPrefetchSucceeded =
+                m.HybridPrefetchSucceeded;
+            result.BridgeHybridPrefetchFallbackBumps =
+                m.HybridPrefetchFallbackBumps;
+            result.BridgeManagerCount = m.ManagerCount;
             result.BridgeGetItemObjectives = m.GetItemObjectives;
             result.BridgeUnresolvedGetItemObjectives = m.UnresolvedGetItemObjectives;
             result.BridgeVirtualDemandMatches = m.VirtualDemandMatches;
@@ -2150,6 +2203,12 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         {
             public bool IoStorageDetected { get; set; }
             public bool DirectPrefetchEnabled { get; set; }
+            public int HybridPrefetchManagerThreshold { get; set; }
+            public long HybridPrefetchActivations { get; set; }
+            public long HybridPrefetchAttempts { get; set; }
+            public long HybridPrefetchSucceeded { get; set; }
+            public long HybridPrefetchFallbackBumps { get; set; }
+            public int ManagerCount { get; set; }
             public long GetItemObjectives { get; set; }
             public long UnresolvedGetItemObjectives { get; set; }
             public long VirtualDemandMatches { get; set; }
@@ -2243,6 +2302,12 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public bool PerformancePassed { get; set; }
             public bool BridgeIoStorageDetected { get; set; }
             public bool BridgeDirectPrefetchEnabled { get; set; }
+            public int BridgeHybridPrefetchManagerThreshold { get; set; }
+            public long BridgeHybridPrefetchActivations { get; set; }
+            public long BridgeHybridPrefetchAttempts { get; set; }
+            public long BridgeHybridPrefetchSucceeded { get; set; }
+            public long BridgeHybridPrefetchFallbackBumps { get; set; }
+            public int BridgeManagerCount { get; set; }
             public long BridgeGetItemObjectives { get; set; }
             public long BridgeUnresolvedGetItemObjectives { get; set; }
             public long BridgeVirtualDemandMatches { get; set; }
@@ -2308,6 +2373,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public int MultiSkuDemandsIssued { get; set; }
             public int MultiSkuBotsSatisfied { get; set; }
             public long MultiSkuPrefetchDelta { get; set; }
+            public long MultiSkuHybridPrefetchDelta { get; set; }
             public long MultiSkuManagerBumpDelta { get; set; }
             public bool MultiSkuConservationPassed { get; set; }
             public bool MultiSkuPassed { get; set; }
