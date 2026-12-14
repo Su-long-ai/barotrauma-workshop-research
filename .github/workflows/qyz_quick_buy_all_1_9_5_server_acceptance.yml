@@ -13,6 +13,7 @@ on:
           - qba
           - cache
           - campaign
+          - soak
   pull_request:
     paths:
       - 'projects/qyz_quick_buy_all_1_9_5/QuickBuyAll*.cs'
@@ -909,3 +910,7 @@ jobs:
   ai-cache-campaign-persistence:
     if: github.event_name != 'workflow_dispatch' || inputs.scope == 'all' || inputs.scope == 'campaign'
     uses: ./.github/workflows/qyz_qba_ai_cache_campaign_persistence.yml
+
+  ai-cache-resource-soak:
+    if: github.event_name == 'workflow_dispatch' && (inputs.scope == 'all' || inputs.scope == 'soak')
+    uses: ./.github/workflows/qyz_qba_ai_cache_resource_soak.yml
