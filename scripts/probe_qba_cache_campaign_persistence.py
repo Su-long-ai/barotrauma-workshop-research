@@ -108,9 +108,11 @@ if server_started:
         if campaign_started and round_started:
             probe = wait_result(90)
             if probe.get("Status") == "PASS":
-                send("campaigninfo", 1.0)
-                send("endgame", 10.0)
-                wait_for(r"Round ended|Server started|Campaign", 20)
+                # The probe itself calls GameServer.SaveAndQuitRound(), which is
+                # the real multiplayer-campaign save path. The debug-console
+                # "endgame" command only ends the round without serializing the
+                # current submarine state.
+                wait_for(r"Ending the round|Server started|Campaign", 20)
                 send("campaigninfo", 1.0)
     else:
         wait_for(r"Do you want to start a new campaign", 15)
