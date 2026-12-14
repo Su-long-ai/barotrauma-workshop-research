@@ -576,7 +576,8 @@ jobs:
           set +e
           tail -f /dev/null | timeout 120s ./DedicatedServer             -name QYZCacheCI1 -port 27222 -queryport 27223 -public false -nopassword             2>&1 | tee /tmp/ai-cache-run-1.log
           set -e
-          test -f LocalMods/QYZ_QBA_AICacheProbe/result.json
+          test -s LocalMods/QYZ_QBA_AICacheProbe/result.json
+          test -s LocalMods/QYZ_QBA_AICache/cache_metrics.json
           cp LocalMods/QYZ_QBA_AICacheProbe/result.json /tmp/ai-cache-result-1.json
           cp LocalMods/QYZ_QBA_AICache/cache_metrics.json /tmp/ai-cache-metrics-1.json
 
@@ -696,7 +697,8 @@ jobs:
           set +e
           tail -f /dev/null | timeout 120s ./DedicatedServer             -name QYZCacheCI2 -port 27222 -queryport 27223 -public false -nopassword             2>&1 | tee /tmp/ai-cache-run-2.log
           set -e
-          test -f LocalMods/QYZ_QBA_AICacheProbe/result.json
+          test -s LocalMods/QYZ_QBA_AICacheProbe/result.json
+          test -s LocalMods/QYZ_QBA_AICache/cache_metrics.json
           cp LocalMods/QYZ_QBA_AICacheProbe/result.json /tmp/ai-cache-result-2.json
           cp LocalMods/QYZ_QBA_AICache/cache_metrics.json /tmp/ai-cache-metrics-2.json
 
