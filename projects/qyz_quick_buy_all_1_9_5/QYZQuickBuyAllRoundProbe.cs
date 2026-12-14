@@ -988,6 +988,92 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             }
         }
 
+        int ammoContainerPrefabs = 0;
+        int ammoContainerPhysicalPayloadPrefabs = 0;
+        int ammoContainerEmptyPrefabs = 0;
+        int ammoContainerOtherContainedPrefabs = 0;
+        var ammoContainerSamples = new List<string>();
+
+        foreach (ItemPrefab ammoPrefab in ammoEvidence)
+        {
+            Item ammoItem = null;
+            try
+            {
+                ammoItem = CreateProbeItem(ammoPrefab);
+                ItemContainer[] containers = ammoItem?
+                    .GetComponents<ItemContainer>()?
+                    .Where(x => x != null)
+                    .ToArray() ?? Array.Empty<ItemContainer>();
+                if (containers.Length == 0) { continue; }
+
+                ammoContainerPrefabs++;
+
+                int capacity = containers.Sum(x => Math.Max(0, x.Capacity));
+                List<Item> contained = containers
+                    .SelectMany(x => x.ContainedItems ?? Enumerable.Empty<Item>())
+                    .Where(x => x != null)
+                    .Distinct()
+                    .ToList();
+                int projectilePayload = contained.Count(payload =>
+                    payload.GetComponent<Projectile>() != null ||
+                    payload.ContainedItems.Any(nested =>
+                        nested?.GetComponent<Projectile>() != null));
+
+                string shape;
+                if (projectilePayload > 0)
+                {
+                    ammoContainerPhysicalPayloadPrefabs++;
+                    shape = "physical";
+                }
+                else if (contained.Count == 0)
+                {
+                    ammoContainerEmptyPrefabs++;
+                    shape = "empty";
+                }
+                else
+                {
+                    ammoContainerOtherContainedPrefabs++;
+                    shape = "other";
+                }
+
+                if (ammoContainerSamples.Count < 32)
+                {
+                    ammoContainerSamples.Add(
+                        TradeItemClassifier.NormalizeToken(
+                            ammoPrefab.Identifier.ToString()) +
+                        ":shape=" + shape +
+                        ",containers=" + containers.Length +
+                        ",capacity=" + capacity +
+                        ",contained=" + contained.Count +
+                        ",projectiles=" + projectilePayload +
+                        ",condition=" + Math.Round(ammoItem.ConditionPercentage, 2));
+                }
+            }
+            catch (Exception ex)
+            {
+                if (ammoContainerSamples.Count < 32)
+                {
+                    ammoContainerSamples.Add(
+                        TradeItemClassifier.NormalizeToken(
+                            ammoPrefab.Identifier.ToString()) +
+                        ":shape-error=" + ex.GetBaseException().GetType().Name);
+                }
+            }
+            finally
+            {
+                try { ammoItem?.Remove(); } catch { }
+            }
+        }
+
+        diagnostics.Add(
+            "ammo_container_shapes=containerPrefabs:" + ammoContainerPrefabs +
+            ",physicalPayload:" + ammoContainerPhysicalPayloadPrefabs +
+            ",empty:" + ammoContainerEmptyPrefabs +
+            ",otherContained:" + ammoContainerOtherContainedPrefabs +
+            (ammoContainerSamples.Count > 0
+                ? ",samples:" + string.Join("|", ammoContainerSamples)
+                : ""));
+
         diagnostics.Add(
             "ammo_compat_matrix=consumers:" + consumerPrefabCount +
             ",pairs:" + compatibilityPairCount +
