@@ -213,7 +213,8 @@ report={
  "forbidden_direct_event_or_spawn_commands":forbidden,"probe_error":probe_error,"hard_errors":hard[-100:]
 }
 report["pass"]=bool(server_started and campaign_started and outpost_round and travel_round and
-                    (seen or bt_events or (bt_selected_sets and threshold_progressed)) and not forbidden and not probe_error and not hard
+                    (seen or bt_events or (bt_selected_sets and threshold_progressed)) and
+                    not forbidden and not probe_error and not hard)
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print(json.dumps({k:v for k,v in report.items() if k!="hard_errors"},ensure_ascii=False,indent=2))
 raise SystemExit(0 if report["pass"] else 2)
