@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>QYZIOStorageAICacheBridge</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <OutputPath>bin_ai_cache/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <ServerRoot Condition="'$(ServerRoot)' == ''">D:/steam/steamapps/common/Barotrauma</ServerRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="IOStorageAICacheBridge.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="DedicatedServer"><HintPath>$(ServerRoot)/DedicatedServer.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BarotraumaCore"><HintPath>$(ServerRoot)/BarotraumaCore.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="System.Collections.Immutable"><HintPath>$(ServerRoot)/System.Collections.Immutable.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="XNATypes"><HintPath>$(ServerRoot)/XNATypes.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
