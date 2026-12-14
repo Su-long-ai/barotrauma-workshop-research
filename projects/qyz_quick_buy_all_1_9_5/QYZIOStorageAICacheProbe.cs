@@ -44,6 +44,10 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             WaitingOffSubSource,
             IssuingOffSubDemand,
             WaitingOffSubDemand,
+            SpawningMultiSkuSources,
+            WaitingMultiSkuSources,
+            IssuingMultiSkuDemands,
+            WaitingMultiSkuDemands,
             WaitingLeaseRestore,
             Passed,
             Failed
@@ -77,6 +81,11 @@ namespace QYZ.QuickBuyAll.AICacheProbe
              "stress").Trim().ToLowerInvariant();
         private const int PersistenceMarkerUnits = 777;
         private const int PersistenceMarkerFloor = 700;
+        private const int MultiSkuUnitsPerSource = 100;
+        private static readonly string[] MultiSkuIdentifiers =
+        {
+            "plastic", "rubber", "titaniumaluminiumalloy", "copper"
+        };
         private const string ResultPath = "LocalMods/QYZ_QBA_AICacheProbe/result.json";
         private const string BridgeMetricsPath = "LocalMods/QYZ_QBA_AICache/cache_metrics.json";
 
@@ -120,6 +129,13 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         private long scenarioConditionRejectBase;
         private long scenarioUnsupportedBase;
         private long scenarioSourceScopeBase;
+
+        private readonly List<MultiSkuCase> multiSkuCases =
+            new List<MultiSkuCase>();
+        private int multiSkuSpawnCallbacks;
+        private int multiSkuSeededSources;
+        private long multiSkuPrefetchBase;
+        private long multiSkuManagerBumpBase;
 
         private static int ReadProbeInt(
             string name,
@@ -262,6 +278,18 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                         break;
                     case Phase.WaitingOffSubDemand:
                         TickWaitingOffSubDemand();
+                        break;
+                    case Phase.SpawningMultiSkuSources:
+                        SpawnMultiSkuSources();
+                        break;
+                    case Phase.WaitingMultiSkuSources:
+                        TickWaitingMultiSkuSources();
+                        break;
+                    case Phase.IssuingMultiSkuDemands:
+                        IssueMultiSkuDemands();
+                        break;
+                    case Phase.WaitingMultiSkuDemands:
+                        TickWaitingMultiSkuDemands();
                         break;
                     case Phase.WaitingLeaseRestore:
                         TickWaitingLeaseRestore();
@@ -1407,7 +1435,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 result.OffSubConsumeDelta = consumedDelta;
                 result.OffSubVirtualAfterDemand = currentVirtual;
                 if (!CheckConservation("off-sub-source")) { return; }
-                SetPhase(Phase.WaitingLeaseRestore);
+                SetPhase(Phase.SpawningMultiSkuSources);
                 return;
             }
 
@@ -1418,6 +1446,292 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                      " botDelta=" + botDelta +
                      " beforeVirtual=" + offSubVirtualBeforeDemand +
                      " currentVirtual=" + currentVirtual);
+            }
+        }
+
+        private void SpawnMultiSkuSources()
+        {
+            if (testBots.Count < 4)
+            {
+                Fail("multi-sku-requires-at-least-4-bots");
+                return;
+            }
+            if (Entity.Spawner == null || Submarine.MainSub == null)
+            {
+                Fail("multi-sku-spawner-or-main-sub-missing");
+                return;
+            }
+
+            multiSkuCases.Clear();
+            multiSkuSpawnCallbacks = 0;
+            multiSkuSeededSources = 0;
+            BridgeMetricsSnapshot bridge = ReadBridgeMetrics();
+            multiSkuPrefetchBase = bridge.PrefetchSucceeded;
+            multiSkuManagerBumpBase = bridge.ManagerBumps;
+
+            Item anchor = Submarine.MainSub
+                .GetItems(alsoFromConnectedSubs: false)
+                .FirstOrDefault(item => item != null && !item.Removed);
+            if (anchor == null)
+            {
+                Fail("multi-sku-no-submarine-anchor");
+                return;
+            }
+
+            for (int i = 0; i < MultiSkuIdentifiers.Length; i++)
+            {
+                string id = MultiSkuIdentifiers[i];
+                ItemPrefab prefab = ItemPrefab.Prefabs.FirstOrDefault(p =>
+                    p != null &&
+                    string.Equals(
+                        p.Identifier.ToString(),
+                        id,
+                        StringComparison.OrdinalIgnoreCase));
+                if (prefab == null)
+                {
+                    Fail("multi-sku-prefab-missing:" + id);
+                    return;
+                }
+
+                var testCase = new MultiSkuCase
+                {
+                    Identifier = id,
+                    Prefab = prefab,
+                    Bot = testBots[i],
+                    BotBefore = CountItem(testBots[i], prefab)
+                };
+                multiSkuCases.Add(testCase);
+
+                var position = anchor.Position;
+                position.X += 24f + i * 20f;
+                position.Y += 120f;
+                Entity.Spawner.AddItemToSpawnQueue(
+                    boxPrefab,
+                    position,
+                    anchor.Submarine ?? Submarine.MainSub,
+                    onSpawned: item =>
+                    {
+                        multiSkuSpawnCallbacks++;
+                        if (item == null || item.Removed)
+                        {
+                            testCase.Error = "spawn-null-or-removed";
+                            return;
+                        }
+
+                        testCase.Box = item;
+                        io.TryInitialize();
+                        testCase.Manager = io.FindManager(item);
+                        if (testCase.Manager == null)
+                        {
+                            testCase.Error = "manager-missing";
+                            return;
+                        }
+
+                        bool seeded = io.TryRestoreVirtualCount(
+                            testCase.Manager,
+                            0,
+                            MultiSkuUnitsPerSource,
+                            testCase.Prefab.Identifier,
+                            100f,
+                            0,
+                            "QYZCacheMultiSkuSeed",
+                            "QYZIOStorageAICacheProbe.cs");
+                        testCase.Seeded = seeded;
+                        if (seeded) { multiSkuSeededSources++; }
+                    });
+            }
+
+            result.MultiSkuStarted = true;
+            result.MultiSkuIdentifiers =
+                string.Join(",", MultiSkuIdentifiers);
+            SetPhase(Phase.WaitingMultiSkuSources);
+        }
+
+        private int CountMultiSkuPhysical(MultiSkuCase testCase)
+        {
+            if (testCase?.Box == null || testCase.Box.Removed ||
+                testCase.Prefab == null)
+            {
+                return 0;
+            }
+            ItemContainer container =
+                testCase.Box.GetComponent<ItemContainer>();
+            if (container?.Inventory == null) { return 0; }
+            return container.Inventory.AllItems.Count(item =>
+                item != null &&
+                !item.Removed &&
+                item.Prefab.Identifier == testCase.Prefab.Identifier);
+        }
+
+        private void TickWaitingMultiSkuSources()
+        {
+            result.MultiSkuSpawnCallbacks = multiSkuSpawnCallbacks;
+            result.MultiSkuSeededSources = multiSkuSeededSources;
+
+            if (multiSkuSpawnCallbacks < MultiSkuIdentifiers.Length)
+            {
+                if (phaseSeconds > 20f)
+                {
+                    Fail("multi-sku-spawn-timeout callbacks=" +
+                         multiSkuSpawnCallbacks);
+                }
+                return;
+            }
+            if (multiSkuSeededSources != MultiSkuIdentifiers.Length ||
+                multiSkuCases.Any(c => c.Manager == null || !c.Seeded))
+            {
+                Fail("multi-sku-seed-incomplete seeded=" +
+                     multiSkuSeededSources + " errors=" +
+                     string.Join("|", multiSkuCases.Select(c =>
+                         c.Identifier + ":" + (c.Error ?? ""))));
+                return;
+            }
+
+            bool stable = true;
+            foreach (MultiSkuCase testCase in multiSkuCases)
+            {
+                int virtualCount =
+                    io.GetVirtualCount(testCase.Manager, 0);
+                int physicalCount = CountMultiSkuPhysical(testCase);
+                testCase.VirtualBeforeDemand = virtualCount;
+                testCase.PhysicalBeforeDemand = physicalCount;
+                if (virtualCount + physicalCount != MultiSkuUnitsPerSource ||
+                    virtualCount < MultiSkuUnitsPerSource - 12)
+                {
+                    stable = false;
+                }
+            }
+
+            if (stable && phaseSeconds >= 2f)
+            {
+                result.MultiSkuVirtualizationPassed = true;
+                SetPhase(Phase.IssuingMultiSkuDemands);
+                return;
+            }
+
+            if (phaseSeconds > 20f)
+            {
+                Fail("multi-sku-virtualization-not-stable:" +
+                     string.Join("|", multiSkuCases.Select(c =>
+                         c.Identifier + "=v" + c.VirtualBeforeDemand +
+                         "/p" + c.PhysicalBeforeDemand)));
+            }
+        }
+
+        private void IssueMultiSkuDemands()
+        {
+            BridgeMetricsSnapshot bridge = ReadBridgeMetrics();
+            multiSkuPrefetchBase = bridge.PrefetchSucceeded;
+            multiSkuManagerBumpBase = bridge.ManagerBumps;
+
+            foreach (MultiSkuCase testCase in multiSkuCases)
+            {
+                testCase.BotBefore = CountItem(testCase.Bot, testCase.Prefab);
+                AIObjectiveManager om = GetObjectiveManager(testCase.Bot);
+                if (om == null)
+                {
+                    Fail("multi-sku-objective-manager-missing:" +
+                         testCase.Identifier);
+                    return;
+                }
+
+                var objective = new AIObjectiveGetItem(
+                    testCase.Bot,
+                    testCase.Prefab.Identifier,
+                    om,
+                    equip: false,
+                    checkInventory: true,
+                    priorityModifier: 1f,
+                    spawnItemIfNotFound: false)
+                {
+                    BasePriority = AIObjectiveManager.MaxObjectivePriority
+                };
+
+                foreach (Item item in Item.ItemList.ToArray())
+                {
+                    if (item != null &&
+                        !item.Removed &&
+                        item.Prefab.Identifier == testCase.Prefab.Identifier)
+                    {
+                        objective.ignoredItems.Add(item);
+                    }
+                }
+
+                om.AddObjective(objective);
+                om.WaitTimer = 0f;
+                om.SortObjectives();
+            }
+
+            result.MultiSkuDemandsIssued = multiSkuCases.Count;
+            SetPhase(Phase.WaitingMultiSkuDemands);
+        }
+
+        private void TickWaitingMultiSkuDemands()
+        {
+            int satisfied = 0;
+            bool conservation = true;
+            foreach (MultiSkuCase testCase in multiSkuCases)
+            {
+                int botDelta = Math.Max(
+                    0,
+                    CountItem(testCase.Bot, testCase.Prefab) -
+                    testCase.BotBefore);
+                if (botDelta > 0) { satisfied++; }
+
+                int virtualCount =
+                    io.GetVirtualCount(testCase.Manager, 0);
+                int physicalCount = CountMultiSkuPhysical(testCase);
+                int total = virtualCount + physicalCount + botDelta;
+                testCase.FinalVirtual = virtualCount;
+                testCase.FinalPhysical = physicalCount;
+                testCase.BotDelta = botDelta;
+                if (total != MultiSkuUnitsPerSource ||
+                    virtualCount < 0)
+                {
+                    conservation = false;
+                }
+            }
+
+            result.MultiSkuBotsSatisfied = satisfied;
+            BridgeMetricsSnapshot bridge = ReadBridgeMetrics();
+            ApplyBridgeMetrics(bridge);
+            long prefetchDelta =
+                bridge.PrefetchSucceeded - multiSkuPrefetchBase;
+            long bumpDelta =
+                bridge.ManagerBumps - multiSkuManagerBumpBase;
+            result.MultiSkuPrefetchDelta = prefetchDelta;
+            result.MultiSkuManagerBumpDelta = bumpDelta;
+
+            bool bridgePathPassed = bridge.DirectPrefetchEnabled
+                ? prefetchDelta >= MultiSkuIdentifiers.Length
+                : bumpDelta >= MultiSkuIdentifiers.Length;
+
+            if (satisfied == MultiSkuIdentifiers.Length &&
+                conservation &&
+                bridgePathPassed)
+            {
+                result.MultiSkuConservationPassed = true;
+                result.MultiSkuPassed = true;
+                result.MultiSkuFinalState = string.Join(
+                    "|",
+                    multiSkuCases.Select(c =>
+                        c.Identifier + ":v" + c.FinalVirtual +
+                        "/p" + c.FinalPhysical +
+                        "/b" + c.BotDelta));
+                SetPhase(Phase.WaitingLeaseRestore);
+                return;
+            }
+
+            if (phaseSeconds > 30f)
+            {
+                Fail("multi-sku-demand-timeout satisfied=" + satisfied +
+                     " conservation=" + conservation +
+                     " prefetchDelta=" + prefetchDelta +
+                     " bumpDelta=" + bumpDelta +
+                     " state=" + string.Join("|", multiSkuCases.Select(c =>
+                         c.Identifier + ":v" + c.FinalVirtual +
+                         "/p" + c.FinalPhysical +
+                         "/b" + c.BotDelta)));
             }
         }
 
@@ -1473,12 +1787,14 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                       result.ConditionRejectPassed &&
                       result.UnsupportedDemandPassed &&
                       result.OffSubSourceScopePassed &&
+                      result.MultiSkuPassed &&
                       bridge.ReflectionFailures == 0 &&
                       bridge.PrefetchRestoreFailures == 0 &&
                       bridge.PrefetchQueueFailures == 0 &&
                       bridge.PrefetchCallbackFailures == 0 &&
                       bridge.PrefetchSucceeded >= TargetBotCount
                     : result.OffSubSourceScopePassed &&
+                      result.MultiSkuPassed &&
                       bridge.ReflectionFailures == 0 &&
                       bridge.ManagerBumps > 0 &&
                       bridge.ImmediateRefillCalls > 0 &&
@@ -1708,6 +2024,23 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         {
             public Item Box;
             public object Manager;
+        }
+
+        private sealed class MultiSkuCase
+        {
+            public string Identifier = "";
+            public ItemPrefab Prefab;
+            public Character Bot;
+            public Item Box;
+            public object Manager;
+            public bool Seeded;
+            public string Error = "";
+            public int BotBefore;
+            public int VirtualBeforeDemand;
+            public int PhysicalBeforeDemand;
+            public int FinalVirtual;
+            public int FinalPhysical;
+            public int BotDelta;
         }
 
         private sealed class ProbeIOStorageApi
@@ -1970,6 +2303,18 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public long OffSubScopeRejectionDelta { get; set; }
             public long OffSubConsumeDelta { get; set; }
             public int OffSubVirtualAfterDemand { get; set; }
+            public bool MultiSkuStarted { get; set; }
+            public string MultiSkuIdentifiers { get; set; } = "";
+            public int MultiSkuSpawnCallbacks { get; set; }
+            public int MultiSkuSeededSources { get; set; }
+            public bool MultiSkuVirtualizationPassed { get; set; }
+            public int MultiSkuDemandsIssued { get; set; }
+            public int MultiSkuBotsSatisfied { get; set; }
+            public long MultiSkuPrefetchDelta { get; set; }
+            public long MultiSkuManagerBumpDelta { get; set; }
+            public bool MultiSkuConservationPassed { get; set; }
+            public bool MultiSkuPassed { get; set; }
+            public string MultiSkuFinalState { get; set; } = "";
             public string LastConservationStage { get; set; } = "";
             public long LastConservationTotal { get; set; }
             public string LastBridgeMetricsReadError { get; set; } = "";
