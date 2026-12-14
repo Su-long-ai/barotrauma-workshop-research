@@ -725,6 +725,8 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         misclassifiedCount = 0;
         creationFailureCount = 0;
         int helperMismatchCount = 0;
+        int fixedAmmoStoragePairs = 0;
+        int fixedAmmoStorageContainmentFailures = 0;
 
         List<ItemPrefab> prefabs = ItemPrefab.Prefabs
             .Where(p => p != null)
@@ -872,11 +874,127 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             }
         }
 
+        // Audit the exact false-positive class this hardening targets:
+        // fixed containers whose prefab is broadly classified as Ammo. Their
+        // contained compatible ammo is public spare stock, unlike projectile
+        // payload nested inside a portable ammo box/magazine.
+        foreach (ItemPrefab storagePrefab in prefabs.Where(prefab =>
+        {
+            TradeItemDescriptor d = TradeItemDescriptor.FromPrefab(prefab);
+            return d != null &&
+                   d.ComponentNames.Contains("itemcontainer") &&
+                   TradeItemClassifier.Classify(prefab).SupplyKind == SupplyKind.Ammo;
+        }))
+        {
+            Item storage = null;
+            Item nestedAmmo = null;
+            try
+            {
+                storage = CreateProbeItem(storagePrefab);
+                if (storage == null ||
+                    AmmoReservePolicy.IsPortableAmmoAggregate(storage) ||
+                    storage.GetComponent<Turret>() != null ||
+                    storage.GetComponent<RangedWeapon>() != null)
+                {
+                    continue;
+                }
+
+                string storageId =
+                    TradeItemClassifier.NormalizeToken(storagePrefab.Identifier.ToString());
+                if (storageId.IndexOf("loader", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    storageId.IndexOf("ammosource", StringComparison.OrdinalIgnoreCase) >= 0)
+                {
+                    continue;
+                }
+
+                ItemContainer[] containers = storage
+                    .GetComponents<ItemContainer>()?
+                    .Where(x => x?.Inventory != null)
+                    .ToArray() ?? Array.Empty<ItemContainer>();
+
+                foreach (ItemPrefab ammoPrefab in ammoEvidence)
+                {
+                    ItemContainer compatibleContainer = containers.FirstOrDefault(container =>
+                        AmmoReservePolicy.IsContainerCompatibleWithPrefab(
+                            container,
+                            ammoPrefab));
+                    if (compatibleContainer == null) { continue; }
+
+                    nestedAmmo = CreateProbeItem(ammoPrefab);
+                    MethodInfo put = compatibleContainer.Inventory.GetType()
+                        .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+                        .FirstOrDefault(m =>
+                        {
+                            if (!string.Equals(m.Name, "TryPutItem", StringComparison.Ordinal))
+                            {
+                                return false;
+                            }
+                            ParameterInfo[] parameters = m.GetParameters();
+                            return parameters.Length == 10 &&
+                                   parameters[0].ParameterType == typeof(Item) &&
+                                   parameters[1].ParameterType == typeof(int);
+                        });
+
+                    bool inserted = false;
+                    if (put != null && nestedAmmo != null)
+                    {
+                        object value = put.Invoke(
+                            compatibleContainer.Inventory,
+                            new object[]
+                            {
+                                nestedAmmo, 0, true, false, null,
+                                false, false, false, false, false
+                            });
+                        inserted = value is bool ok && ok;
+                    }
+
+                    if (!inserted) { continue; }
+
+                    fixedAmmoStoragePairs++;
+                    if (!AmmoReservePolicy.IsPublicSpareAmmoItem(nestedAmmo))
+                    {
+                        fixedAmmoStorageContainmentFailures++;
+                        if (bad.Count < 24)
+                        {
+                            bad.Add(
+                                "fixedStorage:" + storageId + "<-" +
+                                TradeItemClassifier.NormalizeToken(
+                                    ammoPrefab.Identifier.ToString()) +
+                                ":nested-spare-excluded");
+                        }
+                    }
+
+                    try { nestedAmmo?.Remove(); } catch { }
+                    nestedAmmo = null;
+                    break;
+                }
+            }
+            catch (Exception ex)
+            {
+                fixedAmmoStorageContainmentFailures++;
+                if (bad.Count < 24)
+                {
+                    bad.Add(
+                        "fixedStorageCreate:" +
+                        TradeItemClassifier.NormalizeToken(
+                            storagePrefab.Identifier.ToString()) +
+                        ":" + ex.GetBaseException().GetType().Name);
+                }
+            }
+            finally
+            {
+                try { nestedAmmo?.Remove(); } catch { }
+                try { storage?.Remove(); } catch { }
+            }
+        }
+
         diagnostics.Add(
             "ammo_compat_matrix=consumers:" + consumerPrefabCount +
             ",pairs:" + compatibilityPairCount +
             ",misclassified:" + misclassifiedCount +
             ",helperMismatches:" + helperMismatchCount +
+            ",fixedStoragePairs:" + fixedAmmoStoragePairs +
+            ",fixedStorageFailures:" + fixedAmmoStorageContainmentFailures +
             ",createFailures:" + creationFailureCount +
             (bad.Count > 0 ? ",bad:" + string.Join("|", bad) : ""));
 
@@ -884,6 +1002,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                compatibilityPairCount > 0 &&
                misclassifiedCount == 0 &&
                helperMismatchCount == 0 &&
+               fixedAmmoStorageContainmentFailures == 0 &&
                creationFailureCount == 0;
     }
 
