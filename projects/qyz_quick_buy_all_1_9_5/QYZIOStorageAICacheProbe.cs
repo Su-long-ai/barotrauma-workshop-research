@@ -54,7 +54,10 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         private static readonly int BoxCount =
             ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_BOXES", 50, 4, 600);
         private static readonly int UnitsPerBox =
-            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_UNITS_PER_BOX", 1000, 100, 10000);
+            // This stress fixture seeds vanilla steel. 1000 is the verified
+            // per-slot virtual capacity for this fixture; larger aggregate
+            // inventories must be represented by more storage managers.
+            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_UNITS_PER_BOX", 1000, 100, 1000);
         private static readonly long ExpectedLogicalUnits =
             (long)BoxCount * UnitsPerBox;
         private static readonly int MaxPhysicalStressUnits =
