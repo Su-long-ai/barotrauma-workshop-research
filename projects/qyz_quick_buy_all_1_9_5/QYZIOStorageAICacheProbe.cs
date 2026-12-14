@@ -61,18 +61,22 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         private static readonly long ExpectedLogicalUnits =
             (long)BoxCount * UnitsPerBox;
         private static readonly int MaxPhysicalStressUnits =
-            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_MAX_PHYSICAL", 250, 50, 1000);
+            ReadProbeInt(
+                "QYZ_QBA_AI_CACHE_PROBE_MAX_PHYSICAL",
+                Math.Max(250, checked(BoxCount * 4 + 50)),
+                50,
+                3000);
         private static readonly int MaxRealItemGrowth =
             ReadProbeInt(
                 "QYZ_QBA_AI_CACHE_PROBE_MAX_REAL_GROWTH",
-                Math.Max(400, BoxCount + 350),
+                Math.Max(400, checked(BoxCount + MaxPhysicalStressUnits + 100)),
                 200,
-                2500);
+                4000);
         private static readonly string ProbeMode =
             (Environment.GetEnvironmentVariable("QYZ_QBA_AI_CACHE_PROBE_MODE") ??
              "stress").Trim().ToLowerInvariant();
-        private const int PersistenceMarkerUnits = 7777;
-        private const int PersistenceMarkerFloor = 7000;
+        private const int PersistenceMarkerUnits = 777;
+        private const int PersistenceMarkerFloor = 700;
         private const string ResultPath = "LocalMods/QYZ_QBA_AICacheProbe/result.json";
         private const string BridgeMetricsPath = "LocalMods/QYZ_QBA_AICache/cache_metrics.json";
 
