@@ -65,6 +65,11 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 Math.Max(400, BoxCount + 350),
                 200,
                 2500);
+        private static readonly string ProbeMode =
+            (Environment.GetEnvironmentVariable("QYZ_QBA_AI_CACHE_PROBE_MODE") ??
+             "stress").Trim().ToLowerInvariant();
+        private const int PersistenceMarkerUnits = 7777;
+        private const int PersistenceMarkerFloor = 7000;
         private const string ResultPath = "LocalMods/QYZ_QBA_AICacheProbe/result.json";
         private const string BridgeMetricsPath = "LocalMods/QYZ_QBA_AICache/cache_metrics.json";
 
@@ -89,6 +94,12 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         private int offSubVirtualBeforeDemand;
         private int offSubBotItemBefore;
         private string failure = "";
+
+        private float persistenceSeconds;
+        private bool persistenceSpawnRequested;
+        private bool persistenceDone;
+        private Item persistenceBox;
+        private object persistenceManager;
 
         private int tagSteelBefore;
         private int multiSteelBefore;
@@ -122,6 +133,8 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             result.ConfiguredLogicalUnits = ExpectedLogicalUnits;
             result.ConfiguredMaxPhysical = MaxPhysicalStressUnits;
             result.ConfiguredMaxRealGrowth = MaxRealItemGrowth;
+            result.PersistenceMode = ProbeMode;
+            result.PersistenceMarkerUnits = PersistenceMarkerUnits;
             hooks = PluginServiceProvider.GetService<ISimpleHookService>();
             hooks.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
             WriteResult("RUNNING");
@@ -162,6 +175,18 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         private void OnPreUpdate(float deltaTime)
         {
             if (phase == Phase.Passed || phase == Phase.Failed) { return; }
+
+            if (ProbeMode == "persist-seed" || ProbeMode == "persist-verify")
+            {
+                persistenceSeconds += Math.Max(0f, deltaTime);
+                try { TickPersistence(); }
+                catch (Exception ex)
+                {
+                    Fail("persistence:" + ex.GetBaseException().GetType().Name +
+                         ":" + ex.GetBaseException().Message);
+                }
+                return;
+            }
 
             phaseSeconds += Math.Max(0f, deltaTime);
             try
@@ -241,6 +266,185 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 Fail(phase + ":" + ex.GetBaseException().GetType().Name + ":" +
                      ex.GetBaseException().Message);
             }
+        }
+
+        private void TickPersistence()
+        {
+            if (persistenceDone) { return; }
+            if (!TryResolveRequiredPrefabs() || !io.TryInitialize())
+            {
+                if (persistenceSeconds > 45f)
+                {
+                    Fail("persistence-required-prefab-or-io-missing");
+                }
+                return;
+            }
+
+            bool inRound = false;
+            try
+            {
+                inRound = Screen.Selected == GameMain.GameScreen &&
+                          Submarine.MainSub != null;
+            }
+            catch { }
+
+            if (!inRound)
+            {
+                if (persistenceSeconds > 180f)
+                {
+                    Fail("persistence-round-not-started");
+                }
+                return;
+            }
+
+            roundSeen = true;
+            result.RoundSeen = true;
+
+            if (ProbeMode == "persist-seed")
+            {
+                TickPersistenceSeed();
+            }
+            else
+            {
+                TickPersistenceVerify();
+            }
+        }
+
+        private void TickPersistenceSeed()
+        {
+            if (persistenceManager != null)
+            {
+                int virtualCount = io.GetVirtualCount(persistenceManager, 0);
+                result.PersistenceVirtualUnits = virtualCount;
+                if (virtualCount >= PersistenceMarkerFloor)
+                {
+                    result.PersistenceMatchedBoxes = 1;
+                    CompletePersistencePass();
+                    return;
+                }
+            }
+
+            if (!persistenceSpawnRequested)
+            {
+                if (Entity.Spawner == null || Submarine.MainSub == null)
+                {
+                    if (persistenceSeconds > 30f)
+                    {
+                        Fail("persistence-spawner-or-main-sub-missing");
+                    }
+                    return;
+                }
+
+                persistenceSpawnRequested = true;
+                Item anchor = null;
+                try
+                {
+                    anchor = Submarine.MainSub
+                        .GetItems(alsoFromConnectedSubs: false)
+                        .FirstOrDefault(item => item != null && !item.Removed);
+                }
+                catch { }
+
+                var position = anchor?.Position ?? default;
+                Entity.Spawner.AddItemToSpawnQueue(
+                    boxPrefab,
+                    position,
+                    Submarine.MainSub,
+                    onSpawned: item =>
+                    {
+                        try
+                        {
+                            persistenceBox = item;
+                            persistenceManager = io.FindManager(item);
+                            if (persistenceManager == null) { return; }
+
+                            bool seeded = io.TryRestoreVirtualCount(
+                                persistenceManager,
+                                0,
+                                PersistenceMarkerUnits,
+                                steelPrefab.Identifier,
+                                100f,
+                                0,
+                                "QYZCachePersistenceSeed",
+                                "QYZIOStorageAICacheProbe.cs");
+                            result.PersistenceSeeded = seeded;
+                            result.PersistenceBoxEntityId =
+                                item?.ID.ToString() ?? "";
+                        }
+                        catch (Exception ex)
+                        {
+                            result.PersistenceError =
+                                ex.GetBaseException().Message;
+                        }
+                    });
+            }
+
+            if (persistenceSeconds > 45f)
+            {
+                Fail("persistence-seed-timeout seeded=" +
+                     result.PersistenceSeeded +
+                     " virtual=" + result.PersistenceVirtualUnits +
+                     " error=" + result.PersistenceError);
+            }
+        }
+
+        private void TickPersistenceVerify()
+        {
+            int boxesSeen = 0;
+            int matched = 0;
+            int maxVirtual = 0;
+
+            foreach (Item item in Item.ItemList.ToArray())
+            {
+                if (item == null || item.Removed ||
+                    item.Prefab?.Identifier != boxPrefab.Identifier)
+                {
+                    continue;
+                }
+
+                object manager = io.FindManager(item);
+                if (manager == null) { continue; }
+                boxesSeen++;
+                int count;
+                try { count = io.GetVirtualCount(manager, 0); }
+                catch { continue; }
+                maxVirtual = Math.Max(maxVirtual, count);
+                if (count >= PersistenceMarkerFloor)
+                {
+                    matched++;
+                    persistenceBox = item;
+                    persistenceManager = manager;
+                }
+            }
+
+            result.PersistenceBoxesSeen = boxesSeen;
+            result.PersistenceMatchedBoxes = matched;
+            result.PersistenceVirtualUnits = maxVirtual;
+
+            if (matched >= 1 && maxVirtual >= PersistenceMarkerFloor)
+            {
+                CompletePersistencePass();
+                return;
+            }
+
+            if (persistenceSeconds > 60f)
+            {
+                Fail("persistence-marker-not-restored boxes=" + boxesSeen +
+                     " matched=" + matched +
+                     " maxVirtual=" + maxVirtual);
+            }
+        }
+
+        private void CompletePersistencePass()
+        {
+            persistenceDone = true;
+            phase = Phase.Passed;
+            result.Phase = phase.ToString();
+            result.Status = "PASS";
+            result.Failure = "";
+            result.RoundSeen = roundSeen;
+            result.TimestampUtc = DateTime.UtcNow.ToString("O");
+            WriteResult("PASS");
         }
 
         private void TickLobby()
@@ -1523,6 +1727,14 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public long ConfiguredLogicalUnits { get; set; }
             public int ConfiguredMaxPhysical { get; set; }
             public int ConfiguredMaxRealGrowth { get; set; }
+            public string PersistenceMode { get; set; } = "";
+            public int PersistenceMarkerUnits { get; set; }
+            public bool PersistenceSeeded { get; set; }
+            public string PersistenceBoxEntityId { get; set; } = "";
+            public int PersistenceBoxesSeen { get; set; }
+            public int PersistenceMatchedBoxes { get; set; }
+            public int PersistenceVirtualUnits { get; set; }
+            public string PersistenceError { get; set; } = "";
             public string SelectedSubmarine { get; set; } = "";
             public bool IoStorageAssemblyLoaded { get; set; }
             public bool BoxPrefabFound { get; set; }
