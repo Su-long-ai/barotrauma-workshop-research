@@ -52,7 +52,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         private static readonly int TargetBotCount =
             ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_BOTS", 4, 1, 12);
         private static readonly int BoxCount =
-            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_BOXES", 50, 4, 200);
+            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_BOXES", 50, 4, 600);
         private static readonly int UnitsPerBox =
             ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_UNITS_PER_BOX", 1000, 100, 10000);
         private static readonly long ExpectedLogicalUnits =
@@ -545,8 +545,11 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 int localIndex = i / testBots.Count;
                 Submarine anchorSub = anchor.Submarine ?? Submarine.MainSub;
                 var position = anchor.Position;
-                position.X += 30f + (localIndex % 4) * 30f;
-                position.Y += (localIndex / 4) * 24f;
+                // Keep even very large manager-count stress inside a bounded
+                // working-area cluster. Beyond 64 boxes per bot positions repeat:
+                // this test targets cache/index cardinality, not pathfinding distance.
+                position.X += 24f + (localIndex % 8) * 18f;
+                position.Y += ((localIndex / 8) % 8) * 18f;
 
                 Entity.Spawner.AddItemToSpawnQueue(
                     boxPrefab,
