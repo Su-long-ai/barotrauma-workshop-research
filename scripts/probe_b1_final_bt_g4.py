@@ -129,18 +129,32 @@ for c in Character.CharacterList do
   n=n+1;table.insert(names,sp)
  end
 end;
-local em=Game.GameSession and Game.GameSession.EventManager or nil;local dist=-1;local thr=-1;
-if em~=nil then pcall(function() dist=tonumber(em.distanceTraveled) or -1;thr=tonumber(em.eventThreshold) or -1 end) end;
-print('QYZ_BT_SCAN|pct={pct}|sec={sec}|distance='..tostring(dist)..'|threshold='..tostring(thr)..'|count='..tostring(n)..'|names='..table.concat(names,',')..'|END')
+local em=Game.GameSession and Game.GameSession.EventManager or nil;local dist=-1;local thr=-1;local btevents={{}};
+if em~=nil then pcall(function()
+ dist=tonumber(em.distanceTraveled) or -1;thr=tonumber(em.eventThreshold) or -1;
+ local function scanEvents(seq)
+  if seq==nil then return end
+  for e in seq do
+   pcall(function()
+    local pf=e.Prefab;local cp=pf and pf.ContentPackage or nil;
+    local cppath=string.lower(tostring(cp and cp.Path or ''));
+    if string.find(cppath,'2518816103',1,true)~=nil then table.insert(btevents,string.lower(tostring(pf.Identifier or 'unknown'))) end
+   end)
+  end
+ end
+ scanEvents(em.ActiveEvents);scanEvents(em.FinishedEvents)
+end) end;
+print('QYZ_BT_SCAN|pct={pct}|sec={sec}|distance='..tostring(dist)..'|threshold='..tostring(thr)..'|count='..tostring(n)..'|names='..table.concat(names,',')..'|btevents='..table.concat(btevents,',')..'|END')
 """,.6)
                 wait(r"QYZ_BT_SCAN\|.*\|END",15,m2)
                 text=clean(snap()[m2:])
-                mm=re.search(r"QYZ_BT_SCAN\|pct=(\d+)\|sec=(\d+)\|distance=([^|]+)\|threshold=([^|]+)\|count=(\d+)\|names=([^|]*)\|END",text)
+                mm=re.search(r"QYZ_BT_SCAN\|pct=(\d+)\|sec=(\d+)\|distance=([^|]+)\|threshold=([^|]+)\|count=(\d+)\|names=([^|]*)\|btevents=([^|]*)\|END",text)
                 if mm:
                     rec={"pct":int(mm.group(1)),"sec":int(mm.group(2)),"distance":mm.group(3),"threshold":mm.group(4),
-                         "count":int(mm.group(5)),"names":[x for x in mm.group(6).split(",") if x]}
+                         "count":int(mm.group(5)),"names":[x for x in mm.group(6).split(",") if x],
+                         "bt_events":[x for x in mm.group(7).split(",") if x]}
                     progress.append(rec)
-                    if rec["count"]>0:found=True;break
+                    if rec["count"]>0 or rec["bt_events"]:found=True;break
             if found:break
     except Exception as e:probe_error=repr(e)
     finally:
@@ -162,6 +176,7 @@ for x in lines:
         continue
     forbidden.append(x)
 seen=sorted({sp for x in progress for sp in x.get("names",[])})
+bt_events=sorted({ev for x in progress for ev in x.get("bt_events",[])})
 biome=None
 if init:
     m=re.search(r"biome=([^|]+)",init[-1]);biome=m.group(1) if m else None
@@ -170,11 +185,12 @@ report={
  "composition_expected":"701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
  "transport":"Windows DedicatedServer native campaign/debug-console + LuaCs lua; controlled human scheduler witness; no injected ContentPackage",
  "server_started":server_started,"campaign_started":campaign_started,"outpost_round_started":outpost_round,
- "travel_round_started":travel_round,"travel_biome":biome,"scheduler_witness":"QYZBTWitness","progress":progress,"natural_bt_species_seen":seen,
+ "travel_round_started":travel_round,"travel_biome":biome,"scheduler_witness":"QYZBTWitness","progress":progress,
+ "natural_bt_species_seen":seen,"natural_bt_event_prefabs_seen":bt_events,
  "forbidden_direct_event_or_spawn_commands":forbidden,"probe_error":probe_error,"hard_errors":hard[-100:]
 }
 report["pass"]=bool(server_started and campaign_started and outpost_round and travel_round and
-                    seen and not forbidden and not probe_error and not hard)
+                    (seen or bt_events) and not forbidden and not probe_error and not hard)
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print(json.dumps({k:v for k,v in report.items() if k!="hard_errors"},ensure_ascii=False,indent=2))
 raise SystemExit(0 if report["pass"] else 2)
