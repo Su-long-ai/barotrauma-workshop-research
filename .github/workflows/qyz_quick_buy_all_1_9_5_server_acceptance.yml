@@ -2,6 +2,17 @@ name: QYZ Quick Buy All 1.9.5 dedicated server acceptance
 
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: Acceptance scope
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - qba
+          - cache
+          - campaign
   pull_request:
     paths:
       - 'projects/qyz_quick_buy_all_1_9_5/IOStorageAICacheBridge.cs'
@@ -16,6 +27,7 @@ permissions:
 
 jobs:
   qba-server:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'all' || inputs.scope == 'qba'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -366,6 +378,7 @@ jobs:
           if-no-files-found: warn
 
   ai-cache-server:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'all' || inputs.scope == 'cache'
     name: ai-cache-${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -759,4 +772,5 @@ jobs:
           if-no-files-found: warn
 
   ai-cache-campaign-persistence:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'all' || inputs.scope == 'campaign'
     uses: ./.github/workflows/qyz_qba_ai_cache_campaign_persistence.yml
