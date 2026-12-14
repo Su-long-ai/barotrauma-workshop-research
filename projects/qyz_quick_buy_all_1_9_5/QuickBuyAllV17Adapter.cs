@@ -1436,7 +1436,8 @@ namespace QuickBuyAllMod
                         StringComparison.OrdinalIgnoreCase)
                         ? AmmoReservePolicy.GetVirtualPublicSpareEquivalent(
                             virtualPrefab,
-                            entry.ConditionPercentage)
+                            entry.ConditionPercentage,
+                            entry.Owner)
                         : AmmoReservePolicy.GetConditionBasedCriticalEquivalent(
                             virtualPrefab,
                             entry.ConditionPercentage);
