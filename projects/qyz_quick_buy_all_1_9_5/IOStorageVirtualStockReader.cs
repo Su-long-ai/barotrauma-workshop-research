@@ -10,6 +10,7 @@ namespace QuickBuyAllMod
 {
     internal sealed class IOStorageVirtualStockEntry
     {
+        public ushort OwnerEntityId { get; set; }
         public string Identifier { get; set; } = "";
         public int Count { get; set; }
         public float ConditionPercentage { get; set; } = 100f;
@@ -59,6 +60,43 @@ namespace QuickBuyAllMod
         private const string IndexTypeName =
             "IOStorage.Shared.Systems.VirtualSourceIndex";
 
+        internal static bool IsOwnerInPlayerCraftScope(
+            Item owner,
+            ISet<Item> allowedOwnerItems)
+        {
+            if (owner == null || owner.Removed) { return false; }
+            if (allowedOwnerItems != null && allowedOwnerItems.Contains(owner))
+            {
+                return true;
+            }
+
+            try
+            {
+                Submarine mainSub = Submarine.MainSub;
+                Submarine ownerSub =
+                    owner.Submarine ??
+                    owner.CurrentHull?.Submarine ??
+                    owner.ParentInventory?.Owner?.Submarine;
+                if (mainSub == null || ownerSub == null) { return false; }
+
+                if (owner.Submarine != null)
+                {
+                    return mainSub.IsEntityFoundOnThisSub(
+                        owner,
+                        includingConnectedSubs: true);
+                }
+
+                return
+                    mainSub.IsConnectedTo(ownerSub) &&
+                    ownerSub.TeamID == mainSub.TeamID &&
+                    ownerSub.Info?.Type == mainSub.Info?.Type;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public static IOStorageVirtualStockSnapshot Read(
             IEnumerable<Item> allowedOwnerItems)
         {
@@ -68,38 +106,6 @@ namespace QuickBuyAllMod
                     .Where(item => item != null && !item.Removed));
 
             if (allowed.Count == 0 && Submarine.MainSub == null) { return snapshot; }
-
-            bool IsOwnerInScope(Item owner)
-            {
-                if (owner == null || owner.Removed) { return false; }
-                if (allowed.Contains(owner)) { return true; }
-
-                try
-                {
-                    Submarine mainSub = Submarine.MainSub;
-                    Submarine ownerSub =
-                        owner.Submarine ??
-                        owner.CurrentHull?.Submarine ??
-                        owner.ParentInventory?.Owner?.Submarine;
-                    if (mainSub == null || ownerSub == null) { return false; }
-
-                    if (owner.Submarine != null)
-                    {
-                        return mainSub.IsEntityFoundOnThisSub(
-                            owner,
-                            includingConnectedSubs: true);
-                    }
-
-                    return
-                        mainSub.IsConnectedTo(ownerSub) &&
-                        ownerSub.TeamID == mainSub.TeamID &&
-                        ownerSub.Info?.Type == mainSub.Info?.Type;
-                }
-                catch
-                {
-                    return false;
-                }
-            }
 
             try
             {
@@ -292,7 +298,7 @@ namespace QuickBuyAllMod
                 // even though CurrentHull still places it on the main/connected sub.
                 foreach (Item item in Item.ItemList.ToArray())
                 {
-                    if (!IsOwnerInScope(item)) { continue; }
+                    if (!IsOwnerInPlayerCraftScope(item, allowed)) { continue; }
                     try
                     {
                         object manager = item.Components?.FirstOrDefault(
@@ -319,7 +325,7 @@ namespace QuickBuyAllMod
                             continue;
                         }
 
-                        if (!IsOwnerInScope(owner))
+                        if (!IsOwnerInPlayerCraftScope(owner, allowed))
                         {
                             snapshot.ManagersExcluded++;
                             if (snapshot.ExcludedOwnerDiagnostics.Count < 8)
@@ -401,6 +407,7 @@ namespace QuickBuyAllMod
                             snapshot.Entries.Add(
                                 new IOStorageVirtualStockEntry
                                 {
+                                    OwnerEntityId = owner.ID,
                                     Identifier = identifier,
                                     Count = count,
                                     ConditionPercentage = condition
