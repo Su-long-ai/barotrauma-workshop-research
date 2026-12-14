@@ -46,15 +46,10 @@ namespace QuickBuyAllMod
                 {
                     if (!seen.Add(ownerItem)) { return 0.0; }
 
-                    try
+                    if (IsPortableAmmoAggregate(ownerItem))
                     {
-                        TradeItemClassification ownerClass = TradeItemClassifier.Classify(ownerItem.Prefab);
-                        if (ownerClass.SupplyKind == SupplyKind.Ammo)
-                        {
-                            return 0.0;
-                        }
+                        return 0.0;
                     }
-                    catch { }
 
                     try
                     {
@@ -82,6 +77,46 @@ namespace QuickBuyAllMod
             }
 
             return conditionFraction;
+        }
+
+        internal static bool IsPortableAmmoAggregate(Item ownerItem)
+        {
+            if (ownerItem?.Prefab == null || ownerItem.Removed) { return false; }
+
+            try
+            {
+                TradeItemClassification ownerClass =
+                    TradeItemClassifier.Classify(ownerItem.Prefab);
+                if (ownerClass.SupplyKind != SupplyKind.Ammo) { return false; }
+            }
+            catch
+            {
+                return false;
+            }
+
+            // An ammo box/magazine nested in another inventory is itself a portable
+            // ammo aggregate. Its projectile/payload children must not be counted
+            // again as independent public spares.
+            if (ownerItem.ParentInventory != null) { return true; }
+
+            // Loose portable ammo boxes/magazines on the floor are also aggregates.
+            // Installed/fixed storage has no parent inventory and no pickable
+            // unattached Holdable, so ammo stored inside such a cabinet remains
+            // valid public spare stock.
+            try
+            {
+                Holdable holdable = ownerItem.GetComponent<Holdable>();
+                if (holdable != null &&
+                    !holdable.Attached &&
+                    !holdable.IsAttached &&
+                    holdable.CanBePicked)
+                {
+                    return true;
+                }
+            }
+            catch { }
+
+            return false;
         }
 
         internal static bool IsMarkedForDeconstruction(Item item)
