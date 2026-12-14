@@ -609,6 +609,14 @@ jobs:
           assert r['ConservationPassed'], r
           assert r['LeaseRestorePassed'], r
           assert r['PerformancePassed'], r
+          assert r['MultiSkuStarted'], r
+          assert r['MultiSkuSpawnCallbacks']==4, r
+          assert r['MultiSkuSeededSources']==4, r
+          assert r['MultiSkuVirtualizationPassed'], r
+          assert r['MultiSkuDemandsIssued']==4, r
+          assert r['MultiSkuBotsSatisfied']==4, r
+          assert r['MultiSkuConservationPassed'], r
+          assert r['MultiSkuPassed'], r
           assert r['BridgeReflectionFailures']==0, r
           assert r['BridgePrefetchRestoreFailures']==0, r
           assert r['BridgePrefetchQueueFailures']==0, r
@@ -624,6 +632,7 @@ jobs:
           assert m['ReflectionFailures']==0, m
           assert m['LastError']=='', m
           if direct:
+              assert r['MultiSkuPrefetchDelta']>=4, r
               assert r['TagDemandPassed'], r
               assert r['MultiDemandPassed'], r
               assert r['FilterRejectRollbackPassed'], r
@@ -634,6 +643,7 @@ jobs:
               assert m['PrefetchSucceeded']>=bots, m
               assert m['PrefetchVirtualConsumed']>=bots, m
           else:
+              assert r['MultiSkuManagerBumpDelta']>=4, r
               assert r['BridgeManagerBumps']>0, r
               assert r['BridgeImmediateRefillQueued']>0, r
               assert r['BridgeObjectiveSearchResets']>0, r
@@ -680,6 +690,11 @@ jobs:
               assert r['AiDemandBridgePassed'], r
               assert r['OffSubSourceScopePassed'], r
               assert r['LeaseRestorePassed'], r
+              assert r['MultiSkuStarted'], r
+              assert r['MultiSkuSeededSources']==4, r
+              assert r['MultiSkuBotsSatisfied']==4, r
+              assert r['MultiSkuConservationPassed'], r
+              assert r['MultiSkuPassed'], r
               assert r['BridgeReflectionFailures']==0, r
               assert r['BridgeMaxPollMs']<100.0, r
               assert r['BridgeMaxIndexMs']<100.0, r
@@ -690,6 +705,7 @@ jobs:
               assert m['PrefetchRestoreFailures']==0, m
               assert m['ReflectionFailures']==0, m
               if direct:
+                  assert r['MultiSkuPrefetchDelta']>=4, r
                   assert r['TagDemandPassed'], r
                   assert r['MultiDemandPassed'], r
                   assert r['FilterRejectRollbackPassed'], r
@@ -700,6 +716,7 @@ jobs:
                   assert m['PrefetchSucceeded']>=bots, m
                   assert m['PrefetchVirtualConsumed']>=bots, m
               else:
+                  assert r['MultiSkuManagerBumpDelta']>=4, r
                   assert r['BridgeManagerBumps']>0, r
                   assert r['BridgeObjectiveSearchResets']>0, r
                   assert r['BridgePrefetchSucceeded']==0, r
