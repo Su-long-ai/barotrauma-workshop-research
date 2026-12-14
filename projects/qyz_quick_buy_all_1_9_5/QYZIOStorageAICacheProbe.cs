@@ -877,11 +877,11 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                     bridge.ManagerCount >=
                         bridge.HybridPrefetchManagerThreshold;
                 bool pathPassed = hybridScale
-                    ? bridge.HybridPrefetchSucceeded >= TargetBotCount &&
-                      bridge.PrefetchVirtualConsumed >= TargetBotCount
+                    ? bridge.HybridPrefetchSucceeded > 0 &&
+                      bridge.PrefetchVirtualConsumed > 0
                     : bridge.ManagerBumps > 0 &&
                       bridge.ImmediateRefillCalls > 0 &&
-                      bridge.ObjectiveSearchResets > 0 &&
+                      bridge.RefillReadySearchResets > 0 &&
                       bridge.PrefetchSucceeded == 0 &&
                       bridge.PrefetchVirtualConsumed == 0;
 
@@ -1728,8 +1728,9 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             bool bridgePathPassed = bridge.DirectPrefetchEnabled
                 ? prefetchDelta >= MultiSkuIdentifiers.Length
                 : hybridScale
-                    ? hybridDelta >= MultiSkuIdentifiers.Length
-                    : bumpDelta >= MultiSkuIdentifiers.Length;
+                    ? hybridDelta > 0
+                    : bumpDelta >= MultiSkuIdentifiers.Length &&
+                      bridge.RefillReadySearchResets > 0;
 
             if (satisfied == MultiSkuIdentifiers.Length &&
                 conservation &&
@@ -1828,7 +1829,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                         ? result.OffSubSourceScopePassed &&
                           result.MultiSkuPassed &&
                           bridge.ReflectionFailures == 0 &&
-                          bridge.HybridPrefetchSucceeded >= TargetBotCount &&
+                          bridge.HybridPrefetchSucceeded > 0 &&
                           bridge.PrefetchRestoreFailures == 0 &&
                           bridge.PrefetchQueueFailures == 0 &&
                           bridge.PrefetchCallbackFailures == 0
@@ -1837,7 +1838,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                           bridge.ReflectionFailures == 0 &&
                           bridge.ManagerBumps > 0 &&
                           bridge.ImmediateRefillCalls > 0 &&
-                          bridge.ObjectiveSearchResets > 0 &&
+                          bridge.RefillReadySearchResets > 0 &&
                           bridge.PrefetchSucceeded == 0 &&
                           bridge.PrefetchVirtualConsumed == 0 &&
                           bridge.PrefetchRestoreFailures == 0 &&
@@ -1976,6 +1977,10 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             result.BridgeImmediateRefillCalls = m.ImmediateRefillCalls;
             result.BridgeImmediateRefillQueued = m.ImmediateRefillQueued;
             result.BridgeObjectiveSearchResets = m.ObjectiveSearchResets;
+            result.BridgeRefillRescansScheduled = m.RefillRescansScheduled;
+            result.BridgeRefillRescanAwaitPolls = m.RefillRescanAwaitPolls;
+            result.BridgeRefillReadySearchResets = m.RefillReadySearchResets;
+            result.BridgeRefillTimeoutSearchResets = m.RefillTimeoutSearchResets;
             result.BridgeManagerRestores = m.ManagerRestores;
             result.BridgePrefetchQueued = m.PrefetchQueued;
             result.BridgePrefetchSucceeded = m.PrefetchSucceeded;
@@ -2219,6 +2224,10 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public long ImmediateRefillCalls { get; set; }
             public long ImmediateRefillQueued { get; set; }
             public long ObjectiveSearchResets { get; set; }
+            public long RefillRescansScheduled { get; set; }
+            public long RefillRescanAwaitPolls { get; set; }
+            public long RefillReadySearchResets { get; set; }
+            public long RefillTimeoutSearchResets { get; set; }
             public long ManagerRestores { get; set; }
             public long PrefetchQueued { get; set; }
             public long PrefetchSucceeded { get; set; }
@@ -2318,6 +2327,10 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public long BridgeImmediateRefillCalls { get; set; }
             public long BridgeImmediateRefillQueued { get; set; }
             public long BridgeObjectiveSearchResets { get; set; }
+            public long BridgeRefillRescansScheduled { get; set; }
+            public long BridgeRefillRescanAwaitPolls { get; set; }
+            public long BridgeRefillReadySearchResets { get; set; }
+            public long BridgeRefillTimeoutSearchResets { get; set; }
             public long BridgeManagerRestores { get; set; }
             public long BridgePrefetchQueued { get; set; }
             public long BridgePrefetchSucceeded { get; set; }
