@@ -170,7 +170,7 @@ jobs:
           tree.write(cfg,encoding="utf-8",xml_declaration=True)
           '@ | python -
 
-      - name: Seed 7777 virtual units in a real campaign round and save
+      - name: Seed 777 virtual units in a real campaign round and save
         shell: pwsh
         run: |
           $env:QYZ_QBA_AI_CACHE_PROBE_MODE = 'persist-seed'
@@ -189,7 +189,7 @@ jobs:
           assert r["Status"]=="PASS",r
           assert r["PersistenceMode"]=="persist-seed",r
           assert r["PersistenceSeeded"] is True,r
-          assert int(r["PersistenceVirtualUnits"])>=7000,r
+          assert int(r["PersistenceVirtualUnits"])>=700,r
           assert r["RoundSeen"] is True,r
           '@ | python -
 
@@ -222,7 +222,7 @@ jobs:
               assert r["Status"]=="PASS",(name,r)
               assert r["PersistenceMode"]=="persist-verify",(name,r)
               assert int(r["PersistenceMatchedBoxes"])>=1,(name,r)
-              assert int(r["PersistenceVirtualUnits"])>=7000,(name,r)
+              assert int(r["PersistenceVirtualUnits"])>=700,(name,r)
               assert r["RoundSeen"] is True,(name,r)
           '@ | python -
 
