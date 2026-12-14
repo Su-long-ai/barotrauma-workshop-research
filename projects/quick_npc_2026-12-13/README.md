@@ -1,6 +1,12 @@
-# QYZ Quick NPC 0.2.5
+# QYZ Quick NPC 0.2.6
 
 Fast outpost NPC access for Barotrauma 1.15.38.1.
+
+## 0.2.6 hotkey diagnostics and fallback
+
+- F6/F7 are observed through both Barotrauma's keyboard snapshots and Win32 GetAsyncKeyState while the game window is active.
+- Ctrl+Shift+N is an independent fallback picker hotkey for laptops whose Fn/Action Keys layer does not emit a standard F6.
+- The PostUpdate hotkey loop reports a one-time "hotkey loop active" message after startup, so hook execution is directly observable.
 
 ## 0.2.4 F6 input hotfix
 

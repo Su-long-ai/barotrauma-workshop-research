@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Barotrauma;
 using Barotrauma.Networking;
 using Barotrauma.Plugins;
@@ -11,8 +12,8 @@ using Microsoft.Xna.Framework.Input;
 [assembly: AssemblyTitle("QYZ Quick NPC Runtime")]
 [assembly: AssemblyProduct("QYZ Quick NPC Runtime")]
 [assembly: AssemblyCompany("QYZ")]
-[assembly: AssemblyVersion("0.2.5.0")]
-[assembly: AssemblyFileVersion("0.2.5.0")]
+[assembly: AssemblyVersion("0.2.6.0")]
+[assembly: AssemblyFileVersion("0.2.6.0")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QYZQuickNpcMod
@@ -21,6 +22,9 @@ namespace QYZQuickNpcMod
     {
         private const Keys PickerKey = Keys.F6;
         private const Keys ReturnKey = Keys.F7;
+        private const Keys FallbackKey = Keys.N;
+        private const int VkF6 = 0x75;
+        private const int VkF7 = 0x76;
         private const int MaxPickerEntries = 12;
 
         private static readonly Vector2[] CandidateOffsets =
@@ -44,6 +48,13 @@ namespace QYZQuickNpcMod
         private ISimpleHookService hooks;
         private GUIFrame picker;
         private readonly List<GUIButton> pickerButtons = new List<GUIButton>();
+        private bool win32F6WasDown;
+        private bool win32F7WasDown;
+        private int postUpdateTicks;
+        private bool postUpdateAliveReported;
+
+        [DllImport("user32.dll")]
+        private static extern short GetAsyncKeyState(int vKey);
 
         private Character returnPlayer;
         private Vector2 returnWorldPosition;
@@ -68,7 +79,7 @@ namespace QYZQuickNpcMod
                 _ => ReturnToSavedPosition());
 
             console.NewMessage(
-                "QYZ Quick NPC Runtime 0.2.5 loaded. F6 = NPC picker, F7 = return.",
+                "QYZ Quick NPC Runtime 0.2.6 loaded. F6 = NPC picker, F7 = return, Ctrl+Shift+N = fallback picker.",
                 Color.LightGreen);
         }
 
@@ -114,20 +125,55 @@ namespace QYZQuickNpcMod
 
         private void OnPostUpdate(float deltaTime)
         {
-            // Barotrauma calls PluginOnPreUpdateDelegate BEFORE PlayerInput.Update(), so
-            // KeyHit in PreUpdate observes stale keyboard snapshots and can miss F6/F7.
-            // PostUpdate runs after PlayerInput.Update(). Compare Barotrauma's own current
-            // and previous snapshots directly so the hotkeys still work even when
-            // PlayerInput.AllowInput is temporarily false because another UI has focus.
+            postUpdateTicks++;
+            if (!postUpdateAliveReported && postUpdateTicks >= 120)
+            {
+                postUpdateAliveReported = true;
+                console?.NewMessage(
+                    "QYZ Quick NPC 0.2.6 hotkey loop active. F6 picker / F7 return / Ctrl+Shift+N fallback.",
+                    Color.LightGreen);
+            }
+
             KeyboardState current = PlayerInput.GetKeyboardState;
             KeyboardState previous = PlayerInput.GetOldKeyboardState;
 
-            if (previous.IsKeyUp(PickerKey) && current.IsKeyDown(PickerKey))
+            bool snapshotF6Hit =
+                previous.IsKeyUp(PickerKey) && current.IsKeyDown(PickerKey);
+            bool snapshotF7Hit =
+                previous.IsKeyUp(ReturnKey) && current.IsKeyDown(ReturnKey);
+
+            bool ctrlDown =
+                current.IsKeyDown(Keys.LeftControl) || current.IsKeyDown(Keys.RightControl);
+            bool shiftDown =
+                current.IsKeyDown(Keys.LeftShift) || current.IsKeyDown(Keys.RightShift);
+            bool fallbackHit =
+                ctrlDown && shiftDown &&
+                previous.IsKeyUp(FallbackKey) && current.IsKeyDown(FallbackKey);
+
+            // Independent Windows-level path. This covers cases where MonoGame's
+            // KeyboardState misses a standard F-key even though Windows still exposes
+            // the virtual key. Restrict it to an active Barotrauma window.
+            bool win32F6Down = GameMain.WindowActive && (GetAsyncKeyState(VkF6) & 0x8000) != 0;
+            bool win32F7Down = GameMain.WindowActive && (GetAsyncKeyState(VkF7) & 0x8000) != 0;
+            bool win32F6Hit = win32F6Down && !win32F6WasDown;
+            bool win32F7Hit = win32F7Down && !win32F7WasDown;
+            win32F6WasDown = win32F6Down;
+            win32F7WasDown = win32F7Down;
+
+            if (snapshotF6Hit || win32F6Hit || fallbackHit)
             {
+                console?.NewMessage(
+                    fallbackHit
+                        ? "QYZ Quick NPC: fallback hotkey Ctrl+Shift+N observed."
+                        : $"QYZ Quick NPC: F6 observed (snapshot={snapshotF6Hit}, win32={win32F6Hit}).",
+                    Color.LightGreen);
                 OpenPicker();
             }
-            else if (previous.IsKeyUp(ReturnKey) && current.IsKeyDown(ReturnKey))
+            else if (snapshotF7Hit || win32F7Hit)
             {
+                console?.NewMessage(
+                    $"QYZ Quick NPC: F7 observed (snapshot={snapshotF7Hit}, win32={win32F7Hit}).",
+                    Color.LightGreen);
                 ReturnToSavedPosition();
             }
         }
