@@ -1065,6 +1065,46 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             }
         }
 
+        List<string> criticalPowerContainers = prefabs
+            .Where(prefab =>
+            {
+                TradeItemDescriptor d = TradeItemDescriptor.FromPrefab(prefab);
+                return d != null &&
+                       d.ComponentNames.Contains("powercontainer") &&
+                       TradeItemClassifier.Classify(prefab).SupplyKind == SupplyKind.Critical;
+            })
+            .Select(prefab =>
+                TradeItemClassifier.NormalizeToken(prefab.Identifier.ToString()))
+            .OrderBy(x => x, StringComparer.Ordinal)
+            .ToList();
+
+        List<string> durablePowerContainers = prefabs
+            .Where(prefab =>
+            {
+                TradeItemDescriptor d = TradeItemDescriptor.FromPrefab(prefab);
+                return d != null &&
+                       d.ComponentNames.Contains("powercontainer") &&
+                       TradeItemClassifier.Classify(prefab).Disposition ==
+                           TradeDisposition.DurablePortfolio;
+            })
+            .Select(prefab =>
+                TradeItemClassifier.NormalizeToken(prefab.Identifier.ToString()))
+            .OrderBy(x => x, StringComparer.Ordinal)
+            .ToList();
+
+        diagnostics.Add(
+            "powercontainer_classification=critical:" +
+            criticalPowerContainers.Count +
+            ",durable:" + durablePowerContainers.Count +
+            (criticalPowerContainers.Count > 0
+                ? ",criticalIds:" +
+                  string.Join("|", criticalPowerContainers.Take(32))
+                : "") +
+            (durablePowerContainers.Count > 0
+                ? ",durableIds:" +
+                  string.Join("|", durablePowerContainers.Take(32))
+                : ""));
+
         diagnostics.Add(
             "ammo_container_shapes=containerPrefabs:" + ammoContainerPrefabs +
             ",physicalPayload:" + ammoContainerPhysicalPayloadPrefabs +
