@@ -719,13 +719,23 @@ def phase_one(server_root, fake_dll, outdir, save_name, sub, campaign_seed, clie
             raise RuntimeError("A outpost did not enter production LeaveLocation transition")
         if not sv.wait_for_new(r"Round started\.", 180, leave_a["mark"]):
             raise RuntimeError("A->B travel round did not start through production transition")
-        travel_client = wait_fake(flog, lambda st: st.get("ingame") == 1, client_ingame_timeout)
+
+        # The lightweight protocol witness does not reliably survive Barotrauma's
+        # end-of-round network state reset: the old socket can remain connected while
+        # the server stops sending it round packets. Once the server itself has proved
+        # the production A->B round started, reconnect a fresh witness to the live
+        # travel round instead of treating cross-round socket reuse as a product gate.
+        stop_fake(fakeproc, ff)
+        fakeproc = ff = None
+        travel_flog = outdir / "phase1.fake.travel.txt"
+        fakeproc, ff = start_fake(fake_dll, server_root, travel_flog, name="G6Travel")
+        travel_client = wait_fake(travel_flog, lambda st: st.get("ingame") == 1, client_ingame_timeout)
         if travel_client.get("ingame") != 1:
-            raise RuntimeError(f"fake client not in A->B travel: {travel_client}")
+            raise RuntimeError(f"fresh fake client not in A->B travel: {travel_client}")
 
         # The travel-level production updater only progresses at the end when an
         # InGame client has a live Character. Prepare that witness BEFORE docking.
-        ab_character = ensure_live_client_character(sv, flog, "G6Bot", "G6WitnessAB")
+        ab_character = ensure_live_client_character(sv, travel_flog, "G6Travel", "G6WitnessAB")
         client_receipt = ab_character.get("clientlist_after", ab_character.get("clientlist", {}))
         client_has_character = bool(ab_character.get("pass"))
         sv.send("enablecheats", 1)
@@ -899,9 +909,14 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         bc_round_started = sv.wait_for_new(r"Round started\.", 180, leave_b["mark"])
         if not bc_round_started:
             raise RuntimeError("B->C departure round did not start through production transition")
-        travel_client = wait_fake(flog, lambda st: st.get("ingame") == 1, client_ingame_timeout)
+
+        stop_fake(fakeproc, ff)
+        fakeproc = ff = None
+        travel_flog = outdir / "phase2.fake.travel.txt"
+        fakeproc, ff = start_fake(fake_dll, server_root, travel_flog, name="G6BC")
+        travel_client = wait_fake(travel_flog, lambda st: st.get("ingame") == 1, client_ingame_timeout)
         if travel_client.get("ingame") != 1:
-            raise RuntimeError(f"fake client not in B->C travel: {travel_client}")
+            raise RuntimeError(f"fresh fake client not in B->C travel: {travel_client}")
 
         result = {
             "server_started": True,
