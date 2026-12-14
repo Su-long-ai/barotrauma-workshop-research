@@ -840,10 +840,20 @@ namespace QuickBuyAllMod
                         g => g.Key,
                         g => g.Max(r => Math.Max(0, r.Active) + Math.Max(0, r.Reserve)),
                         StringComparer.Ordinal);
-                var needById = (needs ?? new List<Need>())
-                    .Where(n => n?.Prefab != null)
-                    .GroupBy(n => n.Id, StringComparer.OrdinalIgnoreCase)
+                var prefabById = ItemPrefab.Prefabs
+                    .Where(p => p != null)
+                    .GroupBy(
+                        p => NormalizeId(p.Identifier.ToString()),
+                        StringComparer.OrdinalIgnoreCase)
+                    .Where(g => !string.IsNullOrWhiteSpace(g.Key))
                     .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+                foreach (Need need in needs ?? new List<Need>())
+                {
+                    if (need?.Prefab != null)
+                    {
+                        prefabById[need.Id] = need.Prefab;
+                    }
+                }
                 var representedByFamily = result
                     .Where(a => a != null && !string.IsNullOrWhiteSpace(a.Family))
                     .GroupBy(a => a.Family, StringComparer.Ordinal)
@@ -853,14 +863,14 @@ namespace QuickBuyAllMod
                 {
                     if (entry == null || entry.Count <= 0) { continue; }
                     string id = NormalizeId(entry.Identifier);
-                    if (!needById.TryGetValue(id, out Need need) ||
-                        need?.Prefab == null ||
-                        !IsV17DurablePrefab(need.Prefab))
+                    if (!prefabById.TryGetValue(id, out ItemPrefab virtualPrefab) ||
+                        virtualPrefab == null ||
+                        !IsV17DurablePrefab(virtualPrefab))
                     {
                         continue;
                     }
 
-                    string family = GetV17DurableFamily(need.Prefab);
+                    string family = GetV17DurableFamily(virtualPrefab);
                     if (string.IsNullOrWhiteSpace(family) ||
                         !requirementByFamily.TryGetValue(family, out int target) ||
                         target <= 0)
@@ -886,12 +896,12 @@ namespace QuickBuyAllMod
                             InstanceKey = "virtual:" + id + ":" + represented + ":" + i,
                             ItemId = id,
                             Family = family,
-                            Utility = GetV17Utility(need.Prefab),
-                            UtilityConfidence = GetV17UtilityConfidence(need.Prefab),
+                            Utility = GetV17Utility(virtualPrefab),
+                            UtilityConfidence = GetV17UtilityConfidence(virtualPrefab),
                             Condition01 = condition01,
                             SellValue = 0,
-                            AmmoFamily = GetV17AmmoFamily(need.Prefab),
-                            CapabilityTags = GetV17CapabilityTags(need.Prefab),
+                            AmmoFamily = GetV17AmmoFamily(virtualPrefab),
+                            CapabilityTags = GetV17CapabilityTags(virtualPrefab),
                             UsedRecently = false,
                             NativeSellable = false,
                             NativeSaleOrdinal = int.MaxValue,
@@ -932,12 +942,12 @@ namespace QuickBuyAllMod
                         InstanceKey = "cart:" + need.Id + ":" + i,
                         ItemId = need.Id,
                         Family = family,
-                        Utility = GetV17Utility(need.Prefab),
-                        UtilityConfidence = GetV17UtilityConfidence(need.Prefab),
+                        Utility = GetV17Utility(virtualPrefab),
+                        UtilityConfidence = GetV17UtilityConfidence(virtualPrefab),
                         Condition01 = 1.0,
                         SellValue = 0,
-                        AmmoFamily = GetV17AmmoFamily(need.Prefab),
-                        CapabilityTags = GetV17CapabilityTags(need.Prefab),
+                        AmmoFamily = GetV17AmmoFamily(virtualPrefab),
+                        CapabilityTags = GetV17CapabilityTags(virtualPrefab),
                         UsedRecently = false,
                         NativeSellable = false,
                         Protected = true,
@@ -1315,6 +1325,17 @@ namespace QuickBuyAllMod
             var needById = (needs ?? new List<Need>())
                 .Where(n => n?.Prefab != null)
                 .ToDictionary(n => n.Id, StringComparer.OrdinalIgnoreCase);
+            var prefabById = ItemPrefab.Prefabs
+                .Where(p => p != null)
+                .GroupBy(
+                    p => NormalizeId(p.Identifier.ToString()),
+                    StringComparer.OrdinalIgnoreCase)
+                .Where(g => !string.IsNullOrWhiteSpace(g.Key))
+                .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            foreach (Need need in needs ?? new List<Need>())
+            {
+                if (need?.Prefab != null) { prefabById[need.Id] = need.Prefab; }
+            }
 
             Dictionary<string, int> fallbackInstalledAmmo =
                 GetV192InstalledAmmoFamilyCounts(allLogisticsItems);
@@ -1401,22 +1422,23 @@ namespace QuickBuyAllMod
                 {
                     if (entry == null || entry.Count <= 0) { continue; }
                     string id = NormalizeId(entry.Identifier);
-                    if (!needById.TryGetValue(id, out Need need) || need?.Prefab == null)
+                    if (!prefabById.TryGetValue(id, out ItemPrefab virtualPrefab) ||
+                        virtualPrefab == null)
                     {
                         continue;
                     }
 
-                    string family = ResolveFamily(need.Prefab);
+                    string family = ResolveFamily(virtualPrefab);
                     if (string.IsNullOrWhiteSpace(family)) { continue; }
 
                     double perUnit = family.StartsWith(
                         "ammo",
                         StringComparison.OrdinalIgnoreCase)
                         ? AmmoReservePolicy.GetVirtualPublicSpareEquivalent(
-                            need.Prefab,
+                            virtualPrefab,
                             entry.ConditionPercentage)
                         : AmmoReservePolicy.GetConditionBasedCriticalEquivalent(
-                            need.Prefab,
+                            virtualPrefab,
                             entry.ConditionPercentage);
                     double contribution = QYZ.QuickBuyAll.V18.VirtualStockPlanningPolicy.EffectiveUnits(entry.Count, perUnit);
                     if (contribution <= 0.0001) { continue; }
