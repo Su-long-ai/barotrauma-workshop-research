@@ -96,6 +96,25 @@ namespace QuickBuyAllMod
                 return false;
             }
 
+            bool strongAmmoAggregateIdentity = false;
+            try
+            {
+                string ownerId =
+                    (ownerItem.Prefab.Identifier.ToString() ?? "")
+                        .Trim()
+                        .ToLowerInvariant();
+                strongAmmoAggregateIdentity =
+                    ownerId.Contains("ammobox", StringComparison.OrdinalIgnoreCase) ||
+                    ownerItem.Prefab.Tags.Any(tag =>
+                    {
+                        string value = (tag.ToString() ?? "")
+                            .Trim()
+                            .ToLowerInvariant();
+                        return value == "ammobox" || value == "handheldammo";
+                    });
+            }
+            catch { }
+
             bool pickableUnattachedHoldable = false;
             try
             {
@@ -110,6 +129,7 @@ namespace QuickBuyAllMod
 
             return AmmoContainmentPolicy.IsPortableAmmoAggregate(
                 ownerIsAmmo,
+                strongAmmoAggregateIdentity,
                 ownerItem.ParentInventory != null,
                 pickableUnattachedHoldable);
         }
