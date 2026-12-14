@@ -724,6 +724,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
         compatibilityPairCount = 0;
         misclassifiedCount = 0;
         creationFailureCount = 0;
+        int helperMismatchCount = 0;
 
         List<ItemPrefab> prefabs = ItemPrefab.Prefabs
             .Where(p => p != null)
@@ -812,6 +813,28 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
                             break;
                         }
                     }
+
+                    bool helperCompatible =
+                        AmmoReservePolicy.IsAnyContainerCompatibleWithPrefab(
+                            consumer,
+                            candidate);
+                    if (helperCompatible != compatible)
+                    {
+                        helperMismatchCount++;
+                        if (bad.Count < 24)
+                        {
+                            bad.Add(
+                                "helper:" +
+                                TradeItemClassifier.NormalizeToken(
+                                    consumerPrefab.Identifier.ToString()) +
+                                "<-" +
+                                TradeItemClassifier.NormalizeToken(
+                                    candidate.Identifier.ToString()) +
+                                ":expected=" + compatible +
+                                ",actual=" + helperCompatible);
+                        }
+                    }
+
                     if (!compatible) { continue; }
 
                     compatibilityPairCount++;
@@ -853,12 +876,14 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
             "ammo_compat_matrix=consumers:" + consumerPrefabCount +
             ",pairs:" + compatibilityPairCount +
             ",misclassified:" + misclassifiedCount +
+            ",helperMismatches:" + helperMismatchCount +
             ",createFailures:" + creationFailureCount +
             (bad.Count > 0 ? ",bad:" + string.Join("|", bad) : ""));
 
         return consumerPrefabCount > 0 &&
                compatibilityPairCount > 0 &&
                misclassifiedCount == 0 &&
+               helperMismatchCount == 0 &&
                creationFailureCount == 0;
     }
 

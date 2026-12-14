@@ -1517,9 +1517,9 @@ namespace QuickBuyAllMod
                     bool compatible = false;
                     try
                     {
-                        ItemContainer direct = turretItem.GetComponent<ItemContainer>();
-                        if (direct != null &&
-                            AmmoReservePolicy.IsContainerCompatibleWithPrefab(direct, ammoPrefab))
+                        if (AmmoReservePolicy.IsAnyContainerCompatibleWithPrefab(
+                            turretItem,
+                            ammoPrefab))
                         {
                             compatible = true;
                             linkedLoaderFamily = "direct";
@@ -1537,10 +1537,9 @@ namespace QuickBuyAllMod
                                 {
                                     continue;
                                 }
-                                ItemContainer linkedContainer = linkedItem.GetComponent<ItemContainer>();
-                                if (linkedContainer != null &&
-                                    AmmoReservePolicy.IsContainerCompatibleWithPrefab(
-                                        linkedContainer, ammoPrefab))
+                                if (AmmoReservePolicy.IsAnyContainerCompatibleWithPrefab(
+                                    linkedItem,
+                                    ammoPrefab))
                                 {
                                     compatible = true;
                                     linkedLoaderFamily =
@@ -1570,14 +1569,13 @@ namespace QuickBuyAllMod
                     bool loaderLike = ContainsAny(id, "loader", "ammosource");
                     if (!loaderLike || item.GetComponent<Turret>() != null) { continue; }
 
-                    ItemContainer container = item.GetComponent<ItemContainer>();
-                    if (container == null) { continue; }
-
                     bool compatible = false;
                     try
                     {
                         compatible =
-                            AmmoReservePolicy.IsContainerCompatibleWithPrefab(container, ammoPrefab);
+                            AmmoReservePolicy.IsAnyContainerCompatibleWithPrefab(
+                                item,
+                                ammoPrefab);
                     }
                     catch { }
                     if (!compatible) { continue; }
@@ -1604,12 +1602,11 @@ namespace QuickBuyAllMod
                 if (item?.Prefab == null) { continue; }
                 if (item.GetComponent<RangedWeapon>() == null) { continue; }
 
-                ItemContainer container = item.GetComponent<ItemContainer>();
-                if (container == null) { continue; }
-
                 try
                 {
-                    if (AmmoReservePolicy.IsContainerCompatibleWithPrefab(container, ammoPrefab))
+                    if (AmmoReservePolicy.IsAnyContainerCompatibleWithPrefab(
+                        item,
+                        ammoPrefab))
                     {
                         semanticConsumerKeys.Add(
                             "weapon:" + NormalizeId(item.Prefab.Identifier.ToString()));
@@ -1716,17 +1713,19 @@ namespace QuickBuyAllMod
 
             foreach (Item installed in Submarine.MainSub.GetItems(alsoFromConnectedSubs: true))
             {
-                ItemContainer container = installed?.GetComponent<ItemContainer>();
-                if (container == null) { continue; }
+                if (installed?.Prefab == null) { continue; }
 
                 try
                 {
-                    string installedId = NormalizeId(installed.Prefab?.Identifier.ToString());
+                    string installedId = NormalizeId(installed.Prefab.Identifier.ToString());
                     bool equipmentLike = ContainsAny(
                         installedId,
                         "turret", "loader", "coilgun", "railgun", "chaingun",
                         "reactor", "battery", "charging", "oxygen", "engine");
-                    if (equipmentLike && container.CanBeContained(prefab))
+                    if (equipmentLike &&
+                        AmmoReservePolicy.IsAnyContainerCompatibleWithPrefab(
+                            installed,
+                            prefab))
                     {
                         return true;
                     }

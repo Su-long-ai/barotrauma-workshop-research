@@ -192,10 +192,8 @@ namespace QuickBuyAllMod
                 bool compatible = false;
                 try
                 {
-                    ItemContainer direct = turretItem.GetComponent<ItemContainer>();
                     compatible =
-                        direct != null &&
-                        IsContainerCompatibleWithPrefab(direct, ammoPrefab);
+                        IsAnyContainerCompatibleWithPrefab(turretItem, ammoPrefab);
                 }
                 catch { }
 
@@ -210,9 +208,7 @@ namespace QuickBuyAllMod
                                 continue;
                             }
 
-                            ItemContainer linkedContainer = linkedItem.GetComponent<ItemContainer>();
-                            if (linkedContainer != null &&
-                                IsContainerCompatibleWithPrefab(linkedContainer, ammoPrefab))
+                            if (IsAnyContainerCompatibleWithPrefab(linkedItem, ammoPrefab))
                             {
                                 compatible = true;
                                 break;
@@ -225,6 +221,29 @@ namespace QuickBuyAllMod
                 if (compatible) { count++; }
             }
             return count;
+        }
+
+        public static bool IsAnyContainerCompatibleWithPrefab(
+            Item item,
+            ItemPrefab prefab)
+        {
+            if (item == null || prefab == null) { return false; }
+
+            try
+            {
+                foreach (ItemContainer container in
+                    item.GetComponents<ItemContainer>() ?? Array.Empty<ItemContainer>())
+                {
+                    if (container != null &&
+                        IsContainerCompatibleWithPrefab(container, prefab))
+                    {
+                        return true;
+                    }
+                }
+            }
+            catch { }
+
+            return false;
         }
 
         public static bool IsContainerCompatibleWithPrefab(
