@@ -242,6 +242,10 @@ jobs:
           if not any(x.get("id")=="3851090051" for x in active): raise SystemExit("DTV-N root missing")
           print(json.dumps({"profile_sha256":psha,"active_count":len(active)},indent=2))
           PY
+          # Bastion is active in the exact profile even when DTV-N is selected.
+          # Apply the already-proven 1.15.38.1 compatibility shim only to this isolated
+          # server copy; Workshop payloads in the download library remain byte-identical.
+          python scripts/patch_bastion_1_15_38_1.py "$SERVER/LocalMods/3850067179"
           DTVN="$RUNNER_TEMP/b1-mcfe-for-tsm-dtvn"
           rm -rf "$DTVN"
           cp -a "$SERVER" "$DTVN"
@@ -439,27 +443,10 @@ jobs:
               "                break;",
           ]
           s=s.replace(anchor,"\n".join(block)+"\n"+anchor)
-          # G6 only needs a protocol-valid campaign witness, not a full entity replica.
-          # Current 1.15.38.1 entity-event payloads can contain data the historical load
-          # client does not understand. SegmentTableReader already bounds each segment, so
-          # skip those payloads instead of corrupting the reader and stalling STARTGAMEFINALIZE.
-          lines=s.splitlines()
-          patched=0
-          for idx,line in enumerate(lines):
-              if "case ServerNetSegment.EntityEventInitial:" not in line:
-                  continue
-              if idx+2 >= len(lines):
-                  continue
-              if "case ServerNetSegment.EntityEvent:" not in lines[idx+1]:
-                  continue
-              if "ReadEvents(segment, seg);" not in lines[idx+2]:
-                  continue
-              indent=lines[idx+2][:len(lines[idx+2])-len(lines[idx+2].lstrip())]
-              lines[idx+2]=indent+"// G6 witness intentionally does not decode entity payloads."
-              patched+=1
-          if patched != 1:
-              raise SystemExit(f"fakeclient entity-event patch count={patched}")
-          s="\n".join(lines)+"\n"
+          # Preserve the upstream lightweight ReadEvents parser. Current Barotrauma
+          # still frames each event as entity id + plugin hash + variable-length payload;
+          # parsing just those headers and skipping payload bytes advances the entity-event
+          # ACK id without requiring a full game-world replica.
           tick_anchor="        if (finalized) SendIngame(); else SendLobby();"
           if s.count(tick_anchor) != 1:
               raise SystemExit(f"fakeclient tick anchor count={s.count(tick_anchor)}")
