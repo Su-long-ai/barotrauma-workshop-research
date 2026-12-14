@@ -83,6 +83,27 @@ namespace QuickBuyAllMod
         internal static double GetVirtualPublicSpareEquivalent(
             ItemPrefab prefab,
             float conditionPercentage)
+            => GetVirtualPublicSpareEquivalent(
+                prefab,
+                conditionPercentage,
+                ownerItem: null,
+                requireOwnerContext: false);
+
+        internal static double GetVirtualPublicSpareEquivalent(
+            ItemPrefab prefab,
+            float conditionPercentage,
+            Item ownerItem)
+            => GetVirtualPublicSpareEquivalent(
+                prefab,
+                conditionPercentage,
+                ownerItem,
+                requireOwnerContext: true);
+
+        private static double GetVirtualPublicSpareEquivalent(
+            ItemPrefab prefab,
+            float conditionPercentage,
+            Item ownerItem,
+            bool requireOwnerContext)
         {
             if (prefab == null) { return 0.0; }
             try
@@ -97,7 +118,65 @@ namespace QuickBuyAllMod
                 return 0.0;
             }
 
+            if (requireOwnerContext && !IsPublicSpareVirtualOwner(ownerItem))
+            {
+                return 0.0;
+            }
+
             return Math.Clamp(conditionPercentage / 100.0, 0.0, 1.0);
+        }
+
+        internal static bool IsPublicSpareVirtualOwner(Item ownerItem)
+        {
+            if (ownerItem == null || ownerItem.Removed) { return false; }
+            if (IsMarkedForDeconstruction(ownerItem)) { return false; }
+
+            bool IsBlockedContainer(Item item)
+            {
+                if (item == null || item.Removed) { return true; }
+                if (IsPortableAmmoAggregate(item)) { return true; }
+
+                try
+                {
+                    if (item.GetComponent<RangedWeapon>() != null ||
+                        item.GetComponent<Turret>() != null)
+                    {
+                        return true;
+                    }
+                }
+                catch { }
+
+                string id = (item.Prefab?.Identifier.ToString() ?? "")
+                    .Trim()
+                    .ToLowerInvariant();
+                return
+                    id.Contains("loader", StringComparison.Ordinal) ||
+                    id.Contains("ammosource", StringComparison.Ordinal);
+            }
+
+            if (IsBlockedContainer(ownerItem)) { return false; }
+
+            var seen = new HashSet<Item>();
+            Item current = ownerItem;
+            while (current?.ParentInventory != null)
+            {
+                Entity parent = current.ParentInventory.Owner;
+                if (parent is Character) { return false; }
+
+                if (parent is Item parentItem)
+                {
+                    if (!seen.Add(parentItem) || IsBlockedContainer(parentItem))
+                    {
+                        return false;
+                    }
+                    current = parentItem;
+                    continue;
+                }
+
+                break;
+            }
+
+            return true;
         }
 
         internal static bool IsPortableAmmoAggregate(Item ownerItem)
