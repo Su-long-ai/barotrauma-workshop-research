@@ -1424,6 +1424,31 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                     io.GetVirtualCount(offSubManager, 0);
                 if (virtualCount > 0)
                 {
+                    QuickBuyAllMod.IOStorageVirtualStockSnapshot qbaStock =
+                        QuickBuyAllMod.IOStorageVirtualStockReader.Read(
+                            Submarine.MainSub?.GetItems(alsoFromConnectedSubs: true));
+                    long leakedRemoteUnits = qbaStock.Entries
+                        .Where(entry =>
+                            entry != null &&
+                            string.Equals(
+                                entry.Identifier,
+                                remoteOnlyPrefab.Identifier.ToString(),
+                                StringComparison.OrdinalIgnoreCase))
+                        .Sum(entry => (long)Math.Max(0, entry.Count));
+                    result.QbaOffSubReaderScopePassed =
+                        qbaStock.Available &&
+                        qbaStock.ReflectionFailures == 0 &&
+                        leakedRemoteUnits == 0;
+                    result.QbaOffSubUnitsLeaked = leakedRemoteUnits;
+                    if (!result.QbaOffSubReaderScopePassed)
+                    {
+                        Fail(
+                            "qba-reader-off-sub-leak available=" + qbaStock.Available +
+                            " failures=" + qbaStock.ReflectionFailures +
+                            " leaked=" + leakedRemoteUnits);
+                        return;
+                    }
+
                     offSubVirtualBeforeDemand = virtualCount;
                     offSubBotItemBefore =
                         CountItem(testBots[0], remoteOnlyPrefab);
@@ -2450,6 +2475,8 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public string OffSubSourceError { get; set; } = "";
             public string OffSubItemId { get; set; } = "";
             public int OffSubVirtualBeforeDemand { get; set; }
+            public bool QbaOffSubReaderScopePassed { get; set; }
+            public long QbaOffSubUnitsLeaked { get; set; }
             public bool OffSubDemandIssued { get; set; }
             public bool OffSubSourceScopePassed { get; set; }
             public long OffSubScopeRejectionDelta { get; set; }
