@@ -28,6 +28,8 @@ namespace QuickBuyAllMod
         public int ReflectionFailures { get; set; }
         public List<string> ExcludedOwnerDiagnostics { get; } =
             new List<string>();
+        public List<ushort> ManagerOwnerEntityIds { get; } =
+            new List<ushort>();
         public List<IOStorageVirtualStockEntry> Entries { get; } =
             new List<IOStorageVirtualStockEntry>();
     }
@@ -348,6 +350,7 @@ namespace QuickBuyAllMod
                         }
 
                         snapshot.ManagersSeen++;
+                        snapshot.ManagerOwnerEntityIds.Add(owner.ID);
                         int capacity = Math.Max(
                             0,
                             Convert.ToInt32(capacityProperty.GetValue(manager)));
