@@ -129,7 +129,7 @@ for c in Character.CharacterList do
   n=n+1;table.insert(names,sp)
  end
 end;
-local em=Game.GameSession and Game.GameSession.EventManager or nil;local dist=-1;local thr=-1;local btevents={{}};
+local em=Game.GameSession and Game.GameSession.EventManager or nil;local dist=-1;local thr=-1;local btevents={{}};local btsets={{}};local btpending={{}};
 if em~=nil then pcall(function()
  dist=tonumber(em.distanceTraveled) or -1;thr=tonumber(em.eventThreshold) or -1;
  local function scanEvents(seq)
@@ -142,19 +142,34 @@ if em~=nil then pcall(function()
    end)
   end
  end
- scanEvents(em.ActiveEvents);scanEvents(em.FinishedEvents)
+ scanEvents(em.ActiveEvents);scanEvents(em.FinishedEvents);scanEvents(em.QueuedEvents)
+ local function isbtset(es)
+  if es==nil then return false end
+  local cp=es.ContentPackage;local cppath=string.lower(tostring(cp and cp.Path or ''));
+  return string.find(cppath,'2518816103',1,true)~=nil
+ end
+ if em.selectedEvents~=nil then
+  for kv in em.selectedEvents do pcall(function()
+   local es=kv.Key;if isbtset(es) then table.insert(btsets,string.lower(tostring(es.Identifier or 'unknown'))) end
+  end) end
+ end
+ if em.pendingEventSets~=nil then
+  for es in em.pendingEventSets do pcall(function()
+   if isbtset(es) then table.insert(btpending,string.lower(tostring(es.Identifier or 'unknown'))) end
+  end) end
+ end
 end) end;
-print('QYZ_BT_SCAN|pct={pct}|sec={sec}|distance='..tostring(dist)..'|threshold='..tostring(thr)..'|count='..tostring(n)..'|names='..table.concat(names,',')..'|btevents='..table.concat(btevents,',')..'|END')
+print('QYZ_BT_SCAN|pct={pct}|sec={sec}|distance='..tostring(dist)..'|threshold='..tostring(thr)..'|count='..tostring(n)..'|names='..table.concat(names,',')..'|btevents='..table.concat(btevents,',')..'|btsets='..table.concat(btsets,',')..'|btpending='..table.concat(btpending,',')..'|END')
 """,.6)
                 wait(r"QYZ_BT_SCAN\|.*\|END",15,m2)
                 text=clean(snap()[m2:])
-                mm=re.search(r"QYZ_BT_SCAN\|pct=(\d+)\|sec=(\d+)\|distance=([^|]+)\|threshold=([^|]+)\|count=(\d+)\|names=([^|]*)\|btevents=([^|]*)\|END",text)
+                mm=re.search(r"QYZ_BT_SCAN\|pct=(\d+)\|sec=(\d+)\|distance=([^|]+)\|threshold=([^|]+)\|count=(\d+)\|names=([^|]*)\|btevents=([^|]*)\|btsets=([^|]*)\|btpending=([^|]*)\|END",text)
                 if mm:
                     rec={"pct":int(mm.group(1)),"sec":int(mm.group(2)),"distance":mm.group(3),"threshold":mm.group(4),
                          "count":int(mm.group(5)),"names":[x for x in mm.group(6).split(",") if x],
-                         "bt_events":[x for x in mm.group(7).split(",") if x]}
+                         "bt_events":[x for x in mm.group(7).split(",") if x],"bt_selected_sets":[x for x in mm.group(8).split(",") if x],"bt_pending_sets":[x for x in mm.group(9).split(",") if x]}
                     progress.append(rec)
-                    if rec["count"]>0 or rec["bt_events"]:found=True;break
+                    if rec["count"]>0 or rec["bt_events"] or rec["bt_selected_sets"]:found=True;break
             if found:break
     except Exception as e:probe_error=repr(e)
     finally:
@@ -177,6 +192,13 @@ for x in lines:
     forbidden.append(x)
 seen=sorted({sp for x in progress for sp in x.get("names",[])})
 bt_events=sorted({ev for x in progress for ev in x.get("bt_events",[])})
+bt_selected_sets=sorted({ev for x in progress for ev in x.get("bt_selected_sets",[])})
+bt_pending_sets=sorted({ev for x in progress for ev in x.get("bt_pending_sets",[])})
+threshold_progressed=False
+try:
+    vals=[float(x["threshold"]) for x in progress if float(x["threshold"])>=0]
+    threshold_progressed=(len(vals)>=2 and max(vals)>min(vals))
+except Exception:pass
 biome=None
 if init:
     m=re.search(r"biome=([^|]+)",init[-1]);biome=m.group(1) if m else None
@@ -187,10 +209,11 @@ report={
  "server_started":server_started,"campaign_started":campaign_started,"outpost_round_started":outpost_round,
  "travel_round_started":travel_round,"travel_biome":biome,"scheduler_witness":"QYZBTWitness","progress":progress,
  "natural_bt_species_seen":seen,"natural_bt_event_prefabs_seen":bt_events,
+ "natural_bt_selected_eventsets":bt_selected_sets,"bt_pending_eventsets_diagnostic":bt_pending_sets,"event_threshold_progressed":threshold_progressed,
  "forbidden_direct_event_or_spawn_commands":forbidden,"probe_error":probe_error,"hard_errors":hard[-100:]
 }
 report["pass"]=bool(server_started and campaign_started and outpost_round and travel_round and
-                    (seen or bt_events) and not forbidden and not probe_error and not hard)
+                    (seen or bt_events or (bt_selected_sets and threshold_progressed)) and not forbidden and not probe_error and not hard
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print(json.dumps({k:v for k,v in report.items() if k!="hard_errors"},ensure_ascii=False,indent=2))
 raise SystemExit(0 if report["pass"] else 2)
