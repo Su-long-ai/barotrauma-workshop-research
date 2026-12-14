@@ -1,6 +1,12 @@
-# QYZ Quick NPC 0.2.7
+# QYZ Quick NPC 0.2.8
 
 Fast outpost NPC access for Barotrauma 1.15.38.1.
+
+## 0.2.8 picker visibility fix
+
+- Explicitly adds the root GUIFrame picker to Barotrauma's GUI update/draw list.
+- Fixes the invisible-picker regression introduced when 0.2.0's GUIMessageBox was replaced by a custom full-screen GUIFrame.
+- Keeps the 0.2.7 dedicated Win32 hotkey worker and external validation trigger unchanged.
 
 ## 0.2.7 native hotkey worker
 

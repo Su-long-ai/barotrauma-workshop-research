@@ -14,8 +14,8 @@ using Microsoft.Xna.Framework.Input;
 [assembly: AssemblyTitle("QYZ Quick NPC Runtime")]
 [assembly: AssemblyProduct("QYZ Quick NPC Runtime")]
 [assembly: AssemblyCompany("QYZ")]
-[assembly: AssemblyVersion("0.2.7.0")]
-[assembly: AssemblyFileVersion("0.2.7.0")]
+[assembly: AssemblyVersion("0.2.8.0")]
+[assembly: AssemblyFileVersion("0.2.8.0")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QYZQuickNpcMod
@@ -99,7 +99,7 @@ namespace QYZQuickNpcMod
                 _ => ReturnToSavedPosition());
 
             console.NewMessage(
-                "QYZ Quick NPC Runtime 0.2.7 loaded. F6 = NPC picker, F7 = return, Ctrl+Shift+N = fallback picker.",
+                "QYZ Quick NPC Runtime 0.2.8 loaded. F6 = NPC picker, F7 = return, Ctrl+Shift+N = fallback picker.",
                 Color.LightGreen);
         }
 
@@ -224,7 +224,7 @@ namespace QYZQuickNpcMod
             {
                 postUpdateAliveReported = true;
                 console?.NewMessage(
-                    "QYZ Quick NPC 0.2.7 hotkey worker active. F6 / F7 / Ctrl+Shift+N.",
+                    "QYZ Quick NPC 0.2.8 hotkey worker active. F6 / F7 / Ctrl+Shift+N.",
                     Color.LightGreen);
             }
 
@@ -427,6 +427,11 @@ namespace QYZQuickNpcMod
             list.RecalculateChildren();
             list.UpdateScrollBarSize();
             layout.Recalculate();
+
+            // Plain GUIFrame trees are not automatically inserted into Barotrauma's
+            // GUI update/draw list (GUIMessageBox did this for the old 0.2.0 picker).
+            // Without this call the picker exists and handles state, but is invisible.
+            picker.AddToGUIUpdateList(ignoreChildren: false, order: 100);
         }
 
         private List<Character> GetEligibleTargets(Character player)
