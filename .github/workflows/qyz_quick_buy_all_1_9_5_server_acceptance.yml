@@ -643,6 +643,8 @@ jobs:
           assert r['BotsSatisfied']==bots, r
           assert r['AiDemandBridgePassed'], r
           assert r['OffSubSourceScopePassed'], r
+          assert r['QbaOffSubReaderScopePassed'], r
+          assert r['QbaOffSubUnitsLeaked']==0, r
           assert r['OffSubConsumeDelta']==0, r
           assert r['LogicalUnitsFinal']==logical, r
           assert r['NegativeVirtualSlots']==0, r
