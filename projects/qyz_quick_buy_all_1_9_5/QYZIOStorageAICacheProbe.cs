@@ -2062,10 +2062,17 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 result.TimestampUtc = DateTime.UtcNow.ToString("O");
                 string dir = Path.GetDirectoryName(ResultPath);
                 if (!string.IsNullOrWhiteSpace(dir)) { Directory.CreateDirectory(dir); }
-                File.WriteAllText(ResultPath, JsonSerializer.Serialize(result,
+                WriteTextAtomically(ResultPath, JsonSerializer.Serialize(result,
                     new JsonSerializerOptions { WriteIndented = true }));
             }
             catch { }
+        }
+
+        private static void WriteTextAtomically(string path, string contents)
+        {
+            string tempPath = path + ".tmp";
+            File.WriteAllText(tempPath, contents);
+            File.Move(tempPath, path, true);
         }
 
         public void Dispose()
