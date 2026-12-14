@@ -89,9 +89,13 @@ def validate(payload: dict) -> list[str]:
     require(errors, p2.get("bc_round_started") is True, "B->C travel round did not start")
 
     require(errors, (p1.get("client_initial_ingame") or {}).get("ingame") == 1, "phase1 client not in game")
-    require(errors, (p1.get("client_ab_ingame") or {}).get("ingame") == 1, "A->B client not in game")
+    ab_client = p1.get("client_ab_ingame") or {}
+    require(errors, ab_client.get("connected") == 1, "A->B client connection missing")
+    require(errors, int(ab_client.get("disconnects", 0) or 0) == 0, "A->B client disconnected")
     require(errors, (p2.get("client_reload_ingame") or {}).get("ingame") == 1, "reloaded B client not in game")
-    require(errors, (p2.get("client_bc_ingame") or {}).get("ingame") == 1, "B->C client not in game")
+    bc_client = p2.get("client_bc_ingame") or {}
+    require(errors, bc_client.get("connected") == 1, "B->C client connection missing")
+    require(errors, int(bc_client.get("disconnects", 0) or 0) == 0, "B->C client disconnected")
     require(errors, p1.get("client_initial_has_character") is True, "phase1 initial live character witness missing")
     require(errors, p1.get("client_has_character") is True, "A->B live character witness missing")
     require(errors, p2.get("client_reload_has_character") is True, "reloaded B live character witness missing")
