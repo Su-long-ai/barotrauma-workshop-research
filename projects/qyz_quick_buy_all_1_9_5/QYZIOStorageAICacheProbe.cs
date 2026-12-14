@@ -323,7 +323,8 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             {
                 int virtualCount = io.GetVirtualCount(persistenceManager, 0);
                 result.PersistenceVirtualUnits = virtualCount;
-                if (virtualCount >= PersistenceMarkerFloor)
+                if (virtualCount >= PersistenceMarkerFloor &&
+                    result.PersistenceNestedInSavedInventory)
                 {
                     result.PersistenceMatchedBoxes = 1;
                     CompletePersistencePass();
@@ -352,7 +353,34 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 }
                 catch { }
 
-                var position = anchor?.Position ?? default;
+                Item persistenceHost = Submarine.MainSub
+                    .GetItems(alsoFromConnectedSubs: false)
+                    .FirstOrDefault(candidate =>
+                    {
+                        if (candidate == null || candidate.Removed) { return false; }
+                        ItemContainer c = candidate.GetComponent<ItemContainer>();
+                        if (c?.Inventory == null) { return false; }
+                        try
+                        {
+                            return c.Inventory.CanProbablyBePut(
+                                boxPrefab, 100f, 0);
+                        }
+                        catch { return false; }
+                    });
+                ItemContainer persistenceHostContainer =
+                    persistenceHost?.GetComponent<ItemContainer>();
+                if (persistenceHostContainer?.Inventory == null)
+                {
+                    Fail("persistence-no-save-backed-host-inventory");
+                    return;
+                }
+
+                result.PersistenceHostEntityId =
+                    persistenceHost.ID.ToString();
+                result.PersistenceHostIdentifier =
+                    persistenceHost.Prefab?.Identifier.ToString() ?? "";
+
+                var position = persistenceHost.Position;
                 Entity.Spawner.AddItemToSpawnQueue(
                     boxPrefab,
                     position,
@@ -362,8 +390,29 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                         try
                         {
                             persistenceBox = item;
+                            result.PersistenceBoxEntityId =
+                                item?.ID.ToString() ?? "";
+
+                            bool nested = TryPutPersistenceItem(
+                                persistenceHostContainer.Inventory,
+                                item);
+                            result.PersistenceNestedInSavedInventory =
+                                nested && item?.ParentInventory ==
+                                    persistenceHostContainer.Inventory;
+                            if (!result.PersistenceNestedInSavedInventory)
+                            {
+                                result.PersistenceError =
+                                    "failed-to-nest-marker-box-in-save-backed-inventory";
+                                return;
+                            }
+
                             persistenceManager = io.FindManager(item);
-                            if (persistenceManager == null) { return; }
+                            if (persistenceManager == null)
+                            {
+                                result.PersistenceError =
+                                    "marker-box-io-manager-missing";
+                                return;
+                            }
 
                             bool seeded = io.TryRestoreVirtualCount(
                                 persistenceManager,
@@ -375,8 +424,6 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                                 "QYZCachePersistenceSeed",
                                 "QYZIOStorageAICacheProbe.cs");
                             result.PersistenceSeeded = seeded;
-                            result.PersistenceBoxEntityId =
-                                item?.ID.ToString() ?? "";
                         }
                         catch (Exception ex)
                         {
@@ -390,9 +437,81 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             {
                 Fail("persistence-seed-timeout seeded=" +
                      result.PersistenceSeeded +
+                     " nested=" + result.PersistenceNestedInSavedInventory +
                      " virtual=" + result.PersistenceVirtualUnits +
                      " error=" + result.PersistenceError);
             }
+        }
+
+        private static bool TryPutPersistenceItem(
+            Inventory inventory,
+            Item item)
+        {
+            if (inventory == null || item == null) { return false; }
+
+            const BindingFlags flags =
+                BindingFlags.Public | BindingFlags.NonPublic |
+                BindingFlags.Instance;
+            foreach (MethodInfo method in inventory.GetType()
+                         .GetMethods(flags)
+                         .Where(m => m.Name == "TryPutItem")
+                         .OrderBy(m => m.GetParameters().Length))
+            {
+                ParameterInfo[] parameters = method.GetParameters();
+                if (parameters.Length == 0 ||
+                    !typeof(Item).IsAssignableFrom(parameters[0].ParameterType))
+                {
+                    continue;
+                }
+
+                object[] args = new object[parameters.Length];
+                args[0] = item;
+                bool supported = true;
+                for (int i = 1; i < parameters.Length; i++)
+                {
+                    Type t = parameters[i].ParameterType;
+                    Type underlying = Nullable.GetUnderlyingType(t);
+                    if (underlying != null)
+                    {
+                        args[i] = null;
+                    }
+                    else if (t == typeof(bool))
+                    {
+                        args[i] = false;
+                    }
+                    else if (t == typeof(int))
+                    {
+                        args[i] = -1;
+                    }
+                    else if (t.IsEnum)
+                    {
+                        args[i] = Activator.CreateInstance(t);
+                    }
+                    else if (!t.IsValueType)
+                    {
+                        args[i] = null;
+                    }
+                    else
+                    {
+                        supported = false;
+                        break;
+                    }
+                }
+                if (!supported) { continue; }
+
+                try
+                {
+                    object value = method.Invoke(inventory, args);
+                    bool returned = !(value is bool b) || b;
+                    if (returned && item.ParentInventory == inventory)
+                    {
+                        return true;
+                    }
+                }
+                catch { }
+            }
+
+            return item.ParentInventory == inventory;
         }
 
         private void TickPersistenceVerify()
@@ -1741,6 +1860,9 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public int PersistenceMarkerUnits { get; set; }
             public bool PersistenceSeeded { get; set; }
             public string PersistenceBoxEntityId { get; set; } = "";
+            public string PersistenceHostEntityId { get; set; } = "";
+            public string PersistenceHostIdentifier { get; set; } = "";
+            public bool PersistenceNestedInSavedInventory { get; set; }
             public int PersistenceBoxesSeen { get; set; }
             public int PersistenceMatchedBoxes { get; set; }
             public int PersistenceVirtualUnits { get; set; }
