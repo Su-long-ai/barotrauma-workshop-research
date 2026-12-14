@@ -426,6 +426,14 @@ namespace QYZ.QuickBuyAll.AICache
                     // nearby legal sources and let vanilla AI acquire the real item.
                     // On very large storage graphs this is also the fail-soft fallback
                     // when adaptive prefetch cannot legally satisfy an objective.
+                    List<PendingRefillSource> refillSources = hotSources
+                        .Select(source => new PendingRefillSource
+                        {
+                            Source = source,
+                            PhysicalBefore = CountPhysicalSourceItems(source)
+                        })
+                        .ToList();
+
                     bool refillQueued = false;
                     foreach (SlotRef source in hotSources)
                     {
@@ -438,14 +446,7 @@ namespace QYZ.QuickBuyAll.AICache
                             new PendingRefillRescan
                             {
                                 Objective = getItem,
-                                Sources = hotSources
-                                    .Select(source => new PendingRefillSource
-                                    {
-                                        Source = source,
-                                        PhysicalBefore =
-                                            CountPhysicalSourceItems(source)
-                                    })
-                                    .ToList(),
+                                Sources = refillSources,
                                 QueuedAtMs = Environment.TickCount64
                             };
                         metrics.RefillRescansScheduled++;
