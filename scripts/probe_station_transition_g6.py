@@ -828,7 +828,7 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         # prompt is blocking the main thread leaves the socket half-open until after the
         # outpost auto-starts, which necessarily turns the witness into a spectator.
         connection_attempts = []
-        fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6ReloadBot")
+        fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6Bot")
         lobby = wait_fake(
             flog,
             lambda st: st.get("connected") == 1 and st.get("lobby") == 1,
@@ -870,10 +870,10 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         if not b_save:
             raise RuntimeError("reloaded B save receipt missing")
         info_b = sv.info(4)
-        reload_character = ensure_live_client_character(sv, flog, "G6ReloadBot", "G6WitnessB")
+        reload_character = ensure_live_client_character(sv, flog, "G6Bot", "G6WitnessB")
         reload_client_receipt = reload_character.get("clientlist_after", reload_character.get("clientlist", {}))
         reload_client_has_character = bool(reload_character.get("pass"))
-        reload_job_receipt = sv.command_receipt("debugjobassignment", r"G6ReloadBot|assign|job", 10, 2)
+        reload_job_receipt = sv.command_receipt("debugjobassignment", r"G6Bot|assign|job", 10, 2)
 
         dest_bc = choose_save_adjacent(
             b_save,
