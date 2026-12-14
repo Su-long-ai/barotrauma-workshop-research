@@ -292,8 +292,20 @@ namespace QuickBuyAllMod
                 GetCurrentSubCounts(out int productionTotal, out int productionManaged);
             Dictionary<string, int> productionPending =
                 GetPendingCounts(location, cargo, out int productionPendingTotal);
+            QYZ.QuickBuyAll.V17.BuyCrateReservations productionCartReservations =
+                GetBuyCrateReservations(location, cargo);
+            Dictionary<string, int> productionFutureReserved =
+                QYZ.QuickBuyAll.V17.BuyCrateReservationPolicy.MergeWithPending(
+                    productionPending,
+                    productionCartReservations);
             List<Need> productionNeeds =
-                BuildNeeds(location, cargo, productionOnboard, productionPending, onlyStore: null);
+                BuildNeeds(
+                    location,
+                    cargo,
+                    productionOnboard,
+                    productionFutureReserved,
+                    productionCartReservations,
+                    onlyStore: null);
             int productionCrewCount = GetV192CrewCount();
             List<StockSignal> productionSignals = productionNeeds
                 .Where(IsV192AutoManagedNeed)
@@ -305,13 +317,20 @@ namespace QuickBuyAllMod
                 logisticsItems,
                 productionCrewCount);
 
-            int planningBalance = (int)Math.Max(0, Math.Min(int.MaxValue, campaign.GetBalance()));
+            long planningAvailableBalance = Math.Max(
+                0L,
+                campaign.GetBalance() - Math.Max(0L, productionCartReservations.ReservedCost));
+            int planningBalance = (int)Math.Min(int.MaxValue, planningAvailableBalance);
             var planningContext = new QYZ.QuickBuyAll.V16.SmartBuyContext
             {
                 Profile = V17Profile,
                 Balance = planningBalance,
                 CrewCount = productionCrewCount,
-                ManagedOwnedTotal = Math.Max(0, productionManaged + productionPendingTotal),
+                ManagedOwnedTotal = Math.Max(
+                    0,
+                    productionManaged +
+                    productionPendingTotal +
+                    productionCartReservations.TotalQuantity),
                 DepartureEnvironmentRisk = EstimateV17EnvironmentRisk(location),
                 DelegateDurableExecutionToTradePolicy = true,
                 AllowNewNovelTypes = !(state?.StationRestockExecuted ?? false)
