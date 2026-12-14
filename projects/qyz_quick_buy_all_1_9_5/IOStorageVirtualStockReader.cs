@@ -11,6 +11,7 @@ namespace QuickBuyAllMod
     internal sealed class IOStorageVirtualStockEntry
     {
         public ushort OwnerEntityId { get; set; }
+        public Item Owner { get; set; }
         public string Identifier { get; set; } = "";
         public int Count { get; set; }
         public float ConditionPercentage { get; set; } = 100f;
@@ -408,6 +409,7 @@ namespace QuickBuyAllMod
                                 new IOStorageVirtualStockEntry
                                 {
                                     OwnerEntityId = owner.ID,
+                                    Owner = owner,
                                     Identifier = identifier,
                                     Count = count,
                                     ConditionPercentage = condition
