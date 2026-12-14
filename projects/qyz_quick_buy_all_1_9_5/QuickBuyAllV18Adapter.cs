@@ -434,6 +434,9 @@ namespace QuickBuyAllMod
                 return 0;
             }
 
+            CampaignMode campaign = GameMain.GameSession?.Campaign;
+            if (campaign == null) { return 0; }
+
             SellCrateReservations manualSellReservations =
                 GetManualSubSellReservations(cargo, store);
             int availableMerchantBalance =
@@ -511,8 +514,21 @@ namespace QuickBuyAllMod
                 return 0;
             }
 
-            CampaignMode campaign = GameMain.GameSession?.Campaign;
-            if (campaign == null) { return 0; }
+            if (!NativeTransactionSafetyPolicy.CanCommitSaleValue(
+                quotedValue,
+                campaign.GetBalance(),
+                availableMerchantBalance,
+                CampaignMode.MaxMoney))
+            {
+                int room = NativeTransactionSafetyPolicy.RemainingPlayerMoneyRoom(
+                    campaign.GetBalance(),
+                    CampaignMode.MaxMoney);
+                consoleService?.AddWarning(
+                    $"Safe auto-sell aborted by native transaction guard: sale is {quotedValue:N0} Mk, " +
+                    $"player wallet has only {room:N0} Mk safe room before Barotrauma MaxMoney. " +
+                    "This prevents int wallet-add overflow before Barotrauma's balance clamp.");
+                return 0;
+            }
 
             string[] plannedInstanceKeys = sale.Lines
                 .Select(line => line.InstanceKey)

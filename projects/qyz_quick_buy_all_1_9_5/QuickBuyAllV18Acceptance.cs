@@ -249,6 +249,61 @@ namespace QuickBuyAllV18Acceptance
                 BuyCrateReservationPolicy.CombinedCashReserve(1000, 390) == 1390 &&
                 BuyCrateReservationPolicy.CombinedCashReserve(-50, -90) == 0;
 
+            result["native_purchase_guard_preserves_free_quantity"] =
+                NativeTransactionSafetyPolicy.MaxSafePurchaseQuantity(
+                    desired: 500,
+                    unitPrice: 0,
+                    playerBalance: 0,
+                    storeBalance: int.MaxValue) == 500;
+            result["native_purchase_guard_rejects_negative_price"] =
+                NativeTransactionSafetyPolicy.MaxSafePurchaseQuantity(
+                    desired: 500,
+                    unitPrice: -1,
+                    playerBalance: int.MaxValue,
+                    storeBalance: 0) == 0;
+            result["native_purchase_guard_caps_int_product"] =
+                NativeTransactionSafetyPolicy.MaxSafePurchaseQuantity(
+                    desired: 2,
+                    unitPrice: int.MaxValue,
+                    playerBalance: int.MaxValue,
+                    storeBalance: 0) == 1;
+            result["native_purchase_guard_caps_player_affordability"] =
+                NativeTransactionSafetyPolicy.MaxSafePurchaseQuantity(
+                    desired: 10,
+                    unitPrice: 60,
+                    playerBalance: 100,
+                    storeBalance: 0) == 1;
+            result["native_purchase_guard_caps_store_balance_headroom"] =
+                NativeTransactionSafetyPolicy.MaxSafePurchaseQuantity(
+                    desired: 10,
+                    unitPrice: 30,
+                    playerBalance: 1000,
+                    storeBalance: int.MaxValue - 50) == 1;
+
+            int modelMaxMoney = int.MaxValue / 2;
+            result["native_sale_guard_accepts_exact_wallet_room"] =
+                NativeTransactionSafetyPolicy.CanCommitSaleValue(
+                    quotedValue: 100,
+                    playerBalance: modelMaxMoney - 100L,
+                    availableMerchantBalance: 100,
+                    maxPlayerMoney: modelMaxMoney);
+            result["native_sale_guard_rejects_wallet_overflow"] =
+                !NativeTransactionSafetyPolicy.CanCommitSaleValue(
+                    quotedValue: 101,
+                    playerBalance: modelMaxMoney - 100L,
+                    availableMerchantBalance: 1000,
+                    maxPlayerMoney: modelMaxMoney);
+            result["native_sale_guard_rejects_insufficient_merchant_balance"] =
+                !NativeTransactionSafetyPolicy.CanCommitSaleValue(
+                    quotedValue: 101,
+                    playerBalance: 0,
+                    availableMerchantBalance: 100,
+                    maxPlayerMoney: modelMaxMoney);
+            result["native_sale_guard_reports_remaining_wallet_room"] =
+                NativeTransactionSafetyPolicy.RemainingPlayerMoneyRoom(
+                    modelMaxMoney - 123L,
+                    modelMaxMoney) == 123;
+
             SellCrateReservations sellCartReservations =
                 SellCrateReservationPolicy.Build(
                     new[]
@@ -318,10 +373,11 @@ namespace QuickBuyAllV18Acceptance
             string logisticsAdapterSource = File.ReadAllText("QuickBuyAllV18Adapter.cs");
             string surplusSaleSource = File.ReadAllText("QuickBuyAllV192SurplusSale.cs");
             result["purchase_execution_uses_authoritative_before_after_receipt"] =
-                purchaseAdapterSource.Contains("PurchaseReceiptPolicy.AcceptedQuantity", StringComparison.Ordinal) &&
-                purchaseAdapterSource.Contains("GetPurchasedItemCount(bucket.Store, pair.Key)", StringComparison.Ordinal) &&
-                purchaseAdapterSource.Contains("ShouldPersistStationLedger(GameMain.IsSingleplayer", StringComparison.Ordinal) &&
-                purchaseAdapterSource.Contains("CanPersistLocalReceiptState(GameMain.IsSingleplayer", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("int before = cargo.GetPurchasedItemCount(bucket.Store, pair.Key);", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("int after = cargo.GetPurchasedItemCount(bucket.Store, pair.Key);", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("PurchaseReceiptPolicy.AcceptedQuantity(", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("safeRequest", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("PurchaseReceiptPolicy.ShouldPersistStationLedger(", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("RecordV17StationPurchase", StringComparison.Ordinal);
             result["fallback_purchase_path_uses_same_receipt_oracle"] =
                 purchaseFallbackSource.Contains("int acceptedTotal = SubmitPurchaseBuckets(", StringComparison.Ordinal) &&
@@ -354,6 +410,19 @@ namespace QuickBuyAllV18Acceptance
             result["smart_purchase_never_consumes_manual_buy_cart"] =
                 purchaseAdapterSource.Contains("removeFromCrate: false", StringComparison.Ordinal) &&
                 !purchaseAdapterSource.Contains("removeFromCrate: true", StringComparison.Ordinal);
+            result["native_purchase_execution_reprices_and_caps_each_sku_before_barotrauma"] =
+                purchaseAdapterSource.Contains("cargo.GetBuyValuesAtCurrentLocation(", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("NativeTransactionSafetyPolicy.MaxSafePurchaseQuantity(", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("new List<PurchasedItem>", StringComparison.Ordinal);
+            result["native_sale_execution_checks_wallet_room_before_sellitems"] =
+                logisticsAdapterSource.Contains("NativeTransactionSafetyPolicy.CanCommitSaleValue(", StringComparison.Ordinal) &&
+                logisticsAdapterSource.Contains("CampaignMode.MaxMoney", StringComparison.Ordinal) &&
+                logisticsAdapterSource.IndexOf(
+                    "NativeTransactionSafetyPolicy.CanCommitSaleValue(",
+                    StringComparison.Ordinal) <
+                logisticsAdapterSource.IndexOf(
+                    "cargo.SellItems(",
+                    StringComparison.Ordinal);
             result["manual_buy_cart_reserves_cash_and_durable_coverage"] =
                 purchaseAdapterSource.Contains("BuyCrateReservationPolicy.CombinedCashReserve(", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("AppendBuyCrateDurableReservations(", StringComparison.Ordinal);
