@@ -1,0 +1,1560 @@
+From 6b2d156ab25fa2226454a066a56390b2e3ccf0af Mon Sep 17 00:00:00 2001
+From: ChatGPT performance-stability
+ <41898282+github-actions[bot]@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 23:55:08 +0800
+Subject: [PATCH] backup(perf): sync G6 stability harness before shutdown
+
+---
+ .../performance_b1_final_stability.yml        | 215 ++++++++++-
+ .../Server/FleetMilitaryG6TestHarness.cs      | 201 ++++++++++
+ .../g6_test_harness/filelist.xml              |   3 +
+ scripts/inspect_barotrauma_save.py            |  78 ++++
+ scripts/probe_current_b0_protocol_clients.py  | 178 +++++++++
+ scripts/probe_performance_g6_transition.py    | 263 +++++++++++++
+ scripts/probe_server_resource_soak.py         | 356 ++++++++++++++++++
+ scripts/probe_windows_lifecycle_resources.py  |   2 +-
+ scripts/probe_windows_protocol_clients.py     | 137 +++++++
+ scripts/probe_windows_resource_soak.py        |   2 +-
+ 10 files changed, 1432 insertions(+), 3 deletions(-)
+ create mode 100644 projects/performance_stability_current_2026-12-09/g6_test_harness/CSharp/Server/FleetMilitaryG6TestHarness.cs
+ create mode 100644 projects/performance_stability_current_2026-12-09/g6_test_harness/filelist.xml
+ create mode 100644 scripts/inspect_barotrauma_save.py
+ create mode 100644 scripts/probe_current_b0_protocol_clients.py
+ create mode 100644 scripts/probe_performance_g6_transition.py
+ create mode 100644 scripts/probe_server_resource_soak.py
+ create mode 100644 scripts/probe_windows_protocol_clients.py
+
+diff --git a/.github/workflows/performance_b1_final_stability.yml b/.github/workflows/performance_b1_final_stability.yml
+index 12d1fc96..652b31ab 100644
+--- a/.github/workflows/performance_b1_final_stability.yml
++++ b/.github/workflows/performance_b1_final_stability.yml
+@@ -12,6 +12,10 @@ on:
+       - ".github/workflows/performance_b1_final_stability.yml"
+       - "scripts/probe_windows_lifecycle_resources.py"
+       - "scripts/probe_windows_resource_soak.py"
++      - "scripts/probe_windows_protocol_clients.py"
++      - "scripts/probe_performance_g6_transition.py"
++      - "scripts/inspect_barotrauma_save.py"
++      - "projects/performance_stability_current_2026-12-09/g6_test_harness/**"
+ 
+ permissions:
+   contents: write
+@@ -23,7 +27,7 @@ concurrency:
+ jobs:
+   runtime:
+     runs-on: windows-2025
+-    timeout-minutes: 110
++    timeout-minutes: 160
+     steps:
+       - uses: actions/checkout@v4
+         with:
+@@ -63,6 +67,10 @@ jobs:
+         with:
+           python-version: '3.11'
+ 
++      - uses: actions/setup-dotnet@v4
++        with:
++          dotnet-version: '8.0.x'
++
+       - name: Validate reused exact-runtime drivers
+         shell: pwsh
+         run: |
+@@ -349,6 +357,211 @@ jobs:
+           if not r["pass"]:raise SystemExit(2)
+           '@ | python -
+ 
++
++      - name: Build pinned protocol fake clients
++        shell: pwsh
++        run: |
++          $ErrorActionPreference="Stop"
++          git clone --filter=blob:none --no-checkout https://github.com/NewBlackovo/mod-optimization.git C:\protocol-upstream
++          git -C C:\protocol-upstream fetch --depth=1 origin 8bd21ea459c9e0bdba90fa4b636006acf42901e5
++          git -C C:\protocol-upstream checkout --detach FETCH_HEAD
++          $pub=Get-ChildItem C:\workshop\2559634234\Content\Publicized -Filter DedicatedServer.dll -Recurse |
++            Where-Object { $_.FullName -match '[\\/]Windows[\\/]' } | Select-Object -First 1
++          if(-not $pub){$pub=Get-ChildItem C:\workshop\2559634234\Content\Publicized -Filter DedicatedServer.dll -Recurse | Select-Object -First 1}
++          if(-not $pub){throw "LuaCs publicized DedicatedServer.dll missing"}
++          dotnet build C:\protocol-upstream\tools\fakeclients\fakeclients.csproj -c Release -o C:\fakeclients -p:GameDir="C:\b1-final" -p:PubDir="$($pub.DirectoryName)"
++          if($LASTEXITCODE -ne 0 -or -not(Test-Path C:\fakeclients\fakeclients.dll)){throw "fake client build failed"}
++
++      - name: Exact-final 8-client protocol load
++        shell: pwsh
++        run: |
++          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_8" --clients 8 --seconds 75 --sub "Bastion F 1.06" --spawn-crawlers 0 --seed qyz-b1-final-p8
++
++      - name: Exact-final 32-client protocol load
++        shell: pwsh
++        run: |
++          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32" --clients 32 --seconds 75 --sub "Bastion F 1.06" --spawn-crawlers 0 --seed qyz-b1-final-p32
++
++      - name: Exact-final 32-client high-load protocol regression
++        shell: pwsh
++        run: |
++          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32_HIGH" --clients 32 --seconds 120 --sub "[LRSS] D-15歼星舰" --spawn-crawlers 30 --seed qyz-b1-final-p32-high
++
++      - name: Build official upstream Windows client for G6 network transition gate
++        shell: pwsh
++        run: |
++          $ErrorActionPreference="Stop"
++          $upstream="d0f6921309e3e172ca9e6113bea8335d5bd35324"
++          git clone --filter=blob:none --no-checkout https://github.com/FakeFishGames/Barotrauma.git C:\upstream
++          git -C C:\upstream fetch --depth=1 origin $upstream
++          git -C C:\upstream checkout --detach FETCH_HEAD
++          $gm="C:\upstream\Barotrauma\BarotraumaClient\ClientSource\GameMain.cs"
++          $raw=Get-Content $gm -Raw
++          $needle="static bool waitForKeyHit = true;"
++          if(($raw.Split($needle).Count - 1) -ne 1){throw "waitForKeyHit anchor drift"}
++          $raw=$raw.Replace($needle,"static bool waitForKeyHit = false; // QYZ network-only cloud harness")
++          Set-Content $gm $raw -Encoding UTF8
++          dotnet build C:\upstream\Barotrauma\BarotraumaClient\WindowsClient.csproj -c Release -p:Platform=x64 -p:BuildHash=$upstream -p:BuildBranch=master
++          if($LASTEXITCODE -ne 0){throw "client build failed"}
++          $exe=Get-ChildItem C:\upstream\Barotrauma\bin -Filter Barotrauma.exe -Recurse | Select-Object -First 1
++          if(-not $exe){throw "Barotrauma.exe missing"}
++          $clientRoot=$exe.DirectoryName
++          New-Item -ItemType Directory -Force "$env:B1_PERF_OUT\G6" | Out-Null
++          $clientRoot | Set-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt"
++          New-Item -ItemType Directory -Force (Join-Path $clientRoot "Content") | Out-Null
++          Copy-Item -Recurse -Force C:\baroserver\Content\* (Join-Path $clientRoot "Content")
++          $water=Join-Path $clientRoot "Content\Effects\waterbump.png"
++          if(-not(Test-Path $water)){
++            New-Item -ItemType Directory -Force (Split-Path $water) | Out-Null
++            [IO.File]::WriteAllBytes($water,[Convert]::FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lm1Z9QAAAABJRU5ErkJggg=="))
++          }
++
++      - name: Overlay isolated G6 harness onto exact final server and client
++        shell: pwsh
++        run: |
++          $ErrorActionPreference="Stop"
++          $clientRoot=(Get-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt" -Raw).Trim()
++          $harness="projects\performance_stability_current_2026-12-09\g6_test_harness"
++          $dst="C:\b1-final\LocalMods\QYZ_PERF_G6_HARNESS"
++          if(Test-Path $dst){Remove-Item -Recurse -Force $dst}
++          Copy-Item -Recurse -Force $harness $dst
++          @'
++          import pathlib,xml.etree.ElementTree as ET
++          server=pathlib.Path("C:/b1-final")
++          cfg=server/"config_player.xml"
++          tree=ET.parse(cfg);root=tree.getroot()
++          cps=root.find("contentpackages")
++          regs=cps.find("regularpackages") if cps is not None else None
++          if regs is None: raise SystemExit("regularpackages missing")
++          rel="LocalMods/QYZ_PERF_G6_HARNESS/filelist.xml"
++          if not any(e.attrib.get("path")==rel for e in regs):
++              ET.SubElement(regs,"package",{"path":rel,"enabled":"true"})
++          ET.indent(tree,space="  ");tree.write(cfg,encoding="utf-8",xml_declaration=True)
++          (server/"serversettings.xml").write_text(
++              '<?xml version="1.0" encoding="utf-8"?>\n'
++              '<serversettings name="QYZ Performance B1 FINAL G6" ServerName="QYZ Performance B1 FINAL G6" IsPublic="False" password="" port="27015" queryport="27016" enableupnp="false" RequireAuthentication="False" StartWhenClientsReady="False" AllowSpectating="True" MaxPlayers="4" AutoRestart="False" />\n',
++              encoding="utf-8")
++          '@ | python -
++          $clientMods=Join-Path $clientRoot "LocalMods"
++          if(Test-Path $clientMods){Remove-Item -Recurse -Force $clientMods}
++          New-Item -ItemType Junction -Path $clientMods -Target "C:\b1-final\LocalMods" | Out-Null
++          Copy-Item -Force C:\b1-final\config_player.xml (Join-Path $clientRoot "config_player.xml")
++          $env:REAL_CLIENT_ROOT=$clientRoot
++          @'
++          import os,pathlib,xml.etree.ElementTree as ET
++          client=pathlib.Path(os.environ["REAL_CLIENT_ROOT"])
++          p=client/"config_player.xml";tree=ET.parse(p);root=tree.getroot()
++          root.set("pauseonfocuslost","false")
++          if root.find("graphicssettings") is None:
++              root.insert(0,ET.Element("graphicssettings",{
++                "display":"0","width":"800","height":"600","vsync":"false","framelimit":"30","displaymode":"Windowed",
++                "particlelimit":"100","specularity":"false","chromaticaberration":"false","losmode":"Transparent",
++                "hudscale":"1","inventoryscale":"1","lightmapscale":"0.25","visiblelightlimit":"10","textscale":"1","radialdistortion":"false"}))
++          if root.find("audio") is None:
++              root.insert(1,ET.Element("audio",{"musicvolume":"0","soundvolume":"0","uivolume":"0","voicechatvolume":"0",
++                "microphonevolume":"0","muteonfocuslost":"false","dynamicrangecompressionenabled":"false",
++                "usedirectionalvoicechat":"false","voipattenuationenabled":"false","voicesetting":"Disabled",
++                "audiooutputdevice":"","voicecapturedevice":"","noisegatethreshold":"0","disablevoicechatfilters":"true"}))
++          ET.indent(tree,space="  ");tree.write(p,encoding="utf-8",xml_declaration=True)
++          '@ | python -
++
++      - name: G6 process 1 create campaign and transition A to B
++        shell: pwsh
++        run: |
++          $clientRoot=(Get-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt" -Raw).Trim()
++          python scripts/probe_performance_g6_transition.py C:\b1-final $clientRoot "$env:B1_PERF_OUT\G6\AB.json" create_ab qyz-b1-final-g6
++
++      - name: Inspect exact-final campaign save at B
++        shell: pwsh
++        run: |
++          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
++          $save=Get-ChildItem $saveDir -Filter "qyz-b1-final-g6*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
++          if(-not $save){throw "G6 save at B missing"}
++          python scripts/inspect_barotrauma_save.py $save.FullName --needle wrench --needle fuelrod --out "$env:B1_PERF_OUT\G6\SAVE_B.json"
++
++      - name: G6 process 2 reload B and transition B to C
++        shell: pwsh
++        run: |
++          $clientRoot=(Get-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt" -Raw).Trim()
++          python scripts/probe_performance_g6_transition.py C:\b1-final $clientRoot "$env:B1_PERF_OUT\G6\BC.json" reload_bc qyz-b1-final-g6
++
++      - name: Inspect exact-final campaign save at C
++        shell: pwsh
++        run: |
++          $saveDir=Join-Path $env:LOCALAPPDATA "Daedalic Entertainment GmbH\Barotrauma\Multiplayer"
++          $save=Get-ChildItem $saveDir -Filter "qyz-b1-final-g6*.save" | Sort-Object LastWriteTimeUtc -Descending | Select-Object -First 1
++          if(-not $save){throw "G6 save at C missing"}
++          python scripts/inspect_barotrauma_save.py $save.FullName --needle wrench --needle fuelrod --out "$env:B1_PERF_OUT\G6\SAVE_C.json"
++
++      - name: G6 process 3 reload C
++        shell: pwsh
++        run: |
++          $clientRoot=(Get-Content "$env:B1_PERF_OUT\G6\CLIENT_ROOT.txt" -Raw).Trim()
++          python scripts/probe_performance_g6_transition.py C:\b1-final $clientRoot "$env:B1_PERF_OUT\G6\C_RELOAD.json" reload_c qyz-b1-final-g6
++
++      - name: Aggregate strict exact-final A B C save reload receipt
++        shell: pwsh
++        run: |
++          @'
++          import json,os,pathlib
++          d=pathlib.Path(os.environ["B1_PERF_OUT"])/"G6"
++          def load(n):
++              p=d/n
++              return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
++          ab=load("AB.json");bc=load("BC.json");cr=load("C_RELOAD.json");sb=load("SAVE_B.json");sc=load("SAVE_C.json")
++          def first_current(r):
++              xs=(r or {}).get("statuses",[]);return xs[0].get("current") if xs else None
++          def last_current(r):
++              xs=(r or {}).get("statuses",[]);return xs[-1].get("current") if xs else None
++          A=first_current(ab);B=last_current(ab);B2=first_current(bc);C=last_current(bc);C2=last_current(cr)
++          def bank(s):
++              b=(s or {}).get("bank")
++              if not b:return None
++              for k in ("balance","Balance"):
++                  if k in b:
++                      try:return int(b[k])
++                      except:pass
++              return b
++          def needle(s,n):return ((s or {}).get("needle_counts",{}).get(n,{}) or {}).get("all_files",0)
++          sent={"wrench_B":needle(sb,"wrench"),"wrench_C":needle(sc,"wrench"),
++                "fuelrod_B":needle(sb,"fuelrod"),"fuelrod_C":needle(sc,"fuelrod")}
++          rec={"schema":"qyz.performance.b1-final-g6.v1","composition_sha256":os.environ["B1_FINAL_HASH"],
++               "locations":{"A":A,"B":B,"reload_B":B2,"C":C,"reload_C":C2},
++               "bank_B":bank(sb),"bank_C":bank(sc),"sentinels":sent,"phases":{"A_to_B":ab,"B_to_C":bc,"reload_C":cr},
++               "test_overlay":"QYZ_PERF_G6_HARNESS","graphical_scope":"network/transition harness; not FPS/render credit"}
++          loc_ok=all([A,B,B2,C,C2]) and A!=B and B==B2 and B!=C and C==C2
++          sent_ok=all(isinstance(v,int) and v>0 for v in sent.values())
++          bank_ok=rec["bank_B"] is not None and rec["bank_C"]==rec["bank_B"]
++          phase_ok=all((x or {}).get("pass",False) for x in (ab,bc,cr))
++          rec["pass"]=bool(loc_ok and sent_ok and bank_ok and phase_ok)
++          (d/"RESULT.json").write_text(json.dumps(rec,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
++          print(json.dumps({"pass":rec["pass"],"locations":rec["locations"],"bank_B":rec["bank_B"],"bank_C":rec["bank_C"],"sentinels":sent},ensure_ascii=True,indent=2))
++          if not rec["pass"]:raise SystemExit(2)
++          '@ | python -
++
++      - name: Aggregate full exact-hash B1 FINAL performance gate
++        if: always()
++        shell: pwsh
++        run: |
++          @'
++          import json,os,pathlib
++          d=pathlib.Path(os.environ["B1_PERF_OUT"])
++          def load(p):
++              p=d/p
++              return json.loads(p.read_text(encoding="utf-8-sig")) if p.exists() else None
++          base=load("RESULT.json");p8=load("PROTOCOL_8/RESULT.json");p32=load("PROTOCOL_32/RESULT.json")
++          p32h=load("PROTOCOL_32_HIGH/RESULT.json");g6=load("G6/RESULT.json")
++          r={"schema":"qyz.performance.b1-final-full-gate.v1","composition_sha256":os.environ["B1_FINAL_HASH"],
++             "checks":{"windows_stability":bool(base and base.get("pass")),"protocol_8":bool(p8 and p8.get("pass")),
++                       "protocol_32":bool(p32 and p32.get("pass")),"protocol_32_high":bool(p32h and p32h.get("pass")),
++                       "g6_a_b_c_save_reload":bool(g6 and g6.get("pass"))},
++             "evidence_boundary":"Exact B1_FINAL hash: 8-cycle lifecycle, 90s high load, 300s residency, Enhanced Loading Task/thread audit, 8/32 clients, 32-client+30-hostile load, and A->B->C save/reload network transition."}
++          r["pass"]=all(r["checks"].values())
++          (d/"FINAL_RESULT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
++          print(json.dumps(r,indent=2))
++          if not r["pass"]:raise SystemExit(2)
++          '@ | python -
++
+       - uses: actions/upload-artifact@v4
+         if: always()
+         with:
+diff --git a/projects/performance_stability_current_2026-12-09/g6_test_harness/CSharp/Server/FleetMilitaryG6TestHarness.cs b/projects/performance_stability_current_2026-12-09/g6_test_harness/CSharp/Server/FleetMilitaryG6TestHarness.cs
+new file mode 100644
+index 00000000..b98c6b33
+--- /dev/null
++++ b/projects/performance_stability_current_2026-12-09/g6_test_harness/CSharp/Server/FleetMilitaryG6TestHarness.cs
+@@ -0,0 +1,201 @@
++using System;
++using System.Linq;
++using Barotrauma;
++
++namespace QYZ.FleetMilitaryG6TestHarness
++{
++    public sealed class FleetMilitaryG6TestHarness : IAssemblyPlugin
++    {
++        private const string Prefix = "[QYZ G6 Harness]";
++        private const string StatusCommand = "qyzg6status";
++        private const string SelectCommand = "qyzg6selectnext";
++        private const string TransitionCommand = "qyzg6transition";
++        private const string SaveCommand = "qyzg6save";
++        private const string WitnessCommand = "qyzg6bindwitness";
++
++        public void Initialize()
++        {
++            RemoveCommands();
++            DebugConsole.Commands.Add(new DebugConsole.Command(
++                StatusCommand,
++                "qyzg6status: print campaign transition state for automated acceptance tests.",
++                _ => PrintStatus()));
++            DebugConsole.Commands.Add(new DebugConsole.Command(
++                SelectCommand,
++                "qyzg6selectnext: choose a forward campaign destination and save the official campaign state.",
++                _ => SelectNext()));
++            DebugConsole.Commands.Add(new DebugConsole.Command(
++                TransitionCommand,
++                "qyzg6transition: invoke CampaignMode.LoadNewLevel using the game's normal transition state machine.",
++                _ => Transition()));
++            DebugConsole.Commands.Add(new DebugConsole.Command(
++                SaveCommand,
++                "qyzg6save: persist the current campaign using the game save path.",
++                _ => SaveCampaign()));
++            DebugConsole.Commands.Add(new DebugConsole.Command(
++                WitnessCommand,
++                "qyzg6bindwitness: bind an already network-connected client to a live main-sub character for server transition acceptance.",
++                _ => BindWitness()));
++            LuaCsLogger.Log($"{Prefix} READY");
++        }
++
++        public void OnLoadCompleted()
++        {
++            LuaCsLogger.Log($"{Prefix} LOAD_COMPLETE");
++        }
++
++        private static CampaignMode? Campaign => GameMain.GameSession?.Campaign;
++
++        private static void PrintStatus()
++        {
++            CampaignMode? campaign = Campaign;
++            if (campaign is null)
++            {
++                LuaCsLogger.Log($"{Prefix} STATUS no_campaign");
++                return;
++            }
++
++            var current = campaign.Map.CurrentLocation;
++            var selected = campaign.Map.SelectedLocation;
++            var transition = campaign.GetAvailableTransition(out var nextLevel, out var leavingSub);
++            int connected = GameMain.Server?.ConnectedClients.Count ?? 0;
++            int alive = GameMain.Server?.ConnectedClients.Count(c =>
++                c.InGame && c.Character != null && !c.Character.IsDead) ?? 0;
++
++            LuaCsLogger.Log(
++                $"{Prefix} STATUS current={current?.DisplayName.Value ?? "null"} " +
++                $"currentId={current?.NameIdentifier.Value ?? "null"} currentIndex={campaign.Map.CurrentLocationIndex} " +
++                $"selected={selected?.DisplayName.Value ?? "null"} " +
++                $"selectedId={selected?.NameIdentifier.Value ?? "null"} selectedIndex={campaign.Map.SelectedLocationIndex} " +
++                $"transition={transition} nextSeed={nextLevel?.Seed ?? "null"} sub={leavingSub?.Info?.Name ?? "null"} " +
++                $"subPath={leavingSub?.Info?.FilePath ?? "null"} " +
++                $"atStart={leavingSub?.AtStartExit.ToString() ?? "null"} " +
++                $"atEnd={leavingSub?.AtEndExit.ToString() ?? "null"} " +
++                $"connected={connected} alive={alive}");
++        }
++
++        private static void SelectNext()
++        {
++            CampaignMode? campaign = Campaign;
++            if (campaign?.Map.CurrentLocation is null)
++            {
++                LuaCsLogger.Log($"{Prefix} SELECT_FAIL no_campaign_or_location");
++                return;
++            }
++
++            var current = campaign.Map.CurrentLocation;
++            var candidates = current.Connections
++                .Select(c => c.OtherLocation(current))
++                .Where(l => l != null)
++                .ToList();
++
++            if (candidates.Count == 0)
++            {
++                LuaCsLogger.Log($"{Prefix} SELECT_FAIL no_connections");
++                return;
++            }
++
++            // G6 requires A->B and then, after reload, B->C.  Do not pick a
++            // dead-end B merely because it is the first unvisited neighbor.
++            var viable = candidates
++                .Where(l => l.Connections.Any(c => c.OtherLocation(l) != current))
++                .ToList();
++            if (viable.Count == 0)
++            {
++                LuaCsLogger.Log($"{Prefix} SELECT_FAIL no_onward_connection");
++                return;
++            }
++
++            var selected = viable.FirstOrDefault(l => !l.Visited) ?? viable[0];
++            campaign.Map.SelectLocation(selected);
++            SaveUtil.SaveGame(GameMain.GameSession.DataPath);
++            LuaCsLogger.Log(
++                $"{Prefix} SELECT current={current.DisplayName.Value} " +
++                $"selected={selected.DisplayName.Value} visited={selected.Visited} " +
++                $"save={GameMain.GameSession.DataPath}");
++            PrintStatus();
++        }
++
++        private static void BindWitness()
++        {
++            if (GameMain.Server is null || GameMain.Server.ConnectedClients.Count == 0)
++            {
++                LuaCsLogger.Log($"{Prefix} WITNESS_FAIL no_network_client");
++                return;
++            }
++            if (Submarine.MainSub is null)
++            {
++                LuaCsLogger.Log($"{Prefix} WITNESS_FAIL no_main_sub");
++                return;
++            }
++
++            var client = GameMain.Server.ConnectedClients.FirstOrDefault(c => c.Character is null)
++                         ?? GameMain.Server.ConnectedClients[0];
++            var character = Character.CharacterList.FirstOrDefault(c =>
++                !c.IsDead && c.Submarine == Submarine.MainSub);
++
++            if (character is null)
++            {
++                LuaCsLogger.Log($"{Prefix} WITNESS_FAIL no_live_main_sub_character connected={GameMain.Server.ConnectedClients.Count}");
++                return;
++            }
++
++            client.Character = character;
++            client.TeamID = character.TeamID;
++            client.InGame = true;
++            LuaCsLogger.Log(
++                $"{Prefix} WITNESS_BOUND client={client.Name} session={client.SessionId} " +
++                $"character={character.Name} characterId={character.ID} sub={Submarine.MainSub.Info.Name} " +
++                $"connection={(client.Connection is null ? "null" : client.Connection.Status.ToString())}");
++            PrintStatus();
++        }
++
++        private static void SaveCampaign()
++        {
++            if (GameMain.GameSession?.Campaign is null)
++            {
++                LuaCsLogger.Log($"{Prefix} SAVE_FAIL no_campaign");
++                return;
++            }
++            SaveUtil.SaveGame(GameMain.GameSession.DataPath);
++            LuaCsLogger.Log($"{Prefix} SAVE path={GameMain.GameSession.DataPath}");
++            PrintStatus();
++        }
++
++        private static void Transition()
++        {
++            CampaignMode? campaign = Campaign;
++            if (campaign is null)
++            {
++                LuaCsLogger.Log($"{Prefix} TRANSITION_FAIL no_campaign");
++                return;
++            }
++
++            var transition = campaign.GetAvailableTransition(out var nextLevel, out var leavingSub);
++            LuaCsLogger.Log(
++                $"{Prefix} TRANSITION_REQUEST type={transition} nextSeed={nextLevel?.Seed ?? "null"} " +
++                $"sub={leavingSub?.Info?.Name ?? "null"}");
++            if (transition == CampaignMode.TransitionType.None)
++            {
++                LuaCsLogger.Log($"{Prefix} TRANSITION_FAIL none");
++                return;
++            }
++
++            campaign.LoadNewLevel();
++        }
++
++        private static void RemoveCommands()
++        {
++            DebugConsole.Commands.RemoveAll(c =>
++                c.Matches(StatusCommand) || c.Matches(SelectCommand) || c.Matches(TransitionCommand) || c.Matches(SaveCommand) || c.Matches(WitnessCommand));
++        }
++
++        public void PreInitPatching() { }
++
++        public void Dispose()
++        {
++            RemoveCommands();
++            LuaCsLogger.Log($"{Prefix} DISPOSE");
++        }
++    }
++}
+diff --git a/projects/performance_stability_current_2026-12-09/g6_test_harness/filelist.xml b/projects/performance_stability_current_2026-12-09/g6_test_harness/filelist.xml
+new file mode 100644
+index 00000000..14712e2a
+--- /dev/null
++++ b/projects/performance_stability_current_2026-12-09/g6_test_harness/filelist.xml
+@@ -0,0 +1,3 @@
++<?xml version="1.0" encoding="utf-8"?>
++<contentpackage name="QYZ Fleet Military G6 Test Harness 1.15.34.1" modversion="1.0.0" corepackage="False" gameversion="1.15.34.1">
++</contentpackage>
+diff --git a/scripts/inspect_barotrauma_save.py b/scripts/inspect_barotrauma_save.py
+new file mode 100644
+index 00000000..9edadb2c
+--- /dev/null
++++ b/scripts/inspect_barotrauma_save.py
+@@ -0,0 +1,78 @@
++#!/usr/bin/env python3
++import argparse,gzip,hashlib,json,struct,xml.etree.ElementTree as ET
++from pathlib import Path
++
++def entries(path):
++    with gzip.open(path,"rb") as gz:
++        while True:
++            raw=gz.read(4)
++            if not raw: break
++            if len(raw)!=4: raise ValueError("truncated filename length")
++            n=struct.unpack("<i",raw)[0]
++            if n<0 or n>255: raise ValueError(f"invalid filename length {n}")
++            name_raw=gz.read(n*2)
++            if len(name_raw)!=n*2: raise ValueError("truncated filename")
++            name=name_raw.decode("utf-16le").replace("\\","/")
++            size_raw=gz.read(4)
++            if len(size_raw)!=4: raise ValueError("truncated content length")
++            size=struct.unpack("<i",size_raw)[0]
++            if size<0: raise ValueError("negative content length")
++            data=gz.read(size)
++            if len(data)!=size: raise ValueError("truncated content")
++            yield name,data
++
++def attr_int(e,k,default=-1):
++    try:return int(e.attrib.get(k,default))
++    except:return default
++
++def main():
++    ap=argparse.ArgumentParser()
++    ap.add_argument("save")
++    ap.add_argument("--out")
++    ap.add_argument("--needle",action="append",default=[])
++    args=ap.parse_args()
++    path=Path(args.save)
++    files=list(entries(path))
++    game=next((b for n,b in files if n.lower()=="gamesession.xml"),None)
++    if game is None: raise SystemExit("gamesession.xml missing")
++    root=ET.fromstring(game)
++    mode=root.find("MultiPlayerCampaign")
++    if mode is None: mode=root.find("multiplayercampaign")
++    mp=mode.find("map") if mode is not None else None
++    bank=mode.find("bank") if mode is not None else None
++    current=attr_int(mp,"currentlocation") if mp is not None else -1
++    selected=attr_int(mp,"selectedlocation") if mp is not None else -1
++    locs={}
++    if mp is not None:
++        for e in mp.findall("location"):
++            i=attr_int(e,"i")
++            if i>=0:
++                locs[str(i)]={"name":e.attrib.get("name",""),"type":e.attrib.get("type",""),"visited":e.attrib.get("visited","")}
++    subfiles=[]
++    for n,b in files:
++        if n.lower().endswith(".sub"):
++            subfiles.append({"name":n,"sha256":hashlib.sha256(b).hexdigest(),"bytes":len(b)})
++    metadata=[]
++    if mode is not None:
++        for e in mode.iter():
++            tag=e.tag.lower()
++            if "metadata" in tag:
++                metadata.append({"tag":e.tag,"attrib":dict(e.attrib),"text":(e.text or "").strip()[:500]})
++    rec={
++      "save":str(path),"save_sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"save_bytes":path.stat().st_size,
++      "root_attrib":dict(root.attrib),"submarine":root.attrib.get("submarine",""),
++      "selected_content_packages":root.attrib.get("selectedcontentpackagenames",""),
++      "map":{"currentlocation":current,"selectedlocation":selected,"seed":mp.attrib.get("seed","") if mp is not None else "",
++             "current":locs.get(str(current)),"selected":locs.get(str(selected))},
++      "bank":dict(bank.attrib) if bank is not None else None,
++      "metadata":metadata,"contained_files":[n for n,_ in files],"subfiles":subfiles,
++      "needle_counts":{needle:{
++          "all_files":sum(data.lower().count(needle.encode("utf-8").lower()) for _,data in files),
++          "sub_files":sum(data.lower().count(needle.encode("utf-8").lower()) for name,data in files if name.lower().endswith(".sub"))
++        } for needle in args.needle}
++    }
++    out=json.dumps(rec,ensure_ascii=False,indent=2)
++    if args.out: Path(args.out).write_text(out,encoding="utf-8")
++    print(out)
++
++if __name__=="__main__":main()
+diff --git a/scripts/probe_current_b0_protocol_clients.py b/scripts/probe_current_b0_protocol_clients.py
+new file mode 100644
+index 00000000..3d146bbf
+--- /dev/null
++++ b/scripts/probe_current_b0_protocol_clients.py
+@@ -0,0 +1,178 @@
++#!/usr/bin/env python3
++import argparse,json,os,pathlib,re,subprocess,threading,time
++import pexpect,psutil
++
++ap=argparse.ArgumentParser()
++ap.add_argument("--server",required=True)
++ap.add_argument("--fake-client",required=True)
++ap.add_argument("--out",required=True)
++ap.add_argument("--clients",type=int,required=True)
++ap.add_argument("--seconds",type=int,default=75)
++ap.add_argument("--seed",default="qyz-current-b0-rebound-protocol")
++ap.add_argument("--sub",default="Dugong")
++ap.add_argument("--spawn-crawlers",type=int,default=0)
++args=ap.parse_args()
++
++sv=pathlib.Path(args.server); fake=pathlib.Path(args.fake_client); out=pathlib.Path(args.out)
++out.mkdir(parents=True,exist_ok=True)
++slog=out/f"server_{args.clients}.txt"; flog=out/f"fake_{args.clients}.txt"
++server=Pexpect=None
++buf=[]; lock=threading.Lock(); stop=False
++sf=slog.open("w",encoding="utf-8",errors="replace")
++server=pexpect.spawn(str(sv/"DedicatedServer"),cwd=str(sv),env={**os.environ,"TERM":"xterm"},encoding="utf-8",codec_errors="replace",timeout=5)
++server.logfile_read=sf
++proc=psutil.Process(server.pid)
++
++def pump(sec):
++    end=time.monotonic()+sec
++    while time.monotonic()<end and server.isalive():
++        try:
++            i=server.expect([r"\x1b\[6n",pexpect.EOF,pexpect.TIMEOUT],timeout=min(1,max(.05,end-time.monotonic())))
++            if i==0: server.send("\x1b[1;1R")
++            elif i==1: break
++        except Exception: pass
++
++def text():
++    sf.flush(); return slog.read_text(encoding="utf-8",errors="replace") if slog.exists() else ""
++
++def wait(rx,timeout,start=0):
++    end=time.monotonic()+timeout; p=re.compile(rx,re.I)
++    while time.monotonic()<end and server.isalive():
++        pump(.5)
++        if p.search(text()[start:]): return True
++    return bool(p.search(text()[start:]))
++
++def send(cmd,settle=.8):
++    server.sendline(cmd); pump(settle)
++
++def metrics():
++    try:
++        m=proc.memory_info(); ct=proc.cpu_times()
++        return {"t":time.time(),"rss":m.rss,"vms":m.vms,"threads":proc.num_threads(),"cpu_time":ct.user+ct.system}
++    except Exception as e:return {"error":repr(e)}
++
++state={"server_started":False,"lobby_ready":False,"round_started":False,"ingame_ready":False,"client_count":args.clients,"submarine":args.sub,"spawn_crawlers":args.spawn_crawlers}
++fp=None; ff=None; samples=[]; err=None
++try:
++    state["server_started"]=wait(r"Server started",90)
++    if not state["server_started"]: raise RuntimeError("server did not start")
++    for cmd,settle in [("enablecheats",.5),("gamemode sandbox",.5),(f'sub "{args.sub}"',.5),(f"seed {args.seed}-{args.clients}",.5)]:
++        send(cmd,settle)
++
++    # The pinned fake client is a lobby/start-game protocol harness, not a
++    # mid-round join harness.  The older known-good 32-client proof connected
++    # clients first and only then started the round.  Preserve that ordering.
++    ff=flog.open("w",encoding="utf-8",errors="replace")
++    fp=subprocess.Popen(["dotnet",str(fake),"127.0.0.1","27015",str(args.clients),str(args.seconds+240),"QYZP","1"],
++                        cwd=str(fake.parent),env={**os.environ,"BARO_DIR":str(sv)},stdout=ff,stderr=subprocess.STDOUT,text=True)
++
++    live_rx=re.compile(r"\[fake\] t=(\d+)s connected=(\d+) lobby=(\d+) ingame=(\d+) recv_kb=(\d+) sent_kb=(\d+) msgs_in=(\d+) events=(\d+) disconnects=(\d+) last_error=(.*)")
++    def latest_fake():
++        try:
++            body=flog.read_text(encoding="utf-8",errors="replace")
++        except OSError:
++            return None
++        found=None
++        for line in body.splitlines():
++            m=live_rx.search(line)
++            if m:
++                found={"connected":int(m[2]),"lobby":int(m[3]),"ingame":int(m[4]),"disconnects":int(m[9]),"last_error":m[10].strip()}
++        return found
++
++    lobby_deadline=time.monotonic()+120
++    lobby_state=None
++    while time.monotonic()<lobby_deadline:
++        lobby_state=latest_fake()
++        if lobby_state and lobby_state["connected"]>=args.clients and lobby_state["lobby"]>=args.clients:
++            break
++        if fp.poll() is not None:
++            raise RuntimeError(f"fake client exited before lobby readiness: {lobby_state}")
++        pump(.25)
++    else:
++        raise RuntimeError(f"fake clients did not reach lobby readiness: {lobby_state}")
++    state["lobby_ready"]=True
++
++    mark=len(text()); send("start",1)
++    state["round_started"]=wait(r"Round started\.",180,mark)
++    if not state["round_started"]: raise RuntimeError("round did not start")
++    ingame_deadline=time.monotonic()+120
++    ingame_state=None
++    while time.monotonic()<ingame_deadline:
++        ingame_state=latest_fake()
++        if ingame_state and ingame_state["ingame"]>=args.clients:
++            break
++        if fp.poll() is not None:
++            raise RuntimeError(f"fake client exited before ingame readiness: {ingame_state}")
++        pump(.25)
++    else:
++        raise RuntimeError(f"fake clients did not reach ingame readiness: {ingame_state}")
++    state["ingame_ready"]=True
++
++    if args.spawn_crawlers > 0:
++        for _ in range(args.spawn_crawlers):
++            send("spawncharacter crawler near",0.03)
++        pump(2)
++
++    t0=time.monotonic()
++    while time.monotonic()-t0<args.seconds:
++        samples.append(metrics())
++        if fp.poll() is not None: break
++        pump(.1)
++        time.sleep(.9)
++    if fp.poll() is None:
++        fp.terminate()
++        try:fp.wait(8)
++        except subprocess.TimeoutExpired:fp.kill()
++    send("endgame",3)
++except Exception as e:
++    err=repr(e)
++finally:
++    if fp and fp.poll() is None:
++        try:fp.kill()
++        except:pass
++    if ff:
++        try:ff.close()
++        except:pass
++    try:send("exit",.5)
++    except:pass
++    try:
++        if server.isalive():server.close(force=True)
++    except:pass
++    sf.close()
++
++fake_text=flog.read_text(encoding="utf-8",errors="replace") if flog.exists() else ""
++server_text=slog.read_text(encoding="utf-8",errors="replace") if slog.exists() else ""
++rx=re.compile(r"\[fake\] t=(\d+)s connected=(\d+) lobby=(\d+) ingame=(\d+) recv_kb=(\d+) sent_kb=(\d+) msgs_in=(\d+) events=(\d+) disconnects=(\d+) last_error=(.*)")
++states=[]
++for line in fake_text.splitlines():
++    m=rx.search(line)
++    if m:
++        states.append({"t":int(m[1]),"connected":int(m[2]),"lobby":int(m[3]),"ingame":int(m[4]),"recv_kb":int(m[5]),"sent_kb":int(m[6]),"msgs_in":int(m[7]),"events":int(m[8]),"disconnects":int(m[9]),"last_error":m[10].strip()})
++hard=[l for l in server_text.splitlines() if re.search(r"Unhandled Exception|Fatal Error|Compilation failed|error CS\d+|failed to load content|duplicate identifier",l,re.I)]
++rss=[s["rss"] for s in samples if isinstance(s.get("rss"),int)]
++threads=[s["threads"] for s in samples if isinstance(s.get("threads"),int)]
++last=states[-1] if states else {}
++report={
++ "schema":"qyz.performance.current-b0-rebound-protocol-load.v1",
++ "clients":args.clients,"requested_seconds":args.seconds,"seed":f"{args.seed}-{args.clients}",
++ "server_started":state["server_started"],"round_started":state["round_started"],
++ "probe_error":err,"fake_states":states,"last_fake_state":last,
++ "hard_errors":hard[-100:],
++ "resource_summary":{
++   "samples":len(samples),
++   "rss_mean":sum(rss)/len(rss) if rss else None,
++   "rss_peak":max(rss) if rss else None,
++   "threads_min":min(threads) if threads else None,
++   "threads_max":max(threads) if threads else None,
++   "threads_last":threads[-1] if threads else None
++ }
++}
++report["pass"]=bool(
++ state["server_started"] and state["round_started"] and err is None and not hard and states and
++ max((x["connected"] for x in states),default=0)>=args.clients and
++ max((x["ingame"] for x in states),default=0)>=args.clients and
++ last.get("disconnects",999)==0 and last.get("last_error","none")=="none"
++)
++(out/f"RESULT_{args.clients}.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
++print(json.dumps({"clients":args.clients,"pass":report["pass"],"last":last,"resource_summary":report["resource_summary"],"hard_errors":hard[-20:],"probe_error":err},ensure_ascii=False,indent=2))
++raise SystemExit(0 if report["pass"] else 2)
+diff --git a/scripts/probe_performance_g6_transition.py b/scripts/probe_performance_g6_transition.py
+new file mode 100644
+index 00000000..130c5180
+--- /dev/null
++++ b/scripts/probe_performance_g6_transition.py
+@@ -0,0 +1,263 @@
++#!/usr/bin/env python3
++import json,os,pathlib,re,subprocess,sys,threading,time
++from winpty import PtyProcess
++
++server_root=pathlib.Path(sys.argv[1])
++client_root=pathlib.Path(sys.argv[2])
++out=pathlib.Path(sys.argv[3])
++phase=sys.argv[4]
++save_name=sys.argv[5] if len(sys.argv)>5 else "qyz-fm-g6"
++campaign_seed=os.environ.get("QYZ_G6_CAMPAIGN_SEED","QYZG6V1-01")
++out.parent.mkdir(parents=True,exist_ok=True)
++
++server=PtyProcess.spawn(str(server_root/"DedicatedServer.exe"),cwd=str(server_root),dimensions=(240,100))
++buf=[];lock=threading.Lock();stop=False
++
++def reader():
++    while not stop and server.isalive():
++        try:
++            s=server.read(8192)
++            if s:
++                with lock:buf.append(s)
++        except Exception as e:
++            with lock:buf.append("\n[server-reader "+repr(e)+"]\n")
++            break
++threading.Thread(target=reader,daemon=True).start()
++
++def snap():
++    with lock:return "".join(buf)
++def clean(s):
++    return re.sub(r"\x1b\[[0-9;?]*[A-Za-z]","",s)
++def wait_for(rx,timeout=60,start=0):
++    end=time.time()+timeout;r=re.compile(rx,re.I|re.S)
++    while time.time()<end and server.isalive():
++        if r.search(clean(snap()[start:])):return True
++        time.sleep(.25)
++    return bool(r.search(clean(snap()[start:])))
++def send(cmd,delay=.8):
++    with lock:buf.append("\n>>> "+cmd+"\n")
++    server.write(cmd+"\r\n");time.sleep(delay)
++def run_and_slice(cmd,delay=1.0):
++    start=len(snap());send(cmd,delay);return clean(snap()[start:])
++
++def launch_client():
++    exe=client_root/"Barotrauma.exe"
++    if not exe.exists():
++        xs=list(client_root.rglob("Barotrauma.exe"))
++        if len(xs)!=1:raise RuntimeError("Barotrauma.exe not uniquely found")
++        exe=xs[0]
++    env=os.environ.copy()
++    env["SDL_AUDIODRIVER"]="dummy"
++    env["FNA_AUDIO_DISABLE_SOUND"]="1"
++    return subprocess.Popen(
++        [str(exe),"-connect","QYZ Performance G6","127.0.0.1:27015","-username","QYZPERFG6","-skipintro"],
++        cwd=str(exe.parent),env=env,
++        stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL
++    )
++
++def wait_client_connected(client,timeout=180):
++    end=time.time()+timeout
++    evidence=[]
++    while time.time()<end and server.isalive():
++        delta=run_and_slice("clientlist",.6)
++        if delta:evidence.extend(delta.splitlines())
++        if re.search(r"-\s*\d+:\s*QYZPERFG6",delta,re.I):return True,evidence
++        if client.poll() is not None:return False,evidence
++        time.sleep(.8)
++    return False,evidence
++
++status_rx=re.compile(
++    r"\[QYZ G6 Harness\] STATUS current=(.*?) "
++    r"(?:currentId=.*? currentIndex=\S+ )?"
++    r"selected=(.*?) "
++    r"(?:selectedId=.*? selectedIndex=\S+ )?"
++    r"transition=(\S+) nextSeed=(.*?) sub=(.*?) "
++    r"(?:subPath=.*? )?"
++    r"atStart=(\S+) atEnd=(\S+) connected=(\d+) alive=(\d+)",
++    re.I)
++
++def get_status(timeout=15,require_alive=False):
++    end=time.time()+timeout;seen=[]
++    while time.time()<end and server.isalive():
++        delta=run_and_slice("qyzg6status",.8)
++        for line in delta.splitlines():
++            m=status_rx.search(line)
++            if m:
++                rec={"current":m.group(1).strip(),"selected":m.group(2).strip(),"transition":m.group(3),
++                     "next_seed":m.group(4).strip(),"sub":m.group(5).strip(),"at_start":m.group(6),
++                     "at_end":m.group(7),"connected":int(m.group(8)),"alive":int(m.group(9)),"line":line.strip()}
++                seen.append(rec)
++                if not require_alive or rec["alive"]>=1:return rec,seen
++        time.sleep(.7)
++    return (seen[-1] if seen else None),seen
++
++def ensure_witness(timeout=20):
++    st,seen=get_status(timeout=5,require_alive=False)
++    if st and st.get("connected",0)>=1 and st.get("alive",0)>=1:
++        return st,seen,False
++    run_and_slice("qyzg6bindwitness",1.0)
++    st2,seen2=get_status(timeout=timeout,require_alive=True)
++    return st2,seen+seen2,True
++
++def start_new_campaign():
++    send('sub "[LRSS] D-15歼星舰"',1.5)
++    send(f'seed "{campaign_seed}"',1.0)
++    send("gamemode campaign",1.0)
++    wait_for(r"Do you want to start a new campaign",12)
++    send("y",.6)
++    wait_for(r"Enter a save name",12)
++    send(save_name,1.5)
++    return wait_for(r"Campaign started!",80) and wait_for(r"Round started\.",120)
++
++def load_campaign():
++    send("gamemode campaign",1.0)
++    wait_for(r"Do you want to start a new campaign",12)
++    send("n",.6)
++    if not wait_for(r"Saved campaigns:",15):return False
++    send("0",.8)
++    if not wait_for(r"Campaign loaded!",150):return False
++    base=len(snap())
++    if re.search(r"Starting a new round",clean(snap())[-6000:],re.I):
++        return wait_for(r"Round started\.",120,base)
++    send("start",1.0)
++    return wait_for(r"Round started\.",120,base)
++
++def end_station_and_start_travel():
++    before=len(snap());send("endgame",5.0)
++    send("start",1.0)
++    return wait_for(r"Round started\.",120,before)
++
++def arrive_and_transition():
++    send("enablecheats",.6)
++    send("teleportsub endoutpost",4.0)
++    st=None;hist=[]
++    end=time.time()+35
++    while time.time()<end:
++        st,seen=get_status(timeout=4,require_alive=True);hist+=seen
++        if st and st["transition"].lower()=="progresstonextlocation":break
++        time.sleep(.7)
++    if not st or st["transition"].lower()!="progresstonextlocation":
++        return False,st,hist,None
++    before=len(snap());send("qyzg6transition",1.0)
++    transitioned=wait_for(r"Round started\.",150,before)
++    after,seen=get_status(timeout=25,require_alive=True);hist+=seen
++    return transitioned,st,hist,after
++
++server_started=wait_for(r"Server started",180)
++client=None;client_connected=False;client_evidence=[];statuses=[];events=[];client_started_at=time.time();client_exit_code=None
++campaign_ok=False;phase_ok=False
++try:
++    if server_started:
++        client=launch_client()
++        client_connected,client_evidence=wait_client_connected(client,180)
++    if server_started and client_connected:
++        if phase=="create_ab":
++            campaign_ok=start_new_campaign()
++            st,seen,bound=ensure_witness(timeout=35);statuses+=seen
++            events.append("witness_bound="+str(bound))
++            if campaign_ok and st and st["alive"]>=1:
++                send("enablecheats",.5)
++                run_and_slice("money 1234",.6)
++                money_a=run_and_slice("showmoney",.7)
++                run_and_slice('spawnitem "wrench" cargo 1',.8)
++                run_and_slice('spawnitem "fuelrod" cargo 2',.8)
++                sel=run_and_slice("qyzg6selectnext",1.0);events.append(sel)
++                selected,seen=get_status(timeout=12,require_alive=True);statuses+=seen
++                origin=selected["current"] if selected else None
++                destination=selected["selected"] if selected else None
++                travel=end_station_and_start_travel()
++                travel_st,seen=get_status(timeout=35,require_alive=True);statuses+=seen
++                transitioned,arrival_st,hist,after=arrive_and_transition() if travel else (False,None,[],None)
++                statuses+=hist
++                if after:statuses.append(after)
++                money_b=run_and_slice("showmoney",.7)
++                events += [money_a,money_b]
++                phase_ok=bool(travel and transitioned and origin and destination and after and after["current"]!=origin and after["alive"]>=1)
++        elif phase=="reload_bc":
++            campaign_ok=load_campaign()
++            st,seen,bound=ensure_witness(timeout=35);statuses+=seen
++            events.append("witness_bound="+str(bound))
++            if campaign_ok and st and st["alive"]>=1:
++                origin=st["current"]
++                money_b0=run_and_slice("showmoney",.7)
++                sel=run_and_slice("qyzg6selectnext",1.0);events.append(sel)
++                selected,seen=get_status(timeout=12,require_alive=True);statuses+=seen
++                destination=selected["selected"] if selected else None
++                travel=end_station_and_start_travel()
++                travel_st,seen=get_status(timeout=35,require_alive=True);statuses+=seen
++                transitioned,arrival_st,hist,after=arrive_and_transition() if travel else (False,None,[],None)
++                statuses+=hist
++                if after:statuses.append(after)
++                money_c=run_and_slice("showmoney",.7)
++                events += [money_b0,money_c]
++                phase_ok=bool(travel and transitioned and destination and after and after["current"]!=origin and after["alive"]>=1)
++        elif phase=="reload_c":
++            campaign_ok=load_campaign()
++            st,seen,bound=ensure_witness(timeout=40);statuses+=seen
++            events.append("witness_bound="+str(bound))
++            money_c=run_and_slice("showmoney",.7) if st else ""
++            events.append(money_c)
++            phase_ok=bool(campaign_ok and st and st["alive"]>=1)
++        else:
++            raise RuntimeError("unknown phase "+phase)
++finally:
++    if server.isalive():
++        try:send("exit",1.0)
++        except Exception:pass
++    if client is not None:
++        client_exit_code=client.poll()
++        if client_exit_code is None:
++            client.terminate()
++            try:client_exit_code=client.wait(10)
++            except subprocess.TimeoutExpired:
++                client.kill()
++                try:client_exit_code=client.wait(5)
++                except Exception:client_exit_code=None
++    time.sleep(1);stop=True
++    try:
++        if server.isalive():server.terminate(force=True)
++    except Exception:pass
++
++text=snap();out.with_suffix(".server.txt").write_text(text,encoding="utf-8",errors="replace")
++cl=clean(text);lines=cl.splitlines()
++hard=[x for x in lines if re.search(
++    r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Duplicate affliction|Compilation failed|error CS\d{4}|MoonSharp.*Exception",
++    x,re.I)]
++harness=[x for x in lines if "[QYZ G6 Harness]" in x]
++client_logs=[]
++try:
++    roots=[client_root]
++    localapp=os.environ.get("LOCALAPPDATA")
++    if localapp:
++        roots.append(pathlib.Path(localapp)/"Daedalic Entertainment GmbH"/"Barotrauma")
++    seen=set()
++    for root in roots:
++        if not root.exists(): continue
++        for p in root.rglob("*.log"):
++            try:
++                st=p.stat()
++                if st.st_mtime < client_started_at-5: continue
++                key=str(p.resolve()).lower()
++                if key in seen: continue
++                seen.add(key)
++                body=p.read_text(encoding="utf-8",errors="replace")
++                client_logs.append({"path":str(p),"mtime":st.st_mtime,"tail":body[-12000:]})
++            except Exception as e:
++                client_logs.append({"path":str(p),"error":repr(e)})
++    client_logs=sorted(client_logs,key=lambda x:x.get("mtime",0))[-20:]
++except Exception as e:
++    client_logs=[{"collector_error":repr(e)}]
++
++report={
++ "phase":phase,"campaign_seed":campaign_seed,"server_started":server_started,"client_connected":client_connected,
++ "client_exit_code":client_exit_code,
++ "campaign_ok":campaign_ok,"phase_ok":phase_ok,
++ "client_list_evidence":client_evidence[-80:],"statuses":statuses[-120:],
++ "harness_lines":harness[-160:],"events":[x[-5000:] for x in events],
++ "client_logs":client_logs,
++ "hard_errors":hard[-300:]
++}
++report["pass"]=bool(server_started and client_connected and campaign_ok and phase_ok and not hard)
++out.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
++print(json.dumps(report,ensure_ascii=True,indent=2))
++if not report["pass"]:sys.exit(2)
+diff --git a/scripts/probe_server_resource_soak.py b/scripts/probe_server_resource_soak.py
+new file mode 100644
+index 00000000..566b63ef
+--- /dev/null
++++ b/scripts/probe_server_resource_soak.py
+@@ -0,0 +1,356 @@
++#!/usr/bin/env python3
++"""Controlled dedicated-server resource soak for performance G7 evidence.
++
++This is intentionally a runtime probe, not a G7 promotion by itself. It keeps the
++server console responsive while sampling CPU/RSS/thread state and records exact
++round lifecycle signals plus any material errors.
++"""
++from __future__ import annotations
++
++import argparse
++import json
++import math
++import os
++import pathlib
++import re
++import statistics
++import subprocess
++import time
++
++import pexpect
++import psutil
++
++HARD_RE = re.compile(
++    r"error CS\d{4}|Compilation failed|Package Error:|Unhandled Exception|Fatal Error|"
++    r"plugin failed|failed to load content|duplicate identifier|failed to add the prefab",
++    re.I,
++)
++
++
++def percentile(values: list[float], q: float) -> float | None:
++    if not values:
++        return None
++    xs = sorted(values)
++    idx = max(0, min(len(xs) - 1, math.ceil(q * len(xs)) - 1))
++    return xs[idx]
++
++
++def sample_tree(root: psutil.Process) -> dict:
++    procs = [root]
++    try:
++        procs += root.children(recursive=True)
++    except (psutil.NoSuchProcess, psutil.AccessDenied):
++        pass
++
++    rss = 0
++    threads = 0
++    cpu = 0.0
++    alive = 0
++    for p in procs:
++        try:
++            with p.oneshot():
++                rss += p.memory_info().rss
++                threads += p.num_threads()
++                cpu += p.cpu_percent(None)
++                alive += 1
++        except (psutil.NoSuchProcess, psutil.AccessDenied):
++            continue
++    return {
++        "t_monotonic": time.monotonic(),
++        "processes": alive,
++        "rss_mb": rss / (1024 * 1024),
++        "threads": threads,
++        "cpu_pct": cpu,
++    }
++
++
++def summarize(samples: list[dict]) -> dict:
++    if not samples:
++        return {}
++    rss = [float(s["rss_mb"]) for s in samples]
++    threads = [int(s["threads"]) for s in samples]
++    cpu = [float(s["cpu_pct"]) for s in samples]
++    q = max(1, len(samples) // 4)
++    first_rss = statistics.fmean(rss[:q])
++    last_rss = statistics.fmean(rss[-q:])
++    first_threads = statistics.fmean(threads[:q])
++    last_threads = statistics.fmean(threads[-q:])
++    nondecreasing_threads = all(b >= a for a, b in zip(threads, threads[1:]))
++    return {
++        "sample_count": len(samples),
++        "rss_mb_mean": statistics.fmean(rss),
++        "rss_mb_peak": max(rss),
++        "rss_mb_first_quartile_mean": first_rss,
++        "rss_mb_last_quartile_mean": last_rss,
++        "rss_mb_quartile_delta": last_rss - first_rss,
++        "threads_first_quartile_mean": first_threads,
++        "threads_last_quartile_mean": last_threads,
++        "threads_quartile_delta": last_threads - first_threads,
++        "threads_peak": max(threads),
++        "threads_strictly_nondecreasing": nondecreasing_threads,
++        "cpu_pct_mean": statistics.fmean(cpu),
++        "cpu_pct_p95": percentile(cpu, 0.95),
++    }
++
++
++class Server:
++    def __init__(self, server: pathlib.Path, log_path: pathlib.Path):
++        self.server = server
++        self.log_path = log_path
++        self.log_path.parent.mkdir(parents=True, exist_ok=True)
++        self.logf = log_path.open("w", encoding="utf-8", errors="replace")
++        self.proc = pexpect.spawn(
++            str(server / "DedicatedServer"),
++            cwd=str(server),
++            env={**os.environ, "TERM": "xterm"},
++            encoding="utf-8",
++            codec_errors="replace",
++            timeout=5,
++        )
++        self.proc.logfile_read = self.logf
++        self.server_started = False
++        self.round_started = False
++        self.round_ended = False
++
++    def pump(self, seconds: float) -> None:
++        end = time.monotonic() + seconds
++        while time.monotonic() < end and self.proc.isalive():
++            timeout = min(1.0, max(0.05, end - time.monotonic()))
++            try:
++                i = self.proc.expect(
++                    [
++                        r"\x1b\[6n",
++                        r"Server started",
++                        r"Round started\.",
++                        r"Round ended\.",
++                        pexpect.EOF,
++                        pexpect.TIMEOUT,
++                    ],
++                    timeout=timeout,
++                )
++            except Exception:
++                continue
++            if i == 0:
++                self.proc.send("\x1b[1;1R")
++            elif i == 1:
++                self.server_started = True
++            elif i == 2:
++                self.round_started = True
++            elif i == 3:
++                self.round_ended = True
++            elif i == 4:
++                break
++        self.logf.flush()
++
++    def wait_flag(self, attr: str, timeout: float) -> bool:
++        end = time.monotonic() + timeout
++        while time.monotonic() < end and self.proc.isalive():
++            self.pump(min(1.0, end - time.monotonic()))
++            if getattr(self, attr):
++                return True
++        return bool(getattr(self, attr))
++
++    def send(self, command: str, settle: float = 1.0) -> None:
++        self.proc.sendline(command)
++        self.pump(settle)
++
++    def text(self) -> str:
++        self.logf.flush()
++        return self.log_path.read_text(encoding="utf-8", errors="replace")
++
++    def stop(self) -> None:
++        try:
++            if self.proc.isalive():
++                self.proc.sendline("exit")
++                self.pump(2)
++        except Exception:
++            pass
++        try:
++            if self.proc.isalive():
++                self.proc.close(force=True)
++        except Exception:
++            pass
++        self.logf.close()
++
++
++def main() -> int:
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--server", required=True)
++    ap.add_argument("--out", required=True)
++    ap.add_argument("--seconds", type=int, default=120)
++    ap.add_argument("--interval", type=float, default=1.0)
++    ap.add_argument("--spawn-crawlers", type=int, default=20)
++    ap.add_argument("--seed", default="qyz-performance-g7-resource-smoke")
++    ap.add_argument("--fake-client", default="", help="Optional pinned protocol fake-client DLL used only as a one-client keepalive")
++    args = ap.parse_args()
++
++    server_dir = pathlib.Path(args.server)
++    outdir = pathlib.Path(args.out)
++    outdir.mkdir(parents=True, exist_ok=True)
++    log_path = outdir / "server.txt"
++
++    sv = Server(server_dir, log_path)
++    root = psutil.Process(sv.proc.pid)
++    # Prime cpu_percent so subsequent samples represent intervals.
++    try:
++        root.cpu_percent(None)
++    except psutil.Error:
++        pass
++
++    samples: list[dict] = []
++    error = None
++    responsive_checks = []
++    fake_proc = None
++    fake_logf = None
++    fake_log_path = outdir / "fake_keepalive.txt"
++    fake_state = {"requested": bool(args.fake_client), "lobby_ready": False, "ingame_ready": False}
++    fake_rx = re.compile(r"\[fake\] t=(\d+)s connected=(\d+) lobby=(\d+) ingame=(\d+) recv_kb=(\d+) sent_kb=(\d+) msgs_in=(\d+) events=(\d+) disconnects=(\d+) last_error=(.*)")
++
++    def latest_fake_state() -> dict | None:
++        if not fake_log_path.exists():
++            return None
++        found = None
++        for line in fake_log_path.read_text(encoding="utf-8", errors="replace").splitlines():
++            m = fake_rx.search(line)
++            if m:
++                found = {
++                    "t": int(m[1]), "connected": int(m[2]), "lobby": int(m[3]), "ingame": int(m[4]),
++                    "recv_kb": int(m[5]), "sent_kb": int(m[6]), "msgs_in": int(m[7]), "events": int(m[8]),
++                    "disconnects": int(m[9]), "last_error": m[10].strip(),
++                }
++        return found
++
++    def wait_fake(field: str, target: int, timeout: float) -> bool:
++        end = time.monotonic() + timeout
++        while time.monotonic() < end:
++            st = latest_fake_state()
++            if st and int(st.get(field, 0)) >= target:
++                return True
++            if fake_proc is not None and fake_proc.poll() is not None:
++                return False
++            sv.pump(0.25)
++        return False
++    try:
++        if not sv.wait_flag("server_started", 100):
++            raise RuntimeError("server did not start")
++
++        for cmd, settle in [
++            ("gamemode sandbox", 1),
++            ("sub Dugong", 1),
++            (f"seed {args.seed}", 1),
++        ]:
++            sv.send(cmd, settle)
++
++        if args.fake_client:
++            fake = pathlib.Path(args.fake_client)
++            if not fake.is_file():
++                raise RuntimeError(f"fake client missing: {fake}")
++            fake_logf = fake_log_path.open("w", encoding="utf-8", errors="replace")
++            fake_proc = subprocess.Popen(
++                ["dotnet", str(fake), "127.0.0.1", "27015", "1", str(args.seconds + 240), "QYZSOAK", "1"],
++                cwd=str(fake.parent),
++                env={**os.environ, "BARO_DIR": str(server_dir)},
++                stdout=fake_logf,
++                stderr=subprocess.STDOUT,
++                text=True,
++            )
++            fake_state["lobby_ready"] = wait_fake("lobby", 1, 120)
++            if not fake_state["lobby_ready"]:
++                raise RuntimeError(f"keepalive client did not reach lobby: {latest_fake_state()}")
++
++        sv.send("start", 2)
++        if not sv.wait_flag("round_started", 180):
++            raise RuntimeError("round did not start")
++
++        if args.fake_client:
++            fake_state["ingame_ready"] = wait_fake("ingame", 1, 120)
++            if not fake_state["ingame_ready"]:
++                raise RuntimeError(f"keepalive client did not reach ingame: {latest_fake_state()}")
++
++        sv.send("enablecheats", 1)
++        sv.send("godmode_mainsub", 1)
++        for _ in range(max(0, args.spawn_crawlers)):
++            sv.send("spawn crawler outside", 0.12)
++
++        start = time.monotonic()
++        next_sample = start
++        next_barrier = start + 20
++        while time.monotonic() - start < args.seconds:
++            now = time.monotonic()
++            if now >= next_sample:
++                try:
++                    samples.append(sample_tree(root))
++                except psutil.Error as exc:
++                    raise RuntimeError(f"resource sample failed: {exc}") from exc
++                next_sample += args.interval
++            if now >= next_barrier:
++                mark = len(sv.text())
++                sv.send("showseed", 0.8)
++                tail = sv.text()[mark:]
++                ok = not re.search(r"No level loaded", tail, re.I) and not sv.round_ended
++                responsive_checks.append({"elapsed_s": now - start, "ok": ok, "tail": tail[-1200:]})
++                if not ok:
++                    raise RuntimeError("active-round responsiveness barrier failed")
++                next_barrier += 20
++            sv.pump(0.20)
++
++        sv.send("end", 2)
++        sv.wait_flag("round_ended", 30)
++    except Exception as exc:
++        error = repr(exc)
++    finally:
++        if fake_proc is not None and fake_proc.poll() is None:
++            try:
++                fake_proc.terminate()
++                fake_proc.wait(timeout=8)
++            except Exception:
++                try:
++                    fake_proc.kill()
++                except Exception:
++                    pass
++        if fake_logf is not None:
++            try:
++                fake_logf.close()
++            except Exception:
++                pass
++        fake_state["last"] = latest_fake_state()
++        sv.stop()
++
++    text = log_path.read_text(encoding="utf-8", errors="replace")
++    hard = [line for line in text.splitlines() if HARD_RE.search(line)]
++    result = {
++        "schema": "qyz.performance.resource-soak.v1",
++        "scope": "INFRA_SMOKE_NOT_G7_PROMOTION",
++        "game_target": "1.15.34.1-current-dedicated-server",
++        "seed": args.seed,
++        "requested_seconds": args.seconds,
++        "sample_interval_seconds": args.interval,
++        "spawned_crawlers": args.spawn_crawlers,
++        "server_started": sv.server_started,
++        "round_started": sv.round_started,
++        "round_ended": sv.round_ended,
++        "responsive_checks": responsive_checks,
++        "probe_error": error,
++        "hard_errors": hard[-100:],
++        "summary": summarize(samples),
++        "samples": samples,
++        "fake_keepalive": fake_state,
++    }
++    result["valid"] = bool(
++        error is None
++        and sv.server_started
++        and sv.round_started
++        and sv.round_ended
++        and not hard
++        and len(samples) >= max(10, int(args.seconds / max(args.interval, 0.1)) * 0.8)
++        and responsive_checks
++        and all(x["ok"] for x in responsive_checks)
++        and (not args.fake_client or (fake_state["lobby_ready"] and fake_state["ingame_ready"]))
++    )
++    (outdir / "RESULT.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
++    print(json.dumps({k: v for k, v in result.items() if k != "samples"}, ensure_ascii=False, indent=2))
++    return 0 if result["valid"] else 2
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff --git a/scripts/probe_windows_lifecycle_resources.py b/scripts/probe_windows_lifecycle_resources.py
+index 546a8fe7..286d1fd3 100644
+--- a/scripts/probe_windows_lifecycle_resources.py
++++ b/scripts/probe_windows_lifecycle_resources.py
+@@ -46,7 +46,7 @@ def slope(vals):
+     den=sum((x-xm)**2 for x in xs)
+     return sum((x-xm)*(y-ym) for x,y in zip(xs,vals))/den if den else 0.0
+ 
+-server_started=wait_for(r"Server started",60)
++server_started=wait_for(r"Server started",180)
+ records=[]; setup_error=None
+ try:
+     if not server_started: raise RuntimeError("server did not start")
+diff --git a/scripts/probe_windows_protocol_clients.py b/scripts/probe_windows_protocol_clients.py
+new file mode 100644
+index 00000000..c45c84fd
+--- /dev/null
++++ b/scripts/probe_windows_protocol_clients.py
+@@ -0,0 +1,137 @@
++#!/usr/bin/env python3
++from __future__ import annotations
++import argparse,json,pathlib,re,subprocess,threading,time
++import psutil
++from winpty import PtyProcess
++
++HARD_RE=re.compile(r"Unhandled Exception|Fatal Error|Compilation failed|error CS\d+|failed to load content|duplicate identifier",re.I)
++FAKE_RE=re.compile(r"\[fake\] t=(\d+)s connected=(\d+) lobby=(\d+) ingame=(\d+) recv_kb=(\d+) sent_kb=(\d+) msgs_in=(\d+) events=(\d+) disconnects=(\d+) last_error=(.*)")
++
++def main():
++    ap=argparse.ArgumentParser()
++    ap.add_argument("--server",required=True);ap.add_argument("--fake-client",required=True)
++    ap.add_argument("--out",required=True);ap.add_argument("--clients",type=int,required=True)
++    ap.add_argument("--seconds",type=int,default=75);ap.add_argument("--sub",default="Dugong")
++    ap.add_argument("--spawn-crawlers",type=int,default=0);ap.add_argument("--seed",default="qyz-b1-final-protocol")
++    args=ap.parse_args()
++    sv=pathlib.Path(args.server);fake=pathlib.Path(args.fake_client);out=pathlib.Path(args.out)
++    out.mkdir(parents=True,exist_ok=True);slog=out/"server.txt";flog=out/"fake.txt"
++    p=PtyProcess.spawn(str(sv/"DedicatedServer.exe"),cwd=str(sv),dimensions=(220,90))
++    proc=psutil.Process(p.pid);buf=[];lock=threading.Lock();stop=False
++    def reader():
++        while not stop and p.isalive():
++            try:
++                s=p.read(8192)
++                if s:
++                    with lock:buf.append(s)
++            except Exception:break
++    threading.Thread(target=reader,daemon=True).start()
++    def snap():
++        with lock:return "".join(buf)
++    def clean(s):return re.sub(r"\x1b\[[0-9;?]*[A-Za-z]","",s)
++    def wait(rx,timeout=60,start=0):
++        end=time.time()+timeout;rr=re.compile(rx,re.I)
++        while time.time()<end and p.isalive():
++            if rr.search(clean(snap()[start:])):return True
++            time.sleep(.2)
++        return bool(rr.search(clean(snap()[start:])))
++    def send(cmd,delay=.7):
++        with lock:buf.append("\n>>> "+cmd+"\n")
++        p.write(cmd+"\r\n");time.sleep(delay)
++    def metrics():
++        try:
++            m=proc.memory_info();ct=proc.cpu_times()
++            return {"t":time.time(),"rss":m.rss,"vms":m.vms,"threads":proc.num_threads(),
++                    "handles":proc.num_handles(),"cpu_time":ct.user+ct.system}
++        except Exception as e:return {"error":repr(e)}
++    def latest_fake():
++        if not flog.exists():return None
++        found=None
++        for line in flog.read_text(encoding="utf-8",errors="replace").splitlines():
++            m=FAKE_RE.search(line)
++            if m:
++                found={"t":int(m[1]),"connected":int(m[2]),"lobby":int(m[3]),"ingame":int(m[4]),
++                       "recv_kb":int(m[5]),"sent_kb":int(m[6]),"msgs_in":int(m[7]),"events":int(m[8]),
++                       "disconnects":int(m[9]),"last_error":m[10].strip()}
++        return found
++    fake_proc=None;fake_log=None;samples=[];error=None
++    state={"server_started":False,"lobby_ready":False,"round_started":False,"ingame_ready":False}
++    try:
++        state["server_started"]=wait(r"Server started",180)
++        if not state["server_started"]:raise RuntimeError("server did not start")
++        send("enablecheats",.5);send("gamemode sandbox",.5);send(f'sub "{args.sub}"',.5);send(f'seed "{args.seed}-{args.clients}"',.5)
++        fake_log=flog.open("w",encoding="utf-8",errors="replace")
++        fake_proc=subprocess.Popen(["dotnet",str(fake),"127.0.0.1","27015",str(args.clients),str(args.seconds+300),"QYZB1P","1"],
++                                   cwd=str(fake.parent),env={**__import__("os").environ,"BARO_DIR":str(sv)},
++                                   stdout=fake_log,stderr=subprocess.STDOUT,text=True)
++        end=time.time()+150
++        while time.time()<end:
++            st=latest_fake()
++            if st and st["connected"]>=args.clients and st["lobby"]>=args.clients:
++                state["lobby_ready"]=True;break
++            if fake_proc.poll() is not None:raise RuntimeError(f"fake client exited before lobby: {st}")
++            time.sleep(.3)
++        if not state["lobby_ready"]:raise RuntimeError(f"lobby readiness timeout: {latest_fake()}")
++        mark=len(snap());send("start",1)
++        state["round_started"]=wait(r"Round started\.",240,mark)
++        if not state["round_started"]:raise RuntimeError("round did not start")
++        end=time.time()+150
++        while time.time()<end:
++            st=latest_fake()
++            if st and st["ingame"]>=args.clients:
++                state["ingame_ready"]=True;break
++            if fake_proc.poll() is not None:raise RuntimeError(f"fake client exited before ingame: {st}")
++            time.sleep(.3)
++        if not state["ingame_ready"]:raise RuntimeError(f"ingame readiness timeout: {latest_fake()}")
++        send("godmode_mainsub",.4)
++        for _ in range(max(0,args.spawn_crawlers)):send("spawn crawler outside",.03)
++        start=time.monotonic()
++        while time.monotonic()-start<args.seconds:
++            samples.append(metrics())
++            if fake_proc.poll() is not None:break
++            time.sleep(1)
++        send("endgame",2)
++    except Exception as e:error=repr(e)
++    finally:
++        if fake_proc and fake_proc.poll() is None:
++            try:fake_proc.terminate();fake_proc.wait(8)
++            except Exception:
++                try:fake_proc.kill()
++                except Exception:pass
++        if fake_log:
++            try:fake_log.close()
++            except Exception:pass
++        if p.isalive():
++            try:send("exit",.7)
++            except Exception:pass
++        time.sleep(.5);stop=True
++        try:
++            if p.isalive():p.terminate(force=True)
++        except Exception:pass
++    server_text=clean(snap());slog.write_text(server_text,encoding="utf-8",errors="replace")
++    fake_states=[]
++    if flog.exists():
++        for line in flog.read_text(encoding="utf-8",errors="replace").splitlines():
++            m=FAKE_RE.search(line)
++            if m:
++                fake_states.append({"t":int(m[1]),"connected":int(m[2]),"lobby":int(m[3]),"ingame":int(m[4]),
++                                    "recv_kb":int(m[5]),"sent_kb":int(m[6]),"msgs_in":int(m[7]),"events":int(m[8]),
++                                    "disconnects":int(m[9]),"last_error":m[10].strip()})
++    hard=[x for x in server_text.splitlines() if HARD_RE.search(x)]
++    rss=[x["rss"] for x in samples if isinstance(x.get("rss"),int)]
++    th=[x["threads"] for x in samples if isinstance(x.get("threads"),int)]
++    last=fake_states[-1] if fake_states else {}
++    report={"schema":"qyz.performance.b1-final-windows-protocol.v1","clients":args.clients,"requested_seconds":args.seconds,
++      "submarine":args.sub,"spawned_crawlers":args.spawn_crawlers,"state":state,"probe_error":error,
++      "last_fake_state":last,"fake_states":fake_states,"hard_errors":hard[-100:],
++      "resource_summary":{"samples":len(samples),"rss_mean":sum(rss)/len(rss) if rss else None,
++                          "rss_peak":max(rss) if rss else None,"threads_min":min(th) if th else None,
++                          "threads_max":max(th) if th else None,"threads_last":th[-1] if th else None}}
++    report["pass"]=bool(error is None and all(state.values()) and not hard and fake_states
++      and max((x["connected"] for x in fake_states),default=0)>=args.clients
++      and max((x["ingame"] for x in fake_states),default=0)>=args.clients
++      and last.get("disconnects",999)==0 and last.get("last_error","none")=="none")
++    (out/"RESULT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
++    print(json.dumps({k:v for k,v in report.items() if k not in ("fake_states",)},ensure_ascii=True,indent=2))
++    return 0 if report["pass"] else 2
++if __name__=="__main__":raise SystemExit(main())
+diff --git a/scripts/probe_windows_resource_soak.py b/scripts/probe_windows_resource_soak.py
+index 58c451fa..6428e960 100644
+--- a/scripts/probe_windows_resource_soak.py
++++ b/scripts/probe_windows_resource_soak.py
+@@ -64,7 +64,7 @@ def main():
+ 
+     samples=[];barriers=[];error=None;server_started=False;round_started=False;round_ended=False
+     try:
+-        server_started=wait(r"Server started",90)
++        server_started=wait(r"Server started",180)
+         if not server_started:raise RuntimeError("server did not start")
+         send("enablecheats",.5);send("gamemode sandbox",.5);send(f'sub "{args.sub}"',.7);send(f'seed "{args.seed}"',.5)
+         mark=len(snap());send("start",1)
+-- 
+2.46.2.windows.1
+

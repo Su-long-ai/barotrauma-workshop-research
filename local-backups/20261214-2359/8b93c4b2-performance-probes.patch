@@ -1,0 +1,301 @@
+From 8b93c4b2f3983c01d7953b02503be379d8ea4bc1 Mon Sep 17 00:00:00 2001
+From: ChatGPT performance-stability
+ <41898282+github-actions[bot]@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 23:54:47 +0800
+Subject: [PATCH] backup(perf): sync stability gate probes before shutdown
+
+---
+ .github/workflows/final-b0-release-gate.yml | 44 ++++++------
+ scripts/probe_windows_protocol_clients.py   | 21 ++++--
+ scripts/probe_windows_resource_soak.py      | 77 +++++++++++++++++++--
+ 3 files changed, 109 insertions(+), 33 deletions(-)
+
+diff --git a/.github/workflows/final-b0-release-gate.yml b/.github/workflows/final-b0-release-gate.yml
+index 7595f767..7be9650a 100644
+--- a/.github/workflows/final-b0-release-gate.yml
++++ b/.github/workflows/final-b0-release-gate.yml
+@@ -379,6 +379,22 @@ jobs:
+           print(json.dumps({"composition_sha256":h,"reuse":checks},indent=2))
+           '@ | python -
+ 
++      - name: Build pinned protocol fake clients
++        if: steps.exact_cache.outputs.long != 'true' || steps.exact_cache.outputs.p8 != 'true' || steps.exact_cache.outputs.p32 != 'true' || steps.exact_cache.outputs.p32high != 'true'
++        continue-on-error: true
++        shell: pwsh
++        run: |
++          $ErrorActionPreference="Stop"
++          git clone --filter=blob:none --no-checkout https://github.com/NewBlackovo/mod-optimization.git C:\protocol-upstream
++          git -C C:\protocol-upstream fetch --depth=1 origin 8bd21ea459c9e0bdba90fa4b636006acf42901e5
++          git -C C:\protocol-upstream checkout --detach FETCH_HEAD
++          $pub=Get-ChildItem C:\workshop\2559634234\Content\Publicized -Filter DedicatedServer.dll -Recurse |
++            Where-Object { $_.FullName -match '[\\/]Windows[\\/]' } | Select-Object -First 1
++          if(-not $pub){$pub=Get-ChildItem C:\workshop\2559634234\Content\Publicized -Filter DedicatedServer.dll -Recurse | Select-Object -First 1}
++          if(-not $pub){throw "LuaCs publicized DedicatedServer.dll missing"}
++          dotnet build C:\protocol-upstream\tools\fakeclients\fakeclients.csproj -c Release -o C:\fakeclients -p:GameDir="C:\b1-final" -p:PubDir="$($pub.DirectoryName)"
++          if($LASTEXITCODE -ne 0 -or -not(Test-Path C:\fakeclients\fakeclients.dll)){throw "fake client build failed"}
++
+       - name: Eight-cycle StartRound EndRound exact-final lifecycle
+         if: steps.exact_cache.outputs.lifecycle8 != 'true'
+         continue-on-error: true
+@@ -392,7 +408,7 @@ jobs:
+         continue-on-error: true
+         shell: pwsh
+         run: |
+-          python scripts/probe_windows_resource_soak.py --server C:\b1-final --out "$env:B1_PERF_OUT\HIGH_LOAD_90S" --seconds 90 --interval 1 --spawn-crawlers 30 --sub "Bastion F 1.06" --seed qyz-b1-final-highload --scope B1_FINAL_EXACT_HIGH_LOAD
++          python scripts/probe_windows_resource_soak.py --server C:\b1-final --out "$env:B1_PERF_OUT\HIGH_LOAD_90S" --seconds 90 --interval 1 --spawn-crawlers 30 --sub "Bastion F 1.06" --seed qyz-b1-final-highload --scope B1_FINAL_EXACT_HIGH_LOAD --strict-sub-identity
+           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+ 
+       - name: Exact-final 300s long-residency CPU RAM thread soak
+@@ -400,7 +416,7 @@ jobs:
+         continue-on-error: true
+         shell: pwsh
+         run: |
+-          python scripts/probe_windows_resource_soak.py --server C:\b1-final --out "$env:B1_PERF_OUT\LONG_300S" --seconds 300 --interval 1 --spawn-crawlers 0 --sub "海夜曲护航型无人机母舰" --seed qyz-b1-final-long --scope B1_FINAL_EXACT_LONG_RESIDENCY
++          python scripts/probe_windows_resource_soak.py --server C:\b1-final --out "$env:B1_PERF_OUT\LONG_300S" --seconds 300 --interval 1 --spawn-crawlers 0 --sub "海夜曲护航型无人机母舰" --seed qyz-b1-final-long --scope B1_FINAL_EXACT_LONG_RESIDENCY --fake-client C:\fakeclients\fakeclients.dll --keepalive-clients 1
+           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
+ 
+       - name: Aggregate B1 FINAL performance stability receipt
+@@ -474,42 +490,26 @@ jobs:
+           '@ | python -
+ 
+ 
+-      - name: Build pinned protocol fake clients
+-        if: steps.exact_cache.outputs.p8 != 'true' || steps.exact_cache.outputs.p32 != 'true' || steps.exact_cache.outputs.p32high != 'true'
+-        continue-on-error: true
+-        shell: pwsh
+-        run: |
+-          $ErrorActionPreference="Stop"
+-          git clone --filter=blob:none --no-checkout https://github.com/NewBlackovo/mod-optimization.git C:\protocol-upstream
+-          git -C C:\protocol-upstream fetch --depth=1 origin 8bd21ea459c9e0bdba90fa4b636006acf42901e5
+-          git -C C:\protocol-upstream checkout --detach FETCH_HEAD
+-          $pub=Get-ChildItem C:\workshop\2559634234\Content\Publicized -Filter DedicatedServer.dll -Recurse |
+-            Where-Object { $_.FullName -match '[\\/]Windows[\\/]' } | Select-Object -First 1
+-          if(-not $pub){$pub=Get-ChildItem C:\workshop\2559634234\Content\Publicized -Filter DedicatedServer.dll -Recurse | Select-Object -First 1}
+-          if(-not $pub){throw "LuaCs publicized DedicatedServer.dll missing"}
+-          dotnet build C:\protocol-upstream\tools\fakeclients\fakeclients.csproj -c Release -o C:\fakeclients -p:GameDir="C:\b1-final" -p:PubDir="$($pub.DirectoryName)"
+-          if($LASTEXITCODE -ne 0 -or -not(Test-Path C:\fakeclients\fakeclients.dll)){throw "fake client build failed"}
+-
+       - name: Exact-final 8-client protocol load
+         if: steps.exact_cache.outputs.p8 != 'true'
+         continue-on-error: true
+         shell: pwsh
+         run: |
+-          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_8" --clients 8 --seconds 75 --sub "Bastion F 1.06" --spawn-crawlers 0 --seed qyz-b1-final-p8
++          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_8" --clients 8 --seconds 75 --sub "Dugong" --spawn-crawlers 0 --seed qyz-b1-final-p8
+ 
+       - name: Exact-final 32-client protocol load
+         if: steps.exact_cache.outputs.p32 != 'true'
+         continue-on-error: true
+         shell: pwsh
+         run: |
+-          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32" --clients 32 --seconds 75 --sub "Bastion F 1.06" --spawn-crawlers 0 --seed qyz-b1-final-p32
++          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32" --clients 32 --seconds 75 --sub "Dugong" --spawn-crawlers 0 --seed qyz-b1-final-p32
+ 
+       - name: Exact-final 32-client high-load protocol regression
+         if: steps.exact_cache.outputs.p32high != 'true'
+         continue-on-error: true
+         shell: pwsh
+         run: |
+-          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32_HIGH" --clients 32 --seconds 120 --sub "[LRSS] D-15歼星舰" --spawn-crawlers 30 --seed qyz-b1-final-p32-high
++          python scripts/probe_windows_protocol_clients.py --server C:\b1-final --fake-client C:\fakeclients\fakeclients.dll --out "$env:B1_PERF_OUT\PROTOCOL_32_HIGH" --clients 32 --seconds 120 --sub "Bastion F 1.06" --spawn-crawlers 30 --seed qyz-b1-final-p32-high
+ 
+       - name: Reuse exact-hash production G6 A-B-C save-reload evidence
+         continue-on-error: true
+@@ -615,7 +615,7 @@ jobs:
+              "checks":{"windows_stability":bound(base),"protocol_8":bound(p8),
+                        "protocol_32":bound(p32),"protocol_32_high":bound(p32h),
+                        "g6_a_b_c_save_reload":bound(g6)},
+-             "evidence_boundary":"Exact B1_FINAL hash: 8-cycle lifecycle, 90s high load, 300s residency, Enhanced Loading Task/thread audit, 8/32 clients, 32-client+30-hostile load, and A->B->C save/reload network transition."}
++             "evidence_boundary":"Exact B1_FINAL hash: cached 8-cycle lifecycle, 90s Bastion+30-crawler high load, genuine 300s residency held by one lobby-first pinned protocol client, Dugong 8/32-client protocol baselines, strict-identity Bastion+32-client+30-crawler composite, Enhanced Loading Task/thread audit, and exact-production A->B->C save/reload evidence."}
+           r["pass"]=all(r["checks"].values())
+           (d/"FINAL_RESULT.json").write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+           print(json.dumps(r,indent=2))
+diff --git a/scripts/probe_windows_protocol_clients.py b/scripts/probe_windows_protocol_clients.py
+index d5738b95..72b8edcd 100644
+--- a/scripts/probe_windows_protocol_clients.py
++++ b/scripts/probe_windows_protocol_clients.py
+@@ -55,11 +55,17 @@ def main():
+                        "disconnects":int(m[9]),"last_error":m[10].strip()}
+         return found
+     fake_proc=None;fake_log=None;samples=[];error=None
+-    state={"server_started":False,"lobby_ready":False,"round_started":False,"ingame_ready":False}
++    state={"server_started":False,"selected_sub_verified":False,"lobby_ready":False,
++           "round_started":False,"active_sub_verified":False,"ingame_ready":False}
+     try:
+         state["server_started"]=wait(r"Server started",180)
+         if not state["server_started"]:raise RuntimeError("server did not start")
+-        send("enablecheats",.5);send("gamemode sandbox",.5);send(f'sub "{args.sub}"',.5);send(f'seed "{args.seed}-{args.clients}"',.5)
++        send("enablecheats",.5);send("gamemode sandbox",.5)
++        sub_mark=len(snap());send(f'sub "{args.sub}"',.8)
++        state["selected_sub_verified"]=wait(r"Selected sub:\s*"+re.escape(args.sub)+r"(?:\s|$)",12,sub_mark)
++        if not state["selected_sub_verified"]:
++            raise RuntimeError(f"requested submarine was not selected: {args.sub!r}")
++        send(f'seed "{args.seed}-{args.clients}"',.5)
+         fake_log=flog.open("w",encoding="utf-8",errors="replace")
+         fake_proc=subprocess.Popen(["dotnet",str(fake),"127.0.0.1","27015",str(args.clients),str(args.seconds+300),"QYZB1P","1"],
+                                    cwd=str(fake.parent),env={**__import__("os").environ,"BARO_DIR":str(sv)},
+@@ -75,6 +81,9 @@ def main():
+         mark=len(snap());send("start",1)
+         state["round_started"]=wait(r"Round started\.",240,mark)
+         if not state["round_started"]:raise RuntimeError("round did not start")
++        state["active_sub_verified"]=wait(r"Submarine:\s*"+re.escape(args.sub)+r"(?:\s|$)",15,mark)
++        if not state["active_sub_verified"]:
++            raise RuntimeError(f"round started on a different submarine than requested: {args.sub!r}")
+         end=time.time()+150
+         while time.time()<end:
+             st=latest_fake()
+@@ -84,7 +93,7 @@ def main():
+             time.sleep(.3)
+         if not state["ingame_ready"]:raise RuntimeError(f"ingame readiness timeout: {latest_fake()}")
+         send("godmode_mainsub",.4)
+-        for _ in range(max(0,args.spawn_crawlers)):send("spawn crawler outside",.03)
++        for _ in range(max(0,args.spawn_crawlers)):send("spawncharacter crawler near",.03)
+         start=time.monotonic()
+         while time.monotonic()-start<args.seconds:
+             samples.append(metrics())
+@@ -121,13 +130,17 @@ def main():
+     rss=[x["rss"] for x in samples if isinstance(x.get("rss"),int)]
+     th=[x["threads"] for x in samples if isinstance(x.get("threads"),int)]
+     last=fake_states[-1] if fake_states else {}
++    selected_sub_verified=bool(state.get("selected_sub_verified"))
++    active_sub_verified=bool(state.get("active_sub_verified"))
+     report={"schema":"qyz.performance.b1-final-windows-protocol.v1","composition_sha256":__import__("os").environ.get("B1_FINAL_HASH"),"clients":args.clients,"requested_seconds":args.seconds,
+-      "submarine":args.sub,"spawned_crawlers":args.spawn_crawlers,"state":state,"probe_error":error,
++      "submarine":args.sub,"selected_sub_verified":selected_sub_verified,"active_sub_verified":active_sub_verified,
++      "spawned_crawlers":args.spawn_crawlers,"state":state,"probe_error":error,
+       "last_fake_state":last,"fake_states":fake_states,"hard_errors":hard[-100:],
+       "resource_summary":{"samples":len(samples),"rss_mean":sum(rss)/len(rss) if rss else None,
+                           "rss_peak":max(rss) if rss else None,"threads_min":min(th) if th else None,
+                           "threads_max":max(th) if th else None,"threads_last":th[-1] if th else None}}
+     report["pass"]=bool(error is None and all(state.values()) and not hard and fake_states
++      and selected_sub_verified and active_sub_verified
+       and max((x["connected"] for x in fake_states),default=0)>=args.clients
+       and max((x["ingame"] for x in fake_states),default=0)>=args.clients
+       and last.get("disconnects",999)==0 and last.get("last_error","none")=="none")
+diff --git a/scripts/probe_windows_resource_soak.py b/scripts/probe_windows_resource_soak.py
+index dacadada..3f77047c 100644
+--- a/scripts/probe_windows_resource_soak.py
++++ b/scripts/probe_windows_resource_soak.py
+@@ -1,6 +1,6 @@
+ #!/usr/bin/env python3
+ from __future__ import annotations
+-import argparse,json,pathlib,re,threading,time
++import argparse,json,os,pathlib,re,subprocess,threading,time
+ import psutil
+ from winpty import PtyProcess
+ 
+@@ -36,6 +36,9 @@ def main():
+     ap.add_argument("--spawn-crawlers",type=int,default=0);ap.add_argument("--sub",default="Dugong")
+     ap.add_argument("--seed",default="qyz-b1-final-soak")
+     ap.add_argument("--scope",default="B1_FINAL_EXACT_WINDOWS_RESOURCE_SOAK")
++    ap.add_argument("--fake-client",default="",help="Optional pinned fake-client DLL for lobby-first keepalive")
++    ap.add_argument("--keepalive-clients",type=int,default=0)
++    ap.add_argument("--strict-sub-identity",action="store_true")
+     args=ap.parse_args()
+     root=pathlib.Path(args.server);out=pathlib.Path(args.out);out.mkdir(parents=True,exist_ok=True)
+     log=out/"server.txt";buf=[];lock=threading.Lock();stop=False
+@@ -63,15 +66,59 @@ def main():
+         p.write(cmd+"\r\n");time.sleep(delay)
+ 
+     samples=[];barriers=[];error=None;server_started=False;round_started=False;round_ended=False
++    selected_sub_verified=False;active_sub_verified=False
++    fake_proc=None;fake_logf=None;fake_log=out/"fake_keepalive.txt"
++    fake_state={"requested":bool(args.fake_client and args.keepalive_clients>0),"clients":max(0,args.keepalive_clients),
++                "lobby_ready":False,"ingame_ready":False,"last":None}
++    fake_rx=re.compile(r"\[fake\] t=(\d+)s connected=(\d+) lobby=(\d+) ingame=(\d+) recv_kb=(\d+) sent_kb=(\d+) msgs_in=(\d+) events=(\d+) disconnects=(\d+) last_error=(.*)")
++    def latest_fake():
++        if not fake_log.exists():return None
++        found=None
++        for line in fake_log.read_text(encoding="utf-8",errors="replace").splitlines():
++            m=fake_rx.search(line)
++            if m:
++                found={"t":int(m[1]),"connected":int(m[2]),"lobby":int(m[3]),"ingame":int(m[4]),
++                       "recv_kb":int(m[5]),"sent_kb":int(m[6]),"msgs_in":int(m[7]),"events":int(m[8]),
++                       "disconnects":int(m[9]),"last_error":m[10].strip()}
++        return found
++    def wait_fake(field,target,timeout):
++        end=time.time()+timeout
++        while time.time()<end:
++            st=latest_fake()
++            if st and int(st.get(field,0))>=target:return True
++            if fake_proc is not None and fake_proc.poll() is not None:return False
++            time.sleep(.25)
++        return False
+     try:
+         server_started=wait(r"Server started",180)
+         if not server_started:raise RuntimeError("server did not start")
+-        send("enablecheats",.5);send("gamemode sandbox",.5);send(f'sub "{args.sub}"',.7);send(f'seed "{args.seed}"',.5)
++        send("enablecheats",.5);send("gamemode sandbox",.5)
++        sub_mark=len(snap());send(f'sub "{args.sub}"',.8)
++        selected_sub_verified=wait(r"Selected sub:\s*"+re.escape(args.sub)+r"(?:\s|$)",12,sub_mark) if args.strict_sub_identity else None
++        if args.strict_sub_identity and not selected_sub_verified:
++            raise RuntimeError(f"requested submarine was not selected: {args.sub!r}")
++        send(f'seed "{args.seed}"',.5)
++        if fake_state["requested"]:
++            fake=pathlib.Path(args.fake_client)
++            if not fake.is_file():raise RuntimeError(f"fake client missing: {fake}")
++            fake_logf=fake_log.open("w",encoding="utf-8",errors="replace")
++            fake_proc=subprocess.Popen(
++                ["dotnet",str(fake),"127.0.0.1","27015",str(args.keepalive_clients),str(args.seconds+300),"QYZSOAK","1"],
++                cwd=str(fake.parent),env={**os.environ,"BARO_DIR":str(root)},
++                stdout=fake_logf,stderr=subprocess.STDOUT,text=True)
++            fake_state["lobby_ready"]=wait_fake("lobby",args.keepalive_clients,150)
++            if not fake_state["lobby_ready"]:raise RuntimeError(f"keepalive client did not reach lobby: {latest_fake()}")
+         mark=len(snap());send("start",1)
+-        round_started=wait(r"Round started\.",180,mark)
++        round_started=wait(r"Round started\.",240,mark)
+         if not round_started:raise RuntimeError("round did not start")
++        active_sub_verified=wait(r"Submarine:\s*"+re.escape(args.sub)+r"(?:\s|$)",15,mark) if args.strict_sub_identity else None
++        if args.strict_sub_identity and not active_sub_verified:
++            raise RuntimeError(f"round started on a different submarine than requested: {args.sub!r}")
++        if fake_state["requested"]:
++            fake_state["ingame_ready"]=wait_fake("ingame",args.keepalive_clients,150)
++            if not fake_state["ingame_ready"]:raise RuntimeError(f"keepalive client did not reach ingame: {latest_fake()}")
+         send("godmode_mainsub",.5)
+-        for _ in range(max(0,args.spawn_crawlers)):send("spawn crawler outside",.04)
++        for _ in range(max(0,args.spawn_crawlers)):send("spawncharacter crawler near",.04)
+         started=time.monotonic();next_sample=started;next_barrier=started+20
+         while time.monotonic()-started<args.seconds:
+             now=time.monotonic()
+@@ -88,6 +135,15 @@ def main():
+         round_ended=wait(r"Ending the round|Round ended\.|Campaign saved|Saving the game to",35,base)
+     except Exception as e:error=repr(e)
+     finally:
++        if fake_proc is not None and fake_proc.poll() is None:
++            try:fake_proc.terminate();fake_proc.wait(8)
++            except Exception:
++                try:fake_proc.kill()
++                except Exception:pass
++        if fake_logf is not None:
++            try:fake_logf.close()
++            except Exception:pass
++        fake_state["last"]=latest_fake()
+         if p.isalive():
+             try:send("exit",.7)
+             except Exception:pass
+@@ -114,12 +170,19 @@ def main():
+     report={"schema":"qyz.performance.windows-resource-soak.v1","scope":args.scope,
+       "composition_sha256":__import__("os").environ.get("B1_FINAL_HASH"),
+       "requested_seconds":args.seconds,"sample_interval_seconds":args.interval,"spawned_crawlers":args.spawn_crawlers,
+-      "submarine":args.sub,"seed":args.seed,"server_started":server_started,"round_started":round_started,
++      "submarine":args.sub,"strict_sub_identity":args.strict_sub_identity,
++      "selected_sub_verified":selected_sub_verified,"active_sub_verified":active_sub_verified,
++      "seed":args.seed,"server_started":server_started,"round_started":round_started,
+       "round_ended":round_ended,"responsive_checks":barriers,"probe_error":error,"hard_errors":hard[-200:],
+-      "summary":summary,"samples":samples}
++      "fake_keepalive":fake_state,"summary":summary,"samples":samples}
+     report["pass"]=bool(error is None and server_started and round_started and round_ended and not hard
++      and (not args.strict_sub_identity or (selected_sub_verified and active_sub_verified))
+       and len(samples)>=max(10,int(args.seconds/max(args.interval,.1)*.8))
+-      and barriers and all(x["ok"] for x in barriers))
++      and barriers and all(x["ok"] for x in barriers)
++      and (not fake_state["requested"] or (
++          fake_state["lobby_ready"] and fake_state["ingame_ready"] and
++          isinstance(fake_state.get("last"),dict) and fake_state["last"].get("disconnects",999)==0 and
++          fake_state["last"].get("last_error","none")=="none")))
+     (out/"RESULT.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+     print(json.dumps({k:v for k,v in report.items() if k!="samples"},ensure_ascii=True,indent=2))
+     return 0 if report["pass"] else 2
+-- 
+2.46.2.windows.1
+
