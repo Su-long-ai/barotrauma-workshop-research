@@ -62,10 +62,17 @@ R20 real-round lifecycle:
 7. Virtual ammo now contributes condition-weighted public reserve only when its owner chain is public storage; loader/turret/ammo-aggregate/character-carried/deconstruction chains are excluded.
 8. Extreme logical/family counts now saturate at `int.MaxValue` instead of risking numeric overflow.
 
+## Product activation boundary
+
+- R21 exact preset already enables public IO Storage `3646358075` plus local support `QYZ IO Storage AI Cache Bridge`.
+- The latest Quick Buy source/package descriptor is `1.9.6.2`, but the last owner-verified published private Workshop payload is still `1.9.5` on item `3854340017`.
+- The exact B1 preset does not yet enable a `QYZ Quick Buy All` local support entry. Do not claim 1.9.6.2 product activation until the Windows client DLLs are rebuilt, the existing private Workshop item is updated/read back, and the owner-support binding is requalified.
+- Cloud-only client rebuild is currently blocked because anonymous Steam depot access returns `missing license for depot (No subscription)`; the owner Windows tunnel is offline.
+
 ## Integration target
 
 Validated work branch: `agent/qba-current-shape-gates-20261215`
 
-Intended target: `feature/qba-virtual-cache-20261214`
+Integrated target: `feature/qba-virtual-cache-20261214`
 
-No main-branch integration is implied by this receipt.
+The feature target was fast-forwarded after the server acceptance matrix passed. No main-branch integration is implied by this receipt.
