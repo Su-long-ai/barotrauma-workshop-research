@@ -981,7 +981,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                         catch { perUnit = 1.0; }
                     }
 
-                    double contribution = Math.Max(0.0, entry.Count * perUnit);
+                    double contribution = QYZ.QuickBuyAll.V18.VirtualStockPlanningPolicy.EffectiveUnits(entry.Count, perUnit);
                     if (contribution <= 0.0001) { continue; }
 
                     if (effectiveCounts.TryGetValue(id, out double old))
