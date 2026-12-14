@@ -252,21 +252,31 @@ namespace QuickBuyAllV18Acceptance
             result["ammo_containment_nested_ammo_parent_suppresses_payload"] =
                 AmmoContainmentPolicy.IsPortableAmmoAggregate(
                     ownerIsAmmo: true,
+                    strongAmmoAggregateIdentity: false,
                     hasParentInventory: true,
                     isPickableUnattachedHoldable: false);
             result["ammo_containment_loose_pickable_ammo_parent_suppresses_payload"] =
                 AmmoContainmentPolicy.IsPortableAmmoAggregate(
                     ownerIsAmmo: true,
+                    strongAmmoAggregateIdentity: false,
                     hasParentInventory: false,
                     isPickableUnattachedHoldable: true);
             result["ammo_containment_fixed_ammo_storage_does_not_suppress_child_spares"] =
                 !AmmoContainmentPolicy.IsPortableAmmoAggregate(
                     ownerIsAmmo: true,
+                    strongAmmoAggregateIdentity: false,
+                    hasParentInventory: false,
+                    isPickableUnattachedHoldable: false);
+            result["ammo_containment_mounted_explicit_ammobox_still_suppresses_payload"] =
+                AmmoContainmentPolicy.IsPortableAmmoAggregate(
+                    ownerIsAmmo: true,
+                    strongAmmoAggregateIdentity: true,
                     hasParentInventory: false,
                     isPickableUnattachedHoldable: false);
             result["ammo_containment_non_ammo_parent_never_suppresses_by_this_rule"] =
                 !AmmoContainmentPolicy.IsPortableAmmoAggregate(
                     ownerIsAmmo: false,
+                    strongAmmoAggregateIdentity: true,
                     hasParentInventory: true,
                     isPickableUnattachedHoldable: true);
 
@@ -460,6 +470,7 @@ namespace QuickBuyAllV18Acceptance
                 ammoReserveSource.Contains("AmmoContainmentPolicy.IsPortableAmmoAggregate(", StringComparison.Ordinal) &&
                 ammoReserveSource.Contains("ownerItem.ParentInventory != null", StringComparison.Ordinal) &&
                 ammoReserveSource.Contains("holdable.CanBePicked", StringComparison.Ordinal) &&
+                ammoContainmentSource.Contains("if (strongAmmoAggregateIdentity) { return true; }", StringComparison.Ordinal) &&
                 ammoContainmentSource.Contains("return hasParentInventory || isPickableUnattachedHoldable;", StringComparison.Ordinal) &&
                 !ammoReserveSource.Contains("ownerClass.SupplyKind == SupplyKind.Ammo", StringComparison.Ordinal);
 
