@@ -4,6 +4,16 @@ namespace QYZ.QuickBuyAll.V18
 {
     public static class VirtualStockPlanningPolicy
     {
+        public static int SaturatingNonNegativeInt(double value)
+        {
+            if (double.IsNaN(value) || value <= 0.0) { return 0; }
+            if (double.IsPositiveInfinity(value) || value >= int.MaxValue)
+            {
+                return int.MaxValue;
+            }
+            return (int)Math.Floor(value + 1e-9);
+        }
+
         public static double EffectiveUnits(int count, double perUnitEquivalent)
         {
             if (count <= 0) { return 0.0; }
