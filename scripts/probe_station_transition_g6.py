@@ -833,10 +833,10 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
             lobby = wait_fake(
                 flog,
                 lambda st: st.get("connected") == 1 and st.get("lobby") == 1,
-                35,
+                60,
             )
             connection_attempts.append({"attempt": attempt, "state": dict(lobby)})
-            if lobby.get("connected") == 1:
+            if lobby.get("connected") == 1 and lobby.get("lobby") == 1:
                 break
             stop_fake(fakeproc, ff)
             fakeproc = ff = None
