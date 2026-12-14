@@ -1099,6 +1099,13 @@ namespace QuickBuyAllV18Acceptance
                 finalBuy.CashReserveAmount == pinnedReserve &&
                 finalDurable.CashReserve == pinnedReserve;
 
+            result["virtual_stock_saturates_extreme_positive_count"] =
+                VirtualStockPlanningPolicy.SaturatingNonNegativeInt(
+                    (double)int.MaxValue + 1000000.0) == int.MaxValue;
+            result["virtual_stock_saturating_count_rejects_negative_and_nan"] =
+                VirtualStockPlanningPolicy.SaturatingNonNegativeInt(-1.0) == 0 &&
+                VirtualStockPlanningPolicy.SaturatingNonNegativeInt(double.NaN) == 0;
+
             int boundedVirtualDurables =
                 VirtualStockPlanningPolicy.BoundedCoverageAssets(
                     virtualCount: 500000,
