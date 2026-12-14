@@ -1010,7 +1010,7 @@ public sealed class QyzQbaRoundLifecycleProbe : IBarotraumaPlugin
 
                 int capacity = containers.Sum(x => Math.Max(0, x.Capacity));
                 List<Item> contained = containers
-                    .SelectMany(x => x.ContainedItems ?? Enumerable.Empty<Item>())
+                    .SelectMany(x => x.Item?.ContainedItems ?? Enumerable.Empty<Item>())
                     .Where(x => x != null)
                     .Distinct()
                     .ToList();
