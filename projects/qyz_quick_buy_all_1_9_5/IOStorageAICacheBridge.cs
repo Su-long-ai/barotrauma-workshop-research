@@ -309,7 +309,9 @@ namespace QYZ.QuickBuyAll.AICache
                         else
                         {
                             bool ready = pendingRescan.Sources.Any(
-                                SourceHasPhysicalItem);
+                                source =>
+                                    CountPhysicalSourceItems(source.Source) >
+                                    source.PhysicalBefore);
                             bool timedOut =
                                 Environment.TickCount64 -
                                 pendingRescan.QueuedAtMs >=
@@ -436,7 +438,14 @@ namespace QYZ.QuickBuyAll.AICache
                             new PendingRefillRescan
                             {
                                 Objective = getItem,
-                                Sources = hotSources.ToList(),
+                                Sources = hotSources
+                                    .Select(source => new PendingRefillSource
+                                    {
+                                        Source = source,
+                                        PhysicalBefore =
+                                            CountPhysicalSourceItems(source)
+                                    })
+                                    .ToList(),
                                 QueuedAtMs = Environment.TickCount64
                             };
                         metrics.RefillRescansScheduled++;
@@ -1007,20 +1016,20 @@ namespace QYZ.QuickBuyAll.AICache
             return resolved;
         }
 
-        private static bool SourceHasPhysicalItem(SlotRef source)
+        private static int CountPhysicalSourceItems(SlotRef source)
         {
             if (source?.Owner == null || source.Owner.Removed ||
                 string.IsNullOrWhiteSpace(source.ItemId))
             {
-                return false;
+                return 0;
             }
 
             try
             {
                 ItemContainer container =
                     source.Owner.GetComponent<ItemContainer>();
-                if (container?.Inventory == null) { return false; }
-                return container.Inventory.AllItems.Any(item =>
+                if (container?.Inventory == null) { return 0; }
+                return container.Inventory.AllItems.Count(item =>
                     item != null &&
                     !item.Removed &&
                     string.Equals(
@@ -1030,7 +1039,7 @@ namespace QYZ.QuickBuyAll.AICache
             }
             catch
             {
-                return false;
+                return 0;
             }
         }
 
@@ -1226,10 +1235,17 @@ namespace QYZ.QuickBuyAll.AICache
             public int VirtualCount;
         }
 
+        internal sealed class PendingRefillSource
+        {
+            public SlotRef Source;
+            public int PhysicalBefore;
+        }
+
         internal sealed class PendingRefillRescan
         {
             public AIObjectiveGetItem Objective;
-            public List<SlotRef> Sources = new List<SlotRef>();
+            public List<PendingRefillSource> Sources =
+                new List<PendingRefillSource>();
             public long QueuedAtMs;
         }
 
