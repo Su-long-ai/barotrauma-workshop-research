@@ -15,11 +15,14 @@ on:
           - campaign
   pull_request:
     paths:
+      - 'projects/qyz_quick_buy_all_1_9_5/QuickBuyAll*.cs'
+      - 'projects/qyz_quick_buy_all_1_9_5/*Policy.cs'
       - 'projects/qyz_quick_buy_all_1_9_5/IOStorageAICacheBridge.cs'
-      - 'projects/qyz_quick_buy_all_1_9_5/IOStorageAICacheBridge.csproj'
+      - 'projects/qyz_quick_buy_all_1_9_5/IOStorageVirtualStockReader.cs'
       - 'projects/qyz_quick_buy_all_1_9_5/QYZIOStorageAICacheProbe.cs'
-      - 'projects/qyz_quick_buy_all_1_9_5/QYZIOStorageAICacheProbe.csproj'
+      - 'projects/qyz_quick_buy_all_1_9_5/*.csproj'
       - 'projects/qyz_quick_buy_all_1_9_5/cache_package/**'
+      - 'projects/qyz_quick_buy_all_1_9_5/package/**'
       - '.github/workflows/qyz_quick_buy_all_1_9_5_server_acceptance.yml'
 
 permissions:
