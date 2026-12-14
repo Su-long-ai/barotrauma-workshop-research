@@ -460,7 +460,10 @@ Hook.Add("roundStart", "qyz.adv.cn.roundstart", function()
 end)
 
 Hook.Add("item.created", "qyz.adv.cn.itemcreated", function(item)
-    Timer.Wait(function() patchItem(item) end, 1)
+    -- Never call Timer.Wait from item.created. StartRound may publish this
+    -- on a worker thread while the main thread owns LuaCsTimer's queue lock.
+    if not isScoped(item) then return end
+    patchItem(item)
 end)
 
 Hook.Add("signalReceived", "qyz.adv.cn.signal", function(signal, connection)

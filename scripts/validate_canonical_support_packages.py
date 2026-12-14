@@ -44,6 +44,40 @@ def split_ids(raw: str) -> list[str]:
     return [x.strip() for x in re.split(r"[;,|]", raw or "") if x.strip()]
 
 
+ITEM_CREATED_HOOK_RE = re.compile(r"""Hook\.Add\s*\(\s*["']item\.created["']""", re.IGNORECASE)
+LUA_TIMER_DEFER_RE = re.compile(r"\bTimer\.(?:Wait|NextFrame)\s*\(", re.IGNORECASE)
+HOOK_END_RE = re.compile(r"^\s*end\s*\)\s*;?\s*$")
+
+
+def _lua_code(line: str) -> str:
+    # Canonical support scripts do not use long-bracket comments here. Removing
+    # line comments is sufficient to avoid flagging explanatory comments.
+    return line.split("--", 1)[0]
+
+
+def find_item_created_timer_deferrals(lua_path: Path) -> list[tuple[int, str]]:
+    lines = lua_path.read_text(encoding="utf-8-sig").splitlines()
+    violations: list[tuple[int, str]] = []
+
+    for start, raw in enumerate(lines):
+        if not ITEM_CREATED_HOOK_RE.search(_lua_code(raw)):
+            continue
+
+        closed = False
+        for idx in range(start, min(len(lines), start + 120)):
+            code = _lua_code(lines[idx])
+            if LUA_TIMER_DEFER_RE.search(code):
+                violations.append((idx + 1, code.strip()))
+            if idx > start and HOOK_END_RE.match(code):
+                closed = True
+                break
+
+        if not closed:
+            violations.append((start + 1, "item.created hook terminator not found within 120 lines"))
+
+    return violations
+
+
 def main() -> int:
     if not SUPPORT_ROOT.is_dir():
         fail(f"missing canonical support root: {SUPPORT_ROOT}")
@@ -134,6 +168,14 @@ def main() -> int:
                             if key in text_keys:
                                 fail(f"{rel_dir}: duplicate Text override key across package: {key}")
                             text_keys.add(key)
+
+        for lua_path in sorted(package_dir.rglob("*.lua")):
+            for line_no, detail in find_item_created_timer_deferrals(lua_path):
+                rel_lua = lua_path.relative_to(ROOT).as_posix()
+                fail(
+                    f"{rel_lua}:{line_no}: item.created must not call Timer.Wait/NextFrame "
+                    f"(LuaCs script/timer lock inversion risk): {detail}"
+                )
 
         validation = package_dir / "VALIDATION.json"
         if not validation.exists():
