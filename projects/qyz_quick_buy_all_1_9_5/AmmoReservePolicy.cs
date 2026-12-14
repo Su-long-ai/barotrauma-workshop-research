@@ -4,6 +4,7 @@ using System.Linq;
 using Barotrauma;
 using Barotrauma.Items.Components;
 using QYZ.QuickBuyAll.V16;
+using QYZ.QuickBuyAll.V17;
 
 namespace QuickBuyAllMod
 {
