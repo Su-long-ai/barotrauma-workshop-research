@@ -857,6 +857,34 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             return result;
         }
 
+        private static IOStorageVirtualStockSnapshot GetV192VirtualStockSnapshot(
+            IEnumerable<Item> logisticsItems = null)
+        {
+            try
+            {
+                var allowedOwners = new HashSet<Item>();
+                Submarine mainSub = Submarine.MainSub;
+                if (mainSub != null)
+                {
+                    foreach (Item item in mainSub.GetItems(alsoFromConnectedSubs: true))
+                    {
+                        if (item != null && !item.Removed) { allowedOwners.Add(item); }
+                    }
+                }
+
+                foreach (Item item in logisticsItems ?? Enumerable.Empty<Item>())
+                {
+                    if (item != null && !item.Removed) { allowedOwners.Add(item); }
+                }
+
+                return IOStorageVirtualStockReader.Read(allowedOwners);
+            }
+            catch
+            {
+                return new IOStorageVirtualStockSnapshot();
+            }
+        }
+
         private static Dictionary<string, int> GetCurrentSubCounts(
             out int totalItems,
             out int managedBuyableItems)
@@ -917,72 +945,50 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             // slot counts. Add those logical units back into QBA stock accounting,
             // while keeping totalItems/managedBuyableItems physical-only so the
             // entity-performance headroom still measures real world objects.
-            try
+            IOStorageVirtualStockSnapshot virtualStock =
+                GetV192VirtualStockSnapshot(logisticsItems);
+            if (virtualStock.Available)
             {
-                var allowedOwners = new HashSet<Item>();
-                Submarine mainSub = Submarine.MainSub;
-                if (mainSub != null)
+                var prefabsById =
+                    new Dictionary<string, ItemPrefab>(
+                        StringComparer.OrdinalIgnoreCase);
+                foreach (ItemPrefab prefab in ItemPrefab.Prefabs)
                 {
-                    foreach (Item item in mainSub.GetItems(alsoFromConnectedSubs: true))
+                    if (prefab == null) { continue; }
+                    string prefabId = NormalizeId(prefab.Identifier.ToString());
+                    if (prefabId.Length > 0 && !prefabsById.ContainsKey(prefabId))
                     {
-                        if (item != null && !item.Removed) { allowedOwners.Add(item); }
+                        prefabsById[prefabId] = prefab;
                     }
                 }
-                foreach (Item item in logisticsItems)
-                {
-                    if (item != null && !item.Removed) { allowedOwners.Add(item); }
-                }
 
-                IOStorageVirtualStockSnapshot virtualStock =
-                    IOStorageVirtualStockReader.Read(allowedOwners);
-                if (virtualStock.Available)
+                foreach (IOStorageVirtualStockEntry entry in virtualStock.Entries)
                 {
-                    var prefabsById =
-                        new Dictionary<string, ItemPrefab>(
-                            StringComparer.OrdinalIgnoreCase);
-                    foreach (ItemPrefab prefab in ItemPrefab.Prefabs)
+                    if (entry == null || entry.Count <= 0) { continue; }
+                    string id = NormalizeId(entry.Identifier);
+                    if (id.Length == 0) { continue; }
+
+                    double perUnit = 1.0;
+                    if (prefabsById.TryGetValue(id, out ItemPrefab prefab))
                     {
-                        if (prefab == null) { continue; }
-                        string prefabId = NormalizeId(prefab.Identifier.ToString());
-                        if (prefabId.Length > 0 && !prefabsById.ContainsKey(prefabId))
+                        try
                         {
-                            prefabsById[prefabId] = prefab;
+                            perUnit =
+                                AmmoReservePolicy.GetConditionBasedCriticalEquivalent(
+                                    prefab,
+                                    entry.ConditionPercentage);
                         }
+                        catch { perUnit = 1.0; }
                     }
 
-                    foreach (IOStorageVirtualStockEntry entry in virtualStock.Entries)
-                    {
-                        if (entry == null || entry.Count <= 0) { continue; }
-                        string id = NormalizeId(entry.Identifier);
-                        if (id.Length == 0) { continue; }
+                    double contribution = Math.Max(0.0, entry.Count * perUnit);
+                    if (contribution <= 0.0001) { continue; }
 
-                        double perUnit = 1.0;
-                        if (prefabsById.TryGetValue(id, out ItemPrefab prefab))
-                        {
-                            try
-                            {
-                                perUnit =
-                                    AmmoReservePolicy.GetConditionBasedCriticalEquivalent(
-                                        prefab,
-                                        entry.ConditionPercentage);
-                            }
-                            catch { perUnit = 1.0; }
-                        }
-
-                        double contribution = Math.Max(0.0, entry.Count * perUnit);
-                        if (contribution <= 0.0001) { continue; }
-
-                        if (effectiveCounts.TryGetValue(id, out double old))
-                            effectiveCounts[id] = old + contribution;
-                        else
-                            effectiveCounts[id] = contribution;
-                    }
+                    if (effectiveCounts.TryGetValue(id, out double old))
+                        effectiveCounts[id] = old + contribution;
+                    else
+                        effectiveCounts[id] = contribution;
                 }
-            }
-            catch
-            {
-                // Optional integration: IO Storage absence/API drift must never
-                // block station trade. Physical-only accounting remains valid.
             }
 
             foreach (KeyValuePair<string, double> pair in effectiveCounts)
