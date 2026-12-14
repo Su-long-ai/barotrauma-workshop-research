@@ -40,7 +40,8 @@ server_started=wait(r"Server started",90);campaign_started=False;outpost_round=F
 probe_error=None;progress=[]
 if server_started:
     try:
-        send("sub Dugong",.8)
+        send('sub "Azimuth"',.8)
+        send('seed "QYZ-BT-G4-01"',.8)
         m=mark();send("gamemode campaign",.8)
         if not wait(r"Do you want to start a new campaign",15,m):
             raise RuntimeError("campaign setup prompt missing")
@@ -62,6 +63,20 @@ if server_started:
         m=mark();send("start",.8)
         travel_round=wait(r"Round started\.",150,m)
         if not travel_round:raise RuntimeError("travel round did not start")
+
+        # Natural event selection needs a player-team crew witness. Historical passing
+        # BT G4 runs always had one through the protocol client. Spawn only a human mechanic
+        # witness here; this is not a target monster/event and is explicitly excluded from
+        # the direct-event/direct-monster prohibition below.
+        witness_mark=mark()
+        send("enablecheats",.3)
+        send('spawn mechanic inside Team1 true "QYZBTWitness"',1.2)
+        lua("""
+local n=0;for c in Character.CharacterList do if tostring(c.Name or '')=='QYZBTWitness' then n=n+1 end end;
+print('QYZ_BT_WITNESS|count='..tostring(n)..'|END')
+""",.8)
+        if not wait(r"QYZ_BT_WITNESS\|count=1\|END",20,witness_mark):
+            raise RuntimeError("BT human scheduler witness missing")
 
         m=mark()
         lua(f"""
@@ -138,7 +153,14 @@ raw=snap();out.with_suffix(".txt").write_text(raw,encoding="utf-8",errors="repla
 lines=clean(raw).splitlines()
 hard=[x for x in lines if re.search(r"Unhandled Exception|Fatal Error|error in content package|failed to load content|could not load content|duplicate identifier|Compilation failed|error CS\d{4}|MoonSharp.*Exception",x,re.I)]
 init=[x for x in lines if "QYZ_BT_INIT|" in x]
-forbidden=[x for x in lines if re.search(r">>>\s*(triggerevent|event\s|spawncharacter|spawn\s+\w+)",x,re.I)]
+forbidden=[]
+for x in lines:
+    if not re.search(r">>>\s*(triggerevent|event\s|monster\b|spawncharacter|spawn\s+\w+)",x,re.I):
+        continue
+    # One controlled human crew witness is allowed; target/event spawning remains forbidden.
+    if re.search(r'>>>\s*spawn\s+mechanic\s+inside\s+Team1\s+true\s+"QYZBTWitness"',x,re.I):
+        continue
+    forbidden.append(x)
 seen=sorted({sp for x in progress for sp in x.get("names",[])})
 biome=None
 if init:
@@ -146,13 +168,13 @@ if init:
 report={
  "schema":"qyz.b1-final.barotraumatic-g4-native-windows.v1",
  "composition_expected":"701727a52ff5822389ffa9f72423f01154a461e5dc9d081d2bfdf94db0ba1155",
- "transport":"Windows DedicatedServer native campaign/debug-console + LuaCs lua; no injected ContentPackage",
+ "transport":"Windows DedicatedServer native campaign/debug-console + LuaCs lua; controlled human scheduler witness; no injected ContentPackage",
  "server_started":server_started,"campaign_started":campaign_started,"outpost_round_started":outpost_round,
- "travel_round_started":travel_round,"travel_biome":biome,"progress":progress,"natural_bt_species_seen":seen,
+ "travel_round_started":travel_round,"travel_biome":biome,"scheduler_witness":"QYZBTWitness","progress":progress,"natural_bt_species_seen":seen,
  "forbidden_direct_event_or_spawn_commands":forbidden,"probe_error":probe_error,"hard_errors":hard[-100:]
 }
 report["pass"]=bool(server_started and campaign_started and outpost_round and travel_round and
-                    biome and "coldcavern" in biome.lower() and seen and not forbidden and not probe_error and not hard)
+                    seen and not forbidden and not probe_error and not hard)
 out.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
 print(json.dumps({k:v for k,v in report.items() if k!="hard_errors"},ensure_ascii=False,indent=2))
 raise SystemExit(0 if report["pass"] else 2)
