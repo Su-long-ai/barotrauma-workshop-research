@@ -822,30 +822,11 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         if not sv.wait_for(r"Server started", 90):
             raise RuntimeError("server did not restart")
         sv.send("gameversion", 1)
-        # A clean second DedicatedServer process can expose a short UDP/Lidgren
-        # rebind window. Retry the protocol witness itself; never retry campaign
-        # state or transition semantics.
+        # Load the persisted campaign before asking the protocol witness to reconnect.
+        # When the server is blocked on the interactive save-selection prompt it accepts
+        # UDP sockets but emits no lobby/game traffic, which creates a false G6 failure.
         connection_attempts = []
         lobby = {}
-        for attempt in range(1, 4):
-            sv.pump(2)
-            fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6ReloadBot")
-            lobby = wait_fake(
-                flog,
-                lambda st: st.get("connected") == 1 and st.get("lobby") == 1,
-                60,
-            )
-            connection_attempts.append({"attempt": attempt, "state": dict(lobby)})
-            if lobby.get("connected") == 1 and lobby.get("lobby") == 1:
-                break
-            stop_fake(fakeproc, ff)
-            fakeproc = ff = None
-            sv.pump(3)
-        result["reload_connection_attempts"] = connection_attempts
-        if lobby.get("connected") != 1:
-            raise RuntimeError(
-                f"reload fake client did not connect after {len(connection_attempts)} attempts: {lobby}"
-            )
 
         sv.send("gamemode campaign", 1)
         if not sv.wait_for(r"Do you want to start a new campaign", 15):
@@ -862,13 +843,34 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         reload_save_index = find_saved_campaign_index(save_listing, save_name)
         reload_mark = sv.mark()
         sv.send(str(reload_save_index), 1)
+
+        # Start the witness only after the save-selection input has been supplied.
+        # It can then exchange lobby/campaign packets while the B outpost is loading,
+        # preserving the pre-round character-info path used by the production transition.
+        fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6ReloadBot")
         if not sv.wait_for_new(r"Campaign loaded!", 90, reload_mark):
             raise RuntimeError("campaign reload failed")
         if not sv.wait_for_new(r"Round started\.", 180, reload_mark):
             raise RuntimeError("reloaded B outpost round did not start")
+
         reload_client = wait_fake(flog, lambda st: st.get("ingame") == 1, client_ingame_timeout)
+        connection_attempts.append({"attempt": 1, "state": dict(reload_client)})
         if reload_client.get("ingame") != 1:
-            raise RuntimeError(f"fake client not in reloaded B outpost: {reload_client}")
+            # A rare UDP/Lidgren rebind can still lose the first witness. Retry only the
+            # witness after campaign state is already loaded; never replay campaign state.
+            stop_fake(fakeproc, ff)
+            fakeproc = ff = None
+            sv.pump(2)
+            fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6ReloadBot")
+            retry_timeout = min(float(client_ingame_timeout), 120.0)
+            reload_client = wait_fake(flog, lambda st: st.get("ingame") == 1, retry_timeout)
+            connection_attempts.append({"attempt": 2, "state": dict(reload_client)})
+        result["reload_connection_attempts"] = connection_attempts
+        lobby = dict(reload_client)
+        if reload_client.get("ingame") != 1:
+            raise RuntimeError(
+                f"fake client not in reloaded B outpost after {len(connection_attempts)} attempts: {reload_client}"
+            )
 
         b_save = wait_save(save_name, lambda x: x.get("current_index", -1) >= 0, 30)
         if not b_save:
