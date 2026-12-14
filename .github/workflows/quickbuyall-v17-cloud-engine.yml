@@ -1,0 +1,220 @@
+name: QuickBuyAll v1.7 cloud engine
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - agent/quickbuy-smart-trade-v17-2026-12-11
+    paths:
+      - 'docs/preplay/qol/quickbuyall_v16_engine/**'
+      - 'docs/preplay/qol/QUICKBUYALL_V16_SMART_DELTA.md'
+      - 'docs/preplay/qol/QUICKBUYALL_V16_LOCAL_ACCEPTANCE.md'
+      - 'docs/preplay/qol/QUICKBUYALL_V17_TRADE_DELTA.md'
+      - 'docs/preplay/qol/QUICKBUYALL_V17_LOCAL_ACCEPTANCE.md'
+      - 'scripts/quickbuyall_v16_local_recon.ps1'
+      - '.github/workflows/quickbuyall-v17-cloud-engine.yml'
+
+concurrency:
+  group: quickbuyall-v17-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile and run v1.6 plus v1.7 decision-policy regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd docs/preplay/qol/quickbuyall_v16_engine
+          dotnet run -c Release -p QuickBuyAllV16PolicyTests.csproj
+
+      - name: Parse local recon PowerShell
+        shell: pwsh
+        run: |
+          $tokens=$null
+          $errors=$null
+          [void][System.Management.Automation.Language.Parser]::ParseFile(
+            (Resolve-Path "scripts/quickbuyall_v16_local_recon.ps1"),
+            [ref]$tokens,
+            [ref]$errors
+          )
+          if($errors.Count -gt 0){
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          Write-Host "PASS: local recon PowerShell parses"
+
+      - name: Validate local recon is inventory-only toward QuickBuyAll
+        shell: python
+        run: |
+          from pathlib import Path
+          src=Path("scripts/quickbuyall_v16_local_recon.ps1").read_text(encoding="utf-8")
+          assert 'LocalMods\\QuickBuyAll' in src
+          assert 'Get-FileHash' in src
+          assert 'Select-String' in src
+          forbidden=[
+              'Remove-Item',
+              'Move-Item',
+              'Copy-Item',
+              'Rename-Item',
+              'Start-Process',
+              'Invoke-WebRequest',
+              'Set-ItemProperty',
+          ]
+          for token in forbidden:
+              assert token not in src, token
+          assert 'Set-Content -LiteralPath $OutFile' in src
+          print("PASS: recon reads local mod and only writes its temp report")
+
+      - name: Validate no parallel mod package was created
+        shell: python
+        run: |
+          from pathlib import Path
+          root=Path("docs/preplay/qol/quickbuyall_v16_engine")
+          assert not (root/"filelist.xml").exists()
+          assert not (root/"ModConfig.xml").exists()
+          v16=(root/"README.md").read_text(encoding="utf-8")
+          v17=Path("docs/preplay/qol/QUICKBUYALL_V17_TRADE_DELTA.md").read_text(encoding="utf-8")
+          assert "not a second Barotrauma mod" in v16
+          assert "not a second mod" in v17
+          print("PASS: v1.7 remains an in-place engine delta")
+
+      - name: Verify current upstream buy and sell integration API
+        shell: bash
+        run: |
+          set -euo pipefail
+          commit=7a1781da463d2cb955f56aa212e5ae047459745f
+          base="https://raw.githubusercontent.com/FakeFishGames/Barotrauma/$commit"
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaClient/ClientSource/GUI/Store.cs" -o /tmp/Store.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/GameSession/CargoManager.cs" -o /tmp/CargoManagerShared.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaClient/ClientSource/GameSession/CargoManager.cs" -o /tmp/CargoManagerClient.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaServer/ServerSource/GameSession/CargoManager.cs" -o /tmp/CargoManagerServer.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaServer/ServerSource/GameSession/GameModes/MultiPlayerCampaign.cs" -o /tmp/MultiPlayerCampaignServer.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Items/Components/ItemContainer.cs" -o /tmp/ItemContainer.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Map/Map/Location.cs" -o /tmp/Location.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Map/Map/LocationConnection.cs" -o /tmp/LocationConnection.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Map/Map/Map.cs" -o /tmp/Map.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Map/Levels/LevelData.cs" -o /tmp/LevelData.cs
+          curl -fsSL --retry 3 "$base/Barotrauma/BarotraumaShared/SharedSource/Items/Item.cs" -o /tmp/Item.cs
+          python - <<'PY'
+          from pathlib import Path
+          store=Path("/tmp/Store.cs").read_text(encoding="utf-8-sig")
+          shared=Path("/tmp/CargoManagerShared.cs").read_text(encoding="utf-8-sig")
+          client=Path("/tmp/CargoManagerClient.cs").read_text(encoding="utf-8-sig")
+          server=Path("/tmp/CargoManagerServer.cs").read_text(encoding="utf-8-sig")
+          mp=Path("/tmp/MultiPlayerCampaignServer.cs").read_text(encoding="utf-8-sig")
+          cont=Path("/tmp/ItemContainer.cs").read_text(encoding="utf-8-sig")
+          location=Path("/tmp/Location.cs").read_text(encoding="utf-8-sig")
+          connection=Path("/tmp/LocationConnection.cs").read_text(encoding="utf-8-sig")
+          map_src=Path("/tmp/Map.cs").read_text(encoding="utf-8-sig")
+          level=Path("/tmp/LevelData.cs").read_text(encoding="utf-8-sig")
+          item_src=Path("/tmp/Item.cs").read_text(encoding="utf-8-sig")
+
+          required_shared=[
+              "public static bool HasUnlockedStoreItem(ItemPrefab prefab)",
+              "public PurchasedItem GetBuyCrateItem(Location.StoreInfo store, ItemPrefab prefab)",
+              "public void ModifyItemQuantityInSubSellCrate",
+              "public Dictionary<ItemPrefab, int> GetSellValuesAtCurrentLocation",
+              "public class SoldItem",
+              "Character,",
+              "Submarine",
+              "!item.Prefab.CanBeSold || item.DisallowSelling",
+              "AllowSellingWhenBroken",
+              "Tags.DontSellItems",
+          ]
+          for token in required_shared:
+              assert token in shared, token
+
+          assert "private void UpdateOwnedItems()" in store
+          assert "public void SellItems" in client
+          assert "public void SellItems" in server
+          assert "CargoManager.SellItems" in mp
+          assert "SellInventoryItems" in mp
+          assert "SellSubItems" in mp
+          assert "public bool CanBeContained(ItemPrefab itemPrefab)" in cont
+          assert "public ImmutableHashSet<Identifier> ContainableItemIdentifiers" in cont
+          assert "public Location CurrentLocation" in map_src
+          assert "public readonly List<LocationConnection> Connections" in location
+          assert "public LevelData LevelData { get; set; }" in connection
+          assert "public float Difficulty;" in connection
+          assert "public float Difficulty;" in level
+          assert "public bool HasHuntingGrounds" in level
+          assert "public float ConditionPercentage { get; private set; }" in item_src
+          print("PASS: current Barotrauma buy/sell/native-sellability, durable-condition and dock-time environment integration surface")
+          PY
+
+      - name: Check v1.7 trade invariants encoded in source
+        shell: python
+        run: |
+          from pathlib import Path
+          buy=Path("docs/preplay/qol/quickbuyall_v16_engine/SmartPolicy.cs").read_text(encoding="utf-8")
+          trade=Path("docs/preplay/qol/quickbuyall_v16_engine/SmartTradePolicy.cs").read_text(encoding="utf-8")
+          tests=Path("docs/preplay/qol/quickbuyall_v16_engine/TradePolicyTests.cs").read_text(encoding="utf-8")
+          combined=buy+trade+tests
+          required=[
+              "BuildAcquisitionPlan",
+              "BuildSalePlan",
+              "Protected",
+              "NativeSellable",
+              "StoreBalance",
+              "LastSoldStation",
+              "ReplacesInstanceKey",
+              "EquipmentOrigin",
+              "Character",
+              "Submarine",
+              "SellCooldownStations",
+              "RepurchaseCooldownStations",
+              "coverage-shortage",
+              "redundant-after-active-and-reserve",
+              "CapabilityTags",
+              "KEEP_SPECIALTY",
+              "HOLD_SPECIALTY",
+              "HOLD_UNCERTAIN",
+              "KEEP_UNCERTAIN",
+              "UtilityConfidence",
+              "MinAutoUpgradeConfidence",
+              "MinAutoSellConfidence",
+              "ExistingTarget",
+              "IsManualTarget",
+              "DepartureEnvironmentRisk",
+              "RecentOperationalStress",
+              "ForecastRisk",
+              "EstimateDepartureEnvironmentRisk",
+              "ReachableConnectionDifficulties",
+              "ReachableHuntingGroundConnections",
+              "StockBehavior",
+              "EffectiveOwned",
+              "CoverageTarget",
+              "FixedSpareTarget",
+              "DurableLossEma",
+              "EffectiveOwnedForPlanning",
+              "ComputeDurableTarget",
+              "DelegateDurableExecutionToTradePolicy",
+              "EquipmentCompatible",
+              "ReserveFraction",
+              "compatibleNovelAmmoExists",
+              "ApplyNoveltyCaps",
+              "RequirementFromDurableSignal",
+              "ContextFromSharedBudget",
+              "FinalReplanUsed",
+              "StationTradeCycle",
+              "CashReserveOverride",
+              "BuyContextFromSharedBudget",
+              "2000",
+          ]
+          for token in required:
+              assert token in combined, token
+          assert "BuildSalePlan(" in trade
+          assert "NativeSellable" in trade
+          assert "MissionRisk" not in buy
+          assert "mission-risk" not in buy
+          assert "SelectedLocation" not in buy
+          assert "SelectedConnection" not in buy
+          print("PASS: mature v1.6 forecast/durable model plus v1.7 replacement/safe-sale/capability invariants present")
