@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Barotrauma;
 
 namespace QuickBuyAllMod
@@ -17,10 +18,14 @@ namespace QuickBuyAllMod
     internal sealed class IOStorageVirtualStockSnapshot
     {
         public bool Available { get; set; }
+        public int ManagersDiscovered { get; set; }
         public int ManagersSeen { get; set; }
+        public int ManagersExcluded { get; set; }
         public int SlotsSeen { get; set; }
         public long TotalVirtualUnits { get; set; }
         public int ReflectionFailures { get; set; }
+        public List<string> ExcludedOwnerDiagnostics { get; } =
+            new List<string>();
         public List<IOStorageVirtualStockEntry> Entries { get; } =
             new List<IOStorageVirtualStockEntry>();
     }
@@ -30,6 +35,19 @@ namespace QuickBuyAllMod
     /// Quick Buy remains fully optional: if IO Storage is absent or its API changes,
     /// this returns an unavailable snapshot and callers keep their physical-only path.
     /// </summary>
+    internal sealed class ReferenceObjectComparer : IEqualityComparer<object>
+    {
+        public static readonly ReferenceObjectComparer Instance =
+            new ReferenceObjectComparer();
+
+        private ReferenceObjectComparer() { }
+
+        public new bool Equals(object x, object y) => ReferenceEquals(x, y);
+
+        public int GetHashCode(object obj) =>
+            obj == null ? 0 : RuntimeHelpers.GetHashCode(obj);
+    }
+
     internal static class IOStorageVirtualStockReader
     {
         private const string ManagerTypeName =
@@ -131,7 +149,7 @@ namespace QuickBuyAllMod
                 }
 
                 snapshot.Available = true;
-                var managers = new HashSet<object>();
+                var managers = new HashSet<object>(ReferenceObjectComparer.Instance);
 
                 try
                 {
@@ -174,6 +192,8 @@ namespace QuickBuyAllMod
                     }
                 }
 
+                snapshot.ManagersDiscovered = managers.Count;
+
                 foreach (object manager in managers)
                 {
                     try
@@ -186,6 +206,31 @@ namespace QuickBuyAllMod
 
                         if (!IsOwnerInScope(owner))
                         {
+                            snapshot.ManagersExcluded++;
+                            if (snapshot.ExcludedOwnerDiagnostics.Count < 8)
+                            {
+                                string sub = owner.Submarine == null
+                                    ? "null"
+                                    : owner.Submarine.ID + "/" +
+                                      owner.Submarine.TeamID + "/" +
+                                      (owner.Submarine.Info?.Type.ToString() ?? "null");
+                                string hullSub = owner.CurrentHull?.Submarine == null
+                                    ? "null"
+                                    : owner.CurrentHull.Submarine.ID + "/" +
+                                      owner.CurrentHull.Submarine.TeamID + "/" +
+                                      (owner.CurrentHull.Submarine.Info?.Type.ToString() ?? "null");
+                                string parentSub = owner.ParentInventory?.Owner?.Submarine == null
+                                    ? "null"
+                                    : owner.ParentInventory.Owner.Submarine.ID + "/" +
+                                      owner.ParentInventory.Owner.Submarine.TeamID + "/" +
+                                      (owner.ParentInventory.Owner.Submarine.Info?.Type.ToString() ?? "null");
+                                snapshot.ExcludedOwnerDiagnostics.Add(
+                                    "owner=" + owner.ID +
+                                    ",id=" + owner.Prefab?.Identifier +
+                                    ",sub=" + sub +
+                                    ",hullSub=" + hullSub +
+                                    ",parentSub=" + parentSub);
+                            }
                             continue;
                         }
 
