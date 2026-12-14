@@ -11,8 +11,8 @@ using Microsoft.Xna.Framework.Input;
 [assembly: AssemblyTitle("QYZ Quick NPC Runtime")]
 [assembly: AssemblyProduct("QYZ Quick NPC Runtime")]
 [assembly: AssemblyCompany("QYZ")]
-[assembly: AssemblyVersion("0.2.4.0")]
-[assembly: AssemblyFileVersion("0.2.4.0")]
+[assembly: AssemblyVersion("0.2.5.0")]
+[assembly: AssemblyFileVersion("0.2.5.0")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QYZQuickNpcMod
@@ -53,7 +53,7 @@ namespace QYZQuickNpcMod
         {
             console = PluginServiceProvider.GetService<IDebugConsole>();
             hooks = PluginServiceProvider.GetService<ISimpleHookService>();
-            hooks.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
+            hooks.RegisterHook<PluginOnPostUpdateDelegate>(OnPostUpdate);
 
             console.RegisterCommand(
                 "qnpc|quicknpc",
@@ -68,7 +68,7 @@ namespace QYZQuickNpcMod
                 _ => ReturnToSavedPosition());
 
             console.NewMessage(
-                "QYZ Quick NPC Runtime 0.2.4 loaded. F6 = NPC picker, F7 = return.",
+                "QYZ Quick NPC Runtime 0.2.5 loaded. F6 = NPC picker, F7 = return.",
                 Color.LightGreen);
         }
 
@@ -81,7 +81,7 @@ namespace QYZQuickNpcMod
             // Runtime AssemblyLoadContext alive after PluginLoader.UnloadPlugin.
             DetachPickerCallbacksAndClose();
 
-            try { hooks?.DeregisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate); } catch { }
+            try { hooks?.DeregisterHook<PluginOnPostUpdateDelegate>(OnPostUpdate); } catch { }
             if (console != null)
             {
                 try { console.DeregisterCommand("qnpc|quicknpc"); } catch { }
@@ -112,16 +112,21 @@ namespace QYZQuickNpcMod
             }
         }
 
-        private void OnPreUpdate(float deltaTime)
+        private void OnPostUpdate(float deltaTime)
         {
-            // Use Barotrauma's own keyboard snapshot instead of MonoGame Keyboard.GetState().
-            // The latter can miss function keys in this plugin/runtime context even while
-            // the game itself receives them. KeyHit is the same input path used by vanilla.
-            if (PlayerInput.KeyHit(PickerKey))
+            // Barotrauma calls PluginOnPreUpdateDelegate BEFORE PlayerInput.Update(), so
+            // KeyHit in PreUpdate observes stale keyboard snapshots and can miss F6/F7.
+            // PostUpdate runs after PlayerInput.Update(). Compare Barotrauma's own current
+            // and previous snapshots directly so the hotkeys still work even when
+            // PlayerInput.AllowInput is temporarily false because another UI has focus.
+            KeyboardState current = PlayerInput.GetKeyboardState;
+            KeyboardState previous = PlayerInput.GetOldKeyboardState;
+
+            if (previous.IsKeyUp(PickerKey) && current.IsKeyDown(PickerKey))
             {
                 OpenPicker();
             }
-            else if (PlayerInput.KeyHit(ReturnKey))
+            else if (previous.IsKeyUp(ReturnKey) && current.IsKeyDown(ReturnKey))
             {
                 ReturnToSavedPosition();
             }

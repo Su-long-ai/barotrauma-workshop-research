@@ -1,4 +1,4 @@
-# QYZ Quick NPC 0.2.4
+# QYZ Quick NPC 0.2.5
 
 Fast outpost NPC access for Barotrauma 1.15.38.1.
 
