@@ -430,6 +430,18 @@ jobs:
             units_per_box: '1000'
             direct_prefetch: '1'
             max_prefetch: '2'
+          - name: bump-300k-12bot-300box
+            bots: '12'
+            boxes: '300'
+            units_per_box: '1000'
+            direct_prefetch: '0'
+            max_prefetch: '1'
+          - name: direct-300k-12bot-300box
+            bots: '12'
+            boxes: '300'
+            units_per_box: '1000'
+            direct_prefetch: '1'
+            max_prefetch: '3'
           - name: bump-200k-8bot-200box
             bots: '8'
             boxes: '200'
