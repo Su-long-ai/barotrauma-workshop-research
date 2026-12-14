@@ -809,7 +809,11 @@ namespace QYZ.QuickBuyAll.AICacheProbe
 
                 result.QbaVirtualStockReaderAvailable = qbaVirtual.Available;
                 result.QbaVirtualStockReaderFailures = qbaVirtual.ReflectionFailures;
+                result.QbaVirtualManagersDiscovered = qbaVirtual.ManagersDiscovered;
                 result.QbaVirtualManagersSeen = qbaVirtual.ManagersSeen;
+                result.QbaVirtualManagersExcluded = qbaVirtual.ManagersExcluded;
+                result.QbaVirtualExcludedOwnerDiagnostics =
+                    string.Join("|", qbaVirtual.ExcludedOwnerDiagnostics);
                 result.QbaVirtualSteelSeen = qbaVirtualSteel;
                 result.QbaLogicalSteelSeen =
                     qbaVirtualSteel + snapshot.PhysicalUnits;
@@ -826,7 +830,10 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                         "qba-virtual-stock-accounting-mismatch readerAvailable=" +
                         qbaVirtual.Available +
                         " readerFailures=" + qbaVirtual.ReflectionFailures +
+                        " readerDiscovered=" + qbaVirtual.ManagersDiscovered +
                         " readerManagers=" + qbaVirtual.ManagersSeen +
+                        " readerExcluded=" + qbaVirtual.ManagersExcluded +
+                        " excludedOwners=" + string.Join("|", qbaVirtual.ExcludedOwnerDiagnostics) +
                         " readerMs=" + qbaReaderWatch.Elapsed.TotalMilliseconds.ToString("0.###") +
                         " virtualReader=" + qbaVirtualSteel +
                         " virtualIO=" + snapshot.VirtualUnits +
@@ -2395,7 +2402,10 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public bool StressEntityBoundPassed { get; set; }
             public bool QbaVirtualStockReaderAvailable { get; set; }
             public int QbaVirtualStockReaderFailures { get; set; }
+            public int QbaVirtualManagersDiscovered { get; set; }
             public int QbaVirtualManagersSeen { get; set; }
+            public int QbaVirtualManagersExcluded { get; set; }
+            public string QbaVirtualExcludedOwnerDiagnostics { get; set; } = "";
             public double QbaVirtualStockReaderMs { get; set; }
             public long QbaVirtualSteelSeen { get; set; }
             public long QbaLogicalSteelSeen { get; set; }
