@@ -792,9 +792,12 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 snapshot.PhysicalUnits <= MaxPhysicalStressUnits &&
                 phaseSeconds >= 2.0f)
             {
+                var qbaReaderWatch = System.Diagnostics.Stopwatch.StartNew();
                 QuickBuyAllMod.IOStorageVirtualStockSnapshot qbaVirtual =
                     QuickBuyAllMod.IOStorageVirtualStockReader.Read(
                         Submarine.MainSub.GetItems(alsoFromConnectedSubs: true));
+                qbaReaderWatch.Stop();
+                result.QbaVirtualStockReaderMs = qbaReaderWatch.Elapsed.TotalMilliseconds;
                 long qbaVirtualSteel = qbaVirtual.Entries
                     .Where(entry =>
                         entry != null &&
@@ -813,6 +816,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 result.QbaVirtualInventoryAccountingPassed =
                     qbaVirtual.Available &&
                     qbaVirtual.ReflectionFailures == 0 &&
+                    qbaReaderWatch.Elapsed.TotalMilliseconds < 100.0 &&
                     qbaVirtualSteel == snapshot.VirtualUnits &&
                     result.QbaLogicalSteelSeen == ExpectedLogicalUnits;
 
@@ -823,6 +827,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                         qbaVirtual.Available +
                         " readerFailures=" + qbaVirtual.ReflectionFailures +
                         " readerManagers=" + qbaVirtual.ManagersSeen +
+                        " readerMs=" + qbaReaderWatch.Elapsed.TotalMilliseconds.ToString("0.###") +
                         " virtualReader=" + qbaVirtualSteel +
                         " virtualIO=" + snapshot.VirtualUnits +
                         " physical=" + snapshot.PhysicalUnits +
@@ -2366,6 +2371,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public bool QbaVirtualStockReaderAvailable { get; set; }
             public int QbaVirtualStockReaderFailures { get; set; }
             public int QbaVirtualManagersSeen { get; set; }
+            public double QbaVirtualStockReaderMs { get; set; }
             public long QbaVirtualSteelSeen { get; set; }
             public long QbaLogicalSteelSeen { get; set; }
             public bool QbaVirtualInventoryAccountingPassed { get; set; }
