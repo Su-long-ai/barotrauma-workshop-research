@@ -5,19 +5,19 @@
     "visibility": "Private",
     "existing_collection_only": true,
     "create_new_collection": false,
-    "steam_write_authorized": true
+    "steam_write_authorized": false
   },
   "candidate": {
     "id": "B1_FINAL",
-    "stage": "RELEASED_OWNER_OVERRIDE",
+    "stage": "COMPOSED",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+    "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
-    "nodes_including_vanilla": 40,
-    "active_workshop_count": 26,
-    "active_local_support_count": 13,
+    "nodes_including_vanilla": 42,
+    "active_workshop_count": 27,
+    "active_local_support_count": 14,
     "composition_hash_mode": "sha256_lf_canonical",
-    "product_revision": 20
+    "product_revision": 21
   },
   "active_order": {
     "workshop_ids": [
@@ -30,6 +30,7 @@
       "2544952900",
       "3623124595",
       "2559634234",
+      "3646358075",
       "3696204435",
       "3847124130",
       "2811300302",
@@ -52,6 +53,7 @@
       "QYZ Barotraumatic CN Delta 1.0.282",
       "QYZ LuaCs Policy Options CN 1.0.122",
       "QYZ LuaCs Settings CN 1.0",
+      "QYZ IO Storage AI Cache Bridge",
       "QYZ New Wrecks CN Runtime 1.0",
       "QYZ ADV Beacon CN Runtime 1.0",
       "QYZ More Content for Europa CN Runtime 1.1",
@@ -79,55 +81,52 @@
   },
   "release_gates": {
     "subscription_dependency_closure": {
-      "status": "PASS_EXACT",
+      "status": "PENDING_R21_REVALIDATION",
       "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RELEASE_DEPENDENCY_CLOSURE.json",
-      "exact_collection_member_count": 40,
+      "exact_collection_member_count": 43,
       "subscription_only_ids": [
-        "2772926011"
+        "2772926011",
+        "3846940041"
       ],
-      "source_run_id": "48521649116",
-      "subscription_only_reason": "Required by New Wrecks in live Steam metadata; subscribed in collection but not enabled in B1_FINAL."
+      "source_run_id": null,
+      "subscription_only_reason": "2772926011 remains required by New Wrecks live Steam metadata; 3846940041 (Lua Linker) is newly required by IO Storage. Both are subscribed for dependency closure but are not enabled as B1_FINAL roots."
     },
     "owner_private_support_bindings": {
-      "status": "PASS_EXACT",
+      "status": "PENDING_R21_SUPPORT_BINDING",
       "evidence": [
         "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"
       ],
-      "expected_active_supports": 13,
+      "expected_active_supports": 14,
       "private_ids_in_public_plan": false,
       "reuse_evidence": "release/b1-final/OWNER_SUPPORT_REUSE_R18_PUBLIC.json",
       "reused_exact_supports": 11,
-      "pending_new_supports": [],
+      "pending_new_supports": [
+        "QYZ IO Storage AI Cache Bridge"
+      ],
       "preflight_evidence": "release/b1-final/OWNER_SUPPORT_PREFLIGHT_R20.json",
-      "pending_new_support_count": 0,
+      "pending_new_support_count": 1,
       "pending_payload_tree_sha256": {
         "QYZ DTV-N CN Runtime 1.0": "185d472bbbe47fa0f83f3a10f05e53b820e25738330838d979858e2704256d64",
         "QYZ More Content for Europa CN Runtime 1.1": "0788a7c6c0c962ce8d1ba2f990e118c67338ac8b84ae1fa576c35ada515d3167"
       },
-      "owner_action": "COMPLETED: both verified support payloads were bound as Private Workshop items and DownloadAsync exact-compared before collection mutation."
+      "owner_action": "PENDING: publish/bind the verified QYZ IO Storage AI Cache Bridge payload only after exact R21 composition qualification and owner preflight."
     },
     "exact_final_runtime": {
-      "status": "PASS_EXACT",
-      "evidence": [
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RUNTIME_RESULT.json",
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RUNTIME_BINDING.json",
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/ACTIONS_RECEIPT.json"
-      ],
-      "source_run_id": "48521649116",
-      "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+      "status": "PENDING_R21_REVALIDATION",
+      "evidence": [],
+      "source_run_id": null,
+      "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
       "game_version": "1.15.38.1"
     },
     "exact_final_server_performance": {
-      "status": "PASS_EXACT",
+      "status": "PENDING_R21_REVALIDATION",
       "required": true,
       "gate": "SP1",
       "candidate": "DTV-N",
       "reference": "Bastion F 1.06",
-      "evidence": [
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/SP1_RESULT.json"
-      ],
+      "evidence": [],
       "classifier_semantics": "liveness continuity + primary showseed RTT latency",
-      "source_run_id": "48521649116",
+      "source_run_id": null,
       "sampling": {
         "interval_seconds": 0.5,
         "reference_primary_samples": 188,
@@ -136,34 +135,28 @@
       }
     },
     "exact_final_windows_client": {
-      "status": "WAIVED_BY_OWNER_FOR_RELEASE",
-      "evidence": [
-        "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"
-      ]
+      "status": "PENDING_R21_REVALIDATION",
+      "evidence": []
     },
     "exact_final_g8": {
-      "status": "PASS_EXACT",
-      "evidence": [
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/G8_RESULT.json"
-      ],
-      "product_revision": 20,
+      "status": "PENDING_R21_REVALIDATION",
+      "evidence": [],
+      "product_revision": 21,
       "game_version": "1.15.38.1"
     },
     "owner_double_readback": {
-      "status": "PASS_EXACT",
-      "evidence": [
-        "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"
-      ]
+      "status": "PENDING_R21",
+      "evidence": []
     },
     "public_workshop_byte_lock": {
-      "status": "PASS_EXACT",
+      "status": "PENDING_R21_REVALIDATION",
       "required": true,
-      "lock": "release/b1-final/PUBLIC_WORKSHOP_LOCK_R20.json",
-      "evidence": "projects/product_candidate/runtime/b1_final_r20_public_byte_v1/RESULT.json",
-      "source_run_id": "48532756237",
-      "source_job_id": "149104114262",
-      "workshop_count": 26,
-      "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
+      "lock": null,
+      "evidence": null,
+      "source_run_id": null,
+      "source_job_id": null,
+      "workshop_count": 27,
+      "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
       "drift_ids": [],
       "unavailable_ids": [],
       "steam_write_allowed_while_other_gates_pending": true
@@ -173,22 +166,24 @@
       "required": true,
       "evidence": "release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json",
       "transport": "anonymous Steam CM PublishedFile.GetDetails#1 includechildren=true",
-      "explicit_workshop_count": 27,
-      "recursive_workshop_count": 27,
+      "explicit_workshop_count": 29,
+      "recursive_workshop_count": 29,
       "missing_required_items": [],
       "blocker": null,
-      "active_workshop_count": 26,
+      "active_workshop_count": 27,
       "subscription_only_ids": [
-        "2772926011"
+        "2772926011",
+        "3846940041"
       ],
-      "subscription_only_count": 1,
-      "source_run_id": "48553165159"
+      "subscription_only_count": 2,
+      "source_run_id": "LOCAL_CM_2026-12-14_R21"
     }
   },
   "decision": {
-    "ready": true,
-    "steam_update_allowed": true,
-    "reason": "Revision 20 was released to the existing private collection by explicit owner authorization. Both new private support payloads passed owner DownloadAsync exact file comparison; the collection is exactly 40 members with double owner readback missing=0, extra=0, duplicate=0. The Windows graphical-client gate was explicitly waived for this release, not inferred as PASS."
+    "ready": false,
+    "steam_update_allowed": false,
+    "reason": "Revision 21 is a new COMPOSED candidate that adds IO Storage plus QYZ AI Cache Bridge. Revision 20 remains the released private-collection rollback; no R21 Steam write is authorized until exact dependency/runtime/G7/SP1/G8/client/support/readback gates are re-closed."
   },
-  "release_receipt": "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"
+  "release_receipt": null,
+  "previous_release_receipt": "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"
 }

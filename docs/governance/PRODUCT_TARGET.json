@@ -171,37 +171,41 @@
     },
     {
       "id": "qol-utility-expansion",
-      "stage": "RUNTIME_PASS",
-      "intent": "Keep More Orders as the single high-value utility expansion for the single-player AI use case; remove Medical Icons from default because its incremental value does not justify another client bridge and persistence gate.",
+      "stage": "COMPOSED",
+      "intent": "Keep More Orders as the focused command utility and add IO Storage plus the QYZ source-side AI cache bridge to bound real Item growth and bot item-search cost for large campaign inventories.",
       "registry_ids": [
         "workshop:3574799606",
-        "support:QYZ More Orders CN Delta 1.2.2"
+        "support:QYZ More Orders CN Delta 1.2.2",
+        "workshop:3646358075"
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_QOL_UTILITY_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [
         "qol-client-cn"
       ],
-      "support_additions": [],
+      "support_additions": [
+        {
+          "kind": "Local",
+          "name": "QYZ IO Storage AI Cache Bridge"
+        }
+      ],
       "revalidation_reset": {
         "from_stage": "RUNTIME_PASS",
         "to_stage": "COMPOSED",
-        "reason": "qol-utility-expansion is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
-        "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged.",
-        "evidence": "docs/governance/B1_R18_GAME_VERSION_MIGRATION.json"
+        "reason": "Revision 21 adds IO Storage and the QYZ source-side AI cache bridge to the selected utility/performance product surface.",
+        "trigger": "A reproduced large-inventory bot search and entity-count performance defect caused a shipped Workshop root and support layer to change, so exact utility-composition runtime and client evidence must be rebound.",
+        "evidence": "projects/qyz_quick_buy_all_1_9_5/AI_CACHE_SERVER_ACCEPTANCE_2026-12-14.md",
+        "achieved_stage": "COMPOSED"
       }
     }
   ],
   "baseline_composition": "projects/product_candidate/B0_BASELINE_V1.xml",
   "final_candidate": {
     "id": "B1_FINAL",
-    "stage": "RUNTIME_PASS",
+    "stage": "COMPOSED",
     "included_batches": [
       "military-core",
       "hostile-counterbalance",
@@ -211,43 +215,39 @@
     ],
     "artifacts": {
       "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-      "runtime_evidence": [
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RUNTIME_RESULT.json",
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RUNTIME_BINDING.json",
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/ACTIONS_RECEIPT.json"
-      ],
+      "runtime_evidence": [],
       "client_evidence": [],
-      "g8_evidence": [
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/G8_RESULT.json"
-      ]
+      "g8_evidence": []
     },
     "curation_exception": {
       "status": "ACTIVE",
       "kind": "HIGH_VALUE_LARGE_MOD",
-      "candidate": "More Content for Europa replacing the narrower T.S.M baseline world slot",
+      "candidate": "Revision 21 retains the MCFE-for-TSM replacement and adds IO Storage with QYZ AI Cache Bridge as one integrated large-inventory performance/storage capability.",
       "quality_dimensions": [
         "COVERAGE",
-        "DEPTH",
         "MATURITY",
+        "DEPENDENCY_SIMPLICITY",
+        "COMPATIBILITY",
+        "PERFORMANCE",
         "MAINTENANCE",
         "UNIQUENESS"
       ],
-      "coverage_gain": "Adds outposts, beacon stations, wrecks, enemy submarines, factions, missions and player submarines in one maintained public root.",
-      "uniqueness": "Consolidates several world-content categories in a single package rather than adding multiple narrow Workshop roots to the final collection.",
-      "maintenance_delta": "Package count remains 26 Workshop plus 13 support; the change removes one public root and one local support while adding one public root and one local support.",
-      "consolidation_plan": "Retire T.S.M and its CN delta from B1 revision 20, keep B0 only as rollback, and avoid adding overlapping narrow world packages unless they replace existing coverage.",
-      "review_trigger": "Re-review only on MCFE payload drift, a major Barotrauma compatibility change, or a reproduced client/runtime regression."
+      "coverage_gain": "IO Storage virtualizes bulk campaign inventory while the QYZ bridge exposes only a bounded real hot set to vanilla bot item search, covering both storage scale and AI retrieval behavior.",
+      "uniqueness": "The pair solves the real-entity and bot-search cost at the storage model itself instead of adding another optimizer, duplicate virtual database, or per-item special-case patch.",
+      "maintenance_delta": "The candidate grows from 26 to 27 public Workshop roots and from 13 to 14 local supports, remains below all soft budgets, and keeps IO Storage authoritative so the bridge stays small.",
+      "consolidation_plan": "Use IO Storage as the only virtual-storage backend and QYZ AI Cache Bridge only as its bot-facing hot-cache controller; do not add competing storage virtualization roots or duplicate inventory ledgers.",
+      "review_trigger": "Re-review on IO Storage payload drift, Barotrauma AI/search semantics changes, persistence or multiplayer regressions, or reproduced client/server performance loss in the exact R21 composition."
     },
     "revalidation_reset": {
       "from_stage": "RUNTIME_PASS",
       "to_stage": "COMPOSED",
-      "reason": "Revision 20 replaces the baseline T.S.M world slot with More Content for Europa and replaces its CN support one-for-one.",
-      "trigger": "A shipped package identity changed, so exact runtime, G6, G7, SP1, world behavior/persistence, localization and dependency closure were rebound.",
-      "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json",
-      "achieved_stage": "RUNTIME_PASS"
+      "reason": "Revision 21 adds IO Storage and QYZ AI Cache Bridge to B1_FINAL, changing both the public Workshop set and local support set after the released Revision 20 profile.",
+      "trigger": "The final composition hash and package identities changed to address a reproduced large-inventory performance defect; exact dependency, runtime, G7, SP1, G8 and client evidence must be rebound before release.",
+      "evidence": "projects/qyz_quick_buy_all_1_9_5/AI_CACHE_SERVER_ACCEPTANCE_2026-12-14.md",
+      "achieved_stage": "COMPOSED"
     },
-    "product_revision": 20,
-    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d"
+    "product_revision": 21,
+    "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca"
   },
   "game_version": "1.15.38.1",
   "selection_policy_revision": 3

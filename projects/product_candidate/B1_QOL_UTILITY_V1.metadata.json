@@ -5,22 +5,27 @@
   "parent_composition": "projects/product_candidate/B1_QOL_CLIENT_V1.xml",
   "stage": "COMPOSED",
   "delta_registry_ids": [
-    "workshop:3748775860",
-    "support:QYZ Medical Icons CN Delta 2.1.1",
     "workshop:3574799606",
-    "support:QYZ More Orders CN Delta 1.2.2"
+    "support:QYZ More Orders CN Delta 1.2.2",
+    "workshop:3646358075"
   ],
-  "enabled_package_count": 30,
+  "enabled_package_count": 29,
   "rationale": {
-    "medical_icons": "Exact 37/37 current UI-key CN support; G0/G1/G2 already PASS; client menu/icon/persistence remains separate.",
-    "more_orders": "Current 1.2.2 command/broadcast layer; CN support closed; combined Windows client with Kubek contextual LeftAlt already PASS_PROFILE.",
+    "more_orders": "Retain the focused high-value crew command/broadcast utility already selected for the single-player AI use case.",
+    "io_storage_ai_cache": "Add IO Storage as the authoritative virtual cold store and the QYZ server bridge as a small source-side hot-cache controller. Real dedicated-server acceptance proves 50,000 logical steel units with 4/4 bot retrieval, exact conservation and a low-hundreds physical working set.",
     "exclusions": [
-      "Press R to Reload is excluded because current client evidence has a real R/R/R binding conflict.",
-      "Extra Info Repair Markers is excluded because its LeftAlt default conflicts with More Orders.",
-      "Soundproof Walls is excluded because client Lua/fabricator/overlap acceptance is still pending."
+      "Do not add a second virtual-inventory backend; IO Storage remains authoritative.",
+      "Direct-to-bot cache prefetch is diagnostic-only and disabled in production.",
+      "Existing removed overlapping QOL roots remain excluded unless they replace selected coverage."
     ]
   },
-  "load_order": "Preserves every B0 and inherited qol-client-cn token in relative order; inserts Medical Icons support/root then More Orders support/root after QuickInventoryKeys and before Beacons Extended, matching the historical recommended QOL ordering domain.",
+  "load_order": "Preserve inherited B0/qol-client order; load LuaCs first, then IO Storage, then QYZ IO Storage AI Cache Bridge, while retaining More Orders in its existing utility position.",
   "runtime_evidence": [],
-  "client_evidence": []
+  "client_evidence": [],
+  "delta_support_additions": [
+    "QYZ IO Storage AI Cache Bridge"
+  ],
+  "feature_acceptance": [
+    "projects/qyz_quick_buy_all_1_9_5/AI_CACHE_SERVER_ACCEPTANCE_2026-12-14.md"
+  ]
 }

@@ -1,12 +1,12 @@
 {
   "schema": "qyz.product-final-binding.v1",
   "candidate": "B1_FINAL",
-  "stage": "RUNTIME_PASS",
+  "stage": "COMPOSED",
   "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-  "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
-  "enabled_nodes_including_vanilla": 40,
-  "workshop_nodes": 26,
-  "local_support_nodes": 13,
+  "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
+  "enabled_nodes_including_vanilla": 42,
+  "workshop_nodes": 27,
+  "local_support_nodes": 14,
   "baseline": "projects/product_candidate/B0_BASELINE_V1.xml",
   "included_batches": [
     "military-core",
@@ -19,31 +19,32 @@
     "B1_MILITARY_CORE_V1.xml": "30d6c9075acc87ce5abe9edf1f4765b73ed1d264",
     "B1_HOSTILE_COUNTERBALANCE_V1.xml": "d6036aa0d424f5188c471a410809722be0b979a0",
     "B1_QOL_CLIENT_V1.xml": "8cbd34cd5db2976ab8645028e009f265c642ae2a",
-    "B1_QOL_UTILITY_V1.xml": "c0f02161c712f2dc1018c911067ed356c05fb6c6",
+    "B1_QOL_UTILITY_V1.xml": "64267d17652669b0cb66bcbfe376c98c83d08bb7",
     "B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml": "5b59d1ef341babd451accddf497b4b229090b408"
   },
   "invariants": {
     "preserves_b0_membership": false,
     "preserves_surviving_b0_relative_order": true,
-    "package_count_unchanged": true,
+    "package_count_unchanged": false,
     "replacement_first": true,
-    "runtime_credit": "PASS_EXACT_REVISION_20_RUN_48521649116",
-    "client_credit": "PENDING_OWNER_WINDOWS_GRAPHICAL_REVISION_20",
-    "g8_credit": "PASS_EXACT_MACHINE_REVISION_20",
-    "server_performance_credit": "PASS_EXACT_SP1_RUN_48521649116",
+    "runtime_credit": "PENDING_REVISION_21_EXACT_REVALIDATION",
+    "client_credit": "PENDING_REVISION_21_WINDOWS_CLIENT",
+    "g8_credit": "PENDING_REVISION_21_MACHINE_G8",
+    "server_performance_credit": "PENDING_REVISION_21_SP1",
     "preserves_b0_relative_order": true
   },
   "previous_revision": {
-    "product_revision": 19,
-    "composition_sha256": "c1da60d606a17958b2856465eb1c9fc5c8d53f3848d5fac71c45ad406de55edd",
+    "product_revision": 20,
+    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
     "workshop_nodes": 26,
     "local_support_nodes": 13,
     "game_version": "1.15.38.1",
-    "stage": "RUNTIME_PASS"
+    "stage": "RUNTIME_PASS",
+    "release_receipt": "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"
   },
-  "revalidation_reason": "Revision 20 performs one replacement-first world-content swap: T.S.M + its CN delta -> More Content for Europa + QYZ MCFE CN Runtime 1.1. Exact runtime, G6, 8-cycle G7, SP1 and MCFE-specific natural/G4/G5/localization evidence are rebound on 1.15.38.1.",
+  "revalidation_reason": "Revision 21 adds IO Storage plus QYZ AI Cache Bridge after a reproduced large-inventory performance defect. The new 27-Workshop + 14-support final composition is intentionally reset to COMPOSED until exact full-profile gates are rebound.",
   "game_version": "1.15.38.1",
-  "product_revision": 20,
+  "product_revision": 21,
   "replacement_delta": {
     "removed_workshop": {
       "id": "2852411866",
@@ -71,5 +72,15 @@
       "remove": "L:QYZ T.S.M CN Delta 1.0",
       "add": "L:QYZ More Content for Europa CN Runtime 1.1"
     }
-  ]
+  ],
+  "revision_delta": {
+    "added_workshop": {
+      "id": "3646358075",
+      "name": "IO Storage"
+    },
+    "added_support": "QYZ IO Storage AI Cache Bridge",
+    "workshop_count_delta": 1,
+    "local_support_count_delta": 1,
+    "feature_acceptance": "projects/qyz_quick_buy_all_1_9_5/AI_CACHE_SERVER_ACCEPTANCE_2026-12-14.md"
+  }
 }
