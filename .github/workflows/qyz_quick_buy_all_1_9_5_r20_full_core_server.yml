@@ -1,4 +1,4 @@
-name: QYZ Quick Buy All 1.9.5 full R20 core dedicated-server acceptance
+name: QYZ Quick Buy All 1.9.5 current core dedicated-server acceptance
 
 on:
   workflow_dispatch:
@@ -21,19 +21,27 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Derive exact R20 public Workshop roots
+      - name: Derive current authoritative public Workshop roots
         run: |
           set -euxo pipefail
           python3 - <<'PY'
-          import pathlib, xml.etree.ElementTree as ET
+          import json, pathlib, xml.etree.ElementTree as ET
           p=pathlib.Path('projects/product_candidate/B1_FINAL_V1.xml')
           root=ET.parse(p).getroot()
           ids=[x.attrib['id'] for x in root if x.tag.split('}')[-1]=='Workshop']
-          assert len(ids)==26, ids
-          assert len(set(ids))==26, ids
+          plan=json.load(open('release/b1-final/PUBLIC_RELEASE_PLAN.json',encoding='utf-8'))
+          dep=json.load(open('release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json',encoding='utf-8'))
+          active=list(plan['active_order']['workshop_ids'])
+          subscription_only=list(dep['subscription_only_ids'])
+          explicit=list(dep['explicit_workshop_ids'])
+          assert ids==active,(ids,active)
+          assert len(ids)==len(set(ids)),ids
+          assert len(subscription_only)==len(set(subscription_only)),subscription_only
+          assert not (set(ids)&set(subscription_only)),sorted(set(ids)&set(subscription_only))
+          all_ids=list(dict.fromkeys(ids+subscription_only))
+          assert len(all_ids)==len(ids)+len(subscription_only),all_ids
+          assert set(explicit)==set(all_ids),(explicit,all_ids)
           pathlib.Path('/tmp/qba-enabled-ids.txt').write_text('\n'.join(ids)+'\n')
-          # R20 has exactly one subscription-only Required Item. Download it but do not enable it.
-          all_ids=ids+['2772926011']
           pathlib.Path('/tmp/qba-download-ids.txt').write_text('\n'.join(all_ids)+'\n')
           script=['@ShutdownOnFailedCommand 0','force_install_dir /tmp/steamlib','login anonymous']
           script += [f'workshop_download_item 602960 {x} validate' for x in all_ids]
@@ -72,7 +80,7 @@ jobs:
           fi
           chmod +x /tmp/baroserver/DedicatedServer* || true
 
-      - name: Download exact R20 public Workshop closure
+      - name: Download current public Workshop closure
         run: |
           set -euxo pipefail
           : > /tmp/workshop-download.log
@@ -153,7 +161,7 @@ jobs:
           tail -f /dev/null | timeout 25s ./DedicatedServer > /tmp/full-bootstrap.log 2>&1
           exit 0
 
-      - name: Configure exact R20 public roots plus probe
+      - name: Configure current public roots plus probe
         run: |
           set -euxo pipefail
           python3 - <<'PY'
@@ -168,9 +176,8 @@ jobs:
           if regs is None: regs=ET.SubElement(cps,'regularpackages')
           regs.clear()
 
-          profile=ET.parse('projects/product_candidate/B1_FINAL_V1.xml').getroot()
-          ids=[x.attrib['id'] for x in profile if x.tag.split('}')[-1]=='Workshop']
-          assert len(ids)==26
+          ids=[x.strip() for x in pathlib.Path('/tmp/qba-enabled-ids.txt').read_text().splitlines() if x.strip()]
+          assert ids and len(ids)==len(set(ids)),ids
           for wid in ids:
               p=server/'LocalMods'/wid/'filelist.xml'
               assert p.exists(), p
