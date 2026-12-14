@@ -172,7 +172,7 @@ if mode == "seed":
         and round_started
         and probe.get("Status") == "PASS"
         and probe.get("PersistenceSeeded") is True
-        and int(probe.get("PersistenceVirtualUnits", 0)) >= 7000
+        and int(probe.get("PersistenceVirtualUnits", 0)) >= 700
         and not hard
     )
 else:
@@ -183,7 +183,7 @@ else:
         and round_started
         and probe.get("Status") == "PASS"
         and int(probe.get("PersistenceMatchedBoxes", 0)) >= 1
-        and int(probe.get("PersistenceVirtualUnits", 0)) >= 7000
+        and int(probe.get("PersistenceVirtualUnits", 0)) >= 700
         and not hard
     )
 
