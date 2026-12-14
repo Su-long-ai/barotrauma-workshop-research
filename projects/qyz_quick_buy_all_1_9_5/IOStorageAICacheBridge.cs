@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using Barotrauma;
+using Barotrauma.Items.Components;
 using Barotrauma.Plugins;
 
 [assembly: AssemblyTitle("QYZ IO Storage AI Cache Bridge")]
