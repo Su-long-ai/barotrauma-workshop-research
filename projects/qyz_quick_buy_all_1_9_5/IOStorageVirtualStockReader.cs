@@ -45,7 +45,39 @@ namespace QuickBuyAllMod
                 (allowedOwnerItems ?? Enumerable.Empty<Item>())
                     .Where(item => item != null && !item.Removed));
 
-            if (allowed.Count == 0) { return snapshot; }
+            if (allowed.Count == 0 && Submarine.MainSub == null) { return snapshot; }
+
+            bool IsOwnerInScope(Item owner)
+            {
+                if (owner == null || owner.Removed) { return false; }
+                if (allowed.Contains(owner)) { return true; }
+
+                try
+                {
+                    Submarine mainSub = Submarine.MainSub;
+                    Submarine ownerSub =
+                        owner.Submarine ??
+                        owner.CurrentHull?.Submarine ??
+                        owner.ParentInventory?.Owner?.Submarine;
+                    if (mainSub == null || ownerSub == null) { return false; }
+
+                    if (owner.Submarine != null)
+                    {
+                        return mainSub.IsEntityFoundOnThisSub(
+                            owner,
+                            includingConnectedSubs: true);
+                    }
+
+                    return
+                        mainSub.IsConnectedTo(ownerSub) &&
+                        ownerSub.TeamID == mainSub.TeamID &&
+                        ownerSub.Info?.Type == mainSub.Info?.Type;
+                }
+                catch
+                {
+                    return false;
+                }
+            }
 
             try
             {
@@ -122,10 +154,12 @@ namespace QuickBuyAllMod
                 }
 
                 // IO Storage's active index is deliberately selective. Merge a
-                // player-submarine item scan so valid dynamically spawned managers
-                // cannot disappear from logistics accounting.
-                foreach (Item item in allowed)
+                // real item scan filtered by the effective player-craft domain.
+                // This is required for loose storage whose Item.Submarine is null
+                // even though CurrentHull still places it on the main/connected sub.
+                foreach (Item item in Item.ItemList.ToArray())
                 {
+                    if (!IsOwnerInScope(item)) { continue; }
                     try
                     {
                         object manager = item.Components?.FirstOrDefault(
@@ -150,44 +184,7 @@ namespace QuickBuyAllMod
                             continue;
                         }
 
-                        bool inScope = allowed.Contains(owner);
-                        if (!inScope)
-                        {
-                            try
-                            {
-                                Submarine mainSub = Submarine.MainSub;
-                                Submarine ownerSub =
-                                    owner.Submarine ??
-                                    owner.CurrentHull?.Submarine ??
-                                    owner.ParentInventory?.Owner?.Submarine;
-
-                                if (mainSub != null && ownerSub != null)
-                                {
-                                    if (owner.Submarine != null)
-                                    {
-                                        inScope = mainSub.IsEntityFoundOnThisSub(
-                                            owner,
-                                            includingConnectedSubs: true);
-                                    }
-                                    else
-                                    {
-                                        // Loose portable storage can have Item.Submarine == null
-                                        // while CurrentHull still places it on the player craft.
-                                        // Mirror GetItems(true)'s team/type restrictions using the
-                                        // effective hull/container submarine.
-                                        inScope =
-                                            mainSub.IsConnectedTo(ownerSub) &&
-                                            ownerSub.TeamID == mainSub.TeamID &&
-                                            ownerSub.Info?.Type == mainSub.Info?.Type;
-                                    }
-                                }
-                            }
-                            catch
-                            {
-                                inScope = false;
-                            }
-                        }
-                        if (!inScope)
+                        if (!IsOwnerInScope(owner))
                         {
                             continue;
                         }
