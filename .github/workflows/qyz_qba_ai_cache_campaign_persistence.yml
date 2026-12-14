@@ -189,6 +189,10 @@ jobs:
           assert r["Status"]=="PASS",r
           assert r["PersistenceMode"]=="persist-seed",r
           assert r["PersistenceSeeded"] is True,r
+          assert r["PersistenceNestedInSavedInventory"] is True,r
+          assert r["PersistenceFriendlyOutpost"] is True,r
+          assert r["PersistenceSaveAndQuitRequested"] is True,r
+          assert r["PersistenceSaveAndQuitReturned"] is True,r
           assert int(r["PersistenceVirtualUnits"])>=700,r
           assert r["RoundSeen"] is True,r
           '@ | python -
