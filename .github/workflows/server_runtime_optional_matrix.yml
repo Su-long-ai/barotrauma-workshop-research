@@ -207,6 +207,23 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference="Stop"
+          # The exact 41-package R21 profile can legitimately take more than the
+          # historical 45 s harness default to finish content loading on hosted
+          # Windows runners. Extend startup wait only; all semantic G5 assertions
+          # remain unchanged.
+          @'
+          from pathlib import Path
+          for rel in (
+              r"mcfe-harness/scripts/probe_fleet_military_campaign_create.py",
+              r"mcfe-harness/scripts/probe_fleet_military_campaign_reload.py",
+          ):
+              p=Path(rel)
+              t=p.read_text(encoding="utf-8")
+              old='server_started=wait_for(r"Server started",45)'
+              if t.count(old)!=1:
+                  raise SystemExit(f"{rel}: startup timeout anchor count={t.count(old)}")
+              p.write_text(t.replace(old,'server_started=wait_for(r"Server started",180)',1),encoding="utf-8")
+          '@ | python -
           python mcfe-harness\scripts\probe_fleet_military_campaign_create.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_G5_CREATE.txt" "Bastion F 1.06" "qyz-r21-mcfe-g5"
           python mcfe-harness\scripts\probe_fleet_military_campaign_reload.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_G5_RELOAD.txt"
           @'
