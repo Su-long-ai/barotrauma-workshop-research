@@ -369,6 +369,7 @@ namespace QuickBuyAllMod
             ref int headroom)
         {
             int acceptedTotal = 0;
+            CampaignMode campaign = GameMain.GameSession?.Campaign;
 
             foreach (PurchaseBucket bucket in buckets.Values)
             {
@@ -376,33 +377,67 @@ namespace QuickBuyAllMod
                     .Where(p => p.Key != null && p.Value > 0)
                     .ToList();
 
-                if (requested.Count == 0) { continue; }
-
-                var beforePending = requested.ToDictionary(
-                    pair => pair.Key,
-                    pair => cargo.GetPurchasedItemCount(bucket.Store, pair.Key));
-
-                var purchased = requested
-                    .Select(pair => new PurchasedItem(pair.Key, pair.Value) { DeliverImmediately = false })
-                    .ToList();
-
-                cargo.PurchaseItems(bucket.Store.Identifier, purchased, removeFromCrate: false);
-
                 foreach (var pair in requested)
                 {
-                    int before = beforePending[pair.Key];
-                    int after = cargo.GetPurchasedItemCount(bucket.Store, pair.Key);
-                    int accepted = PurchaseReceiptPolicy.AcceptedQuantity(before, after, pair.Value);
-                    int rejected = Math.Max(0, pair.Value - accepted);
+                    int desired = Math.Max(0, pair.Value);
+                    if (desired <= 0) { continue; }
+
                     string id = NormalizeId(pair.Key.Identifier.ToString());
+                    Dictionary<ItemPrefab, int> liveValues =
+                        cargo.GetBuyValuesAtCurrentLocation(
+                            bucket.Store.Identifier,
+                            new[] { pair.Key });
+                    int unitPrice = liveValues.TryGetValue(pair.Key, out int livePrice)
+                        ? livePrice
+                        : -1;
+
+                    int safeRequest = NativeTransactionSafetyPolicy.MaxSafePurchaseQuantity(
+                        desired,
+                        unitPrice,
+                        campaign?.GetBalance() ?? 0,
+                        bucket.Store.Balance);
+
+                    int before = cargo.GetPurchasedItemCount(bucket.Store, pair.Key);
+                    if (safeRequest > 0)
+                    {
+                        cargo.PurchaseItems(
+                            bucket.Store.Identifier,
+                            new List<PurchasedItem>
+                            {
+                                new PurchasedItem(pair.Key, safeRequest)
+                                {
+                                    DeliverImmediately = false
+                                }
+                            },
+                            removeFromCrate: false);
+                    }
+
+                    int after = cargo.GetPurchasedItemCount(bucket.Store, pair.Key);
+                    int accepted = PurchaseReceiptPolicy.AcceptedQuantity(
+                        before,
+                        after,
+                        safeRequest);
+                    int rejected = Math.Max(0, desired - accepted);
 
                     if (accepted > 0)
                     {
                         acceptedTotal += accepted;
-                        if (PurchaseReceiptPolicy.ShouldPersistStationLedger(GameMain.IsSingleplayer, accepted))
+                        if (PurchaseReceiptPolicy.ShouldPersistStationLedger(
+                            GameMain.IsSingleplayer,
+                            accepted))
                         {
                             RecordV17StationPurchase(bucket.Store, id, accepted);
                         }
+                    }
+
+                    if (safeRequest < desired)
+                    {
+                        consoleService?.AddWarning(
+                            $"Quick Buy All native transaction guard capped {id}: planned {desired}, " +
+                            $"safe native request {safeRequest}, unit {unitPrice:N0} Mk, " +
+                            $"player balance {campaign?.GetBalance() ?? 0:N0} Mk, " +
+                            $"store balance {bucket.Store.Balance:N0} Mk. " +
+                            "This prevents Barotrauma int price/store-balance overflow.");
                     }
 
                     if (rejected > 0)
@@ -414,9 +449,9 @@ namespace QuickBuyAllMod
                         }
 
                         consoleService?.AddWarning(
-                            $"Quick Buy All purchase receipt mismatch: {id} requested {pair.Value}, " +
-                            $"authoritative pending delta {accepted}. Rejected {rejected}; " +
-                            "unaccepted quantity was not written to the station ledger.");
+                            $"Quick Buy All purchase receipt mismatch: {id} planned {desired}, " +
+                            $"native-safe request {safeRequest}, authoritative pending delta {accepted}. " +
+                            $"Rejected {rejected}; unaccepted quantity was not written to the station ledger.");
                     }
                 }
             }
