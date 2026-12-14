@@ -1178,6 +1178,30 @@ namespace QuickBuyAllV18Acceptance
                     virtualEquivalent: 2.0,
                     futureReserved: 1) == 4;
 
+            result["virtual_ammo_fixed_public_storage_counts_as_spare"] =
+                AmmoContainmentPolicy.IsPublicVirtualSpareOwner(
+                    removedOrDeconstructionMarked: false,
+                    portableAmmoAggregate: false,
+                    weaponOrTurret: false,
+                    loaderOrAmmoSource: false,
+                    nestedInCharacter: false,
+                    blockedAncestor: false);
+            result["virtual_ammo_loader_is_not_public_spare"] =
+                !AmmoContainmentPolicy.IsPublicVirtualSpareOwner(
+                    false, false, false, true, false, false);
+            result["virtual_ammo_turret_is_not_public_spare"] =
+                !AmmoContainmentPolicy.IsPublicVirtualSpareOwner(
+                    false, false, true, false, false, false);
+            result["virtual_ammo_carried_storage_is_not_public_spare"] =
+                !AmmoContainmentPolicy.IsPublicVirtualSpareOwner(
+                    false, false, false, false, true, false);
+            result["virtual_ammo_nested_under_ammo_aggregate_is_not_public_spare"] =
+                !AmmoContainmentPolicy.IsPublicVirtualSpareOwner(
+                    false, false, false, false, false, true);
+            result["virtual_ammo_deconstruction_mark_is_not_public_spare"] =
+                !AmmoContainmentPolicy.IsPublicVirtualSpareOwner(
+                    true, false, false, false, false, false);
+
             return result;
         }
 
