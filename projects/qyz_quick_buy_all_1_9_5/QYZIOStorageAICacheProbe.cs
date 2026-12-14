@@ -1895,6 +1895,14 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                           bridge.PrefetchQueueFailures == 0 &&
                           bridge.PrefetchCallbackFailures == 0;
 
+                if (!result.LeaseRestorePassed)
+                {
+                    if (phaseSeconds > 15f)
+                    {
+                        Fail("lease-restore-timeout active=" + bridge.ActiveLeases);
+                    }
+                    return;
+                }
                 if (!result.ConservationPassed)
                 {
                     Fail("final-conservation expected=" + ExpectedLogicalUnits +
