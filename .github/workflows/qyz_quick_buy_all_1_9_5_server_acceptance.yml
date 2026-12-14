@@ -757,3 +757,6 @@ jobs:
             /tmp/ai-cache-metrics-2.json
             /tmp/ai-cache-no-io-metrics.json
           if-no-files-found: warn
+
+  ai-cache-campaign-persistence:
+    uses: ./.github/workflows/qyz_qba_ai_cache_campaign_persistence.yml
