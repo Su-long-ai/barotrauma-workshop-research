@@ -775,6 +775,30 @@ namespace QYZ.QuickBuyAll.AICacheProbe
 
         private void TickWaitingVirtualization()
         {
+            var uniqueManagers =
+                new HashSet<object>(QuickBuyAllMod.ReferenceObjectComparer.Instance);
+            var uniqueBoxes =
+                new HashSet<object>(QuickBuyAllMod.ReferenceObjectComparer.Instance);
+            foreach (ProbeManagerRef managerRef in managers)
+            {
+                if (managerRef?.Manager != null) { uniqueManagers.Add(managerRef.Manager); }
+                if (managerRef?.Box != null) { uniqueBoxes.Add(managerRef.Box); }
+            }
+            result.StressManagerRefs = managers.Count;
+            result.StressUniqueManagerRefs = uniqueManagers.Count;
+            result.StressUniqueBoxRefs = uniqueBoxes.Count;
+
+            if (managers.Count >= BoxCount &&
+                (uniqueManagers.Count != BoxCount || uniqueBoxes.Count != BoxCount))
+            {
+                Fail(
+                    "stress-fixture-duplicate-refs managerRefs=" + managers.Count +
+                    " uniqueManagers=" + uniqueManagers.Count +
+                    " uniqueBoxes=" + uniqueBoxes.Count +
+                    " expected=" + BoxCount);
+                return;
+            }
+
             InventorySnapshot snapshot = CaptureInventorySnapshot();
             result.LogicalUnitsBeforeDemand = snapshot.TotalUnits;
             result.VirtualUnitsBeforeDemand = snapshot.VirtualUnits;
@@ -2396,6 +2420,9 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public int BaseRealItemCount { get; set; }
             public int SpawnCallbacks { get; set; }
             public int SeededBoxes { get; set; }
+            public int StressManagerRefs { get; set; }
+            public int StressUniqueManagerRefs { get; set; }
+            public int StressUniqueBoxRefs { get; set; }
             public long LogicalUnitsBeforeDemand { get; set; }
             public long VirtualUnitsBeforeDemand { get; set; }
             public int PhysicalSteelBeforeDemand { get; set; }
