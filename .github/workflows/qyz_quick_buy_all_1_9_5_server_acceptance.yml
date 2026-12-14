@@ -623,6 +623,7 @@ jobs:
           assert r['RealItemGrowthForStress']<=r['ConfiguredMaxRealGrowth'], r
           assert r['QbaVirtualStockReaderAvailable'], r
           assert r['QbaVirtualStockReaderFailures']==0, r
+          assert r['QbaVirtualStockReaderMs']<100.0, r
           assert r['QbaVirtualManagersSeen']>=int(r['ConfiguredBoxCount']), r
           assert r['QbaVirtualSteelSeen']==r['VirtualUnitsBeforeDemand'], r
           assert r['QbaLogicalSteelSeen']==logical, r
