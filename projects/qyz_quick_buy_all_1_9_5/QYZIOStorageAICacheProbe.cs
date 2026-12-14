@@ -1469,15 +1469,6 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             multiSkuPrefetchBase = bridge.PrefetchSucceeded;
             multiSkuManagerBumpBase = bridge.ManagerBumps;
 
-            Item anchor = Submarine.MainSub
-                .GetItems(alsoFromConnectedSubs: false)
-                .FirstOrDefault(item => item != null && !item.Removed);
-            if (anchor == null)
-            {
-                Fail("multi-sku-no-submarine-anchor");
-                return;
-            }
-
             for (int i = 0; i < MultiSkuIdentifiers.Length; i++)
             {
                 string id = MultiSkuIdentifiers[i];
@@ -1502,13 +1493,19 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 };
                 multiSkuCases.Add(testCase);
 
-                var position = anchor.Position;
-                position.X += 24f + i * 20f;
-                position.Y += 120f;
+                Character sourceBot = testBots[i];
+                Submarine sourceSub =
+                    sourceBot.Submarine ?? Submarine.MainSub;
+                var position = sourceBot.Position;
+                // Bump mode deliberately preserves vanilla acquisition semantics:
+                // keep each source in the requesting bot's real work area so this
+                // gate measures cache/refill behavior, not arbitrary path reachability.
+                position.X += 24f + i * 6f;
+                position.Y += (i % 2) * 8f;
                 Entity.Spawner.AddItemToSpawnQueue(
                     boxPrefab,
                     position,
-                    anchor.Submarine ?? Submarine.MainSub,
+                    sourceSub,
                     onSpawned: item =>
                     {
                         multiSkuSpawnCallbacks++;
