@@ -869,9 +869,11 @@ namespace QuickBuyAllMod
                     }
 
                     representedByFamily.TryGetValue(family, out int represented);
-                    int add = Math.Min(
-                        Math.Max(0, entry.Count),
-                        Math.Max(0, target - represented));
+                    int add =
+                        QYZ.QuickBuyAll.V18.VirtualStockPlanningPolicy.BoundedCoverageAssets(
+                            entry.Count,
+                            target,
+                            represented);
                     if (add <= 0) { continue; }
 
                     double condition01 = Math.Max(
@@ -1416,7 +1418,7 @@ namespace QuickBuyAllMod
                         : AmmoReservePolicy.GetConditionBasedCriticalEquivalent(
                             need.Prefab,
                             entry.ConditionPercentage);
-                    double contribution = Math.Max(0.0, entry.Count * perUnit);
+                    double contribution = QYZ.QuickBuyAll.V18.VirtualStockPlanningPolicy.EffectiveUnits(entry.Count, perUnit);
                     if (contribution <= 0.0001) { continue; }
 
                     if (familyOwnedEffective.TryGetValue(family, out double old))
