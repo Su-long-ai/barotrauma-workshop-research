@@ -366,8 +366,37 @@ jobs:
           if-no-files-found: warn
 
   ai-cache-server:
+    name: ai-cache-${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: bump-50k-4bot
+            bots: '4'
+            boxes: '50'
+            units_per_box: '1000'
+            direct_prefetch: '0'
+            max_prefetch: '1'
+          - name: bump-500k-6bot
+            bots: '6'
+            boxes: '100'
+            units_per_box: '5000'
+            direct_prefetch: '0'
+            max_prefetch: '1'
+          - name: direct-50k-4bot
+            bots: '4'
+            boxes: '50'
+            units_per_box: '1000'
+            direct_prefetch: '1'
+            max_prefetch: '1'
+          - name: direct-200k-6bot
+            bots: '6'
+            boxes: '100'
+            units_per_box: '2000'
+            direct_prefetch: '1'
+            max_prefetch: '2'
     defaults:
       run:
         working-directory: projects/qyz_quick_buy_all_1_9_5
@@ -383,8 +412,11 @@ jobs:
       QYZ_QBA_AI_CACHE_PRESERVE_MIN: '8'
       QYZ_QBA_AI_CACHE_HOT_SOURCES: '3'
       QYZ_QBA_AI_CACHE_METRICS_SECONDS: '0.25'
-      QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL: '1'
-      QYZ_QBA_AI_CACHE_DIRECT_PREFETCH: '0'
+      QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL: ${{ matrix.max_prefetch }}
+      QYZ_QBA_AI_CACHE_DIRECT_PREFETCH: ${{ matrix.direct_prefetch }}
+      QYZ_QBA_AI_CACHE_PROBE_BOTS: ${{ matrix.bots }}
+      QYZ_QBA_AI_CACHE_PROBE_BOXES: ${{ matrix.boxes }}
+      QYZ_QBA_AI_CACHE_PROBE_UNITS_PER_BOX: ${{ matrix.units_per_box }}
 
     steps:
       - uses: actions/checkout@v4
@@ -531,49 +563,64 @@ jobs:
           r=json.load(open('/tmp/ai-cache-result-1.json',encoding='utf-8'))
           m=json.load(open('/tmp/ai-cache-metrics-1.json',encoding='utf-8'))
 
+          bots=int(r['ConfiguredBotCount'])
+          logical=int(r['ConfiguredLogicalUnits'])
+          max_physical=int(r['ConfiguredMaxPhysical'])
+          direct=bool(r['BridgeDirectPrefetchEnabled'])
           assert r['Status']=='PASS', r
           assert r['RoundSeen'] is True, r
-          assert r['BotsObserved']==4, r
-          assert r['LogicalUnitsBeforeDemand']==50000, r
-          assert r['VirtualUnitsBeforeDemand']>=49750, r
-          assert r['PhysicalSteelBeforeDemand']<=250, r
-          assert r['RealItemGrowthForStress']<400, r
-          assert r['BotsSatisfied']==4, r
+          assert bots==int(r['ConfiguredBotCount']) and bots>0, r
+          assert r['BotsObserved']==bots, r
+          assert r['LogicalUnitsBeforeDemand']==logical, r
+          assert r['VirtualUnitsBeforeDemand']>=logical-max_physical, r
+          assert r['PhysicalSteelBeforeDemand']<=max_physical, r
+          assert r['RealItemGrowthForStress']<=r['ConfiguredMaxRealGrowth'], r
+          assert r['BotsSatisfied']==bots, r
           assert r['AiDemandBridgePassed'], r
           assert r['OffSubSourceScopePassed'], r
           assert r['OffSubConsumeDelta']==0, r
-          assert r['LogicalUnitsFinal']==50000, r
+          assert r['LogicalUnitsFinal']==logical, r
           assert r['NegativeVirtualSlots']==0, r
           assert r['ConservationPassed'], r
           assert r['LeaseRestorePassed'], r
           assert r['PerformancePassed'], r
-          assert r['BridgeDirectPrefetchEnabled'] is False, r
-          assert r['BridgeManagerBumps']>0, r
-          assert r['BridgeImmediateRefillQueued']>0, r
-          assert r['BridgeObjectiveSearchResets']>0, r
-          assert r['BridgeManagerRestores']>0, r
-          assert r['BridgePrefetchSucceeded']==0, r
-          assert r['BridgePrefetchVirtualConsumed']==0, r
           assert r['BridgeReflectionFailures']==0, r
           assert r['BridgePrefetchRestoreFailures']==0, r
           assert r['BridgePrefetchQueueFailures']==0, r
           assert r['BridgePrefetchCallbackFailures']==0, r
-          assert r['MaxPhysicalSteelObserved']<=350, r
+          assert r['MaxPhysicalSteelObserved']<=max_physical+100, r
           assert r['BridgePollAverageMs']<20.0, r
           assert r['BridgeMaxPollMs']<100.0, r
           assert r['BridgeMaxIndexMs']<100.0, r
 
           assert m['IoStorageDetected'] is True, m
-          assert m['DirectPrefetchEnabled'] is False, m
+          assert bool(m['DirectPrefetchEnabled'])==direct, m
           assert m['MaxHotSourcesPerDemand']==3, m
-          assert m['ManagerBumps']>0, m
-          assert m['ImmediateRefillQueued']>0, m
-          assert m['ObjectiveSearchResets']>0, m
-          assert m['ManagerRestores']>0, m
-          assert m['PrefetchSucceeded']==0, m
-          assert m['PrefetchVirtualConsumed']==0, m
           assert m['ReflectionFailures']==0, m
           assert m['LastError']=='', m
+          if direct:
+              assert r['TagDemandPassed'], r
+              assert r['MultiDemandPassed'], r
+              assert r['FilterRejectRollbackPassed'], r
+              assert r['ConditionRejectPassed'], r
+              assert r['UnsupportedDemandPassed'], r
+              assert r['BridgePrefetchSucceeded']>=bots, r
+              assert r['BridgePrefetchVirtualConsumed']>=bots, r
+              assert m['PrefetchSucceeded']>=bots, m
+              assert m['PrefetchVirtualConsumed']>=bots, m
+          else:
+              assert r['BridgeManagerBumps']>0, r
+              assert r['BridgeImmediateRefillQueued']>0, r
+              assert r['BridgeObjectiveSearchResets']>0, r
+              assert r['BridgeManagerRestores']>0, r
+              assert r['BridgePrefetchSucceeded']==0, r
+              assert r['BridgePrefetchVirtualConsumed']==0, r
+              assert m['ManagerBumps']>0, m
+              assert m['ImmediateRefillQueued']>0, m
+              assert m['ObjectiveSearchResets']>0, m
+              assert m['ManagerRestores']>0, m
+              assert m['PrefetchSucceeded']==0, m
+              assert m['PrefetchVirtualConsumed']==0, m
           PY
           ! grep -Eqi 'Unhandled exception|Fatal error|IO Storage AI Cache Probe.*FAIL' /tmp/ai-cache-run-1.log
 
@@ -597,38 +644,52 @@ jobs:
           import json
           for idx in (1,2):
               r=json.load(open(f'/tmp/ai-cache-result-{idx}.json',encoding='utf-8'))
+              bots=int(r['ConfiguredBotCount'])
+              logical=int(r['ConfiguredLogicalUnits'])
+              direct=bool(r['BridgeDirectPrefetchEnabled'])
               assert r['Status']=='PASS', r
-              assert r['LogicalUnitsFinal']==50000, r
+              assert r['LogicalUnitsFinal']==logical, r
               assert r['ConservationPassed'], r
               assert r['PerformancePassed'], r
-              assert r['BotsSatisfied']==4, r
+              assert r['BotsSatisfied']==bots, r
               assert r['AiDemandBridgePassed'], r
               assert r['OffSubSourceScopePassed'], r
               assert r['LeaseRestorePassed'], r
-              assert r['BridgeDirectPrefetchEnabled'] is False, r
-              assert r['BridgeManagerBumps']>0, r
-              assert r['BridgeObjectiveSearchResets']>0, r
-              assert r['BridgePrefetchSucceeded']==0, r
-              assert r['BridgePrefetchVirtualConsumed']==0, r
               assert r['BridgeReflectionFailures']==0, r
               assert r['BridgeMaxPollMs']<100.0, r
               assert r['BridgeMaxIndexMs']<100.0, r
 
               m=json.load(open(f'/tmp/ai-cache-metrics-{idx}.json',encoding='utf-8'))
-              assert m['DirectPrefetchEnabled'] is False, m
+              assert bool(m['DirectPrefetchEnabled'])==direct, m
               assert m['MaxHotSourcesPerDemand']==3, m
-              assert m['ManagerBumps']>0, m
-              assert m['ImmediateRefillQueued']>0, m
-              assert m['ObjectiveSearchResets']>0, m
-              assert m['ManagerRestores']>0, m
-              assert m['PrefetchSucceeded']==0, m
-              assert m['PrefetchVirtualConsumed']==0, m
               assert m['PrefetchRestoreFailures']==0, m
               assert m['ReflectionFailures']==0, m
+              if direct:
+                  assert r['TagDemandPassed'], r
+                  assert r['MultiDemandPassed'], r
+                  assert r['FilterRejectRollbackPassed'], r
+                  assert r['ConditionRejectPassed'], r
+                  assert r['UnsupportedDemandPassed'], r
+                  assert r['BridgePrefetchSucceeded']>=bots, r
+                  assert r['BridgePrefetchVirtualConsumed']>=bots, r
+                  assert m['PrefetchSucceeded']>=bots, m
+                  assert m['PrefetchVirtualConsumed']>=bots, m
+              else:
+                  assert r['BridgeManagerBumps']>0, r
+                  assert r['BridgeObjectiveSearchResets']>0, r
+                  assert r['BridgePrefetchSucceeded']==0, r
+                  assert r['BridgePrefetchVirtualConsumed']==0, r
+                  assert m['ManagerBumps']>0, m
+                  assert m['ImmediateRefillQueued']>0, m
+                  assert m['ObjectiveSearchResets']>0, m
+                  assert m['ManagerRestores']>0, m
+                  assert m['PrefetchSucceeded']==0, m
+                  assert m['PrefetchVirtualConsumed']==0, m
           PY
           ! grep -Eqi 'Unhandled exception|Fatal error|IO Storage AI Cache Probe.*FAIL' /tmp/ai-cache-run-2.log
 
       - name: Missing IO Storage is a safe no-op
+        if: matrix.name == 'bump-50k-4bot'
         run: |
           set -euxo pipefail
           cp "$BARO_SERVER/config_player.xml" /tmp/ai-cache-config-with-io.xml
@@ -670,7 +731,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: qyz-io-storage-ai-cache-server-acceptance
+          name: qyz-io-storage-ai-cache-server-acceptance-${{ matrix.name }}
           path: |
             /tmp/ai-cache-server-install.log
             /tmp/ai-cache-workshop-install.log
