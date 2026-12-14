@@ -1,6 +1,14 @@
-# QYZ Quick NPC 0.2.6
+# QYZ Quick NPC 0.2.7
 
 Fast outpost NPC access for Barotrauma 1.15.38.1.
+
+## 0.2.7 native hotkey worker
+
+- Dedicated background Win32 polling thread samples F6/F7 and Ctrl+Shift+N every 8 ms.
+- Hotkey worker checks the real foreground window process ID instead of GameMain.WindowActive.
+- Game-thread PostUpdate only consumes pending hotkey flags, keeping GUI work on the game thread.
+- A hidden temp-file trigger qyz_quicknpc_open.request allows automated picker validation without keyboard input.
+- The worker is stopped and joined during Dispose so it does not pin the collectible Runtime.
 
 ## 0.2.6 hotkey diagnostics and fallback
 

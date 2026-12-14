@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.IO;
+using System.Threading;
 using Barotrauma;
 using Barotrauma.Networking;
 using Barotrauma.Plugins;
@@ -12,8 +14,8 @@ using Microsoft.Xna.Framework.Input;
 [assembly: AssemblyTitle("QYZ Quick NPC Runtime")]
 [assembly: AssemblyProduct("QYZ Quick NPC Runtime")]
 [assembly: AssemblyCompany("QYZ")]
-[assembly: AssemblyVersion("0.2.6.0")]
-[assembly: AssemblyFileVersion("0.2.6.0")]
+[assembly: AssemblyVersion("0.2.7.0")]
+[assembly: AssemblyFileVersion("0.2.7.0")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QYZQuickNpcMod
@@ -25,6 +27,9 @@ namespace QYZQuickNpcMod
         private const Keys FallbackKey = Keys.N;
         private const int VkF6 = 0x75;
         private const int VkF7 = 0x76;
+        private const int VkN = 0x4E;
+        private const int VkControl = 0x11;
+        private const int VkShift = 0x10;
         private const int MaxPickerEntries = 12;
 
         private static readonly Vector2[] CandidateOffsets =
@@ -48,13 +53,27 @@ namespace QYZQuickNpcMod
         private ISimpleHookService hooks;
         private GUIFrame picker;
         private readonly List<GUIButton> pickerButtons = new List<GUIButton>();
-        private bool win32F6WasDown;
-        private bool win32F7WasDown;
         private int postUpdateTicks;
         private bool postUpdateAliveReported;
+        private Thread hotkeyThread;
+        private volatile bool stopHotkeyThread;
+        private int pendingPickerHotkey;
+        private int pendingReturnHotkey;
+        private int triggerFilePollTicks;
+        private readonly string triggerFilePath =
+            Path.Combine(Path.GetTempPath(), "qyz_quicknpc_open.request");
 
         [DllImport("user32.dll")]
         private static extern short GetAsyncKeyState(int vKey);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+        [DllImport("kernel32.dll")]
+        private static extern uint GetCurrentProcessId();
 
         private Character returnPlayer;
         private Vector2 returnWorldPosition;
@@ -65,6 +84,7 @@ namespace QYZQuickNpcMod
             console = PluginServiceProvider.GetService<IDebugConsole>();
             hooks = PluginServiceProvider.GetService<ISimpleHookService>();
             hooks.RegisterHook<PluginOnPostUpdateDelegate>(OnPostUpdate);
+            StartHotkeyThread();
 
             console.RegisterCommand(
                 "qnpc|quicknpc",
@@ -79,7 +99,7 @@ namespace QYZQuickNpcMod
                 _ => ReturnToSavedPosition());
 
             console.NewMessage(
-                "QYZ Quick NPC Runtime 0.2.6 loaded. F6 = NPC picker, F7 = return, Ctrl+Shift+N = fallback picker.",
+                "QYZ Quick NPC Runtime 0.2.7 loaded. F6 = NPC picker, F7 = return, Ctrl+Shift+N = fallback picker.",
                 Color.LightGreen);
         }
 
@@ -87,6 +107,8 @@ namespace QYZQuickNpcMod
 
         public void Dispose()
         {
+            StopHotkeyThread();
+
             // Hot-reload hygiene: GUI buttons live in Barotrauma's default assembly
             // and their OnClicked delegates can otherwise keep this collectible
             // Runtime AssemblyLoadContext alive after PluginLoader.UnloadPlugin.
@@ -123,6 +145,78 @@ namespace QYZQuickNpcMod
             }
         }
 
+        private void StartHotkeyThread()
+        {
+            stopHotkeyThread = false;
+            hotkeyThread = new Thread(HotkeyWorker)
+            {
+                IsBackground = true,
+                Name = "QYZQuickNpcHotkeys"
+            };
+            hotkeyThread.Start();
+        }
+
+        private void StopHotkeyThread()
+        {
+            stopHotkeyThread = true;
+            Thread thread = hotkeyThread;
+            hotkeyThread = null;
+            if (thread != null && thread.IsAlive)
+            {
+                try { thread.Join(500); } catch { }
+            }
+        }
+
+        private static bool IsVirtualKeyDown(int virtualKey)
+        {
+            return (GetAsyncKeyState(virtualKey) & 0x8000) != 0;
+        }
+
+        private static bool IsThisProcessForeground()
+        {
+            IntPtr foreground = GetForegroundWindow();
+            if (foreground == IntPtr.Zero) { return false; }
+            GetWindowThreadProcessId(foreground, out uint foregroundProcessId);
+            return foregroundProcessId == GetCurrentProcessId();
+        }
+
+        private void HotkeyWorker()
+        {
+            bool f6WasDown = false;
+            bool f7WasDown = false;
+            bool nWasDown = false;
+
+            while (!stopHotkeyThread)
+            {
+                bool foreground = IsThisProcessForeground();
+
+                bool f6Down = foreground && IsVirtualKeyDown(VkF6);
+                bool f7Down = foreground && IsVirtualKeyDown(VkF7);
+                bool nDown = foreground && IsVirtualKeyDown(VkN);
+                bool ctrlDown = foreground && IsVirtualKeyDown(VkControl);
+                bool shiftDown = foreground && IsVirtualKeyDown(VkShift);
+
+                if (f6Down && !f6WasDown)
+                {
+                    Interlocked.Exchange(ref pendingPickerHotkey, 1);
+                }
+                if (f7Down && !f7WasDown)
+                {
+                    Interlocked.Exchange(ref pendingReturnHotkey, 1);
+                }
+                if (nDown && !nWasDown && ctrlDown && shiftDown)
+                {
+                    Interlocked.Exchange(ref pendingPickerHotkey, 1);
+                }
+
+                f6WasDown = f6Down;
+                f7WasDown = f7Down;
+                nWasDown = nDown;
+
+                Thread.Sleep(8);
+            }
+        }
+
         private void OnPostUpdate(float deltaTime)
         {
             postUpdateTicks++;
@@ -130,50 +224,39 @@ namespace QYZQuickNpcMod
             {
                 postUpdateAliveReported = true;
                 console?.NewMessage(
-                    "QYZ Quick NPC 0.2.6 hotkey loop active. F6 picker / F7 return / Ctrl+Shift+N fallback.",
+                    "QYZ Quick NPC 0.2.7 hotkey worker active. F6 / F7 / Ctrl+Shift+N.",
                     Color.LightGreen);
             }
 
-            KeyboardState current = PlayerInput.GetKeyboardState;
-            KeyboardState previous = PlayerInput.GetOldKeyboardState;
-
-            bool snapshotF6Hit =
-                previous.IsKeyUp(PickerKey) && current.IsKeyDown(PickerKey);
-            bool snapshotF7Hit =
-                previous.IsKeyUp(ReturnKey) && current.IsKeyDown(ReturnKey);
-
-            bool ctrlDown =
-                current.IsKeyDown(Keys.LeftControl) || current.IsKeyDown(Keys.RightControl);
-            bool shiftDown =
-                current.IsKeyDown(Keys.LeftShift) || current.IsKeyDown(Keys.RightShift);
-            bool fallbackHit =
-                ctrlDown && shiftDown &&
-                previous.IsKeyUp(FallbackKey) && current.IsKeyDown(FallbackKey);
-
-            // Independent Windows-level path. This covers cases where MonoGame's
-            // KeyboardState misses a standard F-key even though Windows still exposes
-            // the virtual key. Restrict it to an active Barotrauma window.
-            bool win32F6Down = GameMain.WindowActive && (GetAsyncKeyState(VkF6) & 0x8000) != 0;
-            bool win32F7Down = GameMain.WindowActive && (GetAsyncKeyState(VkF7) & 0x8000) != 0;
-            bool win32F6Hit = win32F6Down && !win32F6WasDown;
-            bool win32F7Hit = win32F7Down && !win32F7WasDown;
-            win32F6WasDown = win32F6Down;
-            win32F7WasDown = win32F7Down;
-
-            if (snapshotF6Hit || win32F6Hit || fallbackHit)
+            triggerFilePollTicks++;
+            if (triggerFilePollTicks >= 15)
             {
-                console?.NewMessage(
-                    fallbackHit
-                        ? "QYZ Quick NPC: fallback hotkey Ctrl+Shift+N observed."
-                        : $"QYZ Quick NPC: F6 observed (snapshot={snapshotF6Hit}, win32={win32F6Hit}).",
-                    Color.LightGreen);
+                triggerFilePollTicks = 0;
+                try
+                {
+                    if (File.Exists(triggerFilePath))
+                    {
+                        File.Delete(triggerFilePath);
+                        Interlocked.Exchange(ref pendingPickerHotkey, 1);
+                        console?.NewMessage(
+                            "QYZ Quick NPC: external picker trigger observed.",
+                            Color.LightGreen);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    console?.AddWarning($"QYZ Quick NPC: trigger-file check failed ({ex.Message}).");
+                }
+            }
+
+            if (Interlocked.Exchange(ref pendingPickerHotkey, 0) != 0)
+            {
+                console?.NewMessage("QYZ Quick NPC: picker hotkey observed.", Color.LightGreen);
                 OpenPicker();
             }
-            else if (snapshotF7Hit || win32F7Hit)
+            else if (Interlocked.Exchange(ref pendingReturnHotkey, 0) != 0)
             {
-                console?.NewMessage(
-                    $"QYZ Quick NPC: F7 observed (snapshot={snapshotF7Hit}, win32={win32F7Hit}).",
-                    Color.LightGreen);
+                console?.NewMessage("QYZ Quick NPC: return hotkey observed.", Color.LightGreen);
                 ReturnToSavedPosition();
             }
         }
