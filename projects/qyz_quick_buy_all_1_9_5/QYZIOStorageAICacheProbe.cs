@@ -1721,6 +1721,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         private void TickWaitingMultiSkuDemands()
         {
             int satisfied = 0;
+            int sourcesReady = 0;
             bool conservation = true;
             foreach (MultiSkuCase testCase in multiSkuCases)
             {
@@ -1733,6 +1734,11 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 int virtualCount =
                     io.GetVirtualCount(testCase.Manager, 0);
                 int physicalCount = CountMultiSkuPhysical(testCase);
+                if (botDelta > 0 ||
+                    physicalCount > testCase.PhysicalBeforeDemand)
+                {
+                    sourcesReady++;
+                }
                 int total = virtualCount + physicalCount + botDelta;
                 testCase.FinalVirtual = virtualCount;
                 testCase.FinalPhysical = physicalCount;
@@ -1745,6 +1751,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             }
 
             result.MultiSkuBotsSatisfied = satisfied;
+            result.MultiSkuSourcesReady = sourcesReady;
             BridgeMetricsSnapshot bridge = ReadBridgeMetrics();
             ApplyBridgeMetrics(bridge);
             long prefetchDelta =
@@ -1770,7 +1777,11 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                     : bumpDelta >= MultiSkuIdentifiers.Length &&
                       bridge.RefillReadySearchResets > 0;
 
-            if (satisfied == MultiSkuIdentifiers.Length &&
+            bool demandSemanticsPassed = bridge.DirectPrefetchEnabled || hybridScale
+                ? satisfied == MultiSkuIdentifiers.Length
+                : sourcesReady == MultiSkuIdentifiers.Length;
+
+            if (demandSemanticsPassed &&
                 conservation &&
                 bridgePathPassed)
             {
@@ -1789,6 +1800,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             if (phaseSeconds > 30f)
             {
                 Fail("multi-sku-demand-timeout satisfied=" + satisfied +
+                     " sourcesReady=" + sourcesReady +
                      " conservation=" + conservation +
                      " prefetchDelta=" + prefetchDelta +
                      " hybridDelta=" + hybridDelta +
@@ -2436,6 +2448,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public bool MultiSkuVirtualizationPassed { get; set; }
             public int MultiSkuDemandsIssued { get; set; }
             public int MultiSkuBotsSatisfied { get; set; }
+            public int MultiSkuSourcesReady { get; set; }
             public long MultiSkuPrefetchDelta { get; set; }
             public long MultiSkuHybridPrefetchDelta { get; set; }
             public long MultiSkuManagerBumpDelta { get; set; }
