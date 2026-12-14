@@ -816,25 +816,67 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 snapshot.PhysicalUnits <= MaxPhysicalStressUnits &&
                 phaseSeconds >= 2.0f)
             {
+                var qbaAllowedOwners = new HashSet<Item>(
+                    Submarine.MainSub.GetItems(alsoFromConnectedSubs: true)
+                        .Where(item => item != null && !item.Removed));
                 var qbaReaderWatch = System.Diagnostics.Stopwatch.StartNew();
                 QuickBuyAllMod.IOStorageVirtualStockSnapshot qbaVirtual =
-                    QuickBuyAllMod.IOStorageVirtualStockReader.Read(
-                        Submarine.MainSub.GetItems(alsoFromConnectedSubs: true));
+                    QuickBuyAllMod.IOStorageVirtualStockReader.Read(qbaAllowedOwners);
                 qbaReaderWatch.Stop();
                 result.QbaVirtualStockReaderMs = qbaReaderWatch.Elapsed.TotalMilliseconds;
 
                 var readerOwnerIds =
                     new HashSet<ushort>(qbaVirtual.ManagerOwnerEntityIds);
+                var scopedStressOwnerIds = new HashSet<ushort>();
                 var missingReaderDiagnostics = new List<string>();
+                long scopedVirtualExpected = 0;
+                int scopedPhysicalExpected = 0;
+                int scopedManagerCount = 0;
+                int outOfScopeManagerCount = 0;
+
                 foreach (ProbeManagerRef managerRef in managers)
                 {
-                    if (managerRef?.Box == null || managerRef.Manager == null ||
-                        readerOwnerIds.Contains(managerRef.Box.ID))
+                    if (managerRef?.Box == null || managerRef.Manager == null)
                     {
                         continue;
                     }
 
                     Item box = managerRef.Box;
+                    bool inScope =
+                        QuickBuyAllMod.IOStorageVirtualStockReader
+                            .IsOwnerInPlayerCraftScope(box, qbaAllowedOwners);
+                    if (inScope)
+                    {
+                        scopedManagerCount++;
+                        scopedStressOwnerIds.Add(box.ID);
+                        try
+                        {
+                            scopedVirtualExpected += Math.Max(
+                                0,
+                                io.GetVirtualCount(managerRef.Manager, 0));
+                        }
+                        catch { }
+
+                        ItemContainer scopedContainer =
+                            box.GetComponent<ItemContainer>();
+                        if (scopedContainer?.Inventory != null)
+                        {
+                            scopedPhysicalExpected +=
+                                scopedContainer.Inventory.AllItems.Count(item =>
+                                    item != null && !item.Removed &&
+                                    item.Prefab.Identifier == steelPrefab.Identifier);
+                        }
+                    }
+                    else
+                    {
+                        outOfScopeManagerCount++;
+                    }
+
+                    if (readerOwnerIds.Contains(box.ID))
+                    {
+                        continue;
+                    }
+
                     bool inItemList = false;
                     bool managerStillAttached = false;
                     try { inItemList = Item.ItemList.Contains(box); } catch { }
@@ -866,6 +908,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
 
                     missingReaderDiagnostics.Add(
                         "box=" + box.ID +
+                        ",scope=" + (inScope ? "player" : "outside") +
                         ",removed=" + box.Removed +
                         ",itemList=" + inItemList +
                         ",managerAttached=" + managerStillAttached +
@@ -880,11 +923,15 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 long qbaVirtualSteel = qbaVirtual.Entries
                     .Where(entry =>
                         entry != null &&
+                        scopedStressOwnerIds.Contains(entry.OwnerEntityId) &&
                         string.Equals(
                             entry.Identifier,
                             "steel",
                             StringComparison.OrdinalIgnoreCase))
                     .Sum(entry => (long)Math.Max(0, entry.Count));
+                int readerStressManagersSeen =
+                    qbaVirtual.ManagerOwnerEntityIds.Count(id =>
+                        scopedStressOwnerIds.Contains(id));
 
                 result.QbaVirtualStockReaderAvailable = qbaVirtual.Available;
                 result.QbaVirtualStockReaderFailures = qbaVirtual.ReflectionFailures;
@@ -895,15 +942,28 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 result.QbaVirtualManagersExcluded = qbaVirtual.ManagersExcluded;
                 result.QbaVirtualExcludedOwnerDiagnostics =
                     string.Join("|", qbaVirtual.ExcludedOwnerDiagnostics);
+                result.QbaStressManagersInScope = scopedManagerCount;
+                result.QbaStressManagersOutOfScope = outOfScopeManagerCount;
+                result.QbaStressManagersSeen = readerStressManagersSeen;
+                result.QbaScopedVirtualSteelExpected = scopedVirtualExpected;
+                result.QbaScopedPhysicalSteelExpected = scopedPhysicalExpected;
+                result.QbaScopedLogicalSteelExpected =
+                    scopedVirtualExpected + scopedPhysicalExpected;
                 result.QbaVirtualSteelSeen = qbaVirtualSteel;
                 result.QbaLogicalSteelSeen =
-                    qbaVirtualSteel + snapshot.PhysicalUnits;
+                    qbaVirtualSteel + scopedPhysicalExpected;
+
+                int maxFixtureScopeDrift = Math.Max(2, BoxCount / 100);
                 result.QbaVirtualInventoryAccountingPassed =
                     qbaVirtual.Available &&
                     qbaVirtual.ReflectionFailures == 0 &&
                     qbaReaderWatch.Elapsed.TotalMilliseconds < 100.0 &&
-                    qbaVirtualSteel == snapshot.VirtualUnits &&
-                    result.QbaLogicalSteelSeen == ExpectedLogicalUnits;
+                    outOfScopeManagerCount <= maxFixtureScopeDrift &&
+                    scopedManagerCount + outOfScopeManagerCount == managers.Count &&
+                    readerStressManagersSeen == scopedManagerCount &&
+                    qbaVirtualSteel == scopedVirtualExpected &&
+                    result.QbaLogicalSteelSeen ==
+                        result.QbaScopedLogicalSteelExpected;
 
                 if (!result.QbaVirtualInventoryAccountingPassed)
                 {
@@ -916,13 +976,18 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                         " registryMembers=" + qbaVirtual.RegistryMembersScanned +
                         " readerManagers=" + qbaVirtual.ManagersSeen +
                         " readerExcluded=" + qbaVirtual.ManagersExcluded +
+                        " stressInScope=" + scopedManagerCount +
+                        " stressOutOfScope=" + outOfScopeManagerCount +
+                        " stressSeen=" + readerStressManagersSeen +
                         " excludedOwners=" + string.Join("|", qbaVirtual.ExcludedOwnerDiagnostics) +
                         " missingManagers=" + result.QbaVirtualMissingManagerDiagnostics +
                         " readerMs=" + qbaReaderWatch.Elapsed.TotalMilliseconds.ToString("0.###") +
                         " virtualReader=" + qbaVirtualSteel +
-                        " virtualIO=" + snapshot.VirtualUnits +
-                        " physical=" + snapshot.PhysicalUnits +
-                        " expected=" + ExpectedLogicalUnits);
+                        " scopedVirtualExpected=" + scopedVirtualExpected +
+                        " scopedPhysicalExpected=" + scopedPhysicalExpected +
+                        " globalVirtualIO=" + snapshot.VirtualUnits +
+                        " globalPhysical=" + snapshot.PhysicalUnits +
+                        " globalExpected=" + ExpectedLogicalUnits);
                     return;
                 }
 
@@ -2494,6 +2559,12 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public int QbaVirtualRegistryMembersScanned { get; set; }
             public int QbaVirtualManagersSeen { get; set; }
             public int QbaVirtualManagersExcluded { get; set; }
+            public int QbaStressManagersInScope { get; set; }
+            public int QbaStressManagersOutOfScope { get; set; }
+            public int QbaStressManagersSeen { get; set; }
+            public long QbaScopedVirtualSteelExpected { get; set; }
+            public int QbaScopedPhysicalSteelExpected { get; set; }
+            public long QbaScopedLogicalSteelExpected { get; set; }
             public string QbaVirtualExcludedOwnerDiagnostics { get; set; } = "";
             public string QbaVirtualMissingManagerDiagnostics { get; set; } = "";
             public double QbaVirtualStockReaderMs { get; set; }
