@@ -1,6 +1,11 @@
-# QYZ Quick NPC 0.2.3
+# QYZ Quick NPC 0.2.4
 
 Fast outpost NPC access for Barotrauma 1.15.38.1.
+
+## 0.2.4 F6 input hotfix
+
+- F6/F7 are back on Barotrauma's native PlayerInput.KeyHit(Keys) path. The 0.2.3 direct MonoGame Keyboard.GetState path could fail to observe function keys in the plugin runtime even though the game itself received them.
+- Retains the 0.2.3 target-scan optimization, full-layout picker, and Chinese interaction labels.
 
 ## 0.2.3 responsiveness + layout
 

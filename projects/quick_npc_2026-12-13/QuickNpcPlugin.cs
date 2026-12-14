@@ -11,8 +11,8 @@ using Microsoft.Xna.Framework.Input;
 [assembly: AssemblyTitle("QYZ Quick NPC Runtime")]
 [assembly: AssemblyProduct("QYZ Quick NPC Runtime")]
 [assembly: AssemblyCompany("QYZ")]
-[assembly: AssemblyVersion("0.2.3.0")]
-[assembly: AssemblyFileVersion("0.2.3.0")]
+[assembly: AssemblyVersion("0.2.4.0")]
+[assembly: AssemblyFileVersion("0.2.4.0")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QYZQuickNpcMod
@@ -44,8 +44,6 @@ namespace QYZQuickNpcMod
         private ISimpleHookService hooks;
         private GUIFrame picker;
         private readonly List<GUIButton> pickerButtons = new List<GUIButton>();
-        private bool pickerKeyWasDown;
-        private bool returnKeyWasDown;
 
         private Character returnPlayer;
         private Vector2 returnWorldPosition;
@@ -70,7 +68,7 @@ namespace QYZQuickNpcMod
                 _ => ReturnToSavedPosition());
 
             console.NewMessage(
-                "QYZ Quick NPC Runtime 0.2.3 loaded. F6 = NPC picker, F7 = return.",
+                "QYZ Quick NPC Runtime 0.2.4 loaded. F6 = NPC picker, F7 = return.",
                 Color.LightGreen);
         }
 
@@ -116,24 +114,17 @@ namespace QYZQuickNpcMod
 
         private void OnPreUpdate(float deltaTime)
         {
-            // Poll the physical keyboard directly and edge-detect ourselves. This avoids
-            // waiting on Barotrauma's higher-level KeyHit bookkeeping when other UI is
-            // consuming input, so F6/F7 react on the first frame the key goes down.
-            KeyboardState keyboard = Keyboard.GetState();
-            bool pickerDown = keyboard.IsKeyDown(PickerKey);
-            bool returnDown = keyboard.IsKeyDown(ReturnKey);
-
-            if (pickerDown && !pickerKeyWasDown)
+            // Use Barotrauma's own keyboard snapshot instead of MonoGame Keyboard.GetState().
+            // The latter can miss function keys in this plugin/runtime context even while
+            // the game itself receives them. KeyHit is the same input path used by vanilla.
+            if (PlayerInput.KeyHit(PickerKey))
             {
                 OpenPicker();
             }
-            else if (returnDown && !returnKeyWasDown)
+            else if (PlayerInput.KeyHit(ReturnKey))
             {
                 ReturnToSavedPosition();
             }
-
-            pickerKeyWasDown = pickerDown;
-            returnKeyWasDown = returnDown;
         }
 
         private void HandleCommand(string[] args)
