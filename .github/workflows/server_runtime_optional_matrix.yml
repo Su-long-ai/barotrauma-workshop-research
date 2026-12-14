@@ -1,4 +1,4 @@
-name: RESEARCH B1 R21 IO Cache exact SP1
+name: RESEARCH B1 R21 IO Cache exact fresh semantics
 
 on:
   workflow_dispatch:
@@ -7,9 +7,9 @@ permissions:
   contents: read
 
 jobs:
-  exact-spike:
+  exact-semantic:
     runs-on: windows-2025
-    timeout-minutes: 55
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -27,6 +27,13 @@ jobs:
         with:
           ref: 44168d85fa4854c6a8b5ef24b476bc81a0cbf924
           path: military-source
+          persist-credentials: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: Su-long-ai/barotrauma-workshop-research
+          ref: fb05fbe58c1ef312602f60f416f846746a98d1c6
+          path: mcfe-harness
           persist-credentials: false
 
       - uses: actions/setup-python@v5
@@ -172,83 +179,228 @@ jobs:
           '@ | python -
           python scripts/patch_bastion_1_15_38_1.py C:\b1-rs-spike\LocalMods\3850067179
 
-      - name: Static-classify DTV-N SP1 target
+      - name: Prepare current-hash semantic probes
         shell: pwsh
         run: |
-          $sub=Get-ChildItem C:\workshop\3851090051 -Recurse -File -Filter *.sub | Where-Object{$_.BaseName -eq "DTV-N"} | Select-Object -First 1
-          if(-not $sub){throw "DTV-N .sub missing"}
-          python scripts/classify_heavy_vessel_perf.py "$($sub.FullName)" --out "$env:RUNNER_TEMP\sp1-static.json"
+          $ErrorActionPreference="Stop"
+          $td=$env:RUNNER_TEMP
+          Copy-Item scripts\probe_b1_final_avp_g4.py "$td\probe_avp_r21.py" -Force
+          Copy-Item scripts\probe_b1_final_bt_g4.py "$td\probe_bt_r21.py" -Force
+          @'
+          from pathlib import Path
+          import os,re
+          h=os.environ["SPIKE_HASH"]
+          for name in ("probe_avp_r21.py","probe_bt_r21.py"):
+              p=Path(os.environ["RUNNER_TEMP"])/name
+              s=p.read_text(encoding="utf-8")
+              s,n=re.subn(r'"composition_expected":"[0-9a-f]{64}"',f'"composition_expected":"{h}"',s,count=1)
+              if n!=1: raise SystemExit(f"{name}: composition metadata anchor missing")
+              if name=="probe_bt_r21.py":
+                  old="for pct in (30,45,60,75):"
+                  if old in s:
+                      s=s.replace(old,"for pct in (30,45,60,75,90,95):",1)
+              p.write_text(s,encoding="utf-8")
+          print("semantic probes bound",h)
+          '@ | python -
 
-      - name: Run exact SP1 reference-vs-DTV-N sustained simulation
+      - name: Run fresh MCFE G5 persistence on exact R21
         shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\sp1" | Out-Null
-          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-rs-spike --out "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SPIKE_HASH" --reference "Bastion F 1.06" --candidate "DTV-N" --game-version "1.15.38.1" --warmup 15 --seconds 120 --interval 0.5
+          $ErrorActionPreference="Stop"
+          python mcfe-harness\scripts\probe_fleet_military_campaign_create.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_G5_CREATE.txt" "Bastion F 1.06" "qyz-r21-mcfe-g5"
+          python mcfe-harness\scripts\probe_fleet_military_campaign_reload.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_G5_RELOAD.txt"
+          @'
+          import json,os,pathlib
+          td=pathlib.Path(os.environ["RUNNER_TEMP"])
+          a=json.loads((td/"MCFE_G5_CREATE.json").read_text(encoding="utf-8"))
+          b=json.loads((td/"MCFE_G5_RELOAD.json").read_text(encoding="utf-8"))
+          out={
+            "schema":"qyz.b1-r21.mcfe-g5-fresh.v1",
+            "composition_sha256":os.environ["SPIKE_HASH"],
+            "create_pass":bool(a.get("pass")),
+            "reload_pass":bool(b.get("pass")),
+            "create_marker_lines":a.get("marker_lines") or [],
+            "reload_marker_lines":b.get("marker_lines") or [],
+            "reload_location":b.get("current_location") or [],
+            "hard_errors":list(a.get("hard_errors") or [])+list(b.get("hard_errors") or [])
+          }
+          out["pass"]=bool(out["create_pass"] and out["reload_pass"] and not out["hard_errors"])
+          (td/"MCFE_G5_RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(out,ensure_ascii=True,indent=2))
+          if not out["pass"]: raise SystemExit(2)
+          '@ | python -
 
-      - name: Validate SP1 receipt independently
-        if: always()
+      - name: Run fresh AVP native G4 on exact R21
         shell: pwsh
         run: |
-          if(-not(Test-Path "$env:RUNNER_TEMP\sp1\RESULT.json")){throw "SP1 receipt missing"}
-          python scripts/validate_heavy_vessel_perf_receipt.py "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SPIKE_HASH" --candidate "DTV-N" --game-version "1.15.38.1"
+          python "$env:RUNNER_TEMP\probe_avp_r21.py" C:\b1-rs-spike "$env:RUNNER_TEMP\AVP_G4.json"
 
-      - name: Verify DTV-N runtime-CN audit and summarize exact SP1
+      - name: Run fresh Barotraumatic natural G4 on exact R21
+        shell: pwsh
+        run: |
+          python "$env:RUNNER_TEMP\probe_bt_r21.py" C:\b1-rs-spike "$env:RUNNER_TEMP\BT_G4.json"
+
+      - name: Run fresh MCFE scripted event G4 on exact R21
+        shell: pwsh
+        run: |
+          python mcfe-harness\scripts\probe_mcfe_g4_event.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_G4_EVENT.txt" "MCFE_Bandit_Vessels"
+
+      - name: Run fresh MCFE Chinese runtime on exact R21
+        shell: pwsh
+        run: |
+          python mcfe-harness\scripts\probe_mcfe_cn_runtime.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_CN_RUNTIME.json" "Black_Jackson_Revenge"
+
+      - name: Inject observation-only MCFE natural-generation probe last
+        shell: pwsh
+        run: |
+          @'
+          import pathlib,gzip,xml.etree.ElementTree as ET,json,re,os
+          root=pathlib.Path(r"C:\b1-rs-spike")
+          md=root/"LocalMods"/"3696204435"
+          fl=ET.parse(md/"filelist.xml").getroot()
+          targets={}
+          for e in fl.iter():
+              fp=e.attrib.get("file")
+              if not fp or not fp.lower().endswith(".sub"): continue
+              rel=re.sub(r"^%ModDir%[\\/]?","",fp,flags=re.I).replace("\\","/")
+              q=md/pathlib.PurePosixPath(rel)
+              if not q.exists(): continue
+              b=q.read_bytes()
+              if b[:2]==b"\x1f\x8b":
+                  try:b=gzip.decompress(b)
+                  except Exception:pass
+              try:r=ET.fromstring(b)
+              except Exception:continue
+              n=r.attrib.get("name")
+              if n:targets[n]=e.tag.split("}")[-1]
+          if not targets: raise SystemExit("no MCFE .sub targets discovered")
+          probe=root/"LocalMods"/"QYZ_MC_HH_Natural_Probe_1.0"
+          (probe/"Lua/Autorun").mkdir(parents=True,exist_ok=True)
+          table=",\n".join('    ["'+k.replace("\\","\\\\").replace('"','\\"')+'"] = "'+v+'"' for k,v in targets.items())
+          (probe/"filelist.xml").write_text(
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<contentpackage name="QYZ MC H&amp;H Natural Probe 1.0" modversion="1.0.0" corepackage="False" gameversion="1.15.38.1">\n'
+              '  <Other file="%ModDir%/Lua/Autorun/probe.lua" />\n'
+              '</contentpackage>\n',encoding="utf-8")
+          (probe/"Lua/Autorun/probe.lua").write_text(
+              'local TARGETS={\n'+table+'\n}\n'
+              'local function inspect() local count=0 local names={}\n'
+              ' for _,sub in pairs(Submarine.Loaded) do if sub~=nil and sub.Info~=nil then local n=tostring(sub.Info.Name) local cat=TARGETS[n] if cat then count=count+1 table.insert(names,n) print("[QYZ MC Probe] target="..n.." category="..cat) end end end\n'
+              ' print("[QYZ MC Probe] summary count="..tostring(count).." names="..table.concat(names,",")) end\n'
+              'print("[QYZ MC Probe] loaded")\n'
+              'Hook.Add("roundStart","qyz.mc.hh.generation",function() Timer.Wait(inspect,1800) end)\n',
+              encoding="utf-8")
+          cfg=root/"config_player.xml"
+          tree=ET.parse(cfg); cr=tree.getroot()
+          regular=cr.find("./contentpackages/regularpackages")
+          if regular is None: raise SystemExit("regularpackages missing")
+          regular.insert(0,ET.Element("package",{"path":"LocalMods/QYZ_MC_HH_Natural_Probe_1.0/filelist.xml","enabled":"true"}))
+          tree.write(cfg,encoding="utf-8",xml_declaration=True)
+          (pathlib.Path(os.environ["RUNNER_TEMP"])/"MCFE_TARGETS.json").write_text(json.dumps(targets,ensure_ascii=False,indent=2),encoding="utf-8")
+          print("MCFE targets",len(targets))
+          '@ | python -
+
+      - name: Run fresh MCFE natural coexistence on exact R21
+        shell: pwsh
+        run: |
+          python mcfe-harness\scripts\probe_mcfe_for_tsm_natural.py C:\b1-rs-spike "$env:RUNNER_TEMP\MCFE_NATURAL.txt"
+
+      - name: Aggregate R21 fresh semantic receipt
         if: always()
         shell: pwsh
         run: |
           @'
           import json,os,pathlib,re
           td=pathlib.Path(os.environ["RUNNER_TEMP"])
-          p=td/"sp1"/"RESULT.json"
-          if not p.exists(): raise SystemExit("SP1 receipt missing")
-          d=json.loads(p.read_text(encoding="utf-8"))
-          cand=d.get("candidate") or {}
-          ref=d.get("reference") or {}
-          markers=cand.get("dtvn_cn_markers") or []
-          loaded=any("runtime support loaded" in x for x in markers)
-          audit_lines=[x for x in markers if "audit unresolved_labels=0 unresolved_descriptions=0" in x]
-          patched_labels=0; patched_descriptions=0
-          for x in audit_lines:
-              m=re.search(r"patched_labels=(\d+)\s+patched_descriptions=(\d+)",x)
-              if m:
-                  patched_labels=max(patched_labels,int(m.group(1)))
-                  patched_descriptions=max(patched_descriptions,int(m.group(2)))
+          def load(name):
+              p=td/name
+              if not p.is_file(): return {}
+              try:return json.loads(p.read_text(encoding="utf-8"))
+              except Exception:return {}
+          ident=load("identity.json")
+          avp=load("AVP_G4.json")
+          bt=load("BT_G4.json")
+          mcg4=load("MCFE_G4_EVENT.json")
+          mcg5=load("MCFE_G5_RESULT.json")
+          mccn=load("MCFE_CN_RUNTIME.json")
+          mcnat=load("MCFE_NATURAL.json")
+          logs=[]
+          for name in ("MCFE_G5_CREATE.txt","AVP_G4.txt","BT_G4.txt","MCFE_G4_EVENT.txt","MCFE_CN_RUNTIME.txt","MCFE_NATURAL.txt"):
+              p=td/name
+              if p.is_file(): logs.append(p.read_text(encoding="utf-8",errors="replace"))
+          text="\n".join(logs)
+          adv=[x for x in text.splitlines() if "QYZ AdvancedArmor Repair Tag Bridge" in x and "SUMMARY" in x]
+          adv_ok=any(re.search(r"ready=(?:True|true)/(?:True|true)/(?:True|true).*failed=0",x) for x in adv)
+          pkgs=ident.get("packages") or []
+          trees={str(x.get("id") or x.get("name")):x.get("tree_sha256") for x in pkgs}
           out={
-            "schema":"qyz.b1-r21-io-cache.sp1.v1",
-            "profile_sha256":os.environ.get("SPIKE_HASH"),
-            "package_count":int(os.environ.get("SPIKE_EXPECTED","0")),
-            "game_version":d.get("game_version"),
-            "sp1_pass":bool(d.get("pass")),
-            "reference":"Bastion F 1.06",
-            "candidate":"DTV-N",
-            "reference_server_started":bool(ref.get("server_started")),
-            "reference_round_started":bool(ref.get("round_started")),
-            "candidate_server_started":bool(cand.get("server_started")),
-            "candidate_round_started":bool(cand.get("round_started")),
-            "hard_errors":list(ref.get("hard_errors") or [])+list(cand.get("hard_errors") or []),
-            "dtvn_cn_loaded":loaded,
-            "dtvn_cn_audit_zero":bool(audit_lines),
-            "dtvn_cn_patched_labels":patched_labels,
-            "dtvn_cn_patched_descriptions":patched_descriptions,
-            "sampling":{"warmup_seconds":15,"measured_seconds":120,"interval_seconds":0.5}
+            "schema":"qyz.b1-r21-io-cache.fresh-semantics.v1",
+            "composition_sha256":os.environ.get("SPIKE_HASH"),
+            "game_version":"1.15.38.1",
+            "package_count":len(pkgs),
+            "checks":{
+              "avp_killxenoqueen":bool(avp.get("pass")),
+              "barotraumatic_natural":bool(bt.get("pass")),
+              "mcfe_scripted_event":bool(mcg4.get("pass")),
+              "mcfe_g5_persistence":bool(mcg5.get("pass")),
+              "mcfe_cn_runtime":bool(mccn.get("pass")),
+              "mcfe_natural_coexistence":bool(mcnat.get("pass")),
+              "advancedarmor_repair_bridge":adv_ok
+            },
+            "fresh_tree_sha256":{
+              "barotraumatic_2518816103":trees.get("2518816103"),
+              "avp_2510534927":trees.get("2510534927"),
+              "advancedarmor_2964069479":trees.get("2964069479"),
+              "mcfe_3696204435":trees.get("3696204435"),
+              "io_storage_3646358075":trees.get("3646358075"),
+              "dtvn_3851090051":trees.get("3851090051")
+            },
+            "advancedarmor_markers":adv[-20:],
+            "hard_errors":{
+              "avp":avp.get("hard_errors") or [],
+              "barotraumatic":bt.get("hard_errors") or [],
+              "mcfe_g4":mcg4.get("hard_errors") or [],
+              "mcfe_g5":mcg5.get("hard_errors") or [],
+              "mcfe_cn":mccn.get("hard_errors") or [],
+              "mcfe_natural":mcnat.get("severe") or []
+            },
+            "client_gate":"OWNER_WINDOWS_GRAPHICAL_ACCEPTANCE_SEPARATE"
           }
-          out["pass"]=bool(out["sp1_pass"] and out["reference_server_started"] and out["reference_round_started"] and out["candidate_server_started"] and out["candidate_round_started"] and not out["hard_errors"] and loaded and bool(audit_lines) and patched_labels>0 and patched_descriptions>0)
-          q=td/"B1_R21_IO_CACHE_SP1_RESULT.json"
-          q.write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          out["pass"]=bool(
+              out["composition_sha256"]=="ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca"
+              and out["package_count"]==41
+              and all(out["checks"].values())
+              and all(not v for v in out["hard_errors"].values())
+          )
+          (td/"R21_FRESH_SEMANTIC_RESULT.json").write_text(json.dumps(out,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
           print(json.dumps(out,ensure_ascii=True,indent=2))
-          if not out["pass"]: raise SystemExit("R21 IO-cache exact SP1 did not pass")
+          if not out["pass"]: raise SystemExit(2)
           '@ | python -
 
-      - name: Upload exact SP1 evidence
+      - name: Upload R21 fresh semantic evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: b1-r21-io-cache-sp1-${{ github.run_id }}-${{ github.run_attempt }}
+          name: b1-r21-io-cache-fresh-semantics-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/identity.json
             ${{ runner.temp }}/R21_STORAGE_IDENTITY.json
-            ${{ runner.temp }}/sp1-static.json
-            ${{ runner.temp }}/sp1/RESULT.json
-            ${{ runner.temp }}/B1_R21_IO_CACHE_SP1_RESULT.json
+            ${{ runner.temp }}/AVP_G4.json
+            ${{ runner.temp }}/AVP_G4.txt
+            ${{ runner.temp }}/BT_G4.json
+            ${{ runner.temp }}/BT_G4.txt
+            ${{ runner.temp }}/MCFE_G4_EVENT.json
+            ${{ runner.temp }}/MCFE_G4_EVENT.txt
+            ${{ runner.temp }}/MCFE_G5_CREATE.json
+            ${{ runner.temp }}/MCFE_G5_CREATE.txt
+            ${{ runner.temp }}/MCFE_G5_RELOAD.json
+            ${{ runner.temp }}/MCFE_G5_RELOAD.txt
+            ${{ runner.temp }}/MCFE_G5_RESULT.json
+            ${{ runner.temp }}/MCFE_CN_RUNTIME.json
+            ${{ runner.temp }}/MCFE_CN_RUNTIME.txt
+            ${{ runner.temp }}/MCFE_TARGETS.json
+            ${{ runner.temp }}/MCFE_NATURAL.json
+            ${{ runner.temp }}/MCFE_NATURAL.txt
+            ${{ runner.temp }}/R21_FRESH_SEMANTIC_RESULT.json
           retention-days: 30
           if-no-files-found: warn
