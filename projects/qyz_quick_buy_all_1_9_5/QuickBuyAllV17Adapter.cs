@@ -435,7 +435,7 @@ namespace QuickBuyAllMod
                         consoleService?.AddWarning(
                             $"Quick Buy All native transaction guard capped {id}: planned {desired}, " +
                             $"safe native request {safeRequest}, unit {unitPrice:N0} Mk, " +
-                            $"player balance {campaign?.GetBalance() ?? 0:N0} Mk, " +
+                            $"player balance {(campaign?.GetBalance() ?? 0):N0} Mk, " +
                             $"store balance {bucket.Store.Balance:N0} Mk. " +
                             "This prevents Barotrauma int price/store-balance overflow.");
                     }
