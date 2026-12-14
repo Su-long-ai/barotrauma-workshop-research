@@ -249,6 +249,37 @@ namespace QuickBuyAllV18Acceptance
                 BuyCrateReservationPolicy.CombinedCashReserve(1000, 390) == 1390 &&
                 BuyCrateReservationPolicy.CombinedCashReserve(-50, -90) == 0;
 
+            result["ammo_containment_nested_ammo_parent_suppresses_payload"] =
+                AmmoContainmentPolicy.IsPortableAmmoAggregate(
+                    ownerIsAmmo: true,
+                    strongAmmoAggregateIdentity: false,
+                    hasParentInventory: true,
+                    isPickableUnattachedHoldable: false);
+            result["ammo_containment_loose_pickable_ammo_parent_suppresses_payload"] =
+                AmmoContainmentPolicy.IsPortableAmmoAggregate(
+                    ownerIsAmmo: true,
+                    strongAmmoAggregateIdentity: false,
+                    hasParentInventory: false,
+                    isPickableUnattachedHoldable: true);
+            result["ammo_containment_fixed_ammo_storage_does_not_suppress_child_spares"] =
+                !AmmoContainmentPolicy.IsPortableAmmoAggregate(
+                    ownerIsAmmo: true,
+                    strongAmmoAggregateIdentity: false,
+                    hasParentInventory: false,
+                    isPickableUnattachedHoldable: false);
+            result["ammo_containment_mounted_explicit_ammobox_still_suppresses_payload"] =
+                AmmoContainmentPolicy.IsPortableAmmoAggregate(
+                    ownerIsAmmo: true,
+                    strongAmmoAggregateIdentity: true,
+                    hasParentInventory: false,
+                    isPickableUnattachedHoldable: false);
+            result["ammo_containment_non_ammo_parent_never_suppresses_by_this_rule"] =
+                !AmmoContainmentPolicy.IsPortableAmmoAggregate(
+                    ownerIsAmmo: false,
+                    strongAmmoAggregateIdentity: true,
+                    hasParentInventory: true,
+                    isPickableUnattachedHoldable: true);
+
             result["native_purchase_guard_preserves_free_quantity"] =
                 NativeTransactionSafetyPolicy.MaxSafePurchaseQuantity(
                     desired: 500,
@@ -373,6 +404,7 @@ namespace QuickBuyAllV18Acceptance
             string logisticsAdapterSource = File.ReadAllText("QuickBuyAllV18Adapter.cs");
             string surplusSaleSource = File.ReadAllText("QuickBuyAllV192SurplusSale.cs");
             string ammoReserveSource = File.ReadAllText("AmmoReservePolicy.cs");
+            string ammoContainmentSource = File.ReadAllText("AmmoContainmentPolicy.cs");
             result["purchase_execution_uses_authoritative_before_after_receipt"] =
                 purchaseAdapterSource.Contains("int before = cargo.GetPurchasedItemCount(bucket.Store, pair.Key);", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("int after = cargo.GetPurchasedItemCount(bucket.Store, pair.Key);", StringComparison.Ordinal) &&
@@ -434,6 +466,14 @@ namespace QuickBuyAllV18Acceptance
                 purchaseAdapterSource.Contains("cart={cart}", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("cartReservations.TotalQuantity", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("cartReservations.ReservedCost", StringComparison.Ordinal);
+            result["ammo_parent_suppression_distinguishes_fixed_storage_from_portable_aggregate"] =
+                ammoReserveSource.Contains("AmmoContainmentPolicy.IsPortableAmmoAggregate(", StringComparison.Ordinal) &&
+                ammoReserveSource.Contains("ownerItem.ParentInventory != null", StringComparison.Ordinal) &&
+                ammoReserveSource.Contains("holdable.CanBePicked", StringComparison.Ordinal) &&
+                ammoContainmentSource.Contains("if (strongAmmoAggregateIdentity) { return true; }", StringComparison.Ordinal) &&
+                ammoContainmentSource.Contains("return hasParentInventory || isPickableUnattachedHoldable;", StringComparison.Ordinal) &&
+                !ammoReserveSource.Contains("ownerClass.SupplyKind == SupplyKind.Ammo", StringComparison.Ordinal);
+
             result["ammo_compatibility_scans_all_item_containers"] =
                 ammoReserveSource.Contains("item.GetComponents<ItemContainer>()", StringComparison.Ordinal) &&
                 ammoReserveSource.Contains("IsAnyContainerCompatibleWithPrefab(turretItem, ammoPrefab)", StringComparison.Ordinal) &&

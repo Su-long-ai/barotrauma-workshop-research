@@ -4,6 +4,7 @@ using System.Linq;
 using Barotrauma;
 using Barotrauma.Items.Components;
 using QYZ.QuickBuyAll.V16;
+using QYZ.QuickBuyAll.V17;
 
 namespace QuickBuyAllMod
 {
@@ -46,15 +47,10 @@ namespace QuickBuyAllMod
                 {
                     if (!seen.Add(ownerItem)) { return 0.0; }
 
-                    try
+                    if (IsPortableAmmoAggregate(ownerItem))
                     {
-                        TradeItemClassification ownerClass = TradeItemClassifier.Classify(ownerItem.Prefab);
-                        if (ownerClass.SupplyKind == SupplyKind.Ammo)
-                        {
-                            return 0.0;
-                        }
+                        return 0.0;
                     }
-                    catch { }
 
                     try
                     {
@@ -82,6 +78,60 @@ namespace QuickBuyAllMod
             }
 
             return conditionFraction;
+        }
+
+        internal static bool IsPortableAmmoAggregate(Item ownerItem)
+        {
+            if (ownerItem?.Prefab == null || ownerItem.Removed) { return false; }
+
+            bool ownerIsAmmo;
+            try
+            {
+                ownerIsAmmo =
+                    TradeItemClassifier.Classify(ownerItem.Prefab).SupplyKind ==
+                    SupplyKind.Ammo;
+            }
+            catch
+            {
+                return false;
+            }
+
+            bool strongAmmoAggregateIdentity = false;
+            try
+            {
+                string ownerId =
+                    (ownerItem.Prefab.Identifier.ToString() ?? "")
+                        .Trim()
+                        .ToLowerInvariant();
+                strongAmmoAggregateIdentity =
+                    ownerId.Contains("ammobox", StringComparison.OrdinalIgnoreCase) ||
+                    ownerItem.Prefab.Tags.Any(tag =>
+                    {
+                        string value = (tag.ToString() ?? "")
+                            .Trim()
+                            .ToLowerInvariant();
+                        return value == "ammobox" || value == "handheldammo";
+                    });
+            }
+            catch { }
+
+            bool pickableUnattachedHoldable = false;
+            try
+            {
+                Holdable holdable = ownerItem.GetComponent<Holdable>();
+                pickableUnattachedHoldable =
+                    holdable != null &&
+                    !holdable.Attached &&
+                    !holdable.IsAttached &&
+                    holdable.CanBePicked;
+            }
+            catch { }
+
+            return AmmoContainmentPolicy.IsPortableAmmoAggregate(
+                ownerIsAmmo,
+                strongAmmoAggregateIdentity,
+                ownerItem.ParentInventory != null,
+                pickableUnattachedHoldable);
         }
 
         internal static bool IsMarkedForDeconstruction(Item item)
