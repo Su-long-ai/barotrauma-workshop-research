@@ -822,21 +822,20 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         if not sv.wait_for(r"Server started", 90):
             raise RuntimeError("server did not restart")
         sv.send("gameversion", 1)
-        # Mirror the phase-one path that is already proven to create a live character:
-        # let the protocol witness finish the ordinary server-menu lobby handshake BEFORE
-        # entering the campaign setup flow. Connecting while any interactive campaign
-        # prompt is blocking the main thread leaves the socket half-open until after the
-        # outpost auto-starts, which necessarily turns the witness into a spectator.
+        # The dedicated server accepts the protocol socket before campaign mode is entered,
+        # but 1.15.38.1 does not emit ordinary lobby packets in that server-menu state.
+        # Historical passing G6 runs therefore required only a live connection here, then
+        # entered campaign mode so the normal lobby/start-game protocol could proceed.
         connection_attempts = []
         fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6Bot")
         lobby = wait_fake(
             flog,
-            lambda st: st.get("connected") == 1 and st.get("lobby") == 1,
-            120,
+            lambda st: st.get("connected") == 1,
+            30,
         )
-        connection_attempts.append({"attempt": 1, "stage": "server_menu_lobby", "state": dict(lobby)})
-        if lobby.get("connected") != 1 or lobby.get("lobby") != 1:
-            raise RuntimeError(f"reload fake client did not reach server-menu lobby: {lobby}")
+        connection_attempts.append({"attempt": 1, "stage": "pre_campaign_connected", "state": dict(lobby)})
+        if lobby.get("connected") != 1:
+            raise RuntimeError(f"reload fake client did not connect before campaign load: {lobby}")
 
         sv.send("gamemode campaign", 1)
         if not sv.wait_for(r"Do you want to start a new campaign", 15):
