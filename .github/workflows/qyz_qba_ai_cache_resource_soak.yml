@@ -1,0 +1,223 @@
+name: QYZ IO Storage AI cache resource soak
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  resource-soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      BARO_SERVER: /tmp/qyz-cache-soak-server
+      STEAMCMD_ROOT: /tmp/qyz-cache-soak-steamcmd
+      WORKSHOP_ROOT: /tmp/qyz-cache-soak-workshop
+      IO_STORAGE_ID: '3646358075'
+      QYZ_QBA_AI_CACHE_POLL_SECONDS: '0.10'
+      QYZ_QBA_AI_CACHE_INDEX_SECONDS: '0.50'
+      QYZ_QBA_AI_CACHE_TTL_SECONDS: '2'
+      QYZ_QBA_AI_CACHE_PRESERVE_MIN: '8'
+      QYZ_QBA_AI_CACHE_HOT_SOURCES: '3'
+      QYZ_QBA_AI_CACHE_METRICS_SECONDS: '0.25'
+      QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL: '3'
+      QYZ_QBA_AI_CACHE_DIRECT_PREFETCH: '1'
+      QYZ_QBA_AI_CACHE_PROBE_BOTS: '12'
+      QYZ_QBA_AI_CACHE_PROBE_BOXES: '300'
+      QYZ_QBA_AI_CACHE_PROBE_UNITS_PER_BOX: '1000'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install current server and IO Storage
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p "$STEAMCMD_ROOT" "$BARO_SERVER" "$WORKSHOP_ROOT"
+          curl -L --retry 3 -o "$STEAMCMD_ROOT/steamcmd_linux.tar.gz" https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$STEAMCMD_ROOT/steamcmd_linux.tar.gz" -C "$STEAMCMD_ROOT"
+
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            set +e
+            "$STEAMCMD_ROOT/steamcmd.sh" +force_install_dir "$BARO_SERVER" +login anonymous +app_update 1026340 validate +quit 2>&1 | tee -a /tmp/cache-soak-server-install.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" -eq 0 ] && [ -f "$BARO_SERVER/DedicatedServer.dll" ]; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          test "$ok" -eq 1
+
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            set +e
+            "$STEAMCMD_ROOT/steamcmd.sh" +force_install_dir "$WORKSHOP_ROOT" +login anonymous +workshop_download_item 602960 "$IO_STORAGE_ID" validate +quit 2>&1 | tee -a /tmp/cache-soak-workshop-install.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            IO_DIR="$WORKSHOP_ROOT/steamapps/workshop/content/602960/$IO_STORAGE_ID"
+            if [ "$rc" -eq 0 ] && [ -f "$IO_DIR/filelist.xml" ]; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          test "$ok" -eq 1
+
+          mkdir -p "$HOME/.steam/sdk64"
+          if [ -f "$BARO_SERVER/linux64/steamclient.so" ]; then
+            cp "$BARO_SERVER/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          else
+            cp "$STEAMCMD_ROOT/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          fi
+          chmod +x "$BARO_SERVER"/DedicatedServer* || true
+
+      - name: Build and stage cache bridge plus probe
+        shell: bash
+        working-directory: projects/qyz_quick_buy_all_1_9_5
+        run: |
+          set -euxo pipefail
+          dotnet build IOStorageAICacheBridge.csproj -c Release -p:ServerRoot="$BARO_SERVER"
+          dotnet build QYZIOStorageAICacheProbe.csproj -c Release -p:ServerRoot="$BARO_SERVER"
+
+          IO_DIR="$WORKSHOP_ROOT/steamapps/workshop/content/602960/$IO_STORAGE_ID"
+          mkdir -p "$BARO_SERVER/LocalMods"
+          cp -a "$IO_DIR" "$BARO_SERVER/LocalMods/$IO_STORAGE_ID"
+
+          mkdir -p "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/bin"
+          cp bin_ai_cache/QYZIOStorageAICacheBridge.dll "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/bin/"
+          cp cache_package/filelist.xml "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/filelist.xml"
+          cp cache_package/PluginInfo.xml "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/PluginInfo.xml"
+
+          mkdir -p "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/bin"
+          cp bin_ai_cache_probe/QYZIOStorageAICacheProbe.dll "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/bin/"
+          cat > "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/filelist.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ContentPackage name="QYZ IO Storage AI Cache Probe" modversion="0.1.0" corepackage="False" gameversion="1.15.38.1">
+            <PluginInfo file="%ModDir%/PluginInfo.xml" />
+          </ContentPackage>
+          XML
+          cat > "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/PluginInfo.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <PluginInfo notSyncedInMultiplayer="true">
+            <MainAssemblyInfo AssemblyPath="%ModDir%/bin/QYZIOStorageAICacheProbe.dll" Platforms="Linux" Targets="Server" />
+          </PluginInfo>
+          XML
+
+      - name: Bootstrap and enable packages
+        shell: bash
+        run: |
+          set +e
+          cd "$BARO_SERVER"
+          timeout 25s ./DedicatedServer </dev/null > /tmp/cache-soak-bootstrap.log 2>&1
+          set -e
+          python3 - <<'PY'
+          import os, xml.etree.ElementTree as ET
+          root=os.environ['BARO_SERVER']
+          cfg=os.path.join(root,'config_player.xml')
+          tree=ET.parse(cfg); x=tree.getroot()
+          cp=x.find('contentpackages')
+          if cp is None: cp=ET.SubElement(x,'contentpackages')
+          rp=cp.find('regularpackages')
+          if rp is None: rp=ET.SubElement(cp,'regularpackages')
+          rp.clear()
+          for path in (
+              'LocalMods/3646358075/filelist.xml',
+              'LocalMods/QYZ_QBA_AICache/filelist.xml',
+              'LocalMods/QYZ_QBA_AICacheProbe/filelist.xml',
+          ):
+              ET.SubElement(rp,'package',{'path':path})
+          tree.write(cfg,encoding='utf-8',xml_declaration=True)
+          PY
+
+      - name: Five minute 300k 12-bot resource soak
+        shell: bash
+        run: |
+          set -euxo pipefail
+          RESULT="$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/result.json"
+          METRICS="$BARO_SERVER/LocalMods/QYZ_QBA_AICache/cache_metrics.json"
+          rm -f "$RESULT" "$METRICS"
+          cd "$BARO_SERVER"
+          ./DedicatedServer -name QYZCacheSoak -port 27242 -queryport 27243 -public false -nopassword </dev/null > /tmp/cache-resource-soak.log 2>&1 &
+          pid=$!
+          : > /tmp/cache-resource-soak-metrics.txt
+
+          for sec in $(seq 0 10 300); do
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo "PROCESS_DIED sec=$sec" | tee -a /tmp/cache-resource-soak-metrics.txt
+              exit 1
+            fi
+            rss=$(awk '/VmRSS:/ {print $2}' "/proc/$pid/status")
+            threads=$(awk '/Threads:/ {print $2}' "/proc/$pid/status")
+            cpu=$(ps -p "$pid" -o %cpu= | tr -d ' ')
+            echo "$sec $rss $threads $cpu" | tee -a /tmp/cache-resource-soak-metrics.txt
+            if [ "$sec" -lt 300 ]; then sleep 10; fi
+          done
+
+          test -s "$RESULT"
+          test -s "$METRICS"
+          cp "$RESULT" /tmp/cache-resource-soak-result.json
+          cp "$METRICS" /tmp/cache-resource-soak-cache-metrics.json
+
+          python3 - <<'PY'
+          import json, statistics
+          r=json.load(open('/tmp/cache-resource-soak-result.json',encoding='utf-8'))
+          m=json.load(open('/tmp/cache-resource-soak-cache-metrics.json',encoding='utf-8'))
+          assert r['Status']=='PASS',r
+          assert int(r['ConfiguredLogicalUnits'])==300000,r
+          assert int(r['ConfiguredBotCount'])==12,r
+          assert r['ConservationPassed'],r
+          assert r['LeaseRestorePassed'],r
+          assert r['PerformancePassed'],r
+          assert r['AiDemandBridgePassed'],r
+          assert r['QbaVirtualInventoryAccountingPassed'],r
+          assert r['QbaOffSubReaderScopePassed'],r
+          assert r['QbaOffSubUnitsLeaked']==0,r
+          assert r['MultiSkuPassed'],r
+          assert r['BridgeReflectionFailures']==0,r
+          assert r['BridgePrefetchRestoreFailures']==0,r
+          assert m['ReflectionFailures']==0,m
+          assert m['LastError']=='',m
+          assert int(m['ActiveLeases'])==0,m
+
+          rows=[]
+          for line in open('/tmp/cache-resource-soak-metrics.txt'):
+              p=line.split()
+              if len(p)==4 and p[0].isdigit():
+                  rows.append((int(p[0]),int(p[1]),int(p[2]),float(p[3])))
+          assert len(rows)>=30,rows
+          steady=[row for row in rows if row[0]>=60]
+          rss=[row[1] for row in steady]
+          threads=[row[2] for row in steady]
+          assert max(rss)<2_000_000,max(rss)
+          assert max(rss)-min(rss)<131072,(min(rss),max(rss))
+          assert rss[-1]-rss[0]<131072,(rss[0],rss[-1])
+          assert max(threads)-min(threads)<64,(min(threads),max(threads))
+          print('CACHE_RESOURCE_SOAK_PASS',
+                'samples',len(rows),
+                'rss_floor_kb',min(rss),
+                'rss_peak_kb',max(rss),
+                'rss_growth_kb',rss[-1]-rss[0],
+                'threads',(min(threads),max(threads)),
+                'cpu_median',statistics.median(row[3] for row in steady))
+          PY
+
+          ! grep -Eqi 'Unhandled exception|Fatal error|IO Storage AI Cache Probe.*FAIL' /tmp/cache-resource-soak.log
+          kill "$pid" 2>/dev/null || true
+          wait "$pid" 2>/dev/null || true
+
+      - name: Upload resource-soak evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-io-storage-ai-cache-resource-soak
+          path: |
+            /tmp/cache-soak-server-install.log
+            /tmp/cache-soak-workshop-install.log
+            /tmp/cache-soak-bootstrap.log
+            /tmp/cache-resource-soak.log
+            /tmp/cache-resource-soak-metrics.txt
+            /tmp/cache-resource-soak-result.json
+            /tmp/cache-resource-soak-cache-metrics.json
+          if-no-files-found: warn
