@@ -555,24 +555,36 @@ namespace QYZ.QuickBuyAll.AICache
             }
 
             Submarine mySub = character.Submarine;
-
-            // Use the same entity-domain predicate that Submarine.GetItems()
-            // ultimately relies on. This correctly handles loose portable items
-            // whose Item.Submarine may be null while CurrentHull still places
-            // them inside the player's submarine.
-            if (mySub == null ||
-                !mySub.IsEntityFoundOnThisSub(
-                    sourceOwner,
-                    includingConnectedSubs: true))
-            {
-                metrics.SourceScopeRejections++;
-                return false;
-            }
-
             Submarine sourceSub =
                 sourceOwner.Submarine ??
                 sourceOwner.CurrentHull?.Submarine ??
                 sourceOwner.ParentInventory?.Owner?.Submarine;
+
+            bool inSearchDomain = false;
+            if (mySub != null && sourceSub != null)
+            {
+                if (sourceOwner.Submarine != null)
+                {
+                    inSearchDomain = mySub.IsEntityFoundOnThisSub(
+                        sourceOwner,
+                        includingConnectedSubs: true);
+                }
+                else
+                {
+                    // A loose portable box may have no Item.Submarine even though
+                    // CurrentHull or its parent inventory places it on this craft.
+                    inSearchDomain =
+                        mySub.IsConnectedTo(sourceSub) &&
+                        sourceSub.TeamID == mySub.TeamID &&
+                        sourceSub.Info?.Type == mySub.Info?.Type;
+                }
+            }
+
+            if (!inSearchDomain)
+            {
+                metrics.SourceScopeRejections++;
+                return false;
+            }
 
             if (sourceSub == null ||
                 !character.IsOnFriendlyTeam(sourceSub.TeamID))
