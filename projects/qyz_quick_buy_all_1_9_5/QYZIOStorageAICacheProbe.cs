@@ -810,6 +810,8 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 result.QbaVirtualStockReaderAvailable = qbaVirtual.Available;
                 result.QbaVirtualStockReaderFailures = qbaVirtual.ReflectionFailures;
                 result.QbaVirtualManagersDiscovered = qbaVirtual.ManagersDiscovered;
+                result.QbaVirtualRegistryManagersAdded = qbaVirtual.RegistryManagersAdded;
+                result.QbaVirtualRegistryMembersScanned = qbaVirtual.RegistryMembersScanned;
                 result.QbaVirtualManagersSeen = qbaVirtual.ManagersSeen;
                 result.QbaVirtualManagersExcluded = qbaVirtual.ManagersExcluded;
                 result.QbaVirtualExcludedOwnerDiagnostics =
@@ -831,6 +833,8 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                         qbaVirtual.Available +
                         " readerFailures=" + qbaVirtual.ReflectionFailures +
                         " readerDiscovered=" + qbaVirtual.ManagersDiscovered +
+                        " registryAdded=" + qbaVirtual.RegistryManagersAdded +
+                        " registryMembers=" + qbaVirtual.RegistryMembersScanned +
                         " readerManagers=" + qbaVirtual.ManagersSeen +
                         " readerExcluded=" + qbaVirtual.ManagersExcluded +
                         " excludedOwners=" + string.Join("|", qbaVirtual.ExcludedOwnerDiagnostics) +
@@ -2403,6 +2407,8 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public bool QbaVirtualStockReaderAvailable { get; set; }
             public int QbaVirtualStockReaderFailures { get; set; }
             public int QbaVirtualManagersDiscovered { get; set; }
+            public int QbaVirtualRegistryManagersAdded { get; set; }
+            public int QbaVirtualRegistryMembersScanned { get; set; }
             public int QbaVirtualManagersSeen { get; set; }
             public int QbaVirtualManagersExcluded { get; set; }
             public string QbaVirtualExcludedOwnerDiagnostics { get; set; } = "";
