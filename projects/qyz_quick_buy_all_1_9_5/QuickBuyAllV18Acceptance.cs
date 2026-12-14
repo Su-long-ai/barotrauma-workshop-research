@@ -372,6 +372,7 @@ namespace QuickBuyAllV18Acceptance
             string purchaseFallbackSource = File.ReadAllText("QuickBuyAll.cs");
             string logisticsAdapterSource = File.ReadAllText("QuickBuyAllV18Adapter.cs");
             string surplusSaleSource = File.ReadAllText("QuickBuyAllV192SurplusSale.cs");
+            string ammoReserveSource = File.ReadAllText("AmmoReservePolicy.cs");
             result["purchase_execution_uses_authoritative_before_after_receipt"] =
                 purchaseAdapterSource.Contains("int before = cargo.GetPurchasedItemCount(bucket.Store, pair.Key);", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("int after = cargo.GetPurchasedItemCount(bucket.Store, pair.Key);", StringComparison.Ordinal) &&
@@ -433,6 +434,12 @@ namespace QuickBuyAllV18Acceptance
                 purchaseAdapterSource.Contains("cart={cart}", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("cartReservations.TotalQuantity", StringComparison.Ordinal) &&
                 purchaseAdapterSource.Contains("cartReservations.ReservedCost", StringComparison.Ordinal);
+            result["ammo_compatibility_scans_all_item_containers"] =
+                ammoReserveSource.Contains("item.GetComponents<ItemContainer>()", StringComparison.Ordinal) &&
+                ammoReserveSource.Contains("IsAnyContainerCompatibleWithPrefab(turretItem, ammoPrefab)", StringComparison.Ordinal) &&
+                ammoReserveSource.Contains("IsAnyContainerCompatibleWithPrefab(linkedItem, ammoPrefab)", StringComparison.Ordinal) &&
+                purchaseAdapterSource.Contains("AmmoReservePolicy.IsAnyContainerCompatibleWithPrefab(", StringComparison.Ordinal) &&
+                !purchaseAdapterSource.Contains("GetComponent<ItemContainer>()", StringComparison.Ordinal);
 
             result["manual_sell_cart_is_read_from_authoritative_cargo_manager"] =
                 purchaseAdapterSource.Contains("cargo.GetSubCrateItems(store)", StringComparison.Ordinal) &&
