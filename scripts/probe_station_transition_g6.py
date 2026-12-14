@@ -822,11 +822,21 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         if not sv.wait_for(r"Server started", 90):
             raise RuntimeError("server did not restart")
         sv.send("gameversion", 1)
-        # Load the persisted campaign before asking the protocol witness to reconnect.
-        # When the server is blocked on the interactive save-selection prompt it accepts
-        # UDP sockets but emits no lobby/game traffic, which creates a false G6 failure.
+        # Mirror the phase-one path that is already proven to create a live character:
+        # let the protocol witness finish the ordinary server-menu lobby handshake BEFORE
+        # entering the campaign setup flow. Connecting while any interactive campaign
+        # prompt is blocking the main thread leaves the socket half-open until after the
+        # outpost auto-starts, which necessarily turns the witness into a spectator.
         connection_attempts = []
-        lobby = {}
+        fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6ReloadBot")
+        lobby = wait_fake(
+            flog,
+            lambda st: st.get("connected") == 1 and st.get("lobby") == 1,
+            120,
+        )
+        connection_attempts.append({"attempt": 1, "stage": "server_menu_lobby", "state": dict(lobby)})
+        if lobby.get("connected") != 1 or lobby.get("lobby") != 1:
+            raise RuntimeError(f"reload fake client did not reach server-menu lobby: {lobby}")
 
         sv.send("gamemode campaign", 1)
         if not sv.wait_for(r"Do you want to start a new campaign", 15):
@@ -835,23 +845,12 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         sv.send("n", 1)
         if not sv.wait_for_new(r"Saved campaigns:", 15, list_mark):
             raise RuntimeError("saved campaign list missing")
-        # The batch runner intentionally keeps earlier vessel receipts in the same
-        # isolated CI home. Never assume the target campaign is index 0: bind the
-        # reload to this probe's exact save name from the server's own listing.
+        # Never assume the target campaign is index 0: bind the reload to this probe's
+        # exact save name from the server's own listing.
         sv.pump(1)
         save_listing = clean(sv.since(list_mark))
         reload_save_index = find_saved_campaign_index(save_listing, save_name)
         reload_mark = sv.mark()
-
-        # Pre-connect while the console is blocked on save selection. Lidgren's network
-        # thread can accept the socket here even though the game loop is paused. Keep the
-        # same witness alive, then immediately release the prompt by selecting the save.
-        # Starting the witness after the selection is too late on heavy exact profiles:
-        # the outpost can finish loading and start the round before lobby/character-info
-        # negotiation completes, leaving a healthy client stuck in lobby as a spectator.
-        fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6ReloadBot")
-        preload_client = wait_fake(flog, lambda st: st.get("connected") == 1, 12)
-        connection_attempts.append({"attempt": 1, "stage": "preload_connect", "state": dict(preload_client)})
         sv.send(str(reload_save_index), 1)
 
         if not sv.wait_for_new(r"Campaign loaded!", 90, reload_mark):
@@ -862,10 +861,9 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         reload_client = wait_fake(flog, lambda st: st.get("ingame") == 1, client_ingame_timeout)
         connection_attempts.append({"attempt": 1, "stage": "postload_ingame", "state": dict(reload_client)})
         result["reload_connection_attempts"] = connection_attempts
-        lobby = dict(reload_client)
         if reload_client.get("ingame") != 1:
             raise RuntimeError(
-                f"preconnected fake client not in reloaded B outpost: {reload_client}"
+                f"server-menu-lobbied fake client not in reloaded B outpost: {reload_client}"
             )
 
         b_save = wait_save(save_name, lambda x: x.get("current_index", -1) >= 0, 30)
