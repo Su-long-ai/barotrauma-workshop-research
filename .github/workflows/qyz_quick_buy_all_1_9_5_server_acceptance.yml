@@ -98,10 +98,19 @@ jobs:
           for name in production_sources:
               src=(root/name).read_text(encoding='utf-8')
               assert 'Character.CharacterList' not in src, f'{name} regressed to global Team1 character scanning'
-          assert 'GetV192CrewCount()' in (root/'QuickBuyAllV17Adapter.cs').read_text(encoding='utf-8')
+          adapter=(root/'QuickBuyAllV17Adapter.cs').read_text(encoding='utf-8')
+          assert 'GetV192CrewCount()' in adapter
           assert 'GetV192CrewCount()' in (root/'QuickBuyAllV18Adapter.cs').read_text(encoding='utf-8')
           assert 'GetV192CrewCharacters().FirstOrDefault()' in (root/'QuickBuyAllV20CraftAdapter.cs').read_text(encoding='utf-8')
           print('CREW_SCOPE_GATE_PASS')
+
+          assert 'GetV192VirtualStockSnapshot' in runtime
+          assert 'IOStorageVirtualStockReader.Read' in runtime
+          assert 'VirtualStockPlanningPolicy.EffectiveUnits' in runtime
+          assert 'GetVirtualPublicSpareEquivalent' in adapter
+          assert 'VirtualStockPlanningPolicy.BoundedCoverageAssets' in adapter
+          assert 'futureReserved' in adapter
+          print('VIRTUAL_STOCK_QBA_INTEGRATION_STATIC_GATE_PASS')
 
           loader=(root/'QuickBuyAllHotLoader.cs').read_text(encoding='utf-8')
           assert 'AssemblyMetadata("Authors", "OpenAI")' in loader
@@ -137,6 +146,8 @@ jobs:
           missing_client_sources=sorted(runtime_sources-client_sources)
           assert not missing_client_sources, missing_client_sources
           assert 'QuickBuyAllV18ClientAcceptance.cs' in client_sources
+          assert 'IOStorageVirtualStockReader.cs' in runtime_sources
+          assert 'VirtualStockPlanningPolicy.cs' in runtime_sources
           print('CLIENT_ACCEPTANCE_SOURCE_PARITY_GATE_PASS',len(runtime_sources))
 
           runtime_info=(root/'package/PluginInfo.Runtime.xml').read_text(encoding='utf-8')
