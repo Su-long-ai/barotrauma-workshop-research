@@ -19,6 +19,8 @@ namespace QuickBuyAllMod
     {
         public bool Available { get; set; }
         public int ManagersDiscovered { get; set; }
+        public int RegistryManagersAdded { get; set; }
+        public int RegistryMembersScanned { get; set; }
         public int ManagersSeen { get; set; }
         public int ManagersExcluded { get; set; }
         public int SlotsSeen { get; set; }
@@ -170,6 +172,117 @@ namespace QuickBuyAllMod
                 {
                     snapshot.ReflectionFailures++;
                 }
+
+                // Some managers with valid virtual stock can temporarily drop out
+                // of VirtualSourceIndex.GetActiveManagers(). Harvest any backing
+                // static registries without assuming a particular private member
+                // name. Only actual SlotStackManager instances are accepted.
+                int beforeRegistry = managers.Count;
+                var visitedRegistryObjects =
+                    new HashSet<object>(ReferenceObjectComparer.Instance);
+
+                void HarvestRegistryValue(object value, int depth)
+                {
+                    if (value == null || depth > 3) { return; }
+                    if (managerType.IsInstanceOfType(value))
+                    {
+                        managers.Add(value);
+                        return;
+                    }
+
+                    Type valueType = value.GetType();
+                    if (valueType == typeof(string)) { return; }
+
+                    if (!valueType.IsValueType &&
+                        !visitedRegistryObjects.Add(value))
+                    {
+                        return;
+                    }
+
+                    if (value is IDictionary dictionary)
+                    {
+                        int seen = 0;
+                        foreach (DictionaryEntry entry in dictionary)
+                        {
+                            HarvestRegistryValue(entry.Key, depth + 1);
+                            HarvestRegistryValue(entry.Value, depth + 1);
+                            if (++seen >= 10000) { break; }
+                        }
+                        return;
+                    }
+
+                    if (valueType.IsGenericType &&
+                        valueType.GetGenericTypeDefinition() == typeof(KeyValuePair<,>))
+                    {
+                        try
+                        {
+                            HarvestRegistryValue(
+                                valueType.GetProperty("Key")?.GetValue(value),
+                                depth + 1);
+                            HarvestRegistryValue(
+                                valueType.GetProperty("Value")?.GetValue(value),
+                                depth + 1);
+                        }
+                        catch { }
+                        return;
+                    }
+
+                    if (value is IEnumerable enumerableValue)
+                    {
+                        int seen = 0;
+                        try
+                        {
+                            foreach (object entry in enumerableValue)
+                            {
+                                HarvestRegistryValue(entry, depth + 1);
+                                if (++seen >= 10000) { break; }
+                            }
+                        }
+                        catch { }
+                    }
+                }
+
+                foreach (Type registryType in new[] { indexType, managerType })
+                {
+                    if (registryType == null) { continue; }
+
+                    foreach (FieldInfo field in registryType.GetFields(anyStatic))
+                    {
+                        try
+                        {
+                            snapshot.RegistryMembersScanned++;
+                            HarvestRegistryValue(field.GetValue(null), 0);
+                        }
+                        catch { }
+                    }
+
+                    foreach (PropertyInfo property in registryType.GetProperties(anyStatic))
+                    {
+                        if (property.GetIndexParameters().Length != 0 ||
+                            property.GetMethod == null)
+                        {
+                            continue;
+                        }
+
+                        string name = property.Name ?? "";
+                        if (name.IndexOf("manager", StringComparison.OrdinalIgnoreCase) < 0 &&
+                            name.IndexOf("source", StringComparison.OrdinalIgnoreCase) < 0 &&
+                            name.IndexOf("index", StringComparison.OrdinalIgnoreCase) < 0 &&
+                            name.IndexOf("cache", StringComparison.OrdinalIgnoreCase) < 0 &&
+                            name.IndexOf("active", StringComparison.OrdinalIgnoreCase) < 0)
+                        {
+                            continue;
+                        }
+
+                        try
+                        {
+                            snapshot.RegistryMembersScanned++;
+                            HarvestRegistryValue(property.GetValue(null), 0);
+                        }
+                        catch { }
+                    }
+                }
+                snapshot.RegistryManagersAdded = managers.Count - beforeRegistry;
 
                 // IO Storage's active index is deliberately selective. Merge a
                 // real item scan filtered by the effective player-craft domain.
