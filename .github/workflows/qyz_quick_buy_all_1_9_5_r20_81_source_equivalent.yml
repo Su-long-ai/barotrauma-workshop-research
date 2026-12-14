@@ -256,7 +256,7 @@ jobs:
               print('SUPPORT_SOURCE',name,receipt[name])
           print('SUPPORT_MISSING',missing)
           assert not missing,missing
-          assert len(support_paths)==len(support_names),(len(support_paths),len(support_names))
+          assert len(support_paths)==len(shape['support_names']),(len(support_paths),len(shape['support_names']))
           out={'workshop_paths':workshop_paths,'support_paths':support_paths}
           pathlib.Path('/tmp/package-paths.json').write_text(json.dumps(out,indent=2,ensure_ascii=False),encoding='utf-8')
           pathlib.Path('/tmp/support-source-receipt.json').write_text(json.dumps(receipt,indent=2,ensure_ascii=False),encoding='utf-8')
