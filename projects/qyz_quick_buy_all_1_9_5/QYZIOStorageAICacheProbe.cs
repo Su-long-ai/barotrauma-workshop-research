@@ -327,6 +327,20 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                     result.PersistenceNestedInSavedInventory)
                 {
                     result.PersistenceMatchedBoxes = 1;
+                    bool friendlyOutpost = false;
+                    try { friendlyOutpost = Level.IsLoadedFriendlyOutpost; }
+                    catch { }
+                    result.PersistenceFriendlyOutpost = friendlyOutpost;
+                    if (!friendlyOutpost)
+                    {
+                        Fail("persistence-save-requires-friendly-outpost");
+                        return;
+                    }
+
+                    result.PersistenceSaveAndQuitRequested = true;
+                    WriteResult("RUNNING");
+                    GameMain.Server.SaveAndQuitRound();
+                    result.PersistenceSaveAndQuitReturned = true;
                     CompletePersistencePass();
                     return;
                 }
@@ -1863,6 +1877,9 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public string PersistenceHostEntityId { get; set; } = "";
             public string PersistenceHostIdentifier { get; set; } = "";
             public bool PersistenceNestedInSavedInventory { get; set; }
+            public bool PersistenceFriendlyOutpost { get; set; }
+            public bool PersistenceSaveAndQuitRequested { get; set; }
+            public bool PersistenceSaveAndQuitReturned { get; set; }
             public int PersistenceBoxesSeen { get; set; }
             public int PersistenceMatchedBoxes { get; set; }
             public int PersistenceVirtualUnits { get; set; }
