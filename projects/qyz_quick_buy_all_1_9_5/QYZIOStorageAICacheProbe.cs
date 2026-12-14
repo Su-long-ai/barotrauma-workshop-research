@@ -792,6 +792,44 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 snapshot.PhysicalUnits <= MaxPhysicalStressUnits &&
                 phaseSeconds >= 2.0f)
             {
+                QuickBuyAllMod.IOStorageVirtualStockSnapshot qbaVirtual =
+                    QuickBuyAllMod.IOStorageVirtualStockReader.Read(
+                        Submarine.MainSub.GetItems(alsoFromConnectedSubs: true));
+                long qbaVirtualSteel = qbaVirtual.Entries
+                    .Where(entry =>
+                        entry != null &&
+                        string.Equals(
+                            entry.Identifier,
+                            "steel",
+                            StringComparison.OrdinalIgnoreCase))
+                    .Sum(entry => (long)Math.Max(0, entry.Count));
+
+                result.QbaVirtualStockReaderAvailable = qbaVirtual.Available;
+                result.QbaVirtualStockReaderFailures = qbaVirtual.ReflectionFailures;
+                result.QbaVirtualManagersSeen = qbaVirtual.ManagersSeen;
+                result.QbaVirtualSteelSeen = qbaVirtualSteel;
+                result.QbaLogicalSteelSeen =
+                    qbaVirtualSteel + snapshot.PhysicalUnits;
+                result.QbaVirtualInventoryAccountingPassed =
+                    qbaVirtual.Available &&
+                    qbaVirtual.ReflectionFailures == 0 &&
+                    qbaVirtualSteel == snapshot.VirtualUnits &&
+                    result.QbaLogicalSteelSeen == ExpectedLogicalUnits;
+
+                if (!result.QbaVirtualInventoryAccountingPassed)
+                {
+                    Fail(
+                        "qba-virtual-stock-accounting-mismatch readerAvailable=" +
+                        qbaVirtual.Available +
+                        " readerFailures=" + qbaVirtual.ReflectionFailures +
+                        " readerManagers=" + qbaVirtual.ManagersSeen +
+                        " virtualReader=" + qbaVirtualSteel +
+                        " virtualIO=" + snapshot.VirtualUnits +
+                        " physical=" + snapshot.PhysicalUnits +
+                        " expected=" + ExpectedLogicalUnits);
+                    return;
+                }
+
                 result.StressEntityBoundPassed =
                     result.RealItemGrowthForStress <= MaxRealItemGrowth &&
                     snapshot.PhysicalUnits <= MaxPhysicalStressUnits;
@@ -2305,6 +2343,12 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public int PeakRealItemCount { get; set; }
             public int MaxPhysicalSteelObserved { get; set; }
             public bool StressEntityBoundPassed { get; set; }
+            public bool QbaVirtualStockReaderAvailable { get; set; }
+            public int QbaVirtualStockReaderFailures { get; set; }
+            public int QbaVirtualManagersSeen { get; set; }
+            public long QbaVirtualSteelSeen { get; set; }
+            public long QbaLogicalSteelSeen { get; set; }
+            public bool QbaVirtualInventoryAccountingPassed { get; set; }
             public int DemandsIssued { get; set; }
             public int BotsSatisfied { get; set; }
             public bool AiDemandBridgePassed { get; set; }
