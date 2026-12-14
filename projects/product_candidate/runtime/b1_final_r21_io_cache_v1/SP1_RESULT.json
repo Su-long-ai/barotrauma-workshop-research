@@ -1,0 +1,65 @@
+{
+  "schema": "qyz.b1-final-r21-sp1.v1",
+  "product_revision": 21,
+  "candidate": "B1_FINAL",
+  "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
+  "game_version": "1.15.38.1",
+  "status": "PASS_EXACT",
+  "source": {
+    "workflow_run_id": "49289142578",
+    "job_id": "151651689885",
+    "workflow": "RESEARCH B1 R21 IO Cache exact SP1",
+    "runner": "windows-2025",
+    "artifact_id": "16753727326",
+    "artifact_name": "b1-r21-io-cache-sp1-49289142578-1",
+    "artifact_digest": "sha256:e302d95584d0764022acd12194cad113d27445b79cde5645073064ce474e1961",
+    "head_sha": "264672f118f9666b6184edd305c6505479aa15ae"
+  },
+  "sampling": {
+    "warmup_seconds": 15,
+    "measured_seconds": 120,
+    "interval_seconds": 0.5
+  },
+  "reference": {
+    "submarine": "Bastion F 1.06",
+    "server_started": true,
+    "round_started": true,
+    "identity_confirmed": true,
+    "successful_probes": 186,
+    "timeouts": 16,
+    "p50_ms": 33.16135000000031,
+    "p95_ms": 50.279625000001715,
+    "p99_ms": 73.11535499998747,
+    "max_ms": 304.2513999999983,
+    "over_250ms": 1,
+    "native_slow_warning_count": 1,
+    "hard_errors": []
+  },
+  "candidate_result": {
+    "submarine": "DTV-N",
+    "server_started": true,
+    "round_started": true,
+    "identity_confirmed": true,
+    "successful_probes": 182,
+    "timeouts": 17,
+    "p50_ms": 33.23879999993551,
+    "p95_ms": 49.92799000001469,
+    "p99_ms": 69.55381899998311,
+    "max_ms": 410.1448999999775,
+    "over_250ms": 1,
+    "native_slow_warning_count": 1,
+    "hard_errors": [],
+    "dtvn_cn_loaded": true,
+    "dtvn_cn_audit_zero": true,
+    "dtvn_cn_patched_labels": 9,
+    "dtvn_cn_patched_descriptions": 4
+  },
+  "thresholds": {
+    "p95_ms": "<=max(50.0,reference*2.0)",
+    "p99_ms": "<=max(100.0,reference*2.5)",
+    "max_ms": 500.0,
+    "max_over_250ms": 1
+  },
+  "pass": true,
+  "evidence_boundary": "Clean GitHub Windows runner exact-R21 120s reference-vs-DTV-N SP1. The preserved SP1_LOCAL_NOISY_DIAGNOSTIC.json is not release credit because an unrelated R25 dedicated server intermittently shared the local host."
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "qyz.b1-release-dependency-closure.v1",
+  "candidate": "B1_FINAL",
+  "product_revision": 21,
+  "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
+  "game_version": "1.15.38.1",
+  "closure_status": "PASS_EXACT",
+  "all_public_readbacks_ok": true,
+  "active_public_workshop_count": 27,
+  "active_private_support_count": 14,
+  "private_support_ids_exposed": false,
+  "subscription_only_ids": [
+    "2772926011",
+    "3846940041"
+  ],
+  "subscription_only_count": 2,
+  "exact_collection_member_count_when_released": 43,
+  "active_root_dependency_delta": {
+    "added_workshop": "3646358075",
+    "added_required_ids": [
+      "3846940041"
+    ],
+    "new_required_external_ids": [
+      "3846940041"
+    ],
+    "live_steam_required_item_edges": [
+      {
+        "parent": "2184257427",
+        "child": "2772926011"
+      },
+      {
+        "parent": "2772926011",
+        "child": "2184257427"
+      },
+      {
+        "parent": "2772926011",
+        "child": "2559634234"
+      },
+      {
+        "parent": "3073925793",
+        "child": "2518816103"
+      },
+      {
+        "parent": "3574799606",
+        "child": "2559634234"
+      },
+      {
+        "parent": "3603749650",
+        "child": "2559634234"
+      },
+      {
+        "parent": "3623124595",
+        "child": "2559634234"
+      },
+      {
+        "parent": "3638836658",
+        "child": "3231293294"
+      },
+      {
+        "parent": "3646358075",
+        "child": "3846940041"
+      },
+      {
+        "parent": "3659141035",
+        "child": "2510534927"
+      },
+      {
+        "parent": "3736991687",
+        "child": "2764968387"
+      },
+      {
+        "parent": "3783463427",
+        "child": "2559634234"
+      },
+      {
+        "parent": "3822006749",
+        "child": "2559634234"
+      },
+      {
+        "parent": "3847124130",
+        "child": "2559634234"
+      }
+    ]
+  },
+  "source_run_id": "LOCAL_CM_2026-12-14_R21",
+  "supporting_audit": "release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json",
+  "pass": true,
+  "subscription_only_reason": "2772926011 remains required by New Wrecks; 3846940041 is required by IO Storage. Both must be subscribed but remain disabled as B1_FINAL roots."
+}

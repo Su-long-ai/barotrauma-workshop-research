@@ -1,0 +1,30 @@
+{
+  "schema": "qyz.b1-final-r21-io-cache.runtime-binding.v1",
+  "product_revision": 21,
+  "composition": "projects/product_candidate/B1_FINAL_V1.xml",
+  "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
+  "game_version": "1.15.38.1",
+  "non_vanilla_packages": 41,
+  "workshop_packages": 27,
+  "local_support_packages": 14,
+  "subscription_only_dependencies": [
+    "2772926011",
+    "3846940041"
+  ],
+  "platform_environment": {
+    "home_and_harbor": {
+      "enabled": true,
+      "version": "1.29.3.1",
+      "steam_appid": "3714450",
+      "counted_in_non_vanilla": false
+    },
+    "advanced_armor_runtime_source": "Barotrauma WorkshopMods/Installed/2964069479",
+    "advanced_armor_expectedhash": "9FEA31A29A123EB6E3BD238A33D9F45E",
+    "advanced_armor_payload_equivalence": "Steam-cache and Installed payloads byte-identical except generated filelist.xml metadata"
+  },
+  "isolated_server_adaptations": {
+    "bastion_1_15_38_1_patch_script": "scripts/patch_bastion_1_15_38_1.py",
+    "bastion_patch_script_sha256": "de5a4754f0e70787b437fd61aa21238c162f3f8e6b69ff21d6bf30f72d09b67b",
+    "note": "Applied only to isolated dedicated-server copy; public Workshop bytes unchanged."
+  }
+}

@@ -14,6 +14,11 @@ def rw(p, fn):
     p.write_text(n,encoding='utf-8')
 
 def patch_vault(s):
+    bind_old='Bind(typeof(Item), "Load", nameof(Read), false, new[]{ typeof(ContentXElement), typeof(Submarine), typeof(IdRemap), typeof(bool) });'
+    bind_new='Bind(typeof(Item), "Load", nameof(Read), false, new[]{ typeof(ContentXElement), typeof(Submarine), typeof(IdRemap), typeof(bool), typeof(bool) });'
+    if bind_old not in s: raise SystemExit('VaultStock Item.Load hook anchor missing')
+    s=s.replace(bind_old,bind_new)
+
     old='var obj=Item.Load(new ContentXElement(prefab.ContentPackage,xml),box.Submarine,IdRemap.DiscardId,deferPropertyEvents: GameMain.NetworkMember?.IsServer == true);'
     new='''var load5=typeof(Item).GetMethod("Load",new[]{typeof(ContentXElement),typeof(Submarine),typeof(IdRemap),typeof(bool),typeof(bool)});
                 var load4=typeof(Item).GetMethod("Load",new[]{typeof(ContentXElement),typeof(Submarine),typeof(IdRemap),typeof(bool)});
@@ -22,7 +27,7 @@ def patch_vault(s):
                     ? new object[]{new ContentXElement(prefab.ContentPackage,xml),box.Submarine,IdRemap.DiscardId,GameMain.NetworkMember?.IsServer == true,false}
                     : new object[]{new ContentXElement(prefab.ContentPackage,xml),box.Submarine,IdRemap.DiscardId,GameMain.NetworkMember?.IsServer == true};
                 var obj=(Item)load.Invoke(null,loadArgs);'''
-    if old not in s: raise SystemExit('VaultStock Item.Load anchor missing')
+    if old not in s: raise SystemExit('VaultStock Item.Load creation anchor missing')
     return s.replace(old,new)
 
 def patch_cabin(s):
