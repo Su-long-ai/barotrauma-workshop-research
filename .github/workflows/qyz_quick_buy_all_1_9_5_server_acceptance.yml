@@ -627,7 +627,7 @@ jobs:
           assert r['MultiSkuSeededSources']==4, r
           assert r['MultiSkuVirtualizationPassed'], r
           assert r['MultiSkuDemandsIssued']==4, r
-          assert r['MultiSkuBotsSatisfied']==4, r
+          assert r['MultiSkuSourcesReady']==4, r
           assert r['MultiSkuConservationPassed'], r
           assert r['MultiSkuPassed'], r
           assert r['BridgeReflectionFailures']==0, r
@@ -650,6 +650,7 @@ jobs:
           assert int(m['HybridPrefetchManagerThreshold'])==threshold, (m,r)
           assert int(m['ManagerCount'])==manager_count, (m,r)
           if direct:
+              assert r['MultiSkuBotsSatisfied']==4, r
               assert r['BridgeHybridPrefetchSucceeded']==0, r
               assert r['MultiSkuHybridPrefetchDelta']==0, r
               assert r['MultiSkuPrefetchDelta']>=4, r
@@ -663,6 +664,7 @@ jobs:
               assert m['PrefetchSucceeded']>=bots, m
               assert m['PrefetchVirtualConsumed']>=bots, m
           elif hybrid:
+              assert r['MultiSkuBotsSatisfied']==4, r
               assert r['BridgeHybridPrefetchActivations']>0, r
               assert r['BridgeHybridPrefetchAttempts']>0, r
               assert r['BridgeHybridPrefetchSucceeded']>0, r
@@ -734,7 +736,7 @@ jobs:
               assert r['LeaseRestorePassed'], r
               assert r['MultiSkuStarted'], r
               assert r['MultiSkuSeededSources']==4, r
-              assert r['MultiSkuBotsSatisfied']==4, r
+              assert r['MultiSkuSourcesReady']==4, r
               assert r['MultiSkuConservationPassed'], r
               assert r['MultiSkuPassed'], r
               assert r['BridgeReflectionFailures']==0, r
@@ -752,6 +754,7 @@ jobs:
               assert int(m['HybridPrefetchManagerThreshold'])==threshold, (m,r)
               assert int(m['ManagerCount'])==manager_count, (m,r)
               if direct:
+                  assert r['MultiSkuBotsSatisfied']==4, r
                   assert r['BridgeHybridPrefetchSucceeded']==0, r
                   assert r['MultiSkuHybridPrefetchDelta']==0, r
                   assert r['MultiSkuPrefetchDelta']>=4, r
@@ -765,6 +768,7 @@ jobs:
                   assert m['PrefetchSucceeded']>=bots, m
                   assert m['PrefetchVirtualConsumed']>=bots, m
               elif hybrid:
+                  assert r['MultiSkuBotsSatisfied']==4, r
                   assert r['BridgeHybridPrefetchActivations']>0, r
                   assert r['BridgeHybridPrefetchAttempts']>0, r
                   assert r['BridgeHybridPrefetchSucceeded']>0, r
