@@ -1001,10 +1001,9 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
 
             foreach (KeyValuePair<string, double> pair in effectiveCounts)
             {
-                double rounded = Math.Floor(Math.Max(0.0, pair.Value) + 1e-9);
-                counts[pair.Key] = rounded >= int.MaxValue
-                    ? int.MaxValue
-                    : (int)rounded;
+                counts[pair.Key] =
+                    QYZ.QuickBuyAll.V18.VirtualStockPlanningPolicy
+                        .SaturatingNonNegativeInt(pair.Value);
             }
 
             return counts;
