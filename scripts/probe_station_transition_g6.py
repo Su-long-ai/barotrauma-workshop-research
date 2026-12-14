@@ -842,34 +842,30 @@ def phase_two(server_root, fake_dll, outdir, save_name, expected_b_index, previo
         save_listing = clean(sv.since(list_mark))
         reload_save_index = find_saved_campaign_index(save_listing, save_name)
         reload_mark = sv.mark()
+
+        # Pre-connect while the console is blocked on save selection. Lidgren's network
+        # thread can accept the socket here even though the game loop is paused. Keep the
+        # same witness alive, then immediately release the prompt by selecting the save.
+        # Starting the witness after the selection is too late on heavy exact profiles:
+        # the outpost can finish loading and start the round before lobby/character-info
+        # negotiation completes, leaving a healthy client stuck in lobby as a spectator.
+        fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6ReloadBot")
+        preload_client = wait_fake(flog, lambda st: st.get("connected") == 1, 12)
+        connection_attempts.append({"attempt": 1, "stage": "preload_connect", "state": dict(preload_client)})
         sv.send(str(reload_save_index), 1)
 
-        # Start the witness only after the save-selection input has been supplied.
-        # It can then exchange lobby/campaign packets while the B outpost is loading,
-        # preserving the pre-round character-info path used by the production transition.
-        fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6ReloadBot")
         if not sv.wait_for_new(r"Campaign loaded!", 90, reload_mark):
             raise RuntimeError("campaign reload failed")
         if not sv.wait_for_new(r"Round started\.", 180, reload_mark):
             raise RuntimeError("reloaded B outpost round did not start")
 
         reload_client = wait_fake(flog, lambda st: st.get("ingame") == 1, client_ingame_timeout)
-        connection_attempts.append({"attempt": 1, "state": dict(reload_client)})
-        if reload_client.get("ingame") != 1:
-            # A rare UDP/Lidgren rebind can still lose the first witness. Retry only the
-            # witness after campaign state is already loaded; never replay campaign state.
-            stop_fake(fakeproc, ff)
-            fakeproc = ff = None
-            sv.pump(2)
-            fakeproc, ff = start_fake(fake_dll, server_root, flog, name="G6ReloadBot")
-            retry_timeout = min(float(client_ingame_timeout), 120.0)
-            reload_client = wait_fake(flog, lambda st: st.get("ingame") == 1, retry_timeout)
-            connection_attempts.append({"attempt": 2, "state": dict(reload_client)})
+        connection_attempts.append({"attempt": 1, "stage": "postload_ingame", "state": dict(reload_client)})
         result["reload_connection_attempts"] = connection_attempts
         lobby = dict(reload_client)
         if reload_client.get("ingame") != 1:
             raise RuntimeError(
-                f"fake client not in reloaded B outpost after {len(connection_attempts)} attempts: {reload_client}"
+                f"preconnected fake client not in reloaded B outpost: {reload_client}"
             )
 
         b_save = wait_save(save_name, lambda x: x.get("current_index", -1) >= 0, 30)
