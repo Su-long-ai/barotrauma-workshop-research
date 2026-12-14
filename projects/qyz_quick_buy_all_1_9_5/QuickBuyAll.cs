@@ -1385,7 +1385,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 if (desired <= 0 || capacityBudget <= 0) { break; }
                 if (offer.Available <= 0) { continue; }
 
-                int affordable = SmartBuyPolicy.MaxAffordableQuantity(
+                int affordable = QYZ.QuickBuyAll.V16.SmartBuyPolicy.MaxAffordableQuantity(
                     moneyBudget,
                     offer.UnitPrice,
                     desired);
