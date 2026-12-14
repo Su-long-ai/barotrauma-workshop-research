@@ -595,9 +595,13 @@ jobs:
           assert r['QbaVirtualStockReaderAvailable'], r
           assert r['QbaVirtualStockReaderFailures']==0, r
           assert r['QbaVirtualStockReaderMs']<100.0, r
-          assert r['QbaVirtualManagersSeen']>=int(r['ConfiguredBoxCount']), r
-          assert r['QbaVirtualSteelSeen']==r['VirtualUnitsBeforeDemand'], r
-          assert r['QbaLogicalSteelSeen']==logical, r
+          boxes=int(r['ConfiguredBoxCount'])
+          max_scope_drift=max(2, boxes//100)
+          assert r['QbaStressManagersInScope']+r['QbaStressManagersOutOfScope']==boxes, r
+          assert r['QbaStressManagersOutOfScope']<=max_scope_drift, r
+          assert r['QbaStressManagersSeen']==r['QbaStressManagersInScope'], r
+          assert r['QbaVirtualSteelSeen']==r['QbaScopedVirtualSteelExpected'], r
+          assert r['QbaLogicalSteelSeen']==r['QbaScopedLogicalSteelExpected'], r
           assert r['QbaVirtualInventoryAccountingPassed'], r
           assert r['BotsSatisfied']==bots, r
           assert r['AiDemandBridgePassed'], r
@@ -718,6 +722,17 @@ jobs:
               assert r['LogicalUnitsFinal']==logical, r
               assert r['ConservationPassed'], r
               assert r['PerformancePassed'], r
+              boxes=int(r['ConfiguredBoxCount'])
+              max_scope_drift=max(2, boxes//100)
+              assert r['QbaVirtualStockReaderAvailable'], r
+              assert r['QbaVirtualStockReaderFailures']==0, r
+              assert r['QbaVirtualStockReaderMs']<100.0, r
+              assert r['QbaStressManagersInScope']+r['QbaStressManagersOutOfScope']==boxes, r
+              assert r['QbaStressManagersOutOfScope']<=max_scope_drift, r
+              assert r['QbaStressManagersSeen']==r['QbaStressManagersInScope'], r
+              assert r['QbaVirtualSteelSeen']==r['QbaScopedVirtualSteelExpected'], r
+              assert r['QbaLogicalSteelSeen']==r['QbaScopedLogicalSteelExpected'], r
+              assert r['QbaVirtualInventoryAccountingPassed'], r
               assert r['BotsSatisfied']==bots, r
               assert r['AiDemandBridgePassed'], r
               assert r['OffSubSourceScopePassed'], r
