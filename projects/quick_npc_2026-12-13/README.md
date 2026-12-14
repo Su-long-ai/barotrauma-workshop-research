@@ -1,27 +1,19 @@
-# QYZ Quick NPC 0.2.2
+# QYZ Quick NPC 0.2.3
 
 Fast outpost NPC access for Barotrauma 1.15.38.1.
 
-## 0.2.2 UI polish
+## 0.2.3 responsiveness + layout
 
-- Interaction type labels are now Chinese instead of raw enum names:
-  - Store -> 商店
-  - MedicalClinic -> 医疗
-  - Upgrade -> 潜艇升级
-  - Cargo -> 货运
-  - PurchaseSub -> 购买潜艇
-  - Map -> 航线地图
-  - Crew -> 招募船员
-  - Talk -> 对话
-  - Examine -> 查看
-- F6 picker no longer nests a custom list inside GUIMessageBox.
-- The picker is now a dedicated centered panel with title, hint, one full-height scroll list, and one close button.
-- NPC rows use the full list width; the duplicate outer scroll area is removed.
+- F6/F7 now use direct physical keyboard edge detection instead of the higher-level KeyHit path, so the picker reacts on the first key-down frame even when other UI is consuming input.
+- Target discovery now rejects ordinary characters before the reflection lookup, reducing F6 scan cost on heavily modded rounds.
+- The picker expands to 90% x 90% of the canvas.
+- The NPC list consumes 80% of the inner layout height and the full available width; title/help/close rows are compact so there is no large dead area.
+- Chinese interaction labels from 0.2.2 remain: 商店、医疗、潜艇升级、货运、购买潜艇、航线地图、招募船员、对话、查看.
 
 ## Hot-reload
 
 Permanent Loader + collectible Runtime architecture remains unchanged.
-0.2.2 also retains the 0.2.1 Runtime unload cleanup that detaches all Runtime-owned GUI OnClicked delegates before unload.
+0.2.3 retains the 0.2.1 unload cleanup that detaches Runtime-owned GUI callbacks before unload.
 
 Commands:
 - qnpchotreload / qnpcreload
@@ -32,3 +24,7 @@ Controls:
 - F7: return to previous position
 
 Interaction still uses physical repositioning + vanilla Character.CanInteractWith + the NPC's native callback. No remote-forced shop/dialog UI.
+
+### One-time upgrade note
+
+A 0.2.0 Runtime that has already opened the F6 picker can pin its old collectible context and cannot always be hot-unloaded. In that specific 0.2.0 -> newer transition, one normal game/plugin reload is required. Once 0.2.1+ is active, Runtime-only updates are designed to hot-reload cleanly.

@@ -11,8 +11,8 @@ using Microsoft.Xna.Framework.Input;
 [assembly: AssemblyTitle("QYZ Quick NPC Runtime")]
 [assembly: AssemblyProduct("QYZ Quick NPC Runtime")]
 [assembly: AssemblyCompany("QYZ")]
-[assembly: AssemblyVersion("0.2.2.0")]
-[assembly: AssemblyFileVersion("0.2.2.0")]
+[assembly: AssemblyVersion("0.2.3.0")]
+[assembly: AssemblyFileVersion("0.2.3.0")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
 namespace QYZQuickNpcMod
@@ -44,7 +44,8 @@ namespace QYZQuickNpcMod
         private ISimpleHookService hooks;
         private GUIFrame picker;
         private readonly List<GUIButton> pickerButtons = new List<GUIButton>();
-        private float keyCooldown;
+        private bool pickerKeyWasDown;
+        private bool returnKeyWasDown;
 
         private Character returnPlayer;
         private Vector2 returnWorldPosition;
@@ -69,7 +70,7 @@ namespace QYZQuickNpcMod
                 _ => ReturnToSavedPosition());
 
             console.NewMessage(
-                "QYZ Quick NPC Runtime 0.2.2 loaded. F6 = NPC picker, F7 = return.",
+                "QYZ Quick NPC Runtime 0.2.3 loaded. F6 = NPC picker, F7 = return.",
                 Color.LightGreen);
         }
 
@@ -115,19 +116,24 @@ namespace QYZQuickNpcMod
 
         private void OnPreUpdate(float deltaTime)
         {
-            keyCooldown = Math.Max(0f, keyCooldown - Math.Max(0f, deltaTime));
-            if (keyCooldown > 0f) { return; }
+            // Poll the physical keyboard directly and edge-detect ourselves. This avoids
+            // waiting on Barotrauma's higher-level KeyHit bookkeeping when other UI is
+            // consuming input, so F6/F7 react on the first frame the key goes down.
+            KeyboardState keyboard = Keyboard.GetState();
+            bool pickerDown = keyboard.IsKeyDown(PickerKey);
+            bool returnDown = keyboard.IsKeyDown(ReturnKey);
 
-            if (PlayerInput.KeyHit(PickerKey))
+            if (pickerDown && !pickerKeyWasDown)
             {
-                keyCooldown = 0.20f;
                 OpenPicker();
             }
-            else if (PlayerInput.KeyHit(ReturnKey))
+            else if (returnDown && !returnKeyWasDown)
             {
-                keyCooldown = 0.20f;
                 ReturnToSavedPosition();
             }
+
+            pickerKeyWasDown = pickerDown;
+            returnKeyWasDown = returnDown;
         }
 
         private void HandleCommand(string[] args)
@@ -203,20 +209,20 @@ namespace QYZQuickNpcMod
             pickerButtons.Clear();
 
             picker = new GUIFrame(
-                new RectTransform(new Vector2(0.56f, 0.78f), GUI.Canvas, Anchor.Center),
+                new RectTransform(new Vector2(0.90f, 0.90f), GUI.Canvas, Anchor.Center),
                 style: "GUIFrameListBox");
 
             GUILayoutGroup layout = new GUILayoutGroup(
-                new RectTransform(new Vector2(0.95f, 0.94f), picker.RectTransform, Anchor.Center),
+                new RectTransform(new Vector2(0.97f, 0.96f), picker.RectTransform, Anchor.Center),
                 isHorizontal: false,
                 childAnchor: Anchor.TopCenter)
             {
                 Stretch = true,
-                RelativeSpacing = 0.012f
+                RelativeSpacing = 0.008f
             };
 
             GUITextBlock title = new GUITextBlock(
-                new RectTransform(new Vector2(1.0f, 0.075f), layout.RectTransform),
+                new RectTransform(new Vector2(1.0f, 0.06f), layout.RectTransform),
                 (RichString)"快速访问 NPC",
                 textAlignment: Alignment.CenterLeft,
                 font: GUIStyle.LargeFont)
@@ -225,7 +231,7 @@ namespace QYZQuickNpcMod
             };
 
             GUITextBlock info = new GUITextBlock(
-                new RectTransform(new Vector2(1.0f, 0.075f), layout.RectTransform),
+                new RectTransform(new Vector2(1.0f, 0.06f), layout.RectTransform),
                 (RichString)$"共找到 {targets.Count} 个可交互 NPC。点击后移动到 NPC 身边并使用原版交互；F7 返回原位置。",
                 textAlignment: Alignment.CenterLeft,
                 wrap: true)
@@ -234,7 +240,7 @@ namespace QYZQuickNpcMod
             };
 
             GUIListBox list = new GUIListBox(
-                new RectTransform(new Vector2(1.0f, 0.76f), layout.RectTransform),
+                new RectTransform(new Vector2(1.0f, 0.80f), layout.RectTransform),
                 style: "GUIListBox")
             {
                 ScrollBarVisible = true,
@@ -282,7 +288,7 @@ namespace QYZQuickNpcMod
             }
 
             GUIButton close = new GUIButton(
-                new RectTransform(new Vector2(1.0f, 0.075f), layout.RectTransform),
+                new RectTransform(new Vector2(1.0f, 0.055f), layout.RectTransform),
                 new RawLString("关闭"),
                 Alignment.Center,
                 "GUIButton");
@@ -324,12 +330,14 @@ namespace QYZQuickNpcMod
             bool friendlyNpc = target.TeamID == CharacterTeamType.FriendlyNPC;
             bool campaignNpc = target.CampaignInteractionType != CampaignMode.InteractionType.None;
             bool conversationalNpc = target.ActiveConversation != null;
-            bool hasNativeCustomInteraction =
-                target.AllowCustomInteract &&
-                CustomInteractField?.GetValue(target) is Action<Character, Character>;
 
-            if (!hasNativeCustomInteraction) { return false; }
-            return friendlyNpc || campaignNpc || conversationalNpc;
+            // Reject ordinary characters before the reflection lookup. On heavily modded
+            // rounds CharacterList can be large, and doing FieldInfo.GetValue for every
+            // humanoid made opening the picker unnecessarily expensive.
+            if (!friendlyNpc && !campaignNpc && !conversationalNpc) { return false; }
+
+            return target.AllowCustomInteract &&
+                CustomInteractField?.GetValue(target) is Action<Character, Character>;
         }
 
         private static int GetPriority(Character c)
