@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "candidate": "乾元·极 [R41 RUNTIME]",
+  "sha256": "135519312fc1873c89262280fe0ffb37d39ee3d1fe171d713c3889b3ba2593d1",
+  "game_version": "1.15.38.1",
+  "environment": "private Linux DedicatedServer 1.15.38.1 + LuaCs + licensed Home & Harbor",
+  "test": "D1 Z1 sustained 95% outside-wall breach from dry hull + 6 server-native bots + native FixLeaks orders",
+  "selector_proof": "private-only C# selector chose exact mod submarine object before round start; server log Submarine: 乾元·极 [R41 RUNTIME]",
+  "setup": {
+    "room": "QYZ D1 Command / Medical Z1",
+    "wall_id": 1319,
+    "section": 4,
+    "initial_damage": 133,
+    "native_bots": 6,
+    "fix_orders": 6,
+    "pumps_in_target_hull": 3
+  },
+  "pump_snapshot_t5": {
+    "water_pct": 6.157497882843018,
+    "pump_flows": [124.70476531982422, 124.70476531982422, 124.70476531982422],
+    "pump_voltages": [1.0392063856124878, 1.0392063856124878, 1.0392063856124878],
+    "total_abs_flow": 374.11429595947266,
+    "powered_pumps": 3
+  },
+  "result": {
+    "peak_water_pct": 7.258865833282471,
+    "repair_elapsed_seconds": 12.5,
+    "t15_water_pct": 0.0002685546933207661,
+    "t15_damage": 0,
+    "t15_leak": false,
+    "final_water_pct": 0,
+    "final_damage": 0,
+    "final_leak": false,
+    "final_alive_bots": 6,
+    "repairer": "Mitrofan Fettuccini",
+    "pass": true
+  },
+  "server_log_proof": [
+    "Submarine: 乾元·极 [R41 RUNTIME]",
+    "Mitrofan Fettuccini equipped 焊接工具",
+    "Outer wall repaired by Mitrofan Fettuccini"
+  ],
+  "interpretation": "R41 three-pump D1 redundancy contains the severe breach long enough for native AI to cross decks and complete repair; the R40 severe-breach failure is closed for the measured D1 Z1 case.",
+  "public_dlc_bytes_committed": false
+}

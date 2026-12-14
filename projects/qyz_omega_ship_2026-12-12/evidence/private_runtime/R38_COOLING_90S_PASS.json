@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "candidate": "乾元·极 [R38 RUNTIME]",
+  "sha256": "b606ad7c9c0eed70e36faefe9e407c3a6e40f1da672869e981f664a15141c28d",
+  "home_harbor_archive_sha256": "8c671ee55290af0766a0bd6f9c2f5ad086523cc11298ecbbf40bab3e44cb5c6b",
+  "environment": "Linux DedicatedServer 1.15.38.1 + LuaCs + user-provided Home & Harbor",
+  "test": "90s singularity cooling regression after R38 drainage expansion",
+  "samples": {
+    "t5":  {"coolant_waterpct":93.54804229736328,"min_condition":100,"stabilizers":3,"all_in_water":true},
+    "t30": {"coolant_waterpct":93.55296325683594,"min_condition":100,"stabilizers":3,"all_in_water":true},
+    "t60": {"coolant_waterpct":93.55117797851562,"min_condition":100,"stabilizers":3,"all_in_water":true},
+    "t90": {"coolant_waterpct":93.54938507080078,"min_condition":100,"stabilizers":3,"all_in_water":true}
+  },
+  "result": "PASS",
+  "material_errors": [],
+  "public_dlc_bytes_committed": false
+}

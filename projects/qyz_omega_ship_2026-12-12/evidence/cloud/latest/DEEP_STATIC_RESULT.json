@@ -1,0 +1,381 @@
+{
+  "artifact": "runtime/QYZ_OMEGA_R33_RUNTIME/QYZ-OMEGA_RUNTIME_R33.sub",
+  "checks": [
+    {
+      "check": "unique_entity_ids",
+      "pass": true,
+      "detail": {
+        "entities": 2192,
+        "duplicates": []
+      }
+    },
+    {
+      "check": "waypoint_entity_refs",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "check": "ai_path_graph_single_component",
+      "pass": true,
+      "detail": {
+        "path_waypoints": 299,
+        "component_sizes": [
+          299
+        ]
+      }
+    },
+    {
+      "check": "three_continuous_ai_shafts",
+      "pass": true,
+      "detail": {
+        "1377": {
+          "ok": true,
+          "height": 1200.0,
+          "bound": [
+            {
+              "wp": "1907",
+              "x": 1444,
+              "y": 512,
+              "gap": null
+            },
+            {
+              "wp": "1908",
+              "x": 1444,
+              "y": 256,
+              "gap": null
+            },
+            {
+              "wp": "1909",
+              "x": 1444,
+              "y": 0,
+              "gap": null
+            },
+            {
+              "wp": "1910",
+              "x": 1444,
+              "y": -256,
+              "gap": null
+            },
+            {
+              "wp": "1911",
+              "x": 1444,
+              "y": -512,
+              "gap": null
+            },
+            {
+              "wp": "1922",
+              "x": 1444,
+              "y": 384,
+              "gap": "1850"
+            },
+            {
+              "wp": "1923",
+              "x": 1444,
+              "y": 128,
+              "gap": "1851"
+            },
+            {
+              "wp": "1924",
+              "x": 1444,
+              "y": -128,
+              "gap": "1852"
+            },
+            {
+              "wp": "1925",
+              "x": 1444,
+              "y": -384,
+              "gap": "1853"
+            }
+          ]
+        },
+        "1386": {
+          "ok": true,
+          "height": 1200.0,
+          "bound": [
+            {
+              "wp": "1912",
+              "x": 2724,
+              "y": 512,
+              "gap": null
+            },
+            {
+              "wp": "1913",
+              "x": 2724,
+              "y": 256,
+              "gap": null
+            },
+            {
+              "wp": "1914",
+              "x": 2724,
+              "y": 0,
+              "gap": null
+            },
+            {
+              "wp": "1915",
+              "x": 2724,
+              "y": -256,
+              "gap": null
+            },
+            {
+              "wp": "1916",
+              "x": 2724,
+              "y": -512,
+              "gap": null
+            },
+            {
+              "wp": "1926",
+              "x": 2724,
+              "y": 384,
+              "gap": "1854"
+            },
+            {
+              "wp": "1927",
+              "x": 2724,
+              "y": 128,
+              "gap": "1855"
+            },
+            {
+              "wp": "1928",
+              "x": 2724,
+              "y": -128,
+              "gap": "1856"
+            },
+            {
+              "wp": "1929",
+              "x": 2724,
+              "y": -384,
+              "gap": "1857"
+            }
+          ]
+        },
+        "1395": {
+          "ok": true,
+          "height": 1200.0,
+          "bound": [
+            {
+              "wp": "1917",
+              "x": 4004,
+              "y": 512,
+              "gap": null
+            },
+            {
+              "wp": "1918",
+              "x": 4004,
+              "y": 256,
+              "gap": null
+            },
+            {
+              "wp": "1919",
+              "x": 4004,
+              "y": 0,
+              "gap": null
+            },
+            {
+              "wp": "1920",
+              "x": 4004,
+              "y": -256,
+              "gap": null
+            },
+            {
+              "wp": "1921",
+              "x": 4004,
+              "y": -512,
+              "gap": null
+            },
+            {
+              "wp": "1930",
+              "x": 4004,
+              "y": 384,
+              "gap": "1858"
+            },
+            {
+              "wp": "1931",
+              "x": 4004,
+              "y": 128,
+              "gap": "1859"
+            },
+            {
+              "wp": "1932",
+              "x": 4004,
+              "y": -128,
+              "gap": "1860"
+            },
+            {
+              "wp": "1933",
+              "x": 4004,
+              "y": -384,
+              "gap": "1861"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "check": "referenced_wires_are_two_ended",
+      "pass": true,
+      "detail": {
+        "referenced": 452,
+        "bad": []
+      }
+    },
+    {
+      "check": "twelve_motion_or_hatch_circuits",
+      "pass": true,
+      "detail": [
+        {
+          "sensor": "2326",
+          "or": "2325",
+          "hatch": "1382",
+          "input_wire": "2327",
+          "output_wire": "2328",
+          "ok": true
+        },
+        {
+          "sensor": "2330",
+          "or": "2329",
+          "hatch": "1383",
+          "input_wire": "2331",
+          "output_wire": "2332",
+          "ok": true
+        },
+        {
+          "sensor": "2334",
+          "or": "2333",
+          "hatch": "1384",
+          "input_wire": "2335",
+          "output_wire": "2336",
+          "ok": true
+        },
+        {
+          "sensor": "2338",
+          "or": "2337",
+          "hatch": "1385",
+          "input_wire": "2339",
+          "output_wire": "2340",
+          "ok": true
+        },
+        {
+          "sensor": "2342",
+          "or": "2341",
+          "hatch": "1391",
+          "input_wire": "2343",
+          "output_wire": "2344",
+          "ok": true
+        },
+        {
+          "sensor": "2346",
+          "or": "2345",
+          "hatch": "1392",
+          "input_wire": "2347",
+          "output_wire": "2348",
+          "ok": true
+        },
+        {
+          "sensor": "2350",
+          "or": "2349",
+          "hatch": "1393",
+          "input_wire": "2351",
+          "output_wire": "2352",
+          "ok": true
+        },
+        {
+          "sensor": "2354",
+          "or": "2353",
+          "hatch": "1394",
+          "input_wire": "2355",
+          "output_wire": "2356",
+          "ok": true
+        },
+        {
+          "sensor": "2358",
+          "or": "2357",
+          "hatch": "1400",
+          "input_wire": "2359",
+          "output_wire": "2360",
+          "ok": true
+        },
+        {
+          "sensor": "2362",
+          "or": "2361",
+          "hatch": "1401",
+          "input_wire": "2363",
+          "output_wire": "2364",
+          "ok": true
+        },
+        {
+          "sensor": "2366",
+          "or": "2365",
+          "hatch": "1402",
+          "input_wire": "2367",
+          "output_wire": "2368",
+          "ok": true
+        },
+        {
+          "sensor": "2370",
+          "or": "2369",
+          "hatch": "1403",
+          "input_wire": "2371",
+          "output_wire": "2372",
+          "ok": true
+        }
+      ]
+    },
+    {
+      "check": "coolant_flow_margin",
+      "pass": true,
+      "detail": {
+        "stabilizer_flows": [
+          50.0,
+          50.0,
+          50.0
+        ],
+        "demand": 150.0,
+        "makeup": 240.0,
+        "margin": 90.0
+      }
+    },
+    {
+      "check": "coolant_topology",
+      "pass": true,
+      "detail": {
+        "coolant_hull": {
+          "ID": "452",
+          "rect": "-1424,-136,448,80",
+          "water": "37632",
+          "backgroundsections": "",
+          "RoomName": "roomname.bilge",
+          "AmbientLight": "50,100,200,20",
+          "Oxygen": "35840",
+          "IsWetRoom": "True",
+          "AvoidStaying": "True",
+          "DisallowedUpgrades": "",
+          "SpriteDepth": "0.001",
+          "Scale": "1",
+          "HiddenInGame": "False"
+        },
+        "dav_gap": {
+          "ID": "1141",
+          "horizontal": "false",
+          "HiddenInGame": "false",
+          "IsDisabled": "false",
+          "Layer": "",
+          "rect": "-1408,-120,416,32"
+        }
+      }
+    },
+    {
+      "check": "critical_system_redundancy",
+      "pass": true,
+      "detail": {
+        "oxygen_generators": 4,
+        "pumps": 28,
+        "engines": 3,
+        "batteries": 12,
+        "supercapacitors": 9,
+        "navigation_terminals": 2,
+        "turrets": 17
+      }
+    }
+  ],
+  "pass": true
+}

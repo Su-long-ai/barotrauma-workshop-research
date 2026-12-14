@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "candidate": "乾元·极 [R37 RUNTIME]",
+  "sha256": "3e26de6b9930edb80a6dadb85bc70e5d91cddbb234e5c1f740c73d8c3b427584",
+  "environment": "Linux DedicatedServer 1.15.38.1 + LuaCs + user-provided Home & Harbor",
+  "test": "simultaneously set all 20 D1-D4 main hulls to ~35% water and observe autonomous drainage",
+  "result": "FAIL",
+  "injected": {
+    "target_hulls": 20,
+    "set_ok": 20,
+    "avg_water_pct": 28.888822746276855,
+    "max_water_pct": 35
+  },
+  "t30": {
+    "avg_water_pct": 14.418247254646849,
+    "max_water_pct": 35,
+    "over_10_pct_hulls": 9
+  },
+  "t60": {
+    "avg_water_pct": 14.41823138789041,
+    "max_water_pct": 35,
+    "over_10_pct_hulls": 9
+  },
+  "plateau": true,
+  "stalled_hulls": [
+    [
+      "QYZ D2 Logistics / Cargo Z2",
+      35
+    ],
+    [
+      "QYZ D2 Logistics / Cargo Z3",
+      35
+    ],
+    [
+      "QYZ D2 Logistics / Cargo Z5",
+      16.520883560180664
+    ],
+    [
+      "QYZ D3 Engineering / Power Z2",
+      35
+    ],
+    [
+      "QYZ D3 Engineering / Power Z3",
+      35
+    ],
+    [
+      "QYZ D3 Engineering / Power Z5",
+      16.292661666870117
+    ],
+    [
+      "QYZ D4 Weapons / Propulsion Z1",
+      14.955000877380371
+    ],
+    [
+      "QYZ D4 Weapons / Propulsion Z3",
+      35
+    ],
+    [
+      "QYZ D4 Weapons / Propulsion Z5",
+      19.276260375976562
+    ]
+  ],
+  "static_root_cause": "The nine >10% plateau hulls exactly match the nine D2-D4 main compartments with no direct drain pump/water detector. Existing direct-pump compartments drained to low single digits by t30.",
+  "runtime_note": "Dedicated server automatically ended the no-human sandbox round after 120 seconds; the failure decision does not depend on later samples because t30 and t60 were already flat and the nine blind compartments were structurally identified.",
+  "public_dlc_bytes_committed": false
+}

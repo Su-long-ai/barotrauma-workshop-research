@@ -1,0 +1,56 @@
+name: QYZ OMEGA R53 main-grid dense static gate
+
+on:
+  push:
+    branches:
+      - agent/qyz-omega-2026-12-12
+    paths:
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/build_r53_main_grid_dense.py'
+      - '.github/workflows/qyz_omega_r53_main_grid_dense.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  r53-main-grid-dense-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Build and gate R53 main-grid dense candidate
+        run: |
+          set -euo pipefail
+          python projects/qyz_omega_ship_2026-12-12/scripts/build_r53_main_grid_dense.py
+          cat projects/qyz_omega_ship_2026-12-12/evidence/cloud/r53_main_grid_dense/STATIC_RESULT.json
+
+      - name: Upload deterministic candidate and evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-omega-r53-main-grid-dense-static
+          path: |
+            projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R53_MAIN_GRID_DENSE_RUNTIME
+            projects/qyz_omega_ship_2026-12-12/evidence/cloud/r53_main_grid_dense/STATIC_RESULT.json
+          if-no-files-found: error
+          compression-level: 6
+          retention-days: 7
+
+      - name: Persist static evidence
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects/qyz_omega_ship_2026-12-12/evidence/cloud/r53_main_grid_dense/STATIC_RESULT.json
+          if ! git diff --cached --quiet; then
+            git commit -m "[FLEET][QYZ-OMEGA] Record R53 main-grid dense static gate [skip ci]"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin HEAD:"$GITHUB_REF_NAME"
+          fi

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "candidate": "乾元·极 [R38 RUNTIME]",
+  "sha256": "b606ad7c9c0eed70e36faefe9e407c3a6e40f1da672869e981f664a15141c28d",
+  "environment": "Linux DedicatedServer 1.15.38.1 + LuaCs + user-provided Home & Harbor, no connected human client",
+  "result": "PASS",
+  "scope": "multiplayer campaign create + save + dedicated-server restart + reload",
+  "save": {
+    "name": "QYZ_R38_CI.save",
+    "format": "gzip game save",
+    "game_version": "1.15.38.1",
+    "submarine": "乾元·极 [R38 RUNTIME]",
+    "owned_submarines": ["乾元·极 [R38 RUNTIME]"],
+    "selected_content_packages": ["Vanilla","Home & Harbor Expansion","LuaCsForBarotrauma"]
+  },
+  "reload": {
+    "server_output": ["Loading save file: .../QYZ_R38_CI.save","Campaign loaded!"],
+    "campaigninfo_current_location": "梅里维尔航路居住哨站",
+    "available_destinations": ["圣梅勘探哨站","钱德尔裂隙矿区"]
+  },
+  "transition_limit": "The stock multiplayer campaign transition success path requires at least one connected in-game living client; bots do not satisfy this server-side success condition. Therefore a no-client dedicated-server end-round rollback is an environment/test limitation, not a submarine failure.",
+  "public_dlc_bytes_committed": false
+}

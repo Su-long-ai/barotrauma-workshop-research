@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "candidate": "乾元·极 [R38 RUNTIME]",
+  "sha256": "b606ad7c9c0eed70e36faefe9e407c3a6e40f1da672869e981f664a15141c28d",
+  "home_harbor_archive_sha256": "8c671ee55290af0766a0bd6f9c2f5ad086523cc11298ecbbf40bab3e44cb5c6b",
+  "environment": "Linux DedicatedServer 1.15.38.1 + LuaCs + user-provided Home & Harbor",
+  "test": "simultaneously inject water into all 20 D1-D4 main hulls, then observe autonomous drainage to t90",
+  "change_scope": {
+    "added_emergency_pumps": 9,
+    "added_water_detectors": 9,
+    "pump_max_flow_each": 120,
+    "added_hidden_drain_distributors": 2,
+    "touched_hulls": [
+      "D2_Z2",
+      "D2_Z3",
+      "D2_Z5",
+      "D3_Z2",
+      "D3_Z3",
+      "D3_Z5",
+      "D4_Z1",
+      "D4_Z3",
+      "D4_Z5"
+    ],
+    "prior_r34_r36_r37_systems_changed": false
+  },
+  "injected": {
+    "target_hulls": 20,
+    "set_ok": 20,
+    "avg_water_pct": 28.645608711242676,
+    "max_water_pct": 33.84994888305664
+  },
+  "t30": {
+    "avg_water_pct": 4.204513039416634,
+    "max_water_pct": 4.831378936767578,
+    "over_10_pct_hulls": 0
+  },
+  "t60": {
+    "avg_water_pct": 4.204513039416634,
+    "max_water_pct": 4.831378936767578,
+    "over_10_pct_hulls": 0
+  },
+  "t90": {
+    "avg_water_pct": 4.204513039416634,
+    "max_water_pct": 4.831378936767578,
+    "over_10_pct_hulls": 0,
+    "min_water_pct": 0.002447649370878935
+  },
+  "reduction_fraction": 0.8536061254504603,
+  "result": "PASS",
+  "reason": "drained",
+  "material_errors": [],
+  "comparison_to_r37": "R37 plateaued at t30/t60 with 9 hulls above 10% and max 35%; R38 has zero hulls above 10% by t30.",
+  "public_dlc_bytes_committed": false
+}

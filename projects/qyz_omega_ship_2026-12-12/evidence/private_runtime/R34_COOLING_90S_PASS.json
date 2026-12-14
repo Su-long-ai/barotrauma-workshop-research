@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "candidate": "QYZ-OMEGA R34",
+  "game_version": "1.15.38.1",
+  "submarine_sha256": "9548eda7989ffdc185dafe53f19450bd789cdf90e39138998ee1694ae680b707",
+  "home_harbor_archive_sha256": "8c671ee55290af0766a0bd6f9c2f5ad086523cc11298ecbbf40bab3e44cb5c6b",
+  "environment": "Linux Dedicated Server 1.15.38.1 + LuaCs; DLC merged only in private test runtime",
+  "change_scope": {
+    "new_entities": 0,
+    "coolant_target_changed": false,
+    "coolant_maxflow_changed": false,
+    "reactors_changed": false,
+    "rewired_existing_power_wires": {
+      "874": "supercapacitor 1463 -> coolant makeup pump 463",
+      "2256": "supercapacitor 1465 -> stabilizer 1447",
+      "2257": "supercapacitor 1466 -> stabilizer 1448",
+      "2258": "supercapacitor 1467 -> stabilizer 1449"
+    }
+  },
+  "result": "PASS",
+  "cooling": {
+    "t5": {
+      "water_pct": 93.54804229736328,
+      "water": 33527.6171875,
+      "stabilizer_min_condition": 100,
+      "all_in_water": true
+    },
+    "t30": {
+      "water_pct": 93.55296325683594,
+      "water": 33529.3828125,
+      "stabilizer_min_condition": 100,
+      "all_in_water": true
+    },
+    "t60": {
+      "water_pct": 93.55117797851562,
+      "water": 33528.7421875,
+      "stabilizer_min_condition": 100,
+      "all_in_water": true
+    },
+    "t90": {
+      "water_pct": 93.54938507080078,
+      "water": 33528.1015625,
+      "stabilizer_min_condition": 100,
+      "all_in_water": true
+    }
+  },
+  "runtime_power_at_t15": {
+    "coolant_makeup_pump": {
+      "max_flow": 240,
+      "condition": 100,
+      "target_level": 95,
+      "flow_percentage": 15,
+      "voltage": 1,
+      "has_power": true,
+      "current_flow": 36
+    },
+    "stabilizers": {
+      "count": 3,
+      "condition": 100,
+      "voltage": 1,
+      "has_power": true,
+      "flow_percentage": -23,
+      "current_flow_each": 11.5
+    }
+  },
+  "material_errors": [],
+  "public_dlc_bytes_committed": false
+}

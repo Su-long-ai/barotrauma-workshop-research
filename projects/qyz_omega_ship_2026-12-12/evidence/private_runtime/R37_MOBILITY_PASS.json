@@ -1,0 +1,10 @@
+{
+  "candidate":"乾元·极 [R37 RUNTIME]",
+  "sha256":"3e26de6b9930edb80a6dadb85bc70e5d91cddbb234e5c1f740c73d8c3b427584",
+  "environment":"Linux DedicatedServer 1.15.38.1 + LuaCs + user-provided Home & Harbor",
+  "test":"normal Steering TargetVelocity/SteeringInput +100 for 10s, then -100 for 15s; observe real engine Force/Voltage and submarine velocity",
+  "forward":{"legacy_engine_force":79.99998474121094,"large_engine_1_force":99.99998474121094,"large_engine_2_force":99.99998474121094,"legacy_engine_voltage":1.0,"large_engine_voltage":0.8076566457748413,"sub_vx":1.4996732473373413,"dx":499.216796875},
+  "reverse":{"legacy_engine_force":-79.99998474121094,"large_engine_1_force":-99.99998474121094,"large_engine_2_force":-99.99998474121094,"legacy_engine_voltage":1.0,"large_engine_voltage":0.7971237897872925,"sub_vx":-0.8122875690460205},
+  "comparison_to_r36":"R36 legacy engine remained 0V/0 Force; R37 restores third horizontal propulsion engine.",
+  "pass":true
+}
