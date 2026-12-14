@@ -80,6 +80,26 @@ namespace QuickBuyAllMod
             return conditionFraction;
         }
 
+        internal static double GetVirtualPublicSpareEquivalent(
+            ItemPrefab prefab,
+            float conditionPercentage)
+        {
+            if (prefab == null) { return 0.0; }
+            try
+            {
+                if (TradeItemClassifier.Classify(prefab).SupplyKind != SupplyKind.Ammo)
+                {
+                    return 0.0;
+                }
+            }
+            catch
+            {
+                return 0.0;
+            }
+
+            return Math.Clamp(conditionPercentage / 100.0, 0.0, 1.0);
+        }
+
         internal static bool IsPortableAmmoAggregate(Item ownerItem)
         {
             if (ownerItem?.Prefab == null || ownerItem.Removed) { return false; }
