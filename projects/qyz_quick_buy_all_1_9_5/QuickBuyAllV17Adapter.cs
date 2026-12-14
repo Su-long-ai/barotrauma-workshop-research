@@ -1484,7 +1484,8 @@ namespace QuickBuyAllMod
             {
                 string family = group.Key;
                 int owned = familyOwnedEffective.TryGetValue(family, out double n)
-                    ? Math.Max(0, (int)Math.Floor(n + 1e-9))
+                    ? QYZ.QuickBuyAll.V18.VirtualStockPlanningPolicy
+                        .SaturatingNonNegativeInt(n)
                     : 0;
                 double ema = group.Sum(x => Math.Max(0.0, x.LearnedAverageConsumption));
                 double peak = group.Max(x => Math.Max(0.0, x.RecentPeakConsumption));
