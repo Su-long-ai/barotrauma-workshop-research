@@ -192,8 +192,19 @@ namespace QuickBuyAllMod
             if (item?.Prefab == null || item.Removed) { return 0.0; }
             if (IsMarkedForDeconstruction(item)) { return 0.0; }
 
+            float condition = 100f;
+            try { condition = item.ConditionPercentage; } catch { }
+            return GetConditionBasedCriticalEquivalent(item.Prefab, condition);
+        }
+
+        internal static double GetConditionBasedCriticalEquivalent(
+            ItemPrefab prefab,
+            float conditionPercentage)
+        {
+            if (prefab == null) { return 0.0; }
+
             TradeItemClassification classification;
-            try { classification = TradeItemClassifier.Classify(item.Prefab); }
+            try { classification = TradeItemClassifier.Classify(prefab); }
             catch { return 1.0; }
 
             if (classification.SupplyKind != SupplyKind.Critical) { return 1.0; }
@@ -201,7 +212,7 @@ namespace QuickBuyAllMod
             bool conditionRepresentsRemainingResource = false;
             try
             {
-                TradeItemDescriptor descriptor = TradeItemDescriptor.FromPrefab(item.Prefab);
+                TradeItemDescriptor descriptor = TradeItemDescriptor.FromPrefab(prefab);
                 HashSet<string> tags = descriptor?.Tags ??
                     new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -217,14 +228,7 @@ namespace QuickBuyAllMod
 
             if (!conditionRepresentsRemainingResource) { return 1.0; }
 
-            try
-            {
-                return Math.Clamp(item.ConditionPercentage / 100.0, 0.0, 1.0);
-            }
-            catch
-            {
-                return 1.0;
-            }
+            return Math.Clamp(conditionPercentage / 100.0, 0.0, 1.0);
         }
 
         internal static int CountInstalledTurretConsumers(
