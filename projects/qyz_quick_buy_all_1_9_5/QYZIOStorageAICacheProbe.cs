@@ -49,10 +49,22 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             Failed
         }
 
-        private const int TargetBotCount = 4;
-        private const int BoxCount = 50;
-        private const int UnitsPerBox = 1000;
-        private const long ExpectedLogicalUnits = (long)BoxCount * UnitsPerBox;
+        private static readonly int TargetBotCount =
+            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_BOTS", 4, 1, 12);
+        private static readonly int BoxCount =
+            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_BOXES", 50, 4, 200);
+        private static readonly int UnitsPerBox =
+            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_UNITS_PER_BOX", 1000, 100, 10000);
+        private static readonly long ExpectedLogicalUnits =
+            (long)BoxCount * UnitsPerBox;
+        private static readonly int MaxPhysicalStressUnits =
+            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_MAX_PHYSICAL", 250, 50, 1000);
+        private static readonly int MaxRealItemGrowth =
+            ReadProbeInt(
+                "QYZ_QBA_AI_CACHE_PROBE_MAX_REAL_GROWTH",
+                Math.Max(400, BoxCount + 350),
+                200,
+                2500);
         private const string ResultPath = "LocalMods/QYZ_QBA_AICacheProbe/result.json";
         private const string BridgeMetricsPath = "LocalMods/QYZ_QBA_AICache/cache_metrics.json";
 
@@ -91,8 +103,25 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         private long scenarioUnsupportedBase;
         private long scenarioSourceScopeBase;
 
+        private static int ReadProbeInt(
+            string name,
+            int fallback,
+            int min,
+            int max)
+        {
+            string raw = Environment.GetEnvironmentVariable(name);
+            if (!int.TryParse(raw, out int value)) { return fallback; }
+            return Math.Max(min, Math.Min(max, value));
+        }
+
         public void Init()
         {
+            result.ConfiguredBotCount = TargetBotCount;
+            result.ConfiguredBoxCount = BoxCount;
+            result.ConfiguredUnitsPerBox = UnitsPerBox;
+            result.ConfiguredLogicalUnits = ExpectedLogicalUnits;
+            result.ConfiguredMaxPhysical = MaxPhysicalStressUnits;
+            result.ConfiguredMaxRealGrowth = MaxRealItemGrowth;
             hooks = PluginServiceProvider.GetService<ISimpleHookService>();
             hooks.RegisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate);
             WriteResult("RUNNING");
@@ -380,15 +409,16 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 result.MaxPhysicalSteelObserved, snapshot.PhysicalUnits);
 
             // Give IO Storage enough frames to turn each virtual slot into a bounded
-            // physical working set. Requiring virtual > 49k proves we did not
-            // accidentally instantiate a large fraction of the 50k logical stock.
+            // physical working set. The threshold scales with the configured logical
+            // stock while preserving a strict cap on the real hot working set.
             if (snapshot.TotalUnits == ExpectedLogicalUnits &&
-                snapshot.VirtualUnits >= 49_750 &&
-                snapshot.PhysicalUnits <= 250 &&
+                snapshot.VirtualUnits >= ExpectedLogicalUnits - MaxPhysicalStressUnits &&
+                snapshot.PhysicalUnits <= MaxPhysicalStressUnits &&
                 phaseSeconds >= 2.0f)
             {
                 result.StressEntityBoundPassed =
-                    result.RealItemGrowthForStress < 400 && snapshot.PhysicalUnits <= 250;
+                    result.RealItemGrowthForStress <= MaxRealItemGrowth &&
+                    snapshot.PhysicalUnits <= MaxPhysicalStressUnits;
                 if (!result.StressEntityBoundPassed)
                 {
                     Fail("real-entity-bound-exceeded growth=" + result.RealItemGrowthForStress +
@@ -1487,6 +1517,12 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public string Failure { get; set; } = "";
             public string TimestampUtc { get; set; } = "";
             public bool RoundSeen { get; set; }
+            public int ConfiguredBotCount { get; set; }
+            public int ConfiguredBoxCount { get; set; }
+            public int ConfiguredUnitsPerBox { get; set; }
+            public long ConfiguredLogicalUnits { get; set; }
+            public int ConfiguredMaxPhysical { get; set; }
+            public int ConfiguredMaxRealGrowth { get; set; }
             public string SelectedSubmarine { get; set; } = "";
             public bool IoStorageAssemblyLoaded { get; set; }
             public bool BoxPrefabFound { get; set; }
