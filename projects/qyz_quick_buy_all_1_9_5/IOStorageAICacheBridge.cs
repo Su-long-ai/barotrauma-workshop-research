@@ -1172,7 +1172,7 @@ namespace QYZ.QuickBuyAll.AICache
                 metrics.DirectPrefetchEnabled = directPrefetchEnabled;
                 metrics.HybridPrefetchManagerThreshold =
                     hybridPrefetchManagerThreshold;
-                File.WriteAllText(MetricsPath, JsonSerializer.Serialize(metrics,
+                WriteTextAtomically(MetricsPath, JsonSerializer.Serialize(metrics,
                     new JsonSerializerOptions { WriteIndented = true }));
             }
             catch { }
@@ -1184,6 +1184,13 @@ namespace QYZ.QuickBuyAll.AICache
             pendingRefillRescans.Clear();
             try { hooks?.DeregisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate); } catch { }
             WriteMetrics();
+        }
+
+        private static void WriteTextAtomically(string path, string contents)
+        {
+            string tempPath = path + ".tmp";
+            File.WriteAllText(tempPath, contents);
+            File.Move(tempPath, path, true);
         }
 
         private static string Normalize(string value)
