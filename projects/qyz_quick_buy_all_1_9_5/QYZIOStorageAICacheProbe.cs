@@ -822,6 +822,61 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                         Submarine.MainSub.GetItems(alsoFromConnectedSubs: true));
                 qbaReaderWatch.Stop();
                 result.QbaVirtualStockReaderMs = qbaReaderWatch.Elapsed.TotalMilliseconds;
+
+                var readerOwnerIds =
+                    new HashSet<ushort>(qbaVirtual.ManagerOwnerEntityIds);
+                var missingReaderDiagnostics = new List<string>();
+                foreach (ProbeManagerRef managerRef in managers)
+                {
+                    if (managerRef?.Box == null || managerRef.Manager == null ||
+                        readerOwnerIds.Contains(managerRef.Box.ID))
+                    {
+                        continue;
+                    }
+
+                    Item box = managerRef.Box;
+                    bool inItemList = false;
+                    bool managerStillAttached = false;
+                    try { inItemList = Item.ItemList.Contains(box); } catch { }
+                    try
+                    {
+                        managerStillAttached = box.Components?.Any(
+                            component => ReferenceEquals(component, managerRef.Manager)) == true;
+                    }
+                    catch { }
+
+                    int retainedVirtual = -1;
+                    try { retainedVirtual = io.GetVirtualCount(managerRef.Manager, 0); }
+                    catch { }
+
+                    string sub = box.Submarine == null
+                        ? "null"
+                        : box.Submarine.ID + "/" + box.Submarine.TeamID + "/" +
+                          (box.Submarine.Info?.Type.ToString() ?? "null");
+                    string hullSub = box.CurrentHull?.Submarine == null
+                        ? "null"
+                        : box.CurrentHull.Submarine.ID + "/" +
+                          box.CurrentHull.Submarine.TeamID + "/" +
+                          (box.CurrentHull.Submarine.Info?.Type.ToString() ?? "null");
+                    string parentSub = box.ParentInventory?.Owner?.Submarine == null
+                        ? "null"
+                        : box.ParentInventory.Owner.Submarine.ID + "/" +
+                          box.ParentInventory.Owner.Submarine.TeamID + "/" +
+                          (box.ParentInventory.Owner.Submarine.Info?.Type.ToString() ?? "null");
+
+                    missingReaderDiagnostics.Add(
+                        "box=" + box.ID +
+                        ",removed=" + box.Removed +
+                        ",itemList=" + inItemList +
+                        ",managerAttached=" + managerStillAttached +
+                        ",retainedVirtual=" + retainedVirtual +
+                        ",sub=" + sub +
+                        ",hullSub=" + hullSub +
+                        ",parentSub=" + parentSub);
+                }
+                result.QbaVirtualMissingManagerDiagnostics =
+                    string.Join("|", missingReaderDiagnostics);
+
                 long qbaVirtualSteel = qbaVirtual.Entries
                     .Where(entry =>
                         entry != null &&
@@ -862,6 +917,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                         " readerManagers=" + qbaVirtual.ManagersSeen +
                         " readerExcluded=" + qbaVirtual.ManagersExcluded +
                         " excludedOwners=" + string.Join("|", qbaVirtual.ExcludedOwnerDiagnostics) +
+                        " missingManagers=" + result.QbaVirtualMissingManagerDiagnostics +
                         " readerMs=" + qbaReaderWatch.Elapsed.TotalMilliseconds.ToString("0.###") +
                         " virtualReader=" + qbaVirtualSteel +
                         " virtualIO=" + snapshot.VirtualUnits +
@@ -2439,6 +2495,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public int QbaVirtualManagersSeen { get; set; }
             public int QbaVirtualManagersExcluded { get; set; }
             public string QbaVirtualExcludedOwnerDiagnostics { get; set; } = "";
+            public string QbaVirtualMissingManagerDiagnostics { get; set; } = "";
             public double QbaVirtualStockReaderMs { get; set; }
             public long QbaVirtualSteelSeen { get; set; }
             public long QbaLogicalSteelSeen { get; set; }
