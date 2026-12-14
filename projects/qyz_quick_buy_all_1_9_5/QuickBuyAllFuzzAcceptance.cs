@@ -531,6 +531,93 @@ public static class QuickBuyAllFuzzAcceptance
                 $"sell cart available merchant balance case={c}");
         }
 
+        int nativeTransactionCases = 10000;
+        for (int c = 0; c < nativeTransactionCases; c++)
+        {
+            int desired = rng.NextDouble() < 0.02
+                ? int.MaxValue
+                : rng.Next(-10, 1_000_000);
+            int unitPrice = (int)rng.NextInt64(-2L, (long)int.MaxValue + 1L);
+            long playerBalance = rng.NextInt64(-1000L, (long)int.MaxValue + 1L);
+            int storeBalance = (int)rng.NextInt64(
+                (long)int.MinValue,
+                (long)int.MaxValue + 1L);
+
+            int safe = NativeTransactionSafetyPolicy.MaxSafePurchaseQuantity(
+                desired,
+                unitPrice,
+                playerBalance,
+                storeBalance);
+
+            Check(safe >= 0 && safe <= Math.Max(0, desired),
+                $"native purchase safe bounds case={c}");
+
+            if (desired <= 0 || unitPrice < 0)
+            {
+                Check(safe == 0, $"native purchase invalid input rejects case={c}");
+                continue;
+            }
+
+            if (unitPrice == 0)
+            {
+                Check(safe == desired, $"native purchase zero price preserves quantity case={c}");
+                continue;
+            }
+
+            long cost = (long)safe * unitPrice;
+            long safePlayer = Math.Max(0L, playerBalance);
+            Check(cost <= int.MaxValue,
+                $"native purchase int product safe case={c}");
+            Check(cost <= safePlayer,
+                $"native purchase player affordability safe case={c}");
+            Check((long)storeBalance + cost <= int.MaxValue,
+                $"native purchase store addition safe case={c}");
+
+            if (safe < desired)
+            {
+                long nextCost = (long)(safe + 1) * unitPrice;
+                bool nextUnsafe =
+                    nextCost > int.MaxValue ||
+                    nextCost > safePlayer ||
+                    (long)storeBalance + nextCost > int.MaxValue;
+                Check(nextUnsafe, $"native purchase cap is maximal case={c}");
+            }
+        }
+
+        int nativeSaleCases = 5000;
+        const int nativeModelMaxMoney = int.MaxValue / 2;
+        for (int c = 0; c < nativeSaleCases; c++)
+        {
+            int quoted = (int)rng.NextInt64(-100L, (long)int.MaxValue + 1L);
+            long player = rng.NextInt64(-100L, (long)nativeModelMaxMoney + 101L);
+            int merchant = (int)rng.NextInt64(-100L, (long)int.MaxValue + 1L);
+
+            bool actual = NativeTransactionSafetyPolicy.CanCommitSaleValue(
+                quoted,
+                player,
+                merchant,
+                nativeModelMaxMoney);
+
+            long room = (long)nativeModelMaxMoney - Math.Max(0L, player);
+            bool expected =
+                quoted >= 0 &&
+                merchant >= 0 &&
+                room >= 0 &&
+                quoted <= merchant &&
+                quoted <= room;
+            Check(actual == expected, $"native sale commit oracle case={c}");
+
+            int reportedRoom =
+                NativeTransactionSafetyPolicy.RemainingPlayerMoneyRoom(
+                    player,
+                    nativeModelMaxMoney);
+            int expectedRoom = (int)Math.Max(
+                0L,
+                Math.Min(int.MaxValue, room));
+            Check(reportedRoom == expectedRoom,
+                $"native sale remaining wallet room case={c}");
+        }
+
         int budgetCases = 5000;
         for (int c = 0; c < budgetCases; c++)
         {
@@ -629,7 +716,7 @@ public static class QuickBuyAllFuzzAcceptance
             }
         }
 
-        Console.WriteLine($"FUZZ_RESULT checks={checks} failures={failures} buyCases={buyCases} tradeCases={tradeCases} saleReceiptCases={saleReceiptCases} buyCartCases={buyCartCases} sellCartCases={sellCartCases} budgetCases={budgetCases} plannerCases={plannerCases}");
+        Console.WriteLine($"FUZZ_RESULT checks={checks} failures={failures} buyCases={buyCases} tradeCases={tradeCases} saleReceiptCases={saleReceiptCases} buyCartCases={buyCartCases} sellCartCases={sellCartCases} nativeTransactionCases={nativeTransactionCases} nativeSaleCases={nativeSaleCases} budgetCases={budgetCases} plannerCases={plannerCases}");
         return failures == 0 ? 0 : 1;
     }
 }
