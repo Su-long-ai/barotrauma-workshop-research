@@ -145,7 +145,29 @@ namespace QuickBuyAllMod
                     try
                     {
                         Item owner = itemProperty.GetValue(manager) as Item;
-                        if (owner == null || owner.Removed || !allowed.Contains(owner))
+                        if (owner == null || owner.Removed)
+                        {
+                            continue;
+                        }
+
+                        bool inScope = allowed.Contains(owner);
+                        if (!inScope)
+                        {
+                            try
+                            {
+                                Submarine mainSub = Submarine.MainSub;
+                                inScope =
+                                    mainSub != null &&
+                                    mainSub.IsEntityFoundOnThisSub(
+                                        owner,
+                                        includingConnectedSubs: true);
+                            }
+                            catch
+                            {
+                                inScope = false;
+                            }
+                        }
+                        if (!inScope)
                         {
                             continue;
                         }
