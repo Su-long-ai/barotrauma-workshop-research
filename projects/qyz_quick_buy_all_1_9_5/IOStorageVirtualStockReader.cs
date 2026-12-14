@@ -156,11 +156,31 @@ namespace QuickBuyAllMod
                             try
                             {
                                 Submarine mainSub = Submarine.MainSub;
-                                inScope =
-                                    mainSub != null &&
-                                    mainSub.IsEntityFoundOnThisSub(
-                                        owner,
-                                        includingConnectedSubs: true);
+                                Submarine ownerSub =
+                                    owner.Submarine ??
+                                    owner.CurrentHull?.Submarine ??
+                                    owner.ParentInventory?.Owner?.Submarine;
+
+                                if (mainSub != null && ownerSub != null)
+                                {
+                                    if (owner.Submarine != null)
+                                    {
+                                        inScope = mainSub.IsEntityFoundOnThisSub(
+                                            owner,
+                                            includingConnectedSubs: true);
+                                    }
+                                    else
+                                    {
+                                        // Loose portable storage can have Item.Submarine == null
+                                        // while CurrentHull still places it on the player craft.
+                                        // Mirror GetItems(true)'s team/type restrictions using the
+                                        // effective hull/container submarine.
+                                        inScope =
+                                            mainSub.IsConnectedTo(ownerSub) &&
+                                            ownerSub.TeamID == mainSub.TeamID &&
+                                            ownerSub.Info?.Type == mainSub.Info?.Type;
+                                    }
+                                }
                             }
                             catch
                             {
