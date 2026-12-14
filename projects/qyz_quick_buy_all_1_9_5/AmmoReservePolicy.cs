@@ -128,47 +128,83 @@ namespace QuickBuyAllMod
 
         internal static bool IsPublicSpareVirtualOwner(Item ownerItem)
         {
-            if (ownerItem == null || ownerItem.Removed) { return false; }
-            if (IsMarkedForDeconstruction(ownerItem)) { return false; }
+            if (ownerItem == null) { return false; }
 
-            bool IsBlockedContainer(Item item)
+            bool removedOrMarked =
+                ownerItem.Removed || IsMarkedForDeconstruction(ownerItem);
+            bool portableAmmoAggregate = IsPortableAmmoAggregate(ownerItem);
+            bool weaponOrTurret = false;
+            bool loaderOrAmmoSource = false;
+            try
             {
-                if (item == null || item.Removed) { return true; }
-                if (IsPortableAmmoAggregate(item)) { return true; }
+                weaponOrTurret =
+                    ownerItem.GetComponent<RangedWeapon>() != null ||
+                    ownerItem.GetComponent<Turret>() != null;
+            }
+            catch { }
 
-                try
-                {
-                    if (item.GetComponent<RangedWeapon>() != null ||
-                        item.GetComponent<Turret>() != null)
-                    {
-                        return true;
-                    }
-                }
-                catch { }
-
-                string id = (item.Prefab?.Identifier.ToString() ?? "")
+            try
+            {
+                string id = (ownerItem.Prefab?.Identifier.ToString() ?? "")
                     .Trim()
                     .ToLowerInvariant();
-                return
+                loaderOrAmmoSource =
                     id.Contains("loader", StringComparison.Ordinal) ||
                     id.Contains("ammosource", StringComparison.Ordinal);
             }
+            catch { }
 
-            if (IsBlockedContainer(ownerItem)) { return false; }
-
+            bool nestedInCharacter = false;
+            bool blockedAncestor = false;
             var seen = new HashSet<Item>();
             Item current = ownerItem;
             while (current?.ParentInventory != null)
             {
                 Entity parent = current.ParentInventory.Owner;
-                if (parent is Character) { return false; }
+                if (parent is Character)
+                {
+                    nestedInCharacter = true;
+                    break;
+                }
 
                 if (parent is Item parentItem)
                 {
-                    if (!seen.Add(parentItem) || IsBlockedContainer(parentItem))
+                    if (!seen.Add(parentItem))
                     {
-                        return false;
+                        blockedAncestor = true;
+                        break;
                     }
+
+                    bool parentWeapon = false;
+                    bool parentLoader = false;
+                    try
+                    {
+                        parentWeapon =
+                            parentItem.GetComponent<RangedWeapon>() != null ||
+                            parentItem.GetComponent<Turret>() != null;
+                    }
+                    catch { }
+                    try
+                    {
+                        string parentId =
+                            (parentItem.Prefab?.Identifier.ToString() ?? "")
+                                .Trim()
+                                .ToLowerInvariant();
+                        parentLoader =
+                            parentId.Contains("loader", StringComparison.Ordinal) ||
+                            parentId.Contains("ammosource", StringComparison.Ordinal);
+                    }
+                    catch { }
+
+                    if (IsPortableAmmoAggregate(parentItem) ||
+                        parentWeapon ||
+                        parentLoader ||
+                        IsMarkedForDeconstruction(parentItem))
+                    {
+                        blockedAncestor = true;
+                        break;
+                    }
+
                     current = parentItem;
                     continue;
                 }
@@ -176,7 +212,14 @@ namespace QuickBuyAllMod
                 break;
             }
 
-            return true;
+            return QYZ.QuickBuyAll.V17.AmmoContainmentPolicy
+                .IsPublicVirtualSpareOwner(
+                    removedOrMarked,
+                    portableAmmoAggregate,
+                    weaponOrTurret,
+                    loaderOrAmmoSource,
+                    nestedInCharacter,
+                    blockedAncestor);
         }
 
         internal static bool IsPortableAmmoAggregate(Item ownerItem)
