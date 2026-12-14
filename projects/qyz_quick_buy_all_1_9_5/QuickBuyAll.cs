@@ -973,8 +973,16 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                     {
                         try
                         {
+                            TradeItemClassification classification =
+                                TradeItemClassifier.Classify(prefab);
                             perUnit =
-                                AmmoReservePolicy.GetConditionBasedCriticalEquivalent(
+                                classification.SupplyKind ==
+                                    QYZ.QuickBuyAll.V16.SupplyKind.Ammo
+                                ? AmmoReservePolicy.GetVirtualPublicSpareEquivalent(
+                                    prefab,
+                                    entry.ConditionPercentage,
+                                    entry.Owner)
+                                : AmmoReservePolicy.GetConditionBasedCriticalEquivalent(
                                     prefab,
                                     entry.ConditionPercentage);
                         }
