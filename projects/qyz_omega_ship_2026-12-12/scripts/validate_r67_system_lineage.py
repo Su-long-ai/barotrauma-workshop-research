@@ -118,9 +118,14 @@ for iid,gid in hatches.items():
 # re-test because the navigation graph changed later.
 st41={e.attrib["ID"]:e for e in list(r41) if e.tag=="Structure" and e.attrib.get("ID")}
 st67={e.attrib["ID"]:e for e in list(r67) if e.tag=="Structure" and e.attrib.get("ID")}
-assert "1319" in st41 and "1319" in st67
-breach_wall_identical=exact(st41["1319"],st67["1319"])
-assert breach_wall_identical
+breach_wall_present_r41="1319" in st41
+breach_wall_present_r67="1319" in st67
+breach_wall_identical=(
+    breach_wall_present_r41 and breach_wall_present_r67 and exact(st41["1319"],st67["1319"])
+)
+# R41's severe-breach target ID is historical evidence, not a final-R67 invariant:
+# later structure composition changed and AI navigation definitely changed. The severe
+# breach scenario is therefore a mandatory dynamic rerun on the final candidate.
 
 # Report useful component counts, including whether oxygen components are serialized.
 component_names=["Turret","Engine","Steering","Pump","PowerContainer","OxygenGenerator","Vent","Reactor"]
@@ -158,7 +163,9 @@ report={
  "singularity_reverse_symmetry_note":"Home & Harbor SingularityReactor.OnMapLoaded reads reactor.item.linkedTo; reverse stabilizer links are not consumed by reactor runtime logic.",
  "dual_crossfeeds":xf,
  "manual_d4_d5_hatches_valid":True,
- "r41_severe_breach_wall_1319_byte_identical":True,
+ "r41_severe_breach_wall_1319_present_in_r41":breach_wall_present_r41,
+ "r41_severe_breach_wall_1319_present_in_r67":breach_wall_present_r67,
+ "r41_severe_breach_wall_1319_byte_identical":breach_wall_identical,
  "component_counts":counts,
  "inheritance":{
    "weapon_hardware":("R38 dynamic weapon result can be inherited for hardware/config" if not weapon_function_changed else "NOT inherited: serialized weapon config changed after R38; final R67 must rerun 16/16 real firing"),
