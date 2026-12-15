@@ -1,0 +1,48 @@
+name: QYZ OMEGA R67 exact static regression
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  r67-exact-static:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Materialize exact R65C and R67 backup artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin backup/local-artifacts-20261216-0002
+          git show FETCH_HEAD:local_backups/2026-12-16/qyz_omega/runtime_lineage/QYZ_OMEGA_R65C_RUNTIME/QYZ-OMEGA-RUNTIME_R65C.sub > "$RUNNER_TEMP/R65C.sub"
+          git show FETCH_HEAD:local_backups/2026-12-16/qyz_omega/runtime_lineage/QYZ_OMEGA_R67_RUNTIME/QYZ-OMEGA-RUNTIME_R67.sub > "$RUNNER_TEMP/R67.sub"
+          test "$(sha256sum "$RUNNER_TEMP/R65C.sub" | awk '{print $1}')" = "3559f0f128ffe1e2af71aba7fa0cf42cd30604d24d2d492e13d0bfd1861e4521"
+          test "$(sha256sum "$RUNNER_TEMP/R67.sub" | awk '{print $1}')" = "8f12c5d3b5ccc85aca7ebf675fcc7d679967a8febcfd77475a33c0f258272264"
+
+      - name: Run exact R67 regression gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r67_exact_static/STATIC_RESULT.json"
+          python projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_backup.py "$RUNNER_TEMP/R65C.sub" "$RUNNER_TEMP/R67.sub" "$out"
+          cat "$out"
+
+      - name: Upload exact static evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-omega-r67-exact-static
+          path: projects/qyz_omega_ship_2026-12-12/evidence/cloud/r67_exact_static
+          if-no-files-found: warn
+          retention-days: 7
