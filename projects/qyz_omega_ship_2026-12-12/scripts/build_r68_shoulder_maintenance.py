@@ -8,6 +8,10 @@ src=pathlib.Path(sys.argv[1])
 outdir=pathlib.Path(sys.argv[2])
 dst=outdir/"QYZ-OMEGA-RUNTIME_R68.sub"
 EXPECTED="8f12c5d3b5ccc85aca7ebf675fcc7d679967a8febcfd77475a33c0f258272264"
+EXPECTED_OUTPUT="18b471ebfb3c0439cdb6062fe89af08a4ffdfba6a43fd8f9d4973f7ee7e44ca4"
+# Freeze the gzip header timestamp to the already-materialized canonical R68 artifact.
+# Without this, gzip.compress(..., mtime=None) makes byte-identical XML produce a new SHA on every build.
+GZIP_MTIME=1797360502  # 2026-12-15T18:48:22Z
 
 raw=src.read_bytes()
 assert hashlib.sha256(raw).hexdigest()==EXPECTED
@@ -71,7 +75,8 @@ root.set(
 
 out=ET.tostring(root,encoding="utf-8",xml_declaration=True)
 outdir.mkdir(parents=True,exist_ok=True)
-dst.write_bytes(gzip.compress(out,9) if gz else out)
+dst.write_bytes(gzip.compress(out,9,mtime=GZIP_MTIME) if gz else out)
+assert hashlib.sha256(dst.read_bytes()).hexdigest()==EXPECTED_OUTPUT, hashlib.sha256(dst.read_bytes()).hexdigest()
 (outdir/"filelist.xml").write_text(
     '<?xml version="1.0" encoding="utf-8"?>\n'
     '<contentpackage name="QYZ OMEGA R68 Runtime" corepackage="false" modversion="R68" gameversion="1.15.38.1">'
@@ -95,5 +100,6 @@ assert "1906" not in links(vw["1885"]) and "1885" not in links(vw["1906"])
 
 print("parent_sha256",EXPECTED)
 print("sha256",hashlib.sha256(dst.read_bytes()).hexdigest())
+print("gzip_mtime",GZIP_MTIME)
 print("bytes",dst.stat().st_size)
 print("new_waypoints",list(range(2564,2576)))
