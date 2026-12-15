@@ -88,6 +88,8 @@ namespace QYZ.QuickBuyAll.AICache
             "QYZ_QBA_AI_CACHE_REFILL_RESCAN_TIMEOUT_SECONDS", 1.5, 0.25, 10.0));
         private readonly bool directPrefetchEnabled = ReadEnvBool(
             "QYZ_QBA_AI_CACHE_DIRECT_PREFETCH", false);
+        private readonly bool adaptivePrefetchEnabled = ReadEnvBool(
+            "QYZ_QBA_AI_CACHE_ADAPTIVE_PREFETCH", false);
         private readonly int hybridPrefetchManagerThreshold = ReadEnvInt(
             "QYZ_QBA_AI_CACHE_HYBRID_PREFETCH_MANAGER_THRESHOLD", 128, 32, 5000);
 
@@ -396,6 +398,7 @@ namespace QYZ.QuickBuyAll.AICache
                     }
 
                     bool adaptivePrefetch =
+                        adaptivePrefetchEnabled &&
                         !directPrefetchEnabled &&
                         metrics.ManagerCount >= hybridPrefetchManagerThreshold;
                     bool usePrefetch = directPrefetchEnabled || adaptivePrefetch;
@@ -1423,6 +1426,7 @@ namespace QYZ.QuickBuyAll.AICache
                 metrics.MaxHotSourcesPerDemand = maxHotSourcesPerDemand;
                 metrics.RefillRescanTimeoutMs = refillRescanTimeoutMs;
                 metrics.DirectPrefetchEnabled = directPrefetchEnabled;
+                metrics.AdaptivePrefetchEnabled = adaptivePrefetchEnabled;
                 metrics.HybridPrefetchManagerThreshold =
                     hybridPrefetchManagerThreshold;
                 WriteTextAtomically(MetricsPath, JsonSerializer.Serialize(metrics,
@@ -1917,6 +1921,7 @@ namespace QYZ.QuickBuyAll.AICache
         public int MaxHotSourcesPerDemand { get; set; }
         public long RefillRescanTimeoutMs { get; set; }
         public bool DirectPrefetchEnabled { get; set; }
+        public bool AdaptivePrefetchEnabled { get; set; }
         public int HybridPrefetchManagerThreshold { get; set; }
         public long HybridPrefetchActivations { get; set; }
         public long HybridPrefetchAttempts { get; set; }
