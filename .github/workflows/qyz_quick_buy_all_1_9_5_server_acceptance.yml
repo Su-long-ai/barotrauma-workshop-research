@@ -781,7 +781,7 @@ jobs:
               bots=int(r['ConfiguredBotCount'])
               logical=int(r['ConfiguredLogicalUnits'])
               direct=bool(r['BridgeDirectPrefetchEnabled'])
-          adaptive=bool(r['BridgeAdaptivePrefetchEnabled'])
+              adaptive=bool(r['BridgeAdaptivePrefetchEnabled'])
               assert r['Status']=='PASS', r
               assert r['LogicalUnitsFinal']==logical, r
               assert r['ConservationPassed'], r
@@ -812,7 +812,7 @@ jobs:
 
               m=json.load(open(f'/tmp/ai-cache-metrics-{idx}.json',encoding='utf-8'))
               assert bool(m['DirectPrefetchEnabled'])==direct, m
-          assert bool(m['AdaptivePrefetchEnabled'])==adaptive, m
+              assert bool(m['AdaptivePrefetchEnabled'])==adaptive, m
               assert m['MaxHotSourcesPerDemand']==3, m
               assert m['PrefetchRestoreFailures']==0, m
               assert m['ReflectionFailures']==0, m
