@@ -33,7 +33,12 @@ def cleanup():
 try:
     res["removed_stale_saves"]=cleanup()
     ps=f"$q=Get-Process DedicatedServer -ErrorAction SilentlyContinue | Where-Object {{$_.Path -eq '{str(ROOT/'DedicatedServer.exe')}'}}; if($q){{$q|Stop-Process -Force}}; Start-Sleep -Milliseconds 500"
-    subprocess.run(["powershell","-NoProfile","-NonInteractive","-Command",ps],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    subprocess.run(
+        ["powershell","-NoProfile","-NonInteractive","-WindowStyle","Hidden","-Command",ps],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),
+    )
     if MOD.exists():shutil.rmtree(MOD)
     MOD.mkdir(parents=True);shutil.copy2(SRC,MOD/"QYZ-OMEGA-RUNTIME_R68.sub")
     (MOD/"filelist.xml").write_text('<?xml version="1.0" encoding="utf-8"?>\n<contentpackage name="QYZ OMEGA R68 G6 Accept" corepackage="false" modversion="R68" gameversion="1.15.38.1"><Submarine file="%ModDir%/QYZ-OMEGA-RUNTIME_R68.sub" /></contentpackage>\n',encoding="utf-8")
