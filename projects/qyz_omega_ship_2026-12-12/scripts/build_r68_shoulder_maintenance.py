@@ -11,7 +11,7 @@ EXPECTED="8f12c5d3b5ccc85aca7ebf675fcc7d679967a8febcfd77475a33c0f258272264"
 EXPECTED_OUTPUT="18b471ebfb3c0439cdb6062fe89af08a4ffdfba6a43fd8f9d4973f7ee7e44ca4"
 # Freeze the gzip header timestamp to the already-materialized canonical R68 artifact.
 # Without this, gzip.compress(..., mtime=None) makes byte-identical XML produce a new SHA on every build.
-GZIP_MTIME=1797360502  # 2026-12-15T18:48:22Z
+GZIP_MTIME=1797359970  # 2026-12-15T18:39:30Z
 
 raw=src.read_bytes()
 assert hashlib.sha256(raw).hexdigest()==EXPECTED
