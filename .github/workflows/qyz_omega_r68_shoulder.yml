@@ -78,13 +78,13 @@ jobs:
           ev="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r68_shoulder_static"
           python projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_repairable_geometry.py "$R68_SUB" "$ev/REPAIRABLE_GEOMETRY.json"
           python - "$ev/REPAIRABLE_GEOMETRY.json" <<'PY'
-import json,sys
-d=json.load(open(sys.argv[1],encoding="utf-8"))
-outside={x["id"] for x in d["outside_186"]}
-assert 2298 not in outside and 2322 not in outside, outside
-assert d["repairables_without_hull"]==2,d["no_hull"]
-print("shoulder repairables now covered; remaining outside_186",sorted(outside))
-PY
+          import json,sys
+          d=json.load(open(sys.argv[1],encoding="utf-8"))
+          outside={x["id"] for x in d["outside_186"]}
+          assert 2298 not in outside and 2322 not in outside, outside
+          assert d["repairables_without_hull"]==2,d["no_hull"]
+          print("shoulder repairables now covered; remaining outside_186",sorted(outside))
+          PY
           cat "$ev/REPAIRABLE_GEOMETRY.json"
 
       - name: Re-run D5 and whole-ship pump geometry gates
@@ -95,13 +95,13 @@ PY
           python projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_d5_pump_geometry.py "$R68_SUB" "$ev/D5_PUMP_GEOMETRY.json"
           python projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_all_pump_geometry.py "$R68_SUB" "$ev/ALL_PUMP_GEOMETRY.json"
           python - "$ev/D5_PUMP_GEOMETRY.json" "$ev/ALL_PUMP_GEOMETRY.json" <<'PY'
-import json,sys
-a=json.load(open(sys.argv[1],encoding="utf-8"))
-b=json.load(open(sys.argv[2],encoding="utf-8"))
-assert a["all_within_observed_repair_reach_186"]
-assert b["all_within_observed_repair_reach_186"]
-print("D5/whole-ship pump geometry PASS")
-PY
+          import json,sys
+          a=json.load(open(sys.argv[1],encoding="utf-8"))
+          b=json.load(open(sys.argv[2],encoding="utf-8"))
+          assert a["all_within_observed_repair_reach_186"]
+          assert b["all_within_observed_repair_reach_186"]
+          print("D5/whole-ship pump geometry PASS")
+          PY
 
       - name: Persist exact R68 candidate and receipts
         if: success()
