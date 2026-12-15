@@ -3,9 +3,9 @@
   "candidate": "B1_FINAL",
   "stage": "COMPOSED",
   "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-  "composition_sha256": "71f5aec4e79c656637784d14f17cd37e7198fc8cdfb8ff2da04e722cbf15f59e",
-  "enabled_nodes_including_vanilla": 43,
-  "workshop_nodes": 28,
+  "composition_sha256": "1bafb8159094f9dcafa9023fce6703c156ef96b0882b05875bfb667ec75f2251",
+  "enabled_nodes_including_vanilla": 42,
+  "workshop_nodes": 27,
   "local_support_nodes": 14,
   "baseline": "projects/product_candidate/B0_BASELINE_V1.xml",
   "included_batches": [
@@ -16,35 +16,35 @@
     "qol-utility-expansion"
   ],
   "source_blob_shas": {
-    "B1_MILITARY_CORE_V1.xml": "30d6c9075acc87ce5abe9edf1f4765b73ed1d264",
-    "B1_HOSTILE_COUNTERBALANCE_V1.xml": "d6036aa0d424f5188c471a410809722be0b979a0",
-    "B1_QOL_CLIENT_V1.xml": "8cbd34cd5db2976ab8645028e009f265c642ae2a",
-    "B1_QOL_UTILITY_V1.xml": "0d6b320e74301838609a0016f36c0969e6f8ff88",
-    "B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml": "5b59d1ef341babd451accddf497b4b229090b408"
+    "B1_MILITARY_CORE_V1.xml": "ae3142dd13bafe718563ace1486a3ba59e4caaf3",
+    "B1_HOSTILE_COUNTERBALANCE_V1.xml": "0e86e5df038cad33d03c7535091c0972480e209e",
+    "B1_QOL_CLIENT_V1.xml": "da355fe13e921995ef1a40d66e06430ce5a34e67",
+    "B1_QOL_UTILITY_V1.xml": "ab790102b0f0e36a058e160d341f1ce8d83a86a1",
+    "B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml": "aaa6b403cbabee2ea7a7cd43430ada83663b964c"
   },
   "invariants": {
     "preserves_b0_membership": false,
     "preserves_surviving_b0_relative_order": true,
     "package_count_unchanged": false,
     "replacement_first": true,
-    "runtime_credit": "PENDING_REVISION_22_EXACT_REVALIDATION",
-    "client_credit": "PENDING_REVISION_22_WINDOWS_CLIENT",
-    "g8_credit": "PENDING_REVISION_22_MACHINE_G8",
-    "server_performance_credit": "PENDING_REVISION_22_SP1",
+    "runtime_credit": "PENDING_REVISION_23_EXACT_REVALIDATION",
+    "client_credit": "PENDING_REVISION_23_WINDOWS_CLIENT",
+    "g8_credit": "PENDING_REVISION_23_MACHINE_G8",
+    "server_performance_credit": "PENDING_REVISION_23_SP1",
     "preserves_b0_relative_order": true
   },
   "previous_revision": {
-    "product_revision": 21,
-    "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
-    "workshop_nodes": 27,
+    "product_revision": 22,
+    "composition_sha256": "71f5aec4e79c656637784d14f17cd37e7198fc8cdfb8ff2da04e722cbf15f59e",
+    "workshop_nodes": 28,
     "local_support_nodes": 14,
     "game_version": "1.15.38.1",
     "stage": "COMPOSED",
     "release_receipt": null
   },
-  "revalidation_reason": "Revision 22 adds the now-public, owner-published QYZ Quick Buy All 1.9.6.2 Workshop root after exact Windows-client and IO Storage virtual-stock integration acceptance. The new 28-Workshop + 14-support final composition is reset to COMPOSED until exact full-profile gates are rebound.",
+  "revalidation_reason": "Revision 23 removes Bastion F 1.06 (3850067179) after an owner/client Steam UGC SubscribeItem call completed with k_EResultFileNotFound while anonymous metadata still resolved. The new 27-Workshop + 14-support composition is reset to COMPOSED for exact revalidation.",
   "game_version": "1.15.38.1",
-  "product_revision": 22,
+  "product_revision": 23,
   "replacement_delta": {
     "removed_workshop": {
       "id": "2852411866",
@@ -71,17 +71,21 @@
     {
       "remove": "L:QYZ T.S.M CN Delta 1.0",
       "add": "L:QYZ More Content for Europa CN Runtime 1.1"
+    },
+    {
+      "remove": "W:3850067179",
+      "add": null
     }
   ],
   "revision_delta": {
-    "added_workshop": {
-      "id": "3854340017",
-      "name": "QYZ Quick Buy All",
-      "version": "1.9.6.2"
+    "removed_workshop": {
+      "id": "3850067179",
+      "name": "Bastion F 1.06",
+      "reason": "Steam owner/client subscribability failure",
+      "evidence": "release/b1-final/R23_BASTION_SUBSCRIBABILITY_BLOCKER.json"
     },
-    "workshop_count_delta": 1,
+    "workshop_count_delta": -1,
     "local_support_count_delta": 0,
-    "feature_acceptance": "projects/qyz_quick_buy_all_1_9_5/CLIENT_ACCEPTANCE_1_9_6_2_2026-12-15.md",
-    "server_acceptance": "projects/qyz_quick_buy_all_1_9_5/SERVER_ACCEPTANCE_1_9_6_2_VIRTUAL_CACHE_2026-12-15.md"
+    "owner_subscribability_evidence": "release/b1-final/R23_OWNER_SUBSCRIBABILITY_PUBLIC.json"
   }
 }
