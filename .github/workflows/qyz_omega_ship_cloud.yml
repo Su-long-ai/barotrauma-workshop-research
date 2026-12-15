@@ -46,6 +46,11 @@ on:
         required: false
         default: false
         type: boolean
+      run_r67_cloud:
+        description: 'Run exact R67 D5 maintenance topology on cloud dedicated server'
+        required: false
+        default: false
+        type: boolean
       dlc_url:
         description: 'Optional short-lived/private direct URL for Home & Harbor.zip'
         required: false
@@ -60,7 +65,7 @@ permissions:
 
 jobs:
   validate-r33:
-    if: github.event_name != 'workflow_dispatch' || (!inputs.promote_r34 && !inputs.promote_r36 && !inputs.promote_r37 && !inputs.promote_r38 && !inputs.run_r51_cloud_hypothesis)
+    if: github.event_name != 'workflow_dispatch' || (!inputs.promote_r34 && !inputs.promote_r36 && !inputs.promote_r37 && !inputs.promote_r38 && !inputs.run_r51_cloud_hypothesis && !inputs.run_r67_cloud)
     runs-on: windows-latest
     timeout-minutes: 45
     env:
@@ -531,5 +536,94 @@ jobs:
             projects/qyz_omega_ship_2026-12-12/evidence/cloud/r51_cloud_hypothesis
             projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R51_CLOUD_RUNTIME
           if-no-files-found: error
+          compression-level: 6
+          retention-days: 7
+
+
+  r67-cloud-dynamic:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_r67_cloud
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Materialize exact backed-up R67 artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R67_CLOUD_D5"
+          git fetch --depth=1 origin backup/local-artifacts-20261216-0002
+          git show FETCH_HEAD:local_backups/2026-12-16/qyz_omega/runtime_lineage/QYZ_OMEGA_R67_RUNTIME/QYZ-OMEGA-RUNTIME_R67.sub > "$pkg/QYZ-OMEGA-RUNTIME_R67.sub"
+          actual="$(sha256sum "$pkg/QYZ-OMEGA-RUNTIME_R67.sub" | awk '{print $1}')"
+          expected="8f12c5d3b5ccc85aca7ebf675fcc7d679967a8febcfd77475a33c0f258272264"
+          test "$actual" = "$expected"
+          echo "R67 SHA256 verified: $actual"
+
+      - name: Install current Linux dedicated server and LuaCs
+        shell: bash
+        run: |
+          set -euo pipefail
+          sc="$RUNNER_TEMP/steamcmd-r67"
+          sv="$RUNNER_TEMP/baroserver-r67"
+          lib="$RUNNER_TEMP/steamlib-r67"
+          mkdir -p "$sc" "$sv" "$lib"
+          curl -L --retry 4 --retry-delay 2 \
+            https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz \
+            -o "$sc/steamcmd_linux.tar.gz"
+          tar -xzf "$sc/steamcmd_linux.tar.gz" -C "$sc"
+
+          ok=0
+          for i in 1 2 3 4; do
+            "$sc/steamcmd.sh" +force_install_dir "$sv" +login anonymous +app_update 1026340 validate +quit || true
+            if [ -f "$sv/DedicatedServer" ] || [ -f "$sv/DedicatedServer.dll" ]; then ok=1; break; fi
+            sleep $((i*3))
+          done
+          [ "$ok" = 1 ] || { echo "Dedicated server install failed"; exit 1; }
+
+          cat > "$RUNNER_TEMP/luacs-r67.txt" <<EOF
+          @ShutdownOnFailedCommand 0
+          force_install_dir $lib
+          login anonymous
+          workshop_download_item 602960 2559634234 validate
+          quit
+          EOF
+          "$sc/steamcmd.sh" +runscript "$RUNNER_TEMP/luacs-r67.txt"
+          luacs="$lib/steamapps/workshop/content/602960/2559634234"
+          test -f "$luacs/filelist.xml"
+
+          mkdir -p "$sv/LocalMods"
+          cp -a "$luacs" "$sv/LocalMods/LuaCsForBarotrauma"
+          cp -a projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R67_CLOUD_D5 \
+            "$sv/LocalMods/QYZ_OMEGA_R67_CLOUD_D5"
+          chmod +x "$sv/DedicatedServer" 2>/dev/null || true
+          echo "QYZ_R67_SERVER=$sv" >> "$GITHUB_ENV"
+
+      - name: Real R67 D5 maintenance dynamic acceptance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python projects/qyz_omega_ship_2026-12-12/scripts/run_r67_cloud_probe_linux.py "$QYZ_R67_SERVER"
+
+      - name: Show R67 dynamic result
+        if: always()
+        shell: bash
+        run: |
+          p="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r67_d5_dynamic/DYNAMIC_RESULT.json"
+          if [ -f "$p" ]; then cat "$p"; fi
+
+      - name: Upload R67 cloud evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-omega-r67-d5-dynamic
+          path: projects/qyz_omega_ship_2026-12-12/evidence/cloud/r67_d5_dynamic
+          if-no-files-found: warn
           compression-level: 6
           retention-days: 7
