@@ -36,7 +36,12 @@ tree=ET.ElementTree(root);ET.indent(tree,space="  ");tree.write(ROOT/"config_pla
 exe=ROOT/"DedicatedServer.exe"
 if not exe.exists():raise SystemExit(f"missing {exe}")
 ps=f"$q=Get-Process DedicatedServer -ErrorAction SilentlyContinue | Where-Object {{$_.Path -eq '{str(exe)}'}}; if($q){{$q|Stop-Process -Force}}; Start-Sleep -Milliseconds 500"
-subprocess.run(["powershell","-NoProfile","-NonInteractive","-Command",ps],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+subprocess.run(
+    ["powershell","-NoProfile","-NonInteractive","-WindowStyle","Hidden","-Command",ps],
+    stdout=subprocess.DEVNULL,
+    stderr=subprocess.DEVNULL,
+    creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0),
+)
 
 p=PtyProcess.spawn([str(exe),"-ownerkey","0"],cwd=str(ROOT),dimensions=(220,90))
 chunks=[]
