@@ -566,6 +566,24 @@ jobs:
           test "$actual" = "$expected"
           echo "R67 SHA256 verified: $actual"
 
+          git show FETCH_HEAD:local_backups/2026-12-16/qyz_omega/runtime_lineage/QYZ_OMEGA_R65C_RUNTIME/QYZ-OMEGA-RUNTIME_R65C.sub > "$RUNNER_TEMP/QYZ-OMEGA-RUNTIME_R65C.sub"
+          base_actual="$(sha256sum "$RUNNER_TEMP/QYZ-OMEGA-RUNTIME_R65C.sub" | awk '{print $1}')"
+          base_expected="3559f0f128ffe1e2af71aba7fa0cf42cd30604d24d2d492e13d0bfd1861e4521"
+          test "$base_actual" = "$base_expected"
+          echo "R65C SHA256 verified: $base_actual"
+
+      - name: Exact R67 static regression gate
+        shell: bash
+        run: |
+          set -euo pipefail
+          pkg="projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R67_CLOUD_D5"
+          out="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r67_d5_dynamic/STATIC_RESULT.json"
+          python projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_backup.py \
+            "$RUNNER_TEMP/QYZ-OMEGA-RUNTIME_R65C.sub" \
+            "$pkg/QYZ-OMEGA-RUNTIME_R67.sub" \
+            "$out"
+          cat "$out"
+
       - name: Install current Linux dedicated server and LuaCs
         shell: bash
         run: |
