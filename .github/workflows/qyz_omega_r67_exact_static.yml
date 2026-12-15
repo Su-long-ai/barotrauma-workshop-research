@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - agent/qyz-omega-r67-cloud-20261216
+      - agent/qyz-omega-r68-shoulder-maint-20261216
     paths:
       - '.github/workflows/qyz_omega_r67_exact_static.yml'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_backup.py'
@@ -11,6 +12,8 @@ on:
       - 'projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_all_pump_geometry.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_system_lineage.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_structural_integrity.py'
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/build_r68_shoulder_maintenance.py'
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r68_shoulder_delta.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/inspect_r67_legacy_structural_flags.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_oxygen_network.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_repairable_geometry.py'
@@ -158,5 +161,101 @@ jobs:
         with:
           name: qyz-omega-r67-exact-static
           path: projects/qyz_omega_ship_2026-12-12/evidence/cloud/r67_exact_static
+          if-no-files-found: warn
+          retention-days: 7
+
+
+  r68-shoulder-candidate:
+    if: github.ref_name == 'agent/qyz-omega-r68-shoulder-maint-20261216'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Materialize exact R67 parent
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --depth=1 origin backup/local-artifacts-20261216-0002
+          git show FETCH_HEAD:local_backups/2026-12-16/qyz_omega/runtime_lineage/QYZ_OMEGA_R67_RUNTIME/QYZ-OMEGA-RUNTIME_R67.sub > "$RUNNER_TEMP/R67.sub"
+          test "$(sha256sum "$RUNNER_TEMP/R67.sub" | awk '{print $1}')" = "8f12c5d3b5ccc85aca7ebf675fcc7d679967a8febcfd77475a33c0f258272264"
+
+      - name: Build deterministic R68
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R68_RUNTIME"
+          rm -rf "$out"
+          python projects/qyz_omega_ship_2026-12-12/scripts/build_r68_shoulder_maintenance.py "$RUNNER_TEMP/R67.sub" "$out"
+          echo "R68_SUB=$out/QYZ-OMEGA-RUNTIME_R68.sub" >> "$GITHUB_ENV"
+          sha256sum "$out/QYZ-OMEGA-RUNTIME_R68.sub"
+
+      - name: Exact R67 to R68 delta
+        shell: bash
+        run: |
+          set -euo pipefail
+          ev="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r68_shoulder_static"
+          mkdir -p "$ev"
+          python projects/qyz_omega_ship_2026-12-12/scripts/validate_r68_shoulder_delta.py "$RUNNER_TEMP/R67.sub" "$R68_SUB" "$ev/DELTA_RESULT.json"
+          cat "$ev/DELTA_RESULT.json"
+
+      - name: Global structure and oxygen regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          ev="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r68_shoulder_static"
+          python projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_structural_integrity.py "$R68_SUB" "$ev/STRUCTURAL_INTEGRITY.json"
+          python projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_oxygen_network.py "$R68_SUB" "$ev/OXYGEN_NETWORK.json"
+
+      - name: Verify shoulder repairability and pump regressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          ev="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r68_shoulder_static"
+          python projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_repairable_geometry.py "$R68_SUB" "$ev/REPAIRABLE_GEOMETRY.json"
+          python projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_d5_pump_geometry.py "$R68_SUB" "$ev/D5_PUMP_GEOMETRY.json"
+          python projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_all_pump_geometry.py "$R68_SUB" "$ev/ALL_PUMP_GEOMETRY.json"
+          python - "$ev/REPAIRABLE_GEOMETRY.json" "$ev/D5_PUMP_GEOMETRY.json" "$ev/ALL_PUMP_GEOMETRY.json" <<'PY'
+          import json,sys
+          r=json.load(open(sys.argv[1],encoding="utf-8"))
+          d=json.load(open(sys.argv[2],encoding="utf-8"))
+          a=json.load(open(sys.argv[3],encoding="utf-8"))
+          outside={x["id"] for x in r["outside_186"]}
+          assert 2298 not in outside and 2322 not in outside, outside
+          assert d["all_within_observed_repair_reach_186"]
+          assert a["all_within_observed_repair_reach_186"]
+          print("R68 shoulder fix closes 2298/2322; remaining >186 IDs:",sorted(outside))
+          PY
+
+      - name: Persist exact candidate and receipts
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "OpenAI"
+          git config user.email "noreply@openai.com"
+          git add projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R68_RUNTIME
+          git add projects/qyz_omega_ship_2026-12-12/evidence/cloud/r68_shoulder_static
+          if ! git diff --cached --quiet; then
+            git commit -m "[FLEET][QYZ-OMEGA] Materialize exact R68 shoulder candidate"
+            git push origin HEAD:agent/qyz-omega-r68-shoulder-maint-20261216
+          fi
+
+      - name: Upload candidate
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-omega-r68-shoulder-candidate
+          path: |
+            projects/qyz_omega_ship_2026-12-12/runtime/QYZ_OMEGA_R68_RUNTIME
+            projects/qyz_omega_ship_2026-12-12/evidence/cloud/r68_shoulder_static
           if-no-files-found: warn
           retention-days: 7
