@@ -12,6 +12,7 @@ on:
       - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_system_lineage.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_structural_integrity.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/inspect_r67_legacy_structural_flags.py'
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_oxygen_network.py'
   workflow_dispatch:
 
 permissions:
@@ -93,6 +94,15 @@ jobs:
           cat "$out" 2>/dev/null || true
           echo "---- rc=$rc ----"
           exit $rc
+
+      - name: Audit oxygen-generator to vent coverage
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r67_exact_static/OXYGEN_NETWORK.json"
+          python projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_oxygen_network.py "$RUNNER_TEMP/R67.sub" "$out"
+          cat "$out"
 
       - name: Analyze exact D5 pump-to-path maintenance geometry
         if: always()
