@@ -58,13 +58,25 @@ for vid,v in sorted(vents.items(),key=lambda kv:int(kv[0])):
     if vid in covered: covered_rows.append(row)
     else:orphans.append(row)
 
+auto_link_identifiers={"descendantdivingsuitlocker","descendantoxygentankshelf"}
+manual_orphans=[r for r in orphans if r["identifier"] not in auto_link_identifiers]
+linked_nonvent_rows=[r for r in gen_rows if r["linked_nonvents"]]
+semantic_pass=(
+    not manual_orphans
+    and not linked_nonvent_rows
+    and all(bool(r["power_in_wires"]) for r in gen_rows)
+)
+
 report={
   "candidate":"R67-D5-MAINT-TOPOLOGY",
+  "semantic_pass":semantic_pass,
   "oxygen_generators":len(gens),
   "vent_components":len(vents),
   "directly_linked_vents":len(covered),
   "orphan_vent_components":len(orphans),
   "orphan_identifier_counts":dict(Counter(r["identifier"] for r in orphans)),
+  "allowed_auto_link_identifiers":sorted(auto_link_identifiers),
+  "manual_vent_orphans":manual_orphans,
   "generators":gen_rows,
   "orphans":orphans,
   "multiply_linked_vents":[
@@ -76,3 +88,4 @@ report={
 outp.parent.mkdir(parents=True,exist_ok=True)
 outp.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(report,ensure_ascii=True,indent=2))
+raise SystemExit(0 if semantic_pass else 2)
