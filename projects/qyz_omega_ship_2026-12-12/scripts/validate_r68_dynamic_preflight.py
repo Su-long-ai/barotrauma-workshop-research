@@ -21,7 +21,12 @@ ids=[e.attrib.get("identifier","") for e in items]
 stabilizers=sum(x=="singularityreactorstabilizer1" for x in ids)
 turret_items=sum(any(c.tag=="Turret" for c in e) for e in items)
 weapon_turrets=sum(
-    e.attrib.get("identifier")!="plasmathruster" and any(c.tag=="Turret" for c in e)
+    e.attrib.get("identifier") not in {"plasmathruster","turrethardpoint"}
+    and any(c.tag=="Turret" for c in e)
+    for e in items
+)
+hardpoint_turrets=sum(
+    e.attrib.get("identifier")=="turrethardpoint" and any(c.tag=="Turret" for c in e)
     for e in items
 )
 plasma_thruster_turrets=sum(
@@ -54,7 +59,8 @@ r={
     "main_rooms":sorted(main_rooms),
     "singularity_stabilizers":stabilizers,
     "turret_items":turret_items,
-    "weapon_turrets_excluding_plasmathruster":weapon_turrets,
+    "weapon_turrets_excluding_nonweapons":weapon_turrets,
+    "hardpoint_turrets":hardpoint_turrets,
     "plasma_thruster_turrets":plasma_thruster_turrets,
     "shoulder_pumps_present":shoulder_pumps_present,
     "turret_inventory":turret_inventory,
@@ -65,7 +71,8 @@ r["pass"]=(
     and stabilizers==3
     and turret_items==18
     and weapon_turrets==16
-    and plasma_thruster_turrets==2
+    and hardpoint_turrets==1
+    and plasma_thruster_turrets==1
     and shoulder_pumps_present
 )
 out.parent.mkdir(parents=True,exist_ok=True)
