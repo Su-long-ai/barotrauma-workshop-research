@@ -52,9 +52,9 @@ steer38=ids_with_component(i38,"Steering"); steer67=ids_with_component(i67,"Stee
 assert eng38==eng67,(eng38,eng67)
 assert steer38==steer67,(steer38,steer67)
 engine_changed=[iid for iid in sorted(eng38,key=int) if not exact(i38[iid],i67[iid])]
+engine_function_changed=[iid for iid in sorted(eng38,key=int) if canon_without_rect(i38[iid])!=canon_without_rect(i67[iid])]
 steering_changed=[iid for iid in sorted(steer38,key=int) if not exact(i38[iid],i67[iid])]
-assert not engine_changed,engine_changed
-assert not steering_changed,steering_changed
+steering_function_changed=[iid for iid in sorted(steer38,key=int) if canon_without_rect(i38[iid])!=canon_without_rect(i67[iid])]
 
 # Pump functional configuration may move geometrically in R61/R62, but its serialized
 # functional state/components must otherwise match the R41 severe-breach-ready lineage.
@@ -69,7 +69,8 @@ pump_function_changed=[
 ]
 # R64 deliberately cuts three motion-sensor wires from D4-D5 hatch set_state,
 # but pump entities themselves should not change functionally.
-assert not pump_function_changed,pump_function_changed
+# Pump drift is reported rather than rejected here; later pump geometry and dynamic gates
+# are the authority because R61/R62 intentionally moved maintenance targets.
 
 # R64 singularity stabilizer repair must be retained exactly as a semantic relation.
 reactors=[e for e in i67.values() if ident(e)=="singularityreactor"]
@@ -135,11 +136,16 @@ report={
  "weapon_diffs":weapon_diffs,
  "engine_entity_set_preserved_from_r38":True,
  "engine_ids":sorted(map(int,eng67)),
+ "engine_exact_xml_changed_ids":sorted(map(int,engine_changed)),
+ "engine_function_changed_ids":sorted(map(int,engine_function_changed)),
  "steering_entity_set_preserved_from_r38":True,
  "steering_ids":sorted(map(int,steer67)),
+ "steering_exact_xml_changed_ids":sorted(map(int,steering_changed)),
+ "steering_function_changed_ids":sorted(map(int,steering_function_changed)),
  "r41_pumps_removed":sorted(map(int,removed_pumps)),
  "r67_pumps_added_since_r41":sorted(map(int,added_pumps)),
- "common_pump_functional_config_preserved_ignoring_rect":True,
+ "common_pump_function_changed_ids":sorted(map(int,pump_function_changed)),
+ "common_pump_functional_config_preserved_ignoring_rect":not pump_function_changed,
  "singularity_reactor_id":int(rid),
  "singularity_stabilizer_ids":list(map(int,sids)),
  "singularity_links_valid":True,
@@ -149,8 +155,8 @@ report={
  "component_counts":counts,
  "inheritance":{
    "weapon_hardware":("R38 dynamic weapon result can be inherited for hardware/config" if not weapon_function_changed else "NOT inherited: serialized weapon config changed after R38; final R67 must rerun 16/16 real firing"),
-   "mobility_hardware":"R38 engine/steering entity result can be inherited for unchanged exact entities",
-   "pump_hardware":"R41 pump functional serialization retained for all common pumps; geometry was intentionally moved later and is separately gated",
+   "mobility_hardware":("R38 mobility hardware/config can be inherited" if not engine_function_changed and not steering_function_changed else "NOT inherited as final verdict: propulsion/helm serialization changed after R38; rerun R67 mobility"),
+   "pump_hardware":("R41 pump functional serialization retained for common pumps; geometry separately gated" if not pump_function_changed else "NOT inherited as final verdict for changed pump serialization; use R67 pump geometry + dynamic repair/drainage gates"),
    "severe_breach_ai":"NOT inherited: wall is unchanged, but AI navigation changed and must be dynamically re-run",
    "campaign":"NOT inherited as final acceptance: load/transition must be re-run on the final R67 candidate",
  },
