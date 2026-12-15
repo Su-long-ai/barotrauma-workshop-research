@@ -172,11 +172,12 @@
     {
       "id": "qol-utility-expansion",
       "stage": "COMPOSED",
-      "intent": "Keep More Orders as the focused command utility and add IO Storage plus the QYZ source-side AI cache bridge to bound real Item growth and bot item-search cost for large campaign inventories.",
+      "intent": "Keep More Orders as the focused command utility; use IO Storage plus the QYZ AI cache bridge for scalable storage/AI retrieval; and enable QYZ Quick Buy All as the single smart station-logistics controller that consumes the same virtual-stock view.",
       "registry_ids": [
         "workshop:3574799606",
         "support:QYZ More Orders CN Delta 1.2.2",
-        "workshop:3646358075"
+        "workshop:3646358075",
+        "workshop:3854340017"
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_QOL_UTILITY_V1.xml",
@@ -193,11 +194,11 @@
         }
       ],
       "revalidation_reset": {
-        "from_stage": "RUNTIME_PASS",
+        "from_stage": "COMPOSED",
         "to_stage": "COMPOSED",
-        "reason": "Revision 21 adds IO Storage and the QYZ source-side AI cache bridge to the selected utility/performance product surface.",
-        "trigger": "A reproduced large-inventory bot search and entity-count performance defect caused a shipped Workshop root and support layer to change, so exact utility-composition runtime and client evidence must be rebound.",
-        "evidence": "projects/qyz_quick_buy_all_1_9_5/AI_CACHE_SERVER_ACCEPTANCE_2026-12-14.md",
+        "reason": "Revision 22 adds the owner-published QYZ Quick Buy All 1.9.6.2 Workshop root after Windows-client acceptance proved virtual-stock-aware buying and reload-safe auto-sale behavior.",
+        "trigger": "The exact final public Workshop set changed from 27 to 28 roots, so full-profile dependency/runtime/SP1/G8/client evidence must bind to the new composition hash.",
+        "evidence": "projects/qyz_quick_buy_all_1_9_5/CLIENT_ACCEPTANCE_1_9_6_2_2026-12-15.md",
         "achieved_stage": "COMPOSED"
       }
     }
@@ -222,7 +223,7 @@
     "curation_exception": {
       "status": "ACTIVE",
       "kind": "HIGH_VALUE_LARGE_MOD",
-      "candidate": "Revision 21 retains the MCFE-for-TSM replacement and adds IO Storage with QYZ AI Cache Bridge as one integrated large-inventory performance/storage capability.",
+      "candidate": "Revision 22 retains the MCFE-for-TSM replacement, IO Storage with QYZ AI Cache Bridge, and adds the verified QYZ Quick Buy All 1.9.6.2 Workshop root as the product's smart logistics controller.",
       "quality_dimensions": [
         "COVERAGE",
         "MATURITY",
@@ -232,22 +233,22 @@
         "MAINTENANCE",
         "UNIQUENESS"
       ],
-      "coverage_gain": "IO Storage virtualizes bulk campaign inventory while the QYZ bridge exposes only a bounded real hot set to vanilla bot item search, covering both storage scale and AI retrieval behavior.",
-      "uniqueness": "The pair solves the real-entity and bot-search cost at the storage model itself instead of adding another optimizer, duplicate virtual database, or per-item special-case patch.",
-      "maintenance_delta": "The candidate grows from 26 to 27 public Workshop roots and from 13 to 14 local supports, remains below all soft budgets, and keeps IO Storage authoritative so the bridge stays small.",
-      "consolidation_plan": "Use IO Storage as the only virtual-storage backend and QYZ AI Cache Bridge only as its bot-facing hot-cache controller; do not add competing storage virtualization roots or duplicate inventory ledgers.",
-      "review_trigger": "Re-review on IO Storage payload drift, Barotrauma AI/search semantics changes, persistence or multiplayer regressions, or reproduced client/server performance loss in the exact R21 composition."
+      "coverage_gain": "IO Storage virtualizes bulk campaign inventory, the QYZ bridge exposes a bounded real hot set to bot search, and Quick Buy consumes the same physical + virtual stock model to avoid duplicate procurement while preserving ammo/durable reserve semantics.",
+      "uniqueness": "The three-part stack uses one authoritative virtual-storage backend, one bot-facing hot-cache bridge, and one logistics controller; it avoids competing storage databases, duplicate inventory ledgers, and per-item purchase patches.",
+      "maintenance_delta": "The candidate grows from 27 to 28 public Workshop roots while staying at 14 local supports, remains below the soft package budget, and reuses the already-published QBA Workshop item 3854340017.",
+      "consolidation_plan": "Keep IO Storage as the only virtual-storage backend, QYZ AI Cache Bridge as its bot-facing hot-cache controller, and QYZ Quick Buy All as the only automatic station logistics controller.",
+      "review_trigger": "Re-review on IO Storage/QBA payload drift, Barotrauma inventory/AI/store API changes, persistence or multiplayer regressions, or reproduced client/server performance loss."
     },
     "revalidation_reset": {
-      "from_stage": "RUNTIME_PASS",
+      "from_stage": "COMPOSED",
       "to_stage": "COMPOSED",
-      "reason": "Revision 21 adds IO Storage and QYZ AI Cache Bridge to B1_FINAL, changing both the public Workshop set and local support set after the released Revision 20 profile.",
-      "trigger": "The final composition hash and package identities changed to address a reproduced large-inventory performance defect; exact dependency, runtime, G7, SP1, G8 and client evidence must be rebound before release.",
-      "evidence": "projects/qyz_quick_buy_all_1_9_5/AI_CACHE_SERVER_ACCEPTANCE_2026-12-14.md",
+      "reason": "Revision 22 adds QYZ Quick Buy All 1.9.6.2 to B1_FINAL after exact component-level Windows/client and dedicated-server acceptance, changing the final public Workshop set.",
+      "trigger": "The final composition hash changed from Revision 21; exact dependency, runtime, SP1, G8, full-client and owner-readback gates must bind to Revision 22 before release.",
+      "evidence": "projects/qyz_quick_buy_all_1_9_5/CLIENT_ACCEPTANCE_1_9_6_2_2026-12-15.md",
       "achieved_stage": "COMPOSED"
     },
-    "product_revision": 21,
-    "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca"
+    "product_revision": 22,
+    "composition_sha256": "71f5aec4e79c656637784d14f17cd37e7198fc8cdfb8ff2da04e722cbf15f59e"
   },
   "game_version": "1.15.38.1",
   "selection_policy_revision": 3

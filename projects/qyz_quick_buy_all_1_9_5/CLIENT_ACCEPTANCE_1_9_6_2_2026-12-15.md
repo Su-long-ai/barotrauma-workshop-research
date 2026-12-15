@@ -1,104 +1,128 @@
-# QYZ Quick Buy All 1.9.6.2 — Windows Client Acceptance
+# QYZ Quick Buy All 1.9.6.2 — Windows Client + Workshop Acceptance
 
 Date: 2026-12-15
 Game: Barotrauma 1.15.38.1
-Workshop item: existing private item `3854340017`
-Acceptance save: disposable copy `QYZ_B1_CLIENT_ACCEPTANCE.save` derived from the latest real campaign save. The source save was never modified.
+Validated source head: `a25a2283eedebab7d33d0932dfb0a8635da11c5b`
+Workshop item: existing item `3854340017` (**Public**)
+Acceptance save: disposable `QYZ_B1_CLIENT_ACCEPTANCE.save` copied from the latest real campaign save. The source save was never modified.
 
-## Result
+## Verdict
 
 **PASS**
 
-The final production Runtime/Loader built against the installed Windows Barotrauma client assemblies with 0 warnings and 0 errors. The disposable graphical-client acceptance then completed:
+The exact committed 1.9.6.2 production source built against the installed Windows Barotrauma client assemblies with 0 warnings / 0 errors and passed the graphical-client purchase/reload acceptance. The same production binaries were then published to the existing Workshop item, independently read back byte-for-byte, installed into Barotrauma's normal Workshop cache, and loaded by an ordinary minimized client startup.
 
-1. production-equivalent purchase planning;
-2. first real `buyallstation`;
-3. immediate repeat;
-4. native save/reload;
-5. repeat after first reload;
-6. second native save/reload;
-7. repeat after second reload.
+## Exact committed client acceptance
 
-The final run preserved purchased inventory across both reloads and proved same-station trade idempotency.
+Sequence:
 
-## Final client evidence
+1. load the disposable campaign copy;
+2. run production-equivalent read-only preview;
+3. execute the first real `buyallstation`;
+4. execute an immediate repeat;
+5. snapshot the live submarine using the native save order and save/reload;
+6. execute another restock;
+7. repeat a second native save/reload;
+8. execute the final restock and verify purchase/sale idempotency.
 
-- expected consumable: `sgt_spearincendium`
-- actual first purchase: `sgt_spearincendium`
-- first native auto-sale entity IDs: `525,944,945,946`
-- immediate-repeat new sale IDs: none
-- first-reload new sale IDs: none
-- second-reload new sale IDs: none
-- preview mutation: none
-- immediate duplicate purchase/sale: none
-- same trade repeated after reload: none
-- purchased inventory preserved across both reloads: yes
-- first balance: 99,978,121 Mk
-- after first purchase + legitimate auto-sale: 99,978,206 Mk
-- after immediate repeat: 99,978,206 Mk
-- after first reload and repeat: 99,978,206 Mk
-- after second reload and repeat: 99,978,206 Mk
+Final result generated at `2026-12-15T17:26:53.4386072+08:00`:
 
-Local raw evidence:
-`D:\qyz_qba_release_20261215\client_acceptance_evidence_pass3\acceptance_v18_client_result.json`
+- status: **PASS**
+- first purchase pending delta: **2**
+- immediate-repeat pending delta: **0**
+- first-reload new-shortage delta: **0**
+- second-reload new-shortage delta: **0**
+- expected purchase executed: **true**
+- critical ammo purchase satisfied: **true**
+- purchased inventory survived both reloads: **true**
+- automatic safe-sale commit occurred once: **true**
+- first purchase identifier: `sgt_spearincendium`
+- balance: 99,978,121 -> 99,978,206 Mk on the first legitimate trade; every immediate/reload repeat remained 99,978,206 Mk
 
-## Bugs caught by real Windows acceptance
+The earlier graphical FAIL was real and useful: Barotrauma's native sold-item ledger is not persisted across save/reload, so a safe auto-sale could repeat. Production now persists `StationAutoSellExecuted` inside the exact station trade epoch. The flag survives native reloads and resets only when the trade epoch changes.
 
-The server-only gates could not compile the actual Windows Runtime. The first Windows build exposed two stale call sites after virtual-stock integration:
+Local exact-commit evidence:
+`D:\qyz_qba_release_20261215\client_acceptance_evidence_commit_a25\acceptance_v18_client_result.json`
 
-- `QuickBuyAllV18Adapter.ShowV18LogisticsPreview` did not pass future-reserved + virtual stock into capability demand.
-- `QuickBuyAllV18Adapter.ExecuteV17SafeAutoSellCommand` did not pass virtual stock + durable requirements into owned-asset construction.
+## Regression evidence on the exact source
 
-Both were corrected and the production Runtime rebuilt successfully.
+- production Runtime build: **PASS**, 0 warnings / 0 errors
+- Loader build: **PASS**, 0 warnings / 0 errors
+- client-acceptance Runtime build: **PASS**, 0 warnings / 0 errors
+- V18 policy acceptance: **PASS**
+- V19 safe-sell acceptance: **11/11 PASS**
+- randomized fuzz acceptance: **274,203 checks, 0 failures**
+- legacy 1.9.5 classifier acceptance: **83/83 PASS**
+- LuaCs hook reflection acceptance: **5/5 PASS**
 
-The first graphical acceptance also exposed two harness-oracle gaps and one real production bug:
-
-- the old oracle did not mirror station-epoch preparation, consumption observation, V18 guards, cash-reserve pinning, or virtual stock;
-- the old oracle incorrectly assumed balance could never increase even when a legitimate safe auto-sale occurs;
-- **real production bug:** Barotrauma's native sold-item ledger does not survive native save/reload, allowing the same physical entities to be auto-sold again after reload.
-
-The production fix adds persisted `StationAutoSellExecuted` state scoped to the exact station trade epoch. A successful auto-sale is now allowed once per save + station + round epoch; immediate repeats and native reloads cannot sell again. The flag resets only when the station trade epoch changes.
-
-## Regression evidence
-
-After the production fix:
-
-- production Runtime build: PASS, 0 warnings / 0 errors
-- Loader build: PASS, 0 warnings / 0 errors
-- client-acceptance Runtime build: PASS, 0 warnings / 0 errors
-- V18 policy acceptance: PASS
-- V19 safe-sell acceptance: 11/11 PASS
-- randomized fuzz acceptance: 274,203 checks, 0 failures
-- legacy 1.9.5 classifier acceptance: 83/83 PASS
-- LuaCs hook reflection acceptance: 5/5 PASS
-
-## Final production DLL hashes
+## Production binaries
 
 `QuickBuyAll_Loader.dll`
 
-- SHA256: `7058FAA436A9A31F947EE400759DB0FB821723722503FE30A34EBDE8F5A58EF8`
-- MD5: `C12FA0D0B409E2137540E7D6B8988D37`
+- assembly version: `1.9.6.2`
+- SHA256: `B4EBB0ECA2939823B1704DD4E3ECEEE67C59A5667C76E45CD13CB82C7DF70051`
+- MD5: `AC0E78FAE3314DFC2ED3D694FA49ADBE`
 
 `QuickBuyAll_Runtime.dll`
 
-- SHA256: `57570DBB2B1493477A36D99D6ECD09102F7A6E409EF5A5E25CA640C317A35D01`
-- MD5: `F78FA60AB117194219A52F51EEF5AD7B`
+- assembly version: `1.9.6.2`
+- SHA256: `AA65E9FBAC5F895D22AD7E18EAFA5B1700F1015C2ACCF9903A7F9F6F1FB3427B`
+- MD5: `0F353E34E60FEB62EE2E8608985A1466`
 
-These hashes describe the production build, not the acceptance Runtime (which includes the test harness).
+These are production binaries, not the acceptance Runtime that contains the test harness.
+
+## Steam Workshop publication and double readback
+
+The existing Workshop item `3854340017` was updated in place. No new item was created.
+
+Steam submit result:
+
+- `SUCCESS=True`
+- `RESULT=OK`
+- file id: `3854340017`
+- agreement required: **false**
+- title preserved: **QYZ Quick Buy All**
+- visibility preserved: **Public**
+- remote updated: `2026-12-15T09:31:17Z` / `17:31:17 +08:00`
+
+Independent owner readback returned the same id/title/visibility/update time.
+
+Independent raw Workshop download/readback:
+`D:\steam\steamapps\workshop\content\602960\3854340017`
+
+- raw `filelist.xml`: `modversion="1.9.6.2"`, `steamworkshopid="3854340017"`
+- Loader SHA256: exact match to `B4EBB0EC...70051`
+- Runtime SHA256: exact match to `AA65E9FB...3427B`
+- both byte comparisons: **PASS**
+
+The single maintained Steam collection `3852311895` was also read back: QBA was already a member (`ALREADY` / `PRESENT=True`), so no collection mutation was performed.
+
+## Normal installed-client startup
+
+Barotrauma's Installed Workshop cache was synchronized from the independently verified raw Steam payload, preserving the previous cache as a backup. LuaCs approvals were updated only for the two new production DLL hashes.
+
+A clean ordinary minimized startup using the normal Workshop path—not the temporary acceptance package—reported:
+
+`QuickBuyAll Runtime 1.9.6.2 discontinuity-safe + public-ammo-reserve logistics controller loaded successfully at 2026-12-15T17:37:48.4140353+08:00`
+
+At that startup:
+
+- installed Loader SHA256 matched the production Loader exactly;
+- installed Runtime SHA256 matched the production Runtime exactly;
+- config referenced Workshop `3854340017`;
+- the temporary acceptance package was not enabled;
+- the test client was stopped after verification.
 
 ## Environment restoration
 
-After the PASS run:
+After acceptance:
 
-- the background test client was stopped;
-- `config_player.xml` was restored to the existing private Workshop item;
-- LuaCs approvals were restored;
-- QBA adaptive-learning / station state was restored;
-- the pre-existing disposable acceptance save was restored;
-- the temporary local acceptance package was removed.
+- no Barotrauma test process remained;
+- QBA adaptive-learning state was restored exactly (SHA256 `18DC91F874A5E00FC32CCEC4F832ACE13AB0FF7C0C0E058B29C33E3799FD366B`);
+- the real campaign save was never modified;
+- temporary client-acceptance package was removed from `LocalMods`;
+- the pre-update Installed Workshop cache was retained only as an external rollback backup.
 
-No real campaign save was modified.
+## Product integration
 
-## Remaining release action
-
-Update the existing private Workshop item `3854340017` with these final production DLLs, then perform owner readback and exact-hash verification. Do not create a new Workshop item.
+Revision 22 of the B1 candidate adds Workshop root `3854340017` beside IO Storage + QYZ IO Storage AI Cache Bridge. Component-level QBA client/server acceptance is closed; the exact full R22 composition still requires its own dependency/runtime/SP1/G8/full-client/readback gates before B1 release.

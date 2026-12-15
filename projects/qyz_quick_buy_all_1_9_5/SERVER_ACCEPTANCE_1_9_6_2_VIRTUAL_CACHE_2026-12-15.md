@@ -62,17 +62,20 @@ R20 real-round lifecycle:
 7. Virtual ammo now contributes condition-weighted public reserve only when its owner chain is public storage; loader/turret/ammo-aggregate/character-carried/deconstruction chains are excluded.
 8. Extreme logical/family counts now saturate at `int.MaxValue` instead of risking numeric overflow.
 
-## Product activation boundary
+## Product activation / Windows closure
 
-- R21 exact preset already enables public IO Storage `3646358075` plus local support `QYZ IO Storage AI Cache Bridge`.
-- The latest Quick Buy source/package descriptor is `1.9.6.2`, but the last owner-verified published private Workshop payload is still `1.9.5` on item `3854340017`.
-- The exact B1 preset does not yet enable a `QYZ Quick Buy All` local support entry. Do not claim 1.9.6.2 product activation until the Windows client DLLs are rebuilt, the existing private Workshop item is updated/read back, and the owner-support binding is requalified.
-- Cloud-only client rebuild is currently blocked because anonymous Steam depot access returns `missing license for depot (No subscription)`; the owner Windows tunnel is offline.
+- Public IO Storage `3646358075` plus local `QYZ IO Storage AI Cache Bridge` remain the authoritative virtual-storage/cache stack.
+- QYZ Quick Buy All `3854340017` 1.9.6.2 passed exact-commit Windows build and graphical-client acceptance at source head `a25a2283eedebab7d33d0932dfb0a8635da11c5b`.
+- The existing Workshop item was updated in place and remains **Public**; remote update time is `2026-12-15T09:31:17Z`.
+- Independent raw Steam readback matched the production Loader/Runtime SHA256 values exactly.
+- A normal installed-client startup loaded the new production Runtime successfully at 17:37:48 +08:00.
+- The single Steam collection `3852311895` already contained QBA, so no collection mutation was needed.
+- B1 candidate Revision 22 now composes QBA with IO Storage/cache. Component acceptance is closed, but full-profile R22 runtime/SP1/G8/client/readback gates remain separate release requirements.
 
 ## Integration target
 
 Validated work branch: `agent/qba-current-shape-gates-20261215`
 
-Integrated target: `feature/qba-virtual-cache-20261214`
+Integrated target: `feature/qba-virtual-cache-20261214` (Windows/client fix head `a25a2283`, followed by Revision 22 product-composition closure)
 
 The feature target was fast-forwarded after the server acceptance matrix passed. No main-branch integration is implied by this receipt.

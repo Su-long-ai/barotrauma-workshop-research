@@ -3,9 +3,9 @@
   "candidate": "B1_FINAL",
   "stage": "COMPOSED",
   "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-  "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
-  "enabled_nodes_including_vanilla": 42,
-  "workshop_nodes": 27,
+  "composition_sha256": "71f5aec4e79c656637784d14f17cd37e7198fc8cdfb8ff2da04e722cbf15f59e",
+  "enabled_nodes_including_vanilla": 43,
+  "workshop_nodes": 28,
   "local_support_nodes": 14,
   "baseline": "projects/product_candidate/B0_BASELINE_V1.xml",
   "included_batches": [
@@ -19,7 +19,7 @@
     "B1_MILITARY_CORE_V1.xml": "30d6c9075acc87ce5abe9edf1f4765b73ed1d264",
     "B1_HOSTILE_COUNTERBALANCE_V1.xml": "d6036aa0d424f5188c471a410809722be0b979a0",
     "B1_QOL_CLIENT_V1.xml": "8cbd34cd5db2976ab8645028e009f265c642ae2a",
-    "B1_QOL_UTILITY_V1.xml": "64267d17652669b0cb66bcbfe376c98c83d08bb7",
+    "B1_QOL_UTILITY_V1.xml": "0d6b320e74301838609a0016f36c0969e6f8ff88",
     "B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml": "5b59d1ef341babd451accddf497b4b229090b408"
   },
   "invariants": {
@@ -27,24 +27,24 @@
     "preserves_surviving_b0_relative_order": true,
     "package_count_unchanged": false,
     "replacement_first": true,
-    "runtime_credit": "PENDING_REVISION_21_EXACT_REVALIDATION",
-    "client_credit": "PENDING_REVISION_21_WINDOWS_CLIENT",
-    "g8_credit": "PENDING_REVISION_21_MACHINE_G8",
-    "server_performance_credit": "PENDING_REVISION_21_SP1",
+    "runtime_credit": "PENDING_REVISION_22_EXACT_REVALIDATION",
+    "client_credit": "PENDING_REVISION_22_WINDOWS_CLIENT",
+    "g8_credit": "PENDING_REVISION_22_MACHINE_G8",
+    "server_performance_credit": "PENDING_REVISION_22_SP1",
     "preserves_b0_relative_order": true
   },
   "previous_revision": {
-    "product_revision": 20,
-    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d",
-    "workshop_nodes": 26,
-    "local_support_nodes": 13,
+    "product_revision": 21,
+    "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
+    "workshop_nodes": 27,
+    "local_support_nodes": 14,
     "game_version": "1.15.38.1",
-    "stage": "RUNTIME_PASS",
-    "release_receipt": "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"
+    "stage": "COMPOSED",
+    "release_receipt": null
   },
-  "revalidation_reason": "Revision 21 adds IO Storage plus QYZ AI Cache Bridge after a reproduced large-inventory performance defect. The new 27-Workshop + 14-support final composition is intentionally reset to COMPOSED until exact full-profile gates are rebound.",
+  "revalidation_reason": "Revision 22 adds the now-public, owner-published QYZ Quick Buy All 1.9.6.2 Workshop root after exact Windows-client and IO Storage virtual-stock integration acceptance. The new 28-Workshop + 14-support final composition is reset to COMPOSED until exact full-profile gates are rebound.",
   "game_version": "1.15.38.1",
-  "product_revision": 21,
+  "product_revision": 22,
   "replacement_delta": {
     "removed_workshop": {
       "id": "2852411866",
@@ -75,12 +75,13 @@
   ],
   "revision_delta": {
     "added_workshop": {
-      "id": "3646358075",
-      "name": "IO Storage"
+      "id": "3854340017",
+      "name": "QYZ Quick Buy All",
+      "version": "1.9.6.2"
     },
-    "added_support": "QYZ IO Storage AI Cache Bridge",
     "workshop_count_delta": 1,
-    "local_support_count_delta": 1,
-    "feature_acceptance": "projects/qyz_quick_buy_all_1_9_5/AI_CACHE_SERVER_ACCEPTANCE_2026-12-14.md"
+    "local_support_count_delta": 0,
+    "feature_acceptance": "projects/qyz_quick_buy_all_1_9_5/CLIENT_ACCEPTANCE_1_9_6_2_2026-12-15.md",
+    "server_acceptance": "projects/qyz_quick_buy_all_1_9_5/SERVER_ACCEPTANCE_1_9_6_2_VIRTUAL_CACHE_2026-12-15.md"
   }
 }
