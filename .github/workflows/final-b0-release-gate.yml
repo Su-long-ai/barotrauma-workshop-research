@@ -255,7 +255,7 @@ jobs:
       - name: Materialize exact SP1 target profile
         shell: pwsh
         run: |
-          python scripts/materialize_fleet_military_profile.py --profile "$env:SP1_PROFILE" --server-source C:\baroserver --workshop-root C:\workshop --local-root C:\generated --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --local-root docs/preplay/localization/support --local-root docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 --out-root C:\b1-final --identity-out "$env:RUNNER_TEMP\sp1-identity.json" --server-name "QYZ B1 SP1"
+          python scripts/materialize_fleet_military_profile.py --profile "$env:SP1_PROFILE" --server-source C:\baroserver --workshop-root C:\workshop --local-root C:\generated --local-root projects/qyz_quick_buy_all_1_9_5/cache_package --local-root preplay-source/release/steam-ready-v1/workshop_packages --local-root world-source/projects/latest_unrestricted_cn_2026-12-07/workshop_publish_staging --local-root military-source/projects/latest_unrestricted_cn_2026-12-07/local_support --local-root docs/preplay/localization/support --local-root docs/preplay/localization/upgrade-current/QYZ_BetterHealthUI_CN_Delta_2.3.0.2 --out-root C:\b1-final --identity-out "$env:RUNNER_TEMP\sp1-identity.json" --server-name "QYZ B1 SP1"
           @'
           import json,os,pathlib
           j=json.loads(pathlib.Path(os.environ["RUNNER_TEMP"]+"/sp1-identity.json").read_text(encoding="utf-8"))
