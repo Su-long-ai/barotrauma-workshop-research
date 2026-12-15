@@ -25,6 +25,14 @@ def canon_without_rect(e):
     c=ET.fromstring(ET.tostring(e,encoding="utf-8"))
     c.attrib.pop("rect",None)
     return ET.tostring(c,encoding="utf-8")
+
+def canon_without_rect_and_connectionpanel(e):
+    c=ET.fromstring(ET.tostring(e,encoding="utf-8"))
+    c.attrib.pop("rect",None)
+    for child in list(c):
+        if child.tag=="ConnectionPanel":
+            c.remove(child)
+    return ET.tostring(c,encoding="utf-8")
 def has_component(e,name): return e.find(name) is not None
 def ids_with_component(d,name): return {iid for iid,e in d.items() if has_component(e,name)}
 def ident(e): return e.attrib.get("identifier","")
@@ -36,6 +44,7 @@ assert len(w38)==16,(len(w38),sorted((x,ident(i38[x])) for x in w38))
 assert w38==w67,(sorted(w38-w67),sorted(w67-w38))
 weapon_changed_exact=[iid for iid in sorted(w38,key=int) if not exact(i38[iid],i67[iid])]
 weapon_function_changed=[iid for iid in sorted(w38,key=int) if canon_without_rect(i38[iid])!=canon_without_rect(i67[iid])]
+weapon_core_changed=[iid for iid in sorted(w38,key=int) if canon_without_rect_and_connectionpanel(i38[iid])!=canon_without_rect_and_connectionpanel(i67[iid])]
 weapon_diffs={}
 for iid in weapon_function_changed:
     a=i38[iid];b=i67[iid]
@@ -53,8 +62,10 @@ assert eng38==eng67,(eng38,eng67)
 assert steer38==steer67,(steer38,steer67)
 engine_changed=[iid for iid in sorted(eng38,key=int) if not exact(i38[iid],i67[iid])]
 engine_function_changed=[iid for iid in sorted(eng38,key=int) if canon_without_rect(i38[iid])!=canon_without_rect(i67[iid])]
+engine_core_changed=[iid for iid in sorted(eng38,key=int) if canon_without_rect_and_connectionpanel(i38[iid])!=canon_without_rect_and_connectionpanel(i67[iid])]
 steering_changed=[iid for iid in sorted(steer38,key=int) if not exact(i38[iid],i67[iid])]
 steering_function_changed=[iid for iid in sorted(steer38,key=int) if canon_without_rect(i38[iid])!=canon_without_rect(i67[iid])]
+steering_core_changed=[iid for iid in sorted(steer38,key=int) if canon_without_rect_and_connectionpanel(i38[iid])!=canon_without_rect_and_connectionpanel(i67[iid])]
 
 # Pump functional configuration may move geometrically in R61/R62, but its serialized
 # functional state/components must otherwise match the R41 severe-breach-ready lineage.
@@ -140,15 +151,18 @@ report={
  "weapon_exact_xml_changed_ids":sorted(map(int,weapon_changed_exact)),
  "weapon_functional_xml_preserved_ignoring_rect":not weapon_function_changed,
  "weapon_function_changed_ids":sorted(map(int,weapon_function_changed)),
+ "weapon_core_changed_excluding_connectionpanel_ids":sorted(map(int,weapon_core_changed)),
  "weapon_diffs":weapon_diffs,
  "engine_entity_set_preserved_from_r38":True,
  "engine_ids":sorted(map(int,eng67)),
  "engine_exact_xml_changed_ids":sorted(map(int,engine_changed)),
  "engine_function_changed_ids":sorted(map(int,engine_function_changed)),
+ "engine_core_changed_excluding_connectionpanel_ids":sorted(map(int,engine_core_changed)),
  "steering_entity_set_preserved_from_r38":True,
  "steering_ids":sorted(map(int,steer67)),
  "steering_exact_xml_changed_ids":sorted(map(int,steering_changed)),
  "steering_function_changed_ids":sorted(map(int,steering_function_changed)),
+ "steering_core_changed_excluding_connectionpanel_ids":sorted(map(int,steering_core_changed)),
  "r41_pumps_removed":sorted(map(int,removed_pumps)),
  "r67_pumps_added_since_r41":sorted(map(int,added_pumps)),
  "pump_id_lineage_changed":bool(removed_pumps or added_pumps),
