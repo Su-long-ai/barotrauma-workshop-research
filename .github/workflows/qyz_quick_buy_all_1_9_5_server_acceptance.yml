@@ -457,6 +457,20 @@ jobs:
             units_per_box: '1000'
             direct_prefetch: '1'
             max_prefetch: '4'
+          - name: pure-bump-500k-12bot-500box
+            bots: '12'
+            boxes: '500'
+            units_per_box: '1000'
+            direct_prefetch: '0'
+            max_prefetch: '1'
+            hybrid_threshold: '5000'
+          - name: adaptive-1000k-24bot-1000box
+            bots: '24'
+            boxes: '1000'
+            units_per_box: '1000'
+            direct_prefetch: '0'
+            max_prefetch: '4'
+            hybrid_threshold: '128'
     defaults:
       run:
         working-directory: projects/qyz_quick_buy_all_1_9_5
@@ -474,6 +488,7 @@ jobs:
       QYZ_QBA_AI_CACHE_METRICS_SECONDS: '0.25'
       QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL: ${{ matrix.max_prefetch }}
       QYZ_QBA_AI_CACHE_DIRECT_PREFETCH: ${{ matrix.direct_prefetch }}
+      QYZ_QBA_AI_CACHE_HYBRID_PREFETCH_MANAGER_THRESHOLD: ${{ matrix.hybrid_threshold }}
       QYZ_QBA_AI_CACHE_PROBE_BOTS: ${{ matrix.bots }}
       QYZ_QBA_AI_CACHE_PROBE_BOXES: ${{ matrix.boxes }}
       QYZ_QBA_AI_CACHE_PROBE_UNITS_PER_BOX: ${{ matrix.units_per_box }}
