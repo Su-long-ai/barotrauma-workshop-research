@@ -469,6 +469,7 @@ jobs:
             boxes: '1000'
             units_per_box: '1000'
             direct_prefetch: '0'
+            adaptive_prefetch: '1'
             max_prefetch: '4'
             hybrid_threshold: '128'
     defaults:
@@ -488,6 +489,7 @@ jobs:
       QYZ_QBA_AI_CACHE_METRICS_SECONDS: '0.25'
       QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL: ${{ matrix.max_prefetch }}
       QYZ_QBA_AI_CACHE_DIRECT_PREFETCH: ${{ matrix.direct_prefetch }}
+      QYZ_QBA_AI_CACHE_ADAPTIVE_PREFETCH: ${{ matrix.adaptive_prefetch }}
       QYZ_QBA_AI_CACHE_HYBRID_PREFETCH_MANAGER_THRESHOLD: ${{ matrix.hybrid_threshold }}
       QYZ_QBA_AI_CACHE_PROBE_BOTS: ${{ matrix.bots }}
       QYZ_QBA_AI_CACHE_PROBE_BOXES: ${{ matrix.boxes }}
@@ -643,6 +645,7 @@ jobs:
           logical=int(r['ConfiguredLogicalUnits'])
           max_physical=int(r['ConfiguredMaxPhysical'])
           direct=bool(r['BridgeDirectPrefetchEnabled'])
+          adaptive=bool(r['BridgeAdaptivePrefetchEnabled'])
           assert r['Status']=='PASS', r
           assert r['RoundSeen'] is True, r
           assert bots==int(r['ConfiguredBotCount']) and bots>0, r
@@ -692,12 +695,13 @@ jobs:
 
           assert m['IoStorageDetected'] is True, m
           assert bool(m['DirectPrefetchEnabled'])==direct, m
+          assert bool(m['AdaptivePrefetchEnabled'])==adaptive, m
           assert m['MaxHotSourcesPerDemand']==3, m
           assert m['ReflectionFailures']==0, m
           assert m['LastError']=='', m
           threshold=int(r['BridgeHybridPrefetchManagerThreshold'])
           manager_count=int(r['BridgeManagerCount'])
-          hybrid=(not direct) and threshold>0 and manager_count>=threshold
+          hybrid=adaptive and (not direct) and threshold>0 and manager_count>=threshold
           assert int(m['HybridPrefetchManagerThreshold'])==threshold, (m,r)
           assert int(m['ManagerCount'])==manager_count, (m,r)
           if direct:
@@ -726,7 +730,7 @@ jobs:
               assert m['PrefetchSucceeded']>0, m
               assert m['PrefetchVirtualConsumed']>0, m
           else:
-              assert manager_count < threshold, (manager_count,threshold)
+              assert (not adaptive) or manager_count < threshold, (adaptive,manager_count,threshold)
               assert r['BridgeHybridPrefetchActivations']==0, r
               assert r['BridgeHybridPrefetchAttempts']==0, r
               assert r['BridgeHybridPrefetchSucceeded']==0, r
@@ -777,6 +781,7 @@ jobs:
               bots=int(r['ConfiguredBotCount'])
               logical=int(r['ConfiguredLogicalUnits'])
               direct=bool(r['BridgeDirectPrefetchEnabled'])
+          adaptive=bool(r['BridgeAdaptivePrefetchEnabled'])
               assert r['Status']=='PASS', r
               assert r['LogicalUnitsFinal']==logical, r
               assert r['ConservationPassed'], r
@@ -807,12 +812,13 @@ jobs:
 
               m=json.load(open(f'/tmp/ai-cache-metrics-{idx}.json',encoding='utf-8'))
               assert bool(m['DirectPrefetchEnabled'])==direct, m
+          assert bool(m['AdaptivePrefetchEnabled'])==adaptive, m
               assert m['MaxHotSourcesPerDemand']==3, m
               assert m['PrefetchRestoreFailures']==0, m
               assert m['ReflectionFailures']==0, m
               threshold=int(r['BridgeHybridPrefetchManagerThreshold'])
               manager_count=int(r['BridgeManagerCount'])
-              hybrid=(not direct) and threshold>0 and manager_count>=threshold
+              hybrid=adaptive and (not direct) and threshold>0 and manager_count>=threshold
               assert int(m['HybridPrefetchManagerThreshold'])==threshold, (m,r)
               assert int(m['ManagerCount'])==manager_count, (m,r)
               if direct:
@@ -841,7 +847,7 @@ jobs:
                   assert m['PrefetchSucceeded']>0, m
                   assert m['PrefetchVirtualConsumed']>0, m
               else:
-                  assert manager_count < threshold, (manager_count,threshold)
+                  assert (not adaptive) or manager_count < threshold, (adaptive,manager_count,threshold)
                   assert r['BridgeHybridPrefetchActivations']==0, r
                   assert r['BridgeHybridPrefetchAttempts']==0, r
                   assert r['BridgeHybridPrefetchSucceeded']==0, r
