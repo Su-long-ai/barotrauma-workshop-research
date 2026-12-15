@@ -416,7 +416,10 @@ namespace QYZ.QuickBuyAll.AICache
 
                     if (usePrefetch)
                     {
-                        bool canPrefetch = CanUseL1Prefetch(getItem, character);
+                        bool canPrefetch = CanUseL1Prefetch(
+                            getItem,
+                            character,
+                            best);
                         bool budgetAvailable =
                             prefetchesThisPoll < maxPrefetchPerPoll;
 
@@ -674,11 +677,37 @@ namespace QYZ.QuickBuyAll.AICache
         }
 
 
-        private bool CanUseL1Prefetch(AIObjectiveGetItem getItem, Character character)
+        private bool CanUseL1Prefetch(
+            AIObjectiveGetItem getItem,
+            Character character,
+            SlotRef source)
         {
             if (getItem == null || character == null || character.Removed ||
                 character.IsDead || character.Inventory == null ||
                 Entity.Spawner == null)
+            {
+                return false;
+            }
+
+            // Adaptive/direct L1 prefetch must never become a remote-teleport
+            // shortcut around vanilla navigation. Only allow it when the virtual
+            // source container is already in the bot's current hull and the
+            // source item itself is accessible to that character. Any cross-hull
+            // or uncertain-access demand falls back to source-side materialization
+            // and normal vanilla pathfinding.
+            try
+            {
+                if (source?.Owner == null ||
+                    source.Owner.Removed ||
+                    source.Owner.CurrentHull == null ||
+                    character.CurrentHull == null ||
+                    !ReferenceEquals(source.Owner.CurrentHull, character.CurrentHull) ||
+                    !source.Owner.HasAccess(character))
+                {
+                    return false;
+                }
+            }
+            catch
             {
                 return false;
             }
