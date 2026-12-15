@@ -63,13 +63,15 @@ jobs:
           import pathlib, xml.etree.ElementTree as ET
           root=pathlib.Path('.')
           pkg=ET.parse(root/'package/filelist.xml').getroot()
-          assert pkg.attrib.get('modversion') == '1.9.6.2', pkg.attrib
+          expected_version=pkg.attrib.get('modversion')
+          assert expected_version, pkg.attrib
+          assert tuple(map(int, expected_version.split('.'))) >= (1, 9, 6, 3), expected_version
           assert pkg.attrib.get('gameversion') == '1.15.38.1', pkg.attrib
           assert pkg.attrib.get('steamworkshopid') == '3854340017', pkg.attrib
 
           runtime=(root/'QuickBuyAll.cs').read_text(encoding='utf-8')
-          assert 'AssemblyVersion("1.9.6.2")' in runtime
-          assert 'AssemblyFileVersion("1.9.6.2")' in runtime
+          assert f'AssemblyVersion("{expected_version}")' in runtime
+          assert f'AssemblyFileVersion("{expected_version}")' in runtime
           assert 'AssemblyMetadata("Authors", "OpenAI")' in runtime
           assert 'AssemblyMetadata("GameVersion", "1.15.38.1")' in runtime
           assert 'Runtime 1.9.4' not in runtime
@@ -118,8 +120,8 @@ jobs:
 
           loader=(root/'QuickBuyAllHotLoader.cs').read_text(encoding='utf-8')
           assert 'AssemblyMetadata("Authors", "OpenAI")' in loader
-          assert 'AssemblyVersion("1.9.6.2")' in loader
-          assert 'Quick Buy All 1.9.6.2 hot-loader ready' in loader
+          assert f'AssemblyVersion("{expected_version}")' in loader
+          assert f'Quick Buy All {expected_version} hot-loader ready' in loader
           assert 'Quick Buy All 1.9.5 hot-loader ready' not in loader
           assert 'LoaderRoundEndHookId' in loader
           assert 'LegacyRuntimeRoundEndHookId' in loader
