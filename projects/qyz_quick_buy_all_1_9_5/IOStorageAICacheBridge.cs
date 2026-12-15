@@ -43,6 +43,8 @@ namespace QYZ.QuickBuyAll.AICache
         private readonly Dictionary<ushort, ManagerLease> leases = new Dictionary<ushort, ManagerLease>();
         private readonly HashSet<string> pendingPrefetches =
             new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, PendingPrefetchTransaction> pendingPrefetchTransactions =
+            new Dictionary<string, PendingPrefetchTransaction>(StringComparer.OrdinalIgnoreCase);
         private readonly HashSet<AIObjectiveGetItem> rejectedPrefetchObjectives =
             new HashSet<AIObjectiveGetItem>();
         private readonly Dictionary<string, long> prefetchRetryAfterMs =
@@ -65,6 +67,8 @@ namespace QYZ.QuickBuyAll.AICache
         private float indexAccumulator;
         private float metricsAccumulator;
         private bool contentLoaded;
+        private Submarine activeMainSub;
+        private long roundGeneration;
 
         private readonly double pollIntervalSeconds = ReadEnvDouble(
             "QYZ_QBA_AI_CACHE_POLL_SECONDS", 0.10, 0.05, 1.0);
@@ -117,13 +121,10 @@ namespace QYZ.QuickBuyAll.AICache
                 metrics.IoStorageDetected = io.Available;
             }
 
-            if (!IsInRound())
+            bool inRound = IsInRound();
+            SynchronizeRoundGeneration(inRound);
+            if (!inRound)
             {
-                RestoreAllLeases();
-                pendingPrefetches.Clear();
-                rejectedPrefetchObjectives.Clear();
-                prefetchRetryAfterMs.Clear();
-                slotIndex.Clear();
                 if (metricsAccumulator >= metricsIntervalSeconds)
                 {
                     metricsAccumulator = 0f;
@@ -158,6 +159,45 @@ namespace QYZ.QuickBuyAll.AICache
         {
             try { return Screen.Selected == GameMain.GameScreen && Submarine.MainSub != null; }
             catch { return false; }
+        }
+
+        private void SynchronizeRoundGeneration(bool inRound)
+        {
+            Submarine currentMainSub = inRound ? Submarine.MainSub : null;
+            if (ReferenceEquals(activeMainSub, currentMainSub)) { return; }
+
+            CancelPendingPrefetchTransactions("round-transition");
+            RestoreAllLeases();
+            pendingRefillRescans.Clear();
+            rejectedPrefetchObjectives.Clear();
+            prefetchRetryAfterMs.Clear();
+            slotIndex.Clear();
+
+            activeMainSub = currentMainSub;
+            roundGeneration = roundGeneration == long.MaxValue ? 1 : roundGeneration + 1;
+            metrics.RoundGenerationTransitions++;
+        }
+
+        private void CancelPendingPrefetchTransactions(string reason)
+        {
+            foreach (PendingPrefetchTransaction transaction in
+                     pendingPrefetchTransactions.Values.ToArray())
+            {
+                transaction.Cancelled = true;
+                metrics.PendingPrefetchCancelled++;
+                if (!transaction.VirtualRestored)
+                {
+                    transaction.VirtualRestored = RestoreConsumedVirtual(
+                        transaction.Slot,
+                        transaction.ItemType,
+                        transaction.Condition,
+                        transaction.Quality,
+                        reason);
+                }
+            }
+
+            pendingPrefetchTransactions.Clear();
+            pendingPrefetches.Clear();
         }
 
         private void BuildPrefabIndexes()
@@ -224,11 +264,10 @@ namespace QYZ.QuickBuyAll.AICache
                         if (string.IsNullOrWhiteSpace(id)) { continue; }
 
                         int virtualCount = Math.Max(0, io.GetVirtualCount(manager, slot));
-                        if (virtualCount > 0)
-                        {
-                            virtualSlots++;
-                            virtualUnits += virtualCount;
-                        }
+                        if (virtualCount <= 0) { continue; }
+
+                        virtualSlots++;
+                        virtualUnits += virtualCount;
 
                         if (!slotIndex.TryGetValue(id, out List<SlotRef> refs))
                         {
@@ -473,7 +512,8 @@ namespace QYZ.QuickBuyAll.AICache
             AIObjectiveGetItem objective,
             int maxCount)
         {
-            var ranked = new List<(SlotRef slot, float distanceSq)>();
+            int limit = Math.Max(1, maxCount);
+            var ranked = new List<(SlotRef slot, float distanceSq)>(limit);
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             bool foundDirectRequest = false;
 
@@ -520,7 +560,21 @@ namespace QYZ.QuickBuyAll.AICache
                         }
                         catch { }
 
-                        ranked.Add((candidate, d));
+                        int insertAt = ranked.Count;
+                        while (insertAt > 0 &&
+                               ranked[insertAt - 1].distanceSq > d)
+                        {
+                            insertAt--;
+                        }
+
+                        if (insertAt < limit)
+                        {
+                            ranked.Insert(insertAt, (candidate, d));
+                            if (ranked.Count > limit)
+                            {
+                                ranked.RemoveAt(limit);
+                            }
+                        }
                     }
                 }
 
@@ -536,11 +590,7 @@ namespace QYZ.QuickBuyAll.AICache
                 return new List<SlotRef>();
             }
 
-            return ranked
-                .OrderBy(x => x.distanceSq)
-                .Take(Math.Max(1, maxCount))
-                .Select(x => x.slot)
-                .ToList();
+            return ranked.Select(x => x.slot).ToList();
         }
 
         private bool IsSourceInVanillaSearchDomain(
@@ -691,7 +741,13 @@ namespace QYZ.QuickBuyAll.AICache
                 return false;
             }
 
-            string key = character.ID + ":" + slot.ItemId;
+            if (!IsCurrentSlotForConsume(slot))
+            {
+                metrics.StaleSlotRejections++;
+                return false;
+            }
+
+            string key = roundGeneration + ":" + character.ID + ":" + slot.ItemId;
             long nowMs = Environment.TickCount64;
             if (prefetchRetryAfterMs.TryGetValue(key, out long retryAt) &&
                 nowMs < retryAt)
@@ -750,6 +806,13 @@ namespace QYZ.QuickBuyAll.AICache
                 return true;
             }
 
+            if (!IsCurrentSlotForConsume(slot))
+            {
+                pendingPrefetches.Remove(key);
+                metrics.StaleSlotRejections++;
+                return false;
+            }
+
             Identifier itemType = prefab.Identifier;
             if (!io.TryConsumeVirtualCount(slot.Manager, slot.Slot, 1, itemType))
             {
@@ -760,6 +823,19 @@ namespace QYZ.QuickBuyAll.AICache
 
             io.FinalizeMutation(slot.Manager, slot.Slot, "qyz-ai-cache-consume");
             metrics.PrefetchVirtualConsumed++;
+
+            var transaction = new PendingPrefetchTransaction
+            {
+                Key = key,
+                Generation = roundGeneration,
+                MainSub = activeMainSub,
+                Character = character,
+                Slot = slot,
+                ItemType = itemType,
+                Condition = condition,
+                Quality = quality
+            };
+            pendingPrefetchTransactions[key] = transaction;
 
             try
             {
@@ -773,6 +849,24 @@ namespace QYZ.QuickBuyAll.AICache
                         pendingPrefetches.Remove(key);
                         try
                         {
+                            bool generationStillCurrent =
+                                !transaction.Cancelled &&
+                                transaction.Generation == roundGeneration &&
+                                ReferenceEquals(transaction.MainSub, activeMainSub) &&
+                                ReferenceEquals(transaction.Character, character);
+                            if (!generationStillCurrent)
+                            {
+                                metrics.PrefetchGenerationAbandons++;
+                                RollbackSpawnedPrefetch(
+                                    spawned,
+                                    slot,
+                                    itemType,
+                                    condition,
+                                    quality,
+                                    transaction);
+                                return;
+                            }
+
                             bool objectiveStillActive =
                                 character.AIController is HumanAIController activeController &&
                                 ReferenceEquals(
@@ -792,6 +886,7 @@ namespace QYZ.QuickBuyAll.AICache
 
                             if (semanticMatch)
                             {
+                                pendingPrefetchTransactions.Remove(key);
                                 prefetchRetryAfterMs.Remove(key);
                                 metrics.PrefetchSucceeded++;
                                 if (hybridPrefetch)
@@ -819,7 +914,8 @@ namespace QYZ.QuickBuyAll.AICache
                                 slot,
                                 itemType,
                                 condition,
-                                quality);
+                                quality,
+                                transaction);
                         }
                         catch (Exception callbackEx)
                         {
@@ -832,7 +928,8 @@ namespace QYZ.QuickBuyAll.AICache
                                 slot,
                                 itemType,
                                 condition,
-                                quality);
+                                quality,
+                                transaction);
                         }
                     },
                     spawnIfInventoryFull: true);
@@ -843,12 +940,17 @@ namespace QYZ.QuickBuyAll.AICache
             catch (Exception ex)
             {
                 pendingPrefetches.Remove(key);
-                RestoreConsumedVirtual(
-                    slot,
-                    itemType,
-                    condition,
-                    quality,
-                    "spawn-queue-failure");
+                pendingPrefetchTransactions.Remove(key);
+                transaction.Cancelled = true;
+                if (!transaction.VirtualRestored)
+                {
+                    transaction.VirtualRestored = RestoreConsumedVirtual(
+                        slot,
+                        itemType,
+                        condition,
+                        quality,
+                        "spawn-queue-failure");
+                }
                 metrics.PrefetchQueueFailures++;
                 metrics.LastError =
                     "prefetch-queue:" + ex.GetBaseException().Message;
@@ -925,27 +1027,119 @@ namespace QYZ.QuickBuyAll.AICache
             }
         }
 
+        private bool IsCurrentSlotForConsume(SlotRef slot)
+        {
+            if (slot?.Manager == null || slot.Owner == null || slot.Owner.Removed ||
+                slot.Slot < 0)
+            {
+                return false;
+            }
+
+            try
+            {
+                if (!ReferenceEquals(io.GetManagerItem(slot.Manager), slot.Owner))
+                {
+                    return false;
+                }
+                if (slot.Slot >= io.GetCapacity(slot.Manager)) { return false; }
+
+                string currentId = Normalize(
+                    io.GetResolvedItemType(slot.Manager, slot.Slot).ToString());
+                return string.Equals(
+                           currentId,
+                           slot.ItemId,
+                           StringComparison.OrdinalIgnoreCase) &&
+                       io.GetVirtualCount(slot.Manager, slot.Slot) > 0;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private bool IsSafeRestoreTarget(SlotRef slot, Identifier itemType)
+        {
+            if (slot?.Manager == null || slot.Owner == null || slot.Owner.Removed ||
+                slot.Slot < 0)
+            {
+                return false;
+            }
+
+            try
+            {
+                if (!ReferenceEquals(io.GetManagerItem(slot.Manager), slot.Owner))
+                {
+                    return false;
+                }
+                if (slot.Slot >= io.GetCapacity(slot.Manager)) { return false; }
+
+                string currentId = Normalize(
+                    io.GetResolvedItemType(slot.Manager, slot.Slot).ToString());
+                string expectedId = Normalize(itemType.ToString());
+                return string.IsNullOrWhiteSpace(currentId) ||
+                       string.Equals(
+                           currentId,
+                           expectedId,
+                           StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private void RollbackSpawnedPrefetch(
             Item spawned,
             SlotRef slot,
             Identifier itemType,
             float condition,
-            int quality)
+            int quality,
+            PendingPrefetchTransaction transaction)
         {
+            void RestoreOnce(string reason)
+            {
+                if (transaction != null && transaction.VirtualRestored) { return; }
+                bool restored = RestoreConsumedVirtual(
+                    slot, itemType, condition, quality, reason);
+                if (transaction != null) { transaction.VirtualRestored = restored; }
+            }
+
+            void CompleteRollback()
+            {
+                if (transaction != null)
+                {
+                    pendingPrefetchTransactions.Remove(transaction.Key);
+                }
+            }
+
             if (spawned == null || spawned.Removed || Entity.Spawner == null)
             {
-                RestoreConsumedVirtual(
-                    slot, itemType, condition, quality, "spawn-invalid");
+                RestoreOnce("spawn-invalid");
+                CompleteRollback();
                 return;
             }
 
-            Entity.Spawner.AddItemToRemoveQueue(
-                spawned,
-                _ => RestoreConsumedVirtual(
-                    slot, itemType, condition, quality, "spawn-rollback"));
+            try
+            {
+                Entity.Spawner.AddItemToRemoveQueue(
+                    spawned,
+                    _ =>
+                    {
+                        RestoreOnce("spawn-rollback");
+                        CompleteRollback();
+                    });
+            }
+            catch (Exception ex)
+            {
+                RestoreOnce("remove-queue-failure");
+                CompleteRollback();
+                metrics.PrefetchCallbackFailures++;
+                metrics.LastError =
+                    "prefetch-remove-queue:" + ex.GetBaseException().Message;
+            }
         }
 
-        private void RestoreConsumedVirtual(
+        private bool RestoreConsumedVirtual(
             SlotRef slot,
             Identifier itemType,
             float condition,
@@ -954,8 +1148,14 @@ namespace QYZ.QuickBuyAll.AICache
         {
             try
             {
-                if (slot?.Manager != null &&
-                    io.TryRestoreVirtualCount(
+                if (!IsSafeRestoreTarget(slot, itemType))
+                {
+                    metrics.PrefetchRestoreStaleTargetRejections++;
+                    metrics.PrefetchRestoreFailures++;
+                    return false;
+                }
+
+                if (io.TryRestoreVirtualCount(
                         slot.Manager,
                         slot.Slot,
                         1,
@@ -968,17 +1168,18 @@ namespace QYZ.QuickBuyAll.AICache
                         slot.Slot,
                         "qyz-ai-cache-" + reason);
                     metrics.PrefetchVirtualRestored++;
+                    return true;
                 }
-                else
-                {
-                    metrics.PrefetchRestoreFailures++;
-                }
+
+                metrics.PrefetchRestoreFailures++;
+                return false;
             }
             catch (Exception ex)
             {
                 metrics.PrefetchRestoreFailures++;
                 metrics.LastError =
                     "prefetch-restore:" + ex.GetBaseException().Message;
+                return false;
             }
         }
 
@@ -1061,7 +1262,18 @@ namespace QYZ.QuickBuyAll.AICache
             ushort ownerId = slot.Owner.ID;
             long nowMs = Environment.TickCount64;
 
-            if (!leases.TryGetValue(ownerId, out ManagerLease lease))
+            leases.TryGetValue(ownerId, out ManagerLease lease);
+            if (lease != null &&
+                (!ReferenceEquals(lease.Manager, slot.Manager) ||
+                 !ReferenceEquals(lease.Owner, slot.Owner)))
+            {
+                TryRestoreLease(lease);
+                leases.Remove(ownerId);
+                lease = null;
+                metrics.ManagerLeaseRebinds++;
+            }
+
+            if (lease == null)
             {
                 int originalMin = io.GetPreserveMin(slot.Manager);
                 int originalMax = io.GetPreserveMax(slot.Manager);
@@ -1192,8 +1404,14 @@ namespace QYZ.QuickBuyAll.AICache
 
         public void Dispose()
         {
+            try { CancelPendingPrefetchTransactions("dispose"); } catch { }
             try { RestoreAllLeases(); } catch { }
             pendingRefillRescans.Clear();
+            rejectedPrefetchObjectives.Clear();
+            prefetchRetryAfterMs.Clear();
+            slotIndex.Clear();
+            activeMainSub = null;
+            roundGeneration = roundGeneration == long.MaxValue ? 1 : roundGeneration + 1;
             try { hooks?.DeregisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate); } catch { }
             WriteMetrics();
         }
@@ -1253,6 +1471,20 @@ namespace QYZ.QuickBuyAll.AICache
             public int Slot;
             public string ItemId;
             public int VirtualCount;
+        }
+
+        internal sealed class PendingPrefetchTransaction
+        {
+            public string Key;
+            public long Generation;
+            public Submarine MainSub;
+            public Character Character;
+            public SlotRef Slot;
+            public Identifier ItemType;
+            public float Condition;
+            public int Quality;
+            public bool Cancelled;
+            public bool VirtualRestored;
         }
 
         internal sealed class PendingRefillSource
@@ -1407,7 +1639,6 @@ namespace QYZ.QuickBuyAll.AICache
 
             long now = Environment.TickCount64;
             bool cacheFresh =
-                fallbackManagerCache.Count > 0 &&
                 lastFallbackRefreshMs != long.MinValue &&
                 now >= lastFallbackRefreshMs &&
                 now - lastFallbackRefreshMs < FallbackRefreshIntervalMs;
@@ -1681,6 +1912,11 @@ namespace QYZ.QuickBuyAll.AICache
         public long RefillReadySearchResets { get; set; }
         public long RefillTimeoutSearchResets { get; set; }
         public long ManagerRestores { get; set; }
+        public long ManagerLeaseRebinds { get; set; }
+        public long RoundGenerationTransitions { get; set; }
+        public long PendingPrefetchCancelled { get; set; }
+        public long PrefetchGenerationAbandons { get; set; }
+        public long StaleSlotRejections { get; set; }
         public long PrefetchQueued { get; set; }
         public long PrefetchSucceeded { get; set; }
         public long PrefetchSkipped { get; set; }
@@ -1701,6 +1937,7 @@ namespace QYZ.QuickBuyAll.AICache
         public long PrefetchQueueFailures { get; set; }
         public long PrefetchVirtualRestored { get; set; }
         public long PrefetchRestoreFailures { get; set; }
+        public long PrefetchRestoreStaleTargetRejections { get; set; }
         public long CheckInventoryReflectionMissing { get; set; }
         public long CheckInventoryReflectionFailures { get; set; }
         public long IndexRebuilds { get; set; }
