@@ -37,8 +37,6 @@ for e in items:
             "identifier":e.attrib.get("identifier",""),
             "name":e.attrib.get("name",""),
             "turret_count":len(turret_children),
-            "turret_attrs":[dict(c.attrib) for c in turret_children],
-            "child_tags":[c.tag for c in e],
         })
 
 shoulder_pumps_present=all(
