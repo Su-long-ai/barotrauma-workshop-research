@@ -26,7 +26,7 @@ jobs:
       QYZ_QBA_AI_CACHE_ADAPTIVE_PREFETCH: '0'
       QYZ_QBA_AI_CACHE_HYBRID_PREFETCH_MANAGER_THRESHOLD: '5000'
       QYZ_QBA_AI_CACHE_PROBE_BOTS: '12'
-      QYZ_QBA_AI_CACHE_PROBE_BOXES: '300'
+      QYZ_QBA_AI_CACHE_PROBE_BOXES: '1000'
       QYZ_QBA_AI_CACHE_PROBE_UNITS_PER_BOX: '1000'
 
     steps:
@@ -133,7 +133,7 @@ jobs:
           tree.write(cfg,encoding='utf-8',xml_declaration=True)
           PY
 
-      - name: Five minute 300k 12-bot resource soak
+      - name: Five minute 1M 12-bot production pure-bump resource soak
         shell: bash
         run: |
           set -euxo pipefail
@@ -167,7 +167,7 @@ jobs:
           r=json.load(open('/tmp/cache-resource-soak-result.json',encoding='utf-8'))
           m=json.load(open('/tmp/cache-resource-soak-cache-metrics.json',encoding='utf-8'))
           assert r['Status']=='PASS',r
-          assert int(r['ConfiguredLogicalUnits'])==300000,r
+          assert int(r['ConfiguredLogicalUnits'])==1000000,r
           assert int(r['ConfiguredBotCount'])==12,r
           assert r['ConservationPassed'],r
           assert r['LeaseRestorePassed'],r
