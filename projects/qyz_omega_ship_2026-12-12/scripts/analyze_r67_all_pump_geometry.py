@@ -75,7 +75,10 @@ for it in root.iter("Item"):
 rows.sort(key=lambda x:x["pump_id"])
 small=[r for r in rows if r["identifier"]=="descendantsmallpump"]
 large=[r for r in rows if r["identifier"]=="descendantpump"]
-assert len(small)==20,len(small)
+small_d1_d4=[r for r in small if re.match(r"^QYZ D[1-4] ",r["room"])]
+small_d5=[r for r in small if r["room"].startswith("QYZ D5 ")]
+assert len(small_d1_d4)==20,len(small_d1_d4)
+assert len(small_d5)==2,len(small_d5)
 assert len(large)==8,len(large)
 report={
     "candidate":"R67-D5-MAINT-TOPOLOGY",
@@ -83,6 +86,8 @@ report={
     "path_graph_connected":True,
     "pump_count":len(rows),
     "small_pumps":len(small),
+    "small_pumps_d1_d4":len(small_d1_d4),
+    "small_pumps_d5":len(small_d5),
     "large_pumps":len(large),
     "max_distance":max(r["distance"] for r in rows),
     "all_within_observed_repair_reach_186":all(r["within_186"] for r in rows),
