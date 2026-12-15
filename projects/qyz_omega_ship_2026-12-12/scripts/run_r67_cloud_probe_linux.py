@@ -84,7 +84,7 @@ if server_started:
     mark=len(text());send("start",1.0)
     round_started=wait(r"Round started\.",150,mark)
     if round_started:
-        end=time.time()+115
+        end=time.time()+190
         while time.time()<end and proc.poll() is None:
             try:
                 result=(probe/"RESULT.txt").read_text(encoding="utf-8",errors="replace")
