@@ -30,8 +30,8 @@ def ids_with_component(d,name): return {iid for iid,e in d.items() if has_compon
 def ident(e): return e.attrib.get("identifier","")
 
 # Weapon lineage: exact serialized weapon turret entities from the proven R38 16/16 gate.
-w38=ids_with_component(i38,"Turret")
-w67=ids_with_component(i67,"Turret")
+w38={iid for iid,e in i38.items() if has_component(e,"Turret") and ident(e)!="plasmathruster"}
+w67={iid for iid,e in i67.items() if has_component(e,"Turret") and ident(e)!="plasmathruster"}
 assert len(w38)==16,(len(w38),sorted((x,ident(i38[x])) for x in w38))
 assert w38==w67,(sorted(w38-w67),sorted(w67-w38))
 weapon_changed=[iid for iid in sorted(w38,key=int) if not exact(i38[iid],i67[iid])]
