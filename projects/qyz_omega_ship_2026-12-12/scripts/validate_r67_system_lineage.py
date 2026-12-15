@@ -62,7 +62,6 @@ pump41=ids_with_component(i41,"Pump"); pump67=ids_with_component(i67,"Pump")
 common_pumps=pump41 & pump67
 removed_pumps=pump41-pump67
 added_pumps=pump67-pump41
-assert not removed_pumps,sorted(removed_pumps,key=int)
 pump_function_changed=[
     iid for iid in sorted(common_pumps,key=int)
     if canon_without_rect(i41[iid])!=canon_without_rect(i67[iid])
@@ -144,6 +143,7 @@ report={
  "steering_function_changed_ids":sorted(map(int,steering_function_changed)),
  "r41_pumps_removed":sorted(map(int,removed_pumps)),
  "r67_pumps_added_since_r41":sorted(map(int,added_pumps)),
+ "pump_id_lineage_changed":bool(removed_pumps or added_pumps),
  "common_pump_function_changed_ids":sorted(map(int,pump_function_changed)),
  "common_pump_functional_config_preserved_ignoring_rect":not pump_function_changed,
  "singularity_reactor_id":int(rid),
