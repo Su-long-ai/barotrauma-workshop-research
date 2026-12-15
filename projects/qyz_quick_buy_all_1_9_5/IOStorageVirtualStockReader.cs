@@ -440,14 +440,25 @@ namespace QuickBuyAllMod
                             {
                                 try
                                 {
-                                    condition = Math.Clamp(
-                                        Convert.ToSingle(
-                                            getStoredCondition.Invoke(
-                                                manager,
-                                                new object[] { slot }),
-                                            System.Globalization.CultureInfo.InvariantCulture),
-                                        0f,
-                                        100f);
+                                    float rawCondition = Convert.ToSingle(
+                                        getStoredCondition.Invoke(
+                                            manager,
+                                            new object[] { slot }),
+                                        System.Globalization.CultureInfo.InvariantCulture);
+                                    if (float.IsNaN(rawCondition) ||
+                                        float.IsInfinity(rawCondition))
+                                    {
+                                        condition = 100f;
+                                        snapshot.ReflectionFailures++;
+                                        snapshot.ScopeManagerReadFailures++;
+                                    }
+                                    else
+                                    {
+                                        condition = Math.Clamp(
+                                            rawCondition,
+                                            0f,
+                                            100f);
+                                    }
                                 }
                                 catch
                                 {
