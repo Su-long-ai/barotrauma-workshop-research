@@ -34,8 +34,9 @@ w38={iid for iid,e in i38.items() if has_component(e,"Turret") and ident(e)!="pl
 w67={iid for iid,e in i67.items() if has_component(e,"Turret") and ident(e)!="plasmathruster"}
 assert len(w38)==16,(len(w38),sorted((x,ident(i38[x])) for x in w38))
 assert w38==w67,(sorted(w38-w67),sorted(w67-w38))
-weapon_changed=[iid for iid in sorted(w38,key=int) if not exact(i38[iid],i67[iid])]
-assert not weapon_changed,weapon_changed
+weapon_changed_exact=[iid for iid in sorted(w38,key=int) if not exact(i38[iid],i67[iid])]
+weapon_function_changed=[iid for iid in sorted(w38,key=int) if canon_without_rect(i38[iid])!=canon_without_rect(i67[iid])]
+assert not weapon_function_changed,weapon_function_changed
 
 # Propulsion/helm lineage from the proven R38 mobility gate.
 eng38=ids_with_component(i38,"Engine"); eng67=ids_with_component(i67,"Engine")
@@ -120,6 +121,8 @@ report={
  "candidate":"R67-D5-MAINT-TOPOLOGY",
  "weapon_r38_16of16_entity_set_preserved":True,
  "weapon_turret_ids":sorted(map(int,w67)),
+ "weapon_exact_xml_changed_ids":sorted(map(int,weapon_changed_exact)),
+ "weapon_functional_xml_preserved_ignoring_rect":True,
  "engine_entity_set_preserved_from_r38":True,
  "engine_ids":sorted(map(int,eng67)),
  "steering_entity_set_preserved_from_r38":True,
@@ -135,7 +138,7 @@ report={
  "r41_severe_breach_wall_1319_byte_identical":True,
  "component_counts":counts,
  "inheritance":{
-   "weapon_hardware":"R38 dynamic 16/16 firing result can be inherited for unchanged exact Turret entities",
+   "weapon_hardware":"R38 dynamic 16/16 firing electronics/config can be inherited because all 16 weapon Turret entities preserve functional XML when rect is ignored; weapon geometry/coverage still needs final runtime/visual acceptance where rect changed",
    "mobility_hardware":"R38 engine/steering entity result can be inherited for unchanged exact entities",
    "pump_hardware":"R41 pump functional serialization retained for all common pumps; geometry was intentionally moved later and is separately gated",
    "severe_breach_ai":"NOT inherited: wall is unchanged, but AI navigation changed and must be dynamically re-run",
