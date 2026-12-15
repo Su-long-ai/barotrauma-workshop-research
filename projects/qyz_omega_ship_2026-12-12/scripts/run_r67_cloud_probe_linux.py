@@ -35,7 +35,7 @@ tree.write(server/"config_player.xml",encoding="utf-8",xml_declaration=True)
     'RequireAuthentication="False" StartWhenClientsReady="False" AllowSpectating="True" '
     'MaxPlayers="4" AutoRestart="False" SaveServerLogs="True" TickRate="30" '
     'BotCount="0" MaxBotCount="0" GameModeIdentifier="sandbox" '
-    'SelectedSubmarine="乾元·极 [R67 D5 MAINT TOPOLOGY]" Language="Chinese" />\n',
+    'SelectedSubmarine="QYZ_R67_CLOUD" Language="Chinese" />\n',
     encoding="utf-8"
 )
 
@@ -73,7 +73,7 @@ def send(s,delay=.8):
 server_started=wait(r"Server started",180)
 round_started=False
 if server_started:
-    send('sub "乾元·极 [R67 D5 MAINT TOPOLOGY]"',1.0)
+    send('sub "QYZ_R67_CLOUD"',1.0)
     send("gamemode 0",.8)
     send("botcount 0",.8)
     mark=len(text());send("start",1.0)
