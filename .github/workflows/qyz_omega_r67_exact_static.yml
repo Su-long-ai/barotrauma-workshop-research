@@ -24,6 +24,7 @@ on:
       - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_D5_PUMPS8/**'
       - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_COOLING90/**'
       - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_DRAINAGE90/**'
+      - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_POWER_STORAGE_REPAIR/**'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r68_dynamic_preflight.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/build_r68_shoulder_maintenance.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r68_shoulder_delta.py'
@@ -320,3 +321,4 @@ jobs:
           luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_D5_PUMPS8/Lua/Autorun/probe.lua
           luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_COOLING90/Lua/Autorun/probe.lua
           luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_DRAINAGE90/Lua/Autorun/probe.lua
+          luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_POWER_STORAGE_REPAIR/Lua/Autorun/probe.lua
