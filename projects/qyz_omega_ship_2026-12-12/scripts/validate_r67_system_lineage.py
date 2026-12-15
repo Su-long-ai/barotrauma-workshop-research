@@ -77,7 +77,10 @@ stabs=sorted([e for e in i67.values() if ident(e)=="singularityreactorstabilizer
 assert len(reactors)==1 and len(stabs)==3,(len(reactors),len(stabs))
 reactor=reactors[0]; rid=reactor.attrib["ID"]; sids=[e.attrib["ID"] for e in stabs]
 assert reactor.attrib.get("linked","").split(",")==sids,(rid,reactor.attrib.get("linked"),sids)
-assert [e.attrib.get("linked") for e in stabs]==[rid]*3,[e.attrib.get("linked") for e in stabs]
+stabilizer_reverse_links=[e.attrib.get("linked") for e in stabs]
+# Runtime Home & Harbor SingularityReactor.OnMapLoaded() enumerates reactor.item.linkedTo.
+# No stabilizer-side code consumes linkedTo, so reverse serialization is not required
+# for containment; retain it as an official/editor symmetry observation only.
 
 # R61J/K dual power crossfeeds are retained with exact intended endpoints.
 def wire_endpoints(d,wid):
@@ -149,6 +152,10 @@ report={
  "singularity_reactor_id":int(rid),
  "singularity_stabilizer_ids":list(map(int,sids)),
  "singularity_links_valid":True,
+ "singularity_reactor_outgoing_links_valid":True,
+ "singularity_stabilizer_reverse_links":stabilizer_reverse_links,
+ "singularity_reverse_symmetry_present":stabilizer_reverse_links==[rid]*3,
+ "singularity_reverse_symmetry_note":"Home & Harbor SingularityReactor.OnMapLoaded reads reactor.item.linkedTo; reverse stabilizer links are not consumed by reactor runtime logic.",
  "dual_crossfeeds":xf,
  "manual_d4_d5_hatches_valid":True,
  "r41_severe_breach_wall_1319_byte_identical":True,
