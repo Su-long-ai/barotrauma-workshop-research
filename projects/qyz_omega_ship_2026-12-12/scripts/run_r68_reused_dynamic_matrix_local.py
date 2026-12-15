@@ -26,6 +26,9 @@ tests=[
  ("QYZ_OMEGA_R38_NATIVE_AI_PROBE",6,70,"PASS="),
  ("QYZ_OMEGA_R40_COMPOUND_CLEAN_PROBE",6,145,"PASS="),
  ("QYZ_OMEGA_R41_SEVERE_BREACH_AI_PROBE",6,80,"PASS="),
+ ("QYZ_OMEGA_R68_D5_PUMPS8",0,150,"DONE=true"),
+ ("QYZ_OMEGA_R68_COOLING90",0,105,"DONE=true"),
+ ("QYZ_OMEGA_R68_DRAINAGE90",0,112,"DONE=true"),
 ]
 rows=[]
 for probe,bots,wait,token in tests:
@@ -49,7 +52,7 @@ for probe,bots,wait,token in tests:
 summary={
     "candidate":"R68-SHOULDER-MAINT",
     "sha256":EXPECTED,
-    "matrix":"licensed-local-phase1",
+    "matrix":"licensed-local-phase1-plus-d5-cooling-drainage",
     "tests":rows,
     "passed":sum(x["pass"] for x in rows),
     "total":len(rows),
