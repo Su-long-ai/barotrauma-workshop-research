@@ -52,6 +52,14 @@ jobs:
           python projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_d5_pump_geometry.py "$RUNNER_TEMP/R67.sub" "$out"
           cat "$out"
 
+      - name: Audit all 28 pump maintenance paths
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r67_exact_static/ALL_PUMP_GEOMETRY.json"
+          python projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_all_pump_geometry.py "$RUNNER_TEMP/R67.sub" "$out"
+          cat "$out"
+
       - name: Upload exact static evidence
         if: always()
         uses: actions/upload-artifact@v4
