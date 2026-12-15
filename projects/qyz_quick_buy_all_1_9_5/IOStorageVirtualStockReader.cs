@@ -19,7 +19,10 @@ namespace QuickBuyAllMod
 
     internal sealed class IOStorageVirtualStockSnapshot
     {
+        public bool Detected { get; set; }
         public bool Available { get; set; }
+        public bool Complete { get; set; }
+        public int ScopeManagerReadFailures { get; set; }
         public int ManagersDiscovered { get; set; }
         public int RegistryManagersAdded { get; set; }
         public int RegistryMembersScanned { get; set; }
@@ -60,6 +63,19 @@ namespace QuickBuyAllMod
             "IOStorage.Shared.Components.SlotStackManager";
         private const string IndexTypeName =
             "IOStorage.Shared.Systems.VirtualSourceIndex";
+
+        internal static bool IsProviderDetected()
+        {
+            try
+            {
+                return AppDomain.CurrentDomain.GetAssemblies()
+                    .Any(a => a.GetType(ManagerTypeName, false) != null);
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
         internal static bool IsOwnerInPlayerCraftScope(
             Item owner,
@@ -113,6 +129,7 @@ namespace QuickBuyAllMod
                 Assembly assembly = AppDomain.CurrentDomain.GetAssemblies()
                     .FirstOrDefault(a => a.GetType(ManagerTypeName, false) != null);
                 if (assembly == null) { return snapshot; }
+                snapshot.Detected = true;
 
                 Type managerType = assembly.GetType(ManagerTypeName, false);
                 Type indexType = assembly.GetType(IndexTypeName, false);
@@ -161,6 +178,8 @@ namespace QuickBuyAllMod
 
                 snapshot.Available = true;
                 var managers = new HashSet<object>(ReferenceObjectComparer.Instance);
+                var scopedManagersFromItemScan =
+                    new HashSet<object>(ReferenceObjectComparer.Instance);
 
                 try
                 {
@@ -295,9 +314,18 @@ namespace QuickBuyAllMod
 
                 // IO Storage's active index is deliberately selective. Merge a
                 // real item scan filtered by the effective player-craft domain.
-                // This is required for loose storage whose Item.Submarine is null
-                // even though CurrentHull still places it on the main/connected sub.
-                foreach (Item item in Item.ItemList.ToArray())
+                // Snapshot ItemList first: if the live collection cannot be captured,
+                // the caller must defer auto-mutation instead of treating virtual
+                // stock as zero and buying duplicates.
+                Item[] itemSnapshot = null;
+                for (int attempt = 0; attempt < 3 && itemSnapshot == null; attempt++)
+                {
+                    try { itemSnapshot = Item.ItemList.ToArray(); }
+                    catch { snapshot.ReflectionFailures++; }
+                }
+                if (itemSnapshot == null) { return snapshot; }
+
+                foreach (Item item in itemSnapshot)
                 {
                     if (!IsOwnerInPlayerCraftScope(item, allowed)) { continue; }
                     try
@@ -306,11 +334,16 @@ namespace QuickBuyAllMod
                             component =>
                                 component != null &&
                                 managerType.IsInstanceOfType(component));
-                        if (manager != null) { managers.Add(manager); }
+                        if (manager != null)
+                        {
+                            managers.Add(manager);
+                            scopedManagersFromItemScan.Add(manager);
+                        }
                     }
                     catch
                     {
                         snapshot.ReflectionFailures++;
+                        snapshot.ScopeManagerReadFailures++;
                     }
                 }
 
@@ -318,15 +351,19 @@ namespace QuickBuyAllMod
 
                 foreach (object manager in managers)
                 {
+                    Item scopedOwner = null;
+                    bool ownerInScope = false;
                     try
                     {
                         Item owner = itemProperty.GetValue(manager) as Item;
+                        scopedOwner = owner;
                         if (owner == null || owner.Removed)
                         {
                             continue;
                         }
 
-                        if (!IsOwnerInPlayerCraftScope(owner, allowed))
+                        ownerInScope = IsOwnerInPlayerCraftScope(owner, allowed);
+                        if (!ownerInScope)
                         {
                             snapshot.ManagersExcluded++;
                             if (snapshot.ExcludedOwnerDiagnostics.Count < 8)
@@ -419,8 +456,15 @@ namespace QuickBuyAllMod
                     catch
                     {
                         snapshot.ReflectionFailures++;
+                        if (scopedManagersFromItemScan.Contains(manager) ||
+                            (ownerInScope && scopedOwner != null && !scopedOwner.Removed))
+                        {
+                            snapshot.ScopeManagerReadFailures++;
+                        }
                     }
                 }
+
+                snapshot.Complete = snapshot.ScopeManagerReadFailures == 0;
             }
             catch
             {

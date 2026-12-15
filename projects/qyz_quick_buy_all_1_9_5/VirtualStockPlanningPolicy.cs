@@ -32,6 +32,11 @@ namespace QYZ.QuickBuyAll.V18
             return Math.Min(available, Math.Max(0, target - represented));
         }
 
+        public static bool ShouldDeferAutoMutation(
+            bool providerDetected,
+            bool snapshotComplete)
+            => providerDetected && !snapshotComplete;
+
         public static int RemainingFamilyDeficit(
             int target,
             double physicalEquivalent,

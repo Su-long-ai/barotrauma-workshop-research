@@ -237,7 +237,15 @@ namespace QuickBuyAllMod
 
             Dictionary<string, int> onboard = GetCurrentSubCounts(
                 out int totalItems,
-                out int managedItems);
+                out int managedItems,
+                out IOStorageVirtualStockSnapshot virtualStock);
+            if (VirtualStockPlanningPolicy.ShouldDeferAutoMutation(
+                    virtualStock.Detected,
+                    virtualStock.Complete))
+            {
+                rejectionSummary = "IO Storage virtual-stock snapshot is incomplete";
+                return null;
+            }
             Dictionary<string, int> pending = campaign.CargoManager != null &&
                                               campaign.Map?.CurrentLocation != null
                 ? GetPendingCounts(
@@ -393,7 +401,16 @@ namespace QuickBuyAllMod
 
                 Dictionary<string, int> onboard = GetCurrentSubCounts(
                     out int totalItems,
-                    out int managedItems);
+                    out int managedItems,
+                    out IOStorageVirtualStockSnapshot virtualStock);
+                if (VirtualStockPlanningPolicy.ShouldDeferAutoMutation(
+                        virtualStock.Detected,
+                        virtualStock.Complete))
+                {
+                    consoleService?.AddWarning(
+                        "Safe craft aborted: IO Storage virtual-stock snapshot became incomplete.");
+                    return false;
+                }
                 CampaignMode campaign = GameMain.GameSession?.Campaign;
                 Dictionary<string, int> pending = campaign?.CargoManager != null &&
                                                   campaign.Map?.CurrentLocation != null

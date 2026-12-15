@@ -31,6 +31,7 @@ namespace QuickBuyAllMod
                 out var onboard,
                 out var pending,
                 out var cartReservations,
+                out IOStorageVirtualStockSnapshot virtualStock,
                 out int totalItems,
                 out int managedItems,
                 out int pendingItems,
@@ -53,8 +54,6 @@ namespace QuickBuyAllMod
                     cartReservations,
                     onlyStore);
                 var allSubItems = GetV192LogisticsInventoryItems();
-                IOStorageVirtualStockSnapshot virtualStock =
-                    GetV192VirtualStockSnapshot(allSubItems);
                 int crewCount = GetV192CrewCount();
 
                 var signals = needs
@@ -223,8 +222,11 @@ namespace QuickBuyAllMod
 
                     Dictionary<string, int> postPurchasePending =
                         GetPendingCounts(location, cargo, out _);
-                    IOStorageVirtualStockSnapshot postVirtualStock =
-                        GetV192VirtualStockSnapshot(postPurchaseItems);
+                    // Reuse the complete pre-transaction virtual snapshot. This whole
+                    // restock transaction runs synchronously on the game thread, so a second
+                    // reflective read only creates a new transient-failure window without
+                    // adding useful freshness.
+                    IOStorageVirtualStockSnapshot postVirtualStock = virtualStock;
                     List<EquipmentAsset> postPurchaseAssets = BuildOwnedDurableAssets(
                         cargo,
                         postPurchaseItems,
@@ -975,6 +977,7 @@ namespace QuickBuyAllMod
                     out var onboard,
                     out var pending,
                     out var cartReservations,
+                    out IOStorageVirtualStockSnapshot virtualStock,
                     out int totalItems,
                     out int managedItems,
                     out int pendingItems,
@@ -995,8 +998,6 @@ namespace QuickBuyAllMod
                     cartReservations,
                     onlyStore: null);
                 var allSubItems = GetV192LogisticsInventoryItems();
-                IOStorageVirtualStockSnapshot virtualStock =
-                    GetV192VirtualStockSnapshot(allSubItems);
                 int crewCount = GetV192CrewCount();
 
                 var signals = needs
@@ -1095,6 +1096,7 @@ namespace QuickBuyAllMod
                 out var onboard,
                 out var pending,
                 out var cartReservations,
+                out IOStorageVirtualStockSnapshot virtualStock,
                 out int totalItems,
                 out int managedItems,
                 out int pendingItems,
@@ -1117,8 +1119,6 @@ namespace QuickBuyAllMod
                     cartReservations,
                     onlyStore: null);
                 List<Item> allItems = GetV192LogisticsInventoryItems();
-                IOStorageVirtualStockSnapshot virtualStock =
-                    GetV192VirtualStockSnapshot(allItems);
                 int crewCount = GetV192CrewCount();
 
                 List<StockSignal> signals = needs

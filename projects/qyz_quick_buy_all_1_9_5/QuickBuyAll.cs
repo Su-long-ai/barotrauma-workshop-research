@@ -886,13 +886,28 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             }
             catch
             {
-                return new IOStorageVirtualStockSnapshot();
+                return new IOStorageVirtualStockSnapshot
+                {
+                    Detected = IOStorageVirtualStockReader.IsProviderDetected(),
+                    Available = false,
+                    Complete = false,
+                    ReflectionFailures = 1
+                };
             }
         }
 
         private static Dictionary<string, int> GetCurrentSubCounts(
             out int totalItems,
             out int managedBuyableItems)
+            => GetCurrentSubCounts(
+                out totalItems,
+                out managedBuyableItems,
+                out _);
+
+        private static Dictionary<string, int> GetCurrentSubCounts(
+            out int totalItems,
+            out int managedBuyableItems,
+            out IOStorageVirtualStockSnapshot virtualStock)
         {
             var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
@@ -950,8 +965,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             // slot counts. Add those logical units back into QBA stock accounting,
             // while keeping totalItems/managedBuyableItems physical-only so the
             // entity-performance headroom still measures real world objects.
-            IOStorageVirtualStockSnapshot virtualStock =
-                GetV192VirtualStockSnapshot(logisticsItems);
+            virtualStock = GetV192VirtualStockSnapshot(logisticsItems);
             if (virtualStock.Available)
             {
                 var prefabsById =
@@ -1523,6 +1537,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             out Dictionary<string, int> onboard,
             out Dictionary<string, int> pending,
             out QYZ.QuickBuyAll.V17.BuyCrateReservations cartReservations,
+            out IOStorageVirtualStockSnapshot virtualStock,
             out int totalItems,
             out int managedItems,
             out int pendingItems,
@@ -1534,6 +1549,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             onboard = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             pending = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             cartReservations = new QYZ.QuickBuyAll.V17.BuyCrateReservations();
+            virtualStock = new IOStorageVirtualStockSnapshot();
             totalItems = 0;
             managedItems = 0;
             pendingItems = 0;
@@ -1555,7 +1571,21 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
 
             PrepareV17StationPurchaseLedger(location);
 
-            onboard = GetCurrentSubCounts(out totalItems, out managedItems);
+            onboard = GetCurrentSubCounts(
+                out totalItems,
+                out managedItems,
+                out virtualStock);
+            if (QYZ.QuickBuyAll.V18.VirtualStockPlanningPolicy.ShouldDeferAutoMutation(
+                    virtualStock.Detected,
+                    virtualStock.Complete))
+            {
+                consoleService.AddWarning(
+                    "Quick Buy deferred this pass: IO Storage is present but the virtual-stock snapshot was incomplete " +
+                    $"(scope manager read failures={virtualStock.ScopeManagerReadFailures}, reflection failures={virtualStock.ReflectionFailures}). " +
+                    "No purchase/sale mutation was issued; retry on the next pass.");
+                return false;
+            }
+
             pending = GetPendingCounts(location, cargo, out pendingItems);
             cartReservations = GetBuyCrateReservations(location, cargo);
 
@@ -1597,6 +1627,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 out var onboard,
                 out var pending,
                 out var cartReservations,
+                out _,
                 out int totalItems,
                 out int managedItems,
                 out int pendingItems,

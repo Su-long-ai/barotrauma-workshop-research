@@ -59,6 +59,19 @@ namespace QuickBuyAllV18Acceptance
             result["station_epoch_isolates_different_campaign_saves"] =
                 StationTradeEpochPolicy.IsNewTradeEpoch(epoch0, otherSave);
 
+            result["virtual_snapshot_absent_provider_does_not_block"] =
+                !VirtualStockPlanningPolicy.ShouldDeferAutoMutation(
+                    providerDetected: false,
+                    snapshotComplete: false);
+            result["virtual_snapshot_complete_provider_does_not_block"] =
+                !VirtualStockPlanningPolicy.ShouldDeferAutoMutation(
+                    providerDetected: true,
+                    snapshotComplete: true);
+            result["virtual_snapshot_detected_but_incomplete_fails_closed"] =
+                VirtualStockPlanningPolicy.ShouldDeferAutoMutation(
+                    providerDetected: true,
+                    snapshotComplete: false);
+
             Dictionary<string, int> authoritativePending =
                 PendingPurchasePolicy.BuildCounts(
                     new[]
