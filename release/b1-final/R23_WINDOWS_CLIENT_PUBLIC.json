@@ -1,0 +1,120 @@
+{
+  "schema": "qyz.b1-r23-windows-client.v2",
+  "candidate": "B1_FINAL",
+  "product_revision": 23,
+  "composition_sha256": "1bafb8159094f9dcafa9023fce6703c156ef96b0882b05875bfb667ec75f2251",
+  "source_commit": "a014b381c6db5852edf597da8167a74675d62249",
+  "source_commit_note": "Acceptance was executed on canonical R23 after runtime/SP1 closure. Product composition SHA remained 1bafb815...2251 throughout.",
+  "game_version": "1.15.38.1",
+  "status": "PASS_EXACT",
+  "scope": "Windows graphical exact-composition main-menu stability plus a disposable single-player campaign load into the live docked outpost world. No real campaign save was modified.",
+  "exact_profile": {
+    "regular_packages": 41,
+    "workshop_packages": 27,
+    "local_support_packages": 14,
+    "order_exact": true,
+    "filelist_hash_checks": 41,
+    "filelist_hash_failures": 0,
+    "subscription_only_required_ids": [
+      "2772926011",
+      "3846940041"
+    ],
+    "removed_unsubscribable_r22_root": "3850067179"
+  },
+  "steam_subscription_semantics": {
+    "temporary_real_subscription_ids": [
+      "3646358075",
+      "3846940041"
+    ],
+    "install_state_during_acceptance": "5 = Subscribed + Installed",
+    "restored_after_acceptance": "Subscribed bit cleared (state 4 immediately after unsubscribe); Steam content directories absent, Barotrauma AppData Installed copies removed, exact bridge removed.",
+    "evidence_boundary": "The earlier manually copied/unsubscribed-cache startup that triggered IOStorage cleanup was rejected from product evidence. Campaign evidence uses real Steam UGC subscription state 5 with the exact verified bytes."
+  },
+  "graphical_client": {
+    "process_started": true,
+    "main_window_title": "Barotrauma",
+    "simplified_chinese_main_menu_visible": true,
+    "background_printwindow_capture": true,
+    "foreground_unchanged": true,
+    "responding": true,
+    "stability_seconds": 221.6,
+    "windows_application_errors": 0,
+    "workshop_cleanup_or_unload_error": false,
+    "loaded_modules": [
+      "IOStorageClient.dll",
+      "QuickBuyAll_Loader.dll",
+      "QuickBuyAll_Runtime.dll",
+      "LuaCsForBarotraumaPluginClient.dll",
+      "BetterHealthUI.dll",
+      "AdvancedArmor.dll",
+      "AdvancedArmor.NativeCore.dll"
+    ],
+    "qba_loaded_marker": "QuickBuyAll Runtime 1.9.6.2 discontinuity-safe + public-ammo-reserve logistics controller loaded successfully at 2026-12-15T21:36:16.2022396+08:00",
+    "working_set_mb_initial_observation": 1334.9,
+    "screenshot_sha256": {
+      "main_menu": "09C86E2492AA425D2652C24CE56923783B5E6D1EE935DFE6D3C52E35440F4F60",
+      "after_background_click": "00094AD10D3E42509C6E3559CAE3821658AAFA9938FA34D75121182825104E9C"
+    },
+    "campaign_round_verified": true,
+    "campaign_round_screenshot_sha256": "CAF4B025CFCFACA949D084AB8B22D8EA22813248CDB82C1EE750B5233A540EA4",
+    "campaign_stage_receipt_sha256": "2E41C6148D35BD3BA702B45372144B30A55386032D42792C13D3B710B4074A9A",
+    "campaign_stability_receipt_sha256": "2D265CC3146565FE156D91902762B280DE896547F2DD077526B9EE155CBC38BE"
+  },
+  "complementary_evidence": [
+    "projects/qyz_quick_buy_all_1_9_5/CLIENT_ACCEPTANCE_1_9_6_2_2026-12-15.md",
+    "projects/qyz_quick_buy_all_1_9_5/SERVER_ACCEPTANCE_1_9_6_2_VIRTUAL_CACHE_2026-12-15.md",
+    "release/b1-final/R23_DEPENDENCY_CLOSURE_PUBLIC.json",
+    "release/b1-final/R23_OWNER_SUBSCRIBABILITY_PUBLIC.json"
+  ],
+  "restoration": {
+    "barotrauma_process_stopped": true,
+    "config_sha256_before": "9FCB9901B97F1036838DE80AFD7FAC33799982DFEB3079FE86E506D02B57D470",
+    "config_sha256_after": "9FCB9901B97F1036838DE80AFD7FAC33799982DFEB3079FE86E506D02B57D470",
+    "approvedassemblies_sha256_before": "50AFD0F198939829E1DA9A1D2BB2932FAF529AEE74F304D2F8C800AC0854A96F",
+    "approvedassemblies_sha256_after": "50AFD0F198939829E1DA9A1D2BB2932FAF529AEE74F304D2F8C800AC0854A96F",
+    "qba_state_sha256_before": "18DC91F874A5E00FC32CCEC4F832ACE13AB0FF7C0C0E058B29C33E3799FD366B",
+    "qba_state_sha256_after": "18DC91F874A5E00FC32CCEC4F832ACE13AB0FF7C0C0E058B29C33E3799FD366B",
+    "io_storage_appdata_cache_removed": true,
+    "lua_linker_appdata_cache_removed": true,
+    "exact_cache_bridge_removed": true,
+    "disposable_campaign_removed": true,
+    "real_save_sha256_after": "44E1721518B96F47E13719071C980F273FDF861198F1134DFBF8670D9462A499",
+    "real_save_last_write_after": "2026-12-13T22:34:17.8167856+08:00"
+  },
+  "pass": true,
+  "graphical_campaign_round": {
+    "disposable_save": "QYZ_R23_EXACT_CAMPAIGN.save",
+    "source_save": "存档 29.save",
+    "source_save_sha256": "44E1721518B96F47E13719071C980F273FDF861198F1134DFBF8670D9462A499",
+    "source_save_last_write_local": "2026-12-13T22:34:17.8167856+08:00",
+    "source_save_unchanged": true,
+    "save_header": {
+      "version": "1.15.38.1",
+      "ismultiplayer": false,
+      "submarine": "Little_Launch",
+      "currentlocation": "LocationName.alien.14",
+      "nextleveltype": "Outpost"
+    },
+    "loaded_to_graphical_world": true,
+    "docked_outpost_round_active": true,
+    "world_observation": "Crew roster, player submarine interior, characters and docked-outpost campaign prompt were rendered in the live game world.",
+    "exact_package_count": 41,
+    "exact_workshop_count": 27,
+    "exact_local_support_count": 14,
+    "filelist_hash_failures": 0,
+    "qba_production_runtime_loaded": true,
+    "qba_loaded_marker": "QuickBuyAll Runtime 1.9.6.2 discontinuity-safe + public-ammo-reserve logistics controller loaded successfully at 2026-12-15T22:44:13.7318234+08:00",
+    "stability": {
+      "samples": 13,
+      "duration_seconds": 60.7,
+      "all_process_responding": true,
+      "rss_mb_min": 1482.4,
+      "rss_mb_max": 1929.8,
+      "threads_min": 123,
+      "threads_max": 128,
+      "windows_application_errors": 0
+    },
+    "screenshot_sha256": "CAF4B025CFCFACA949D084AB8B22D8EA22813248CDB82C1EE750B5233A540EA4",
+    "foreground_policy": "Window automation returned the original foreground after each brief input injection; steady-state capture and stability sampling were background-only."
+  }
+}

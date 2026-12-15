@@ -209,7 +209,7 @@
   "baseline_composition": "projects/product_candidate/B0_BASELINE_V1.xml",
   "final_candidate": {
     "id": "B1_FINAL",
-    "stage": "RUNTIME_PASS",
+    "stage": "CLIENT_PASS",
     "included_batches": [
       "military-core",
       "hostile-counterbalance",
@@ -224,7 +224,9 @@
         "projects/product_candidate/runtime/b1_final_r23_exact_v1/BINDING.json",
         "projects/product_candidate/runtime/b1_final_r23_exact_v1/ACTIONS_RECEIPT.json"
       ],
-      "client_evidence": [],
+      "client_evidence": [
+        "release/b1-final/R23_WINDOWS_CLIENT_PUBLIC.json"
+      ],
       "g8_evidence": []
     },
     "curation_exception": {
@@ -252,7 +254,7 @@
       "reason": "Revision 23 removes Bastion F 1.06 after the real Steam owner/client SubscribeItem path returned k_EResultFileNotFound.",
       "trigger": "The final composition hash and public root set changed; exact dependency/runtime/SP1/G8/full-client/support/readback gates must bind to Revision 23 before release.",
       "evidence": "release/b1-final/R23_BASTION_SUBSCRIBABILITY_BLOCKER.json",
-      "achieved_stage": "RUNTIME_PASS"
+      "achieved_stage": "CLIENT_PASS"
     },
     "product_revision": 23,
     "composition_sha256": "1bafb8159094f9dcafa9023fce6703c156ef96b0882b05875bfb667ec75f2251"

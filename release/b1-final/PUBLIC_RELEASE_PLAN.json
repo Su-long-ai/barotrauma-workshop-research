@@ -9,7 +9,7 @@
   },
   "candidate": {
     "id": "B1_FINAL",
-    "stage": "RUNTIME_PASS",
+    "stage": "CLIENT_PASS",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
     "composition_sha256": "1bafb8159094f9dcafa9023fce6703c156ef96b0882b05875bfb667ec75f2251",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
@@ -142,10 +142,13 @@
       }
     },
     "exact_final_windows_client": {
-      "status": "PENDING_R23_FULL_CLIENT",
+      "status": "PASS_EXACT",
       "evidence": [
-        "projects/qyz_quick_buy_all_1_9_5/CLIENT_ACCEPTANCE_1_9_6_2_2026-12-15.md"
-      ]
+        "release/b1-final/R23_WINDOWS_CLIENT_PUBLIC.json"
+      ],
+      "source_run_id": "LOCAL_R23_EXACT_WINDOWS_CAMPAIGN_2026-12-15",
+      "composition_sha256": "1bafb8159094f9dcafa9023fce6703c156ef96b0882b05875bfb667ec75f2251",
+      "game_version": "1.15.38.1"
     },
     "exact_final_g8": {
       "status": "PENDING_R23_REVALIDATION",
