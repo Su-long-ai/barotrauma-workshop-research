@@ -12,6 +12,12 @@ on:
       - 'projects/qyz_omega_ship_2026-12-12/scripts/analyze_r67_all_pump_geometry.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_system_lineage.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_structural_integrity.py'
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/local_probe_runner_r68.py'
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/run_r68_shoulder_ai_local.py'
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/run_r68_reused_dynamic_matrix_local.py'
+      - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_SHOULDER_AI/**'
+      - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_MOBILITY/**'
+      - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_WEAPON16/**'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/build_r68_shoulder_maintenance.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r68_shoulder_delta.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/inspect_r67_legacy_structural_flags.py'
@@ -259,3 +265,36 @@ jobs:
             projects/qyz_omega_ship_2026-12-12/evidence/cloud/r68_shoulder_static
           if-no-files-found: warn
           retention-days: 7
+
+
+  r68-probe-syntax:
+    if: github.ref_name == 'agent/qyz-omega-r68-shoulder-maint-20261216'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Compile R68 Python runners
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m py_compile \
+            projects/qyz_omega_ship_2026-12-12/scripts/local_probe_runner_r68.py \
+            projects/qyz_omega_ship_2026-12-12/scripts/run_r68_shoulder_ai_local.py \
+            projects/qyz_omega_ship_2026-12-12/scripts/run_r68_reused_dynamic_matrix_local.py
+
+      - name: Parse R68 Lua probes
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq lua5.4
+          luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_SHOULDER_AI/Lua/Autorun/probe.lua
+          luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_MOBILITY/Lua/Autorun/probe.lua
+          luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_WEAPON16/Lua/Autorun/probe.lua
