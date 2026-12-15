@@ -61,20 +61,28 @@ jobs:
       - name: Validate R38/R41 to R67 system lineage
         shell: bash
         run: |
-          set -euo pipefail
+          set +e
           out="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r67_exact_static/SYSTEM_LINEAGE.json"
           python projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_system_lineage.py \
             "$RUNNER_TEMP/R38.sub" "$RUNNER_TEMP/R41.sub" "$RUNNER_TEMP/R67.sub" "$out"
-          cat "$out"
+          rc=$?
+          echo "---- SYSTEM_LINEAGE.json ----"
+          cat "$out" 2>/dev/null || true
+          echo "---- rc=$rc ----"
+          exit $rc
 
       - name: Validate DLC-independent structural integrity
         if: always()
         shell: bash
         run: |
-          set -euo pipefail
+          set +e
           out="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r67_exact_static/STRUCTURAL_INTEGRITY.json"
           python projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_structural_integrity.py "$RUNNER_TEMP/R67.sub" "$out"
-          cat "$out"
+          rc=$?
+          echo "---- STRUCTURAL_INTEGRITY.json ----"
+          cat "$out" 2>/dev/null || true
+          echo "---- rc=$rc ----"
+          exit $rc
 
       - name: Analyze exact D5 pump-to-path maintenance geometry
         if: always()
