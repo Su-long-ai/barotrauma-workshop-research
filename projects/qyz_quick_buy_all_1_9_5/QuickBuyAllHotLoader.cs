@@ -10,8 +10,8 @@ using Microsoft.Xna.Framework;
 [assembly: AssemblyTitle("QuickBuyAll Hot Loader")]
 [assembly: AssemblyProduct("QuickBuyAll")]
 [assembly: AssemblyCompany("OpenAI")]
-[assembly: AssemblyVersion("1.9.6.2")]
-[assembly: AssemblyFileVersion("1.9.6.2")]
+[assembly: AssemblyVersion("1.9.6.3")]
+[assembly: AssemblyFileVersion("1.9.6.3")]
 [assembly: AssemblyMetadata("Authors", "OpenAI")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]
 
@@ -141,7 +141,7 @@ namespace QuickBuyAllHotLoaderMod
                 console.AddWarning("QYZ hot-loader: " + recovery);
             }
             console.NewMessage(
-                "Quick Buy All 1.9.6.2 hot-loader ready. Runtime can now be replaced without restarting the game.",
+                "Quick Buy All 1.9.6.3 hot-loader ready. Runtime can now be replaced without restarting the game.",
                 Color.LightGreen);
         }
 

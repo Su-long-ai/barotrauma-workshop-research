@@ -11,8 +11,8 @@ using QYZ.QuickBuyAll.V16;
 using QuickBuyAllMod;
 
 [assembly: AssemblyTitle("QYZ Quick Buy All Server Probe")]
-[assembly: AssemblyVersion("1.9.6.2")]
-[assembly: AssemblyFileVersion("1.9.6.2")]
+[assembly: AssemblyVersion("1.9.6.3")]
+[assembly: AssemblyFileVersion("1.9.6.3")]
 [assembly: AssemblyCompany("OpenAI")]
 [assembly: AssemblyMetadata("Authors", "OpenAI")]
 [assembly: AssemblyMetadata("GameVersion", "1.15.38.1")]

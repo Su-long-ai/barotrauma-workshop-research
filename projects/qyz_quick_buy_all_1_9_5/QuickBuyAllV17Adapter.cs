@@ -287,7 +287,7 @@ namespace QuickBuyAllMod
                 long netCashCost = totalSpent - postSaleValue;
 
                 consoleService.NewMessage(
-                    $"Quick Buy All Runtime v1.9.6.2: bought {totalBought:N0} items " +
+                    $"Quick Buy All Runtime v1.9.6.3: bought {totalBought:N0} items " +
                     $"({consumableBought:N0} consumable, {durableBought:N0} durable), " +
                     $"auto-sold {postSaleSold:N0} exact-prefix redundant durable items for {postSaleValue:N0} Mk; " +
                     $"gross spend {totalSpent:N0} Mk, net cash cost {netCashCost:N0} Mk. " +

@@ -714,8 +714,8 @@ namespace QuickBuyAllMod
             }, new JsonSerializerOptions { WriteIndented = true }));
 
             consoleService?.NewMessage(
-                passed ? "QYZ QuickBuyAll v1.9.6.2 disposable client acceptance PASS."
-                       : "QYZ QuickBuyAll v1.9.6.2 disposable client acceptance FAIL.",
+                passed ? "QYZ QuickBuyAll v1.9.6.3 disposable client acceptance PASS."
+                       : "QYZ QuickBuyAll v1.9.6.3 disposable client acceptance FAIL.",
                 passed ? Color.LightGreen : Color.Orange);
         }
 
