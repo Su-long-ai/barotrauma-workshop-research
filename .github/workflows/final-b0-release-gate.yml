@@ -170,14 +170,18 @@ jobs:
           download_ids=ids+source_extra
           pathlib.Path("sp1_roots.txt").write_text("\n".join(dict.fromkeys(download_ids))+"\n",encoding="utf-8")
           regular_count=sum(1 for e in parsed if e.tag.split("}")[-1]!="Vanilla")
+          reference="[LRSS] D-15歼星舰"
+          if "3116931023" not in ids:
+              raise SystemExit("SP1 reference D-15 must exist in the exact target profile")
           with open(os.environ["GITHUB_ENV"],"a",encoding="utf-8") as f:
               f.write("SP1_PROFILE="+str(profile)+"\n")
               f.write("SP1_COMPOSITION_HASH="+h+"\n")
               f.write("SP1_CANDIDATE="+candidate+"\n")
+              f.write("SP1_REFERENCE="+reference+"\n")
               f.write("SP1_TARGET="+target+"\n")
               f.write("SP1_EXPECTED_PACKAGES="+str(regular_count)+"\n")
               f.write("SP1_GAME_VERSION="+game_version+"\n")
-          print(json.dumps({"target":target,"profile":str(profile),"composition_sha256":h,"game_version":game_version,"regular_packages":regular_count,"workshop_download_roots":len(download_ids),"candidate":candidate},ensure_ascii=True))
+          print(json.dumps({"target":target,"profile":str(profile),"composition_sha256":h,"game_version":game_version,"regular_packages":regular_count,"workshop_download_roots":len(download_ids),"reference":reference,"candidate":candidate},ensure_ascii=True))
           '@ | python -
 
       - name: Install Dedicated Server and exact Workshop dependency closure
@@ -349,7 +353,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP\sp1" | Out-Null
-          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-final --out "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SP1_COMPOSITION_HASH" --reference "Bastion F 1.06" --candidate "$env:SP1_CANDIDATE" --game-version "$env:SP1_GAME_VERSION" --warmup 15 --seconds 120 --interval 0.5
+          python scripts/probe_heavy_vessel_server_perf.py --server C:\b1-final --out "$env:RUNNER_TEMP\sp1\RESULT.json" --composition "$env:SP1_COMPOSITION_HASH" --reference "$env:SP1_REFERENCE" --candidate "$env:SP1_CANDIDATE" --game-version "$env:SP1_GAME_VERSION" --warmup 15 --seconds 120 --interval 0.5
           if($LASTEXITCODE -ne 0){exit $LASTEXITCODE}
 
       - name: Validate SP1 receipt independently
