@@ -11,15 +11,15 @@ main_rooms=[x for x in rooms if re.match(r"^QYZ D[1-4] .+ Z[1-5]$",x)]
 items=[e for e in root.iter("Item")]
 ids=[e.attrib.get("identifier","") for e in items]
 stabilizers=sum(x=="singularityreactorstabilizer1" for x in ids)
-turret_items=sum(any(c.tag=="Turret" for c in e) for e in items)
+turret_items=sum(any(c.tag=="Turret" for c in e) for e in items)\nweapon_turrets=sum(e.attrib.get("identifier")!="plasmathruster" and any(c.tag=="Turret" for c in e) for e in items)\nplasma_thruster_turrets=sum(e.attrib.get("identifier")=="plasmathruster" and any(c.tag=="Turret" for c in e) for e in items)
 r={
  "candidate":"R68-SHOULDER-MAINT","sha256":sha,
  "main_d1_d4_hulls":len(main_rooms),"main_rooms":sorted(main_rooms),
  "singularity_stabilizers":stabilizers,
- "turret_items":turret_items,
+ "turret_items":turret_items,"weapon_turrets_excluding_plasmathruster":weapon_turrets,"plasma_thruster_turrets":plasma_thruster_turrets,
  "shoulder_pumps_present":all(any(e.attrib.get("ID")==str(i) and e.attrib.get("identifier")=="descendantsmallpump" for e in items) for i in (2298,2322)),
 }
-r["pass"]=sha==EXPECTED and len(main_rooms)==20 and stabilizers==3 and turret_items==16 and r["shoulder_pumps_present"]
+r["pass"]=sha==EXPECTED and len(main_rooms)==20 and stabilizers==3 and turret_items==18 and weapon_turrets==16 and plasma_thruster_turrets==2 and r["shoulder_pumps_present"]
 out.parent.mkdir(parents=True,exist_ok=True);out.write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf-8")
 print(json.dumps(r,ensure_ascii=False,indent=2))
 raise SystemExit(0 if r["pass"] else 2)
