@@ -584,6 +584,28 @@ jobs:
             "$out"
           cat "$out"
 
+      - name: Prepare ASCII-name runtime alias
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import gzip
+          import pathlib
+          import xml.etree.ElementTree as ET
+          p=pathlib.Path("projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R67_CLOUD_D5/QYZ-OMEGA-RUNTIME_R67.sub")
+          raw=p.read_bytes()
+          gz=raw[:2]==b"\x1f\x8b"
+          root=ET.fromstring(gzip.decompress(raw) if gz else raw)
+          old=root.attrib.get("name")
+          assert old=="乾元·极 [R67 D5 MAINT TOPOLOGY]", old
+          root.set("name","QYZ_R67_CLOUD")
+          out=ET.tostring(root,encoding="utf-8",xml_declaration=True)
+          p.write_bytes(gzip.compress(out,9) if gz else out)
+          check=ET.fromstring(gzip.decompress(p.read_bytes()) if gz else p.read_bytes())
+          assert check.attrib.get("name")=="QYZ_R67_CLOUD"
+          print("runtime alias prepared; only root name changed")
+          PY
+
       - name: Install current Linux dedicated server and LuaCs
         shell: bash
         run: |
