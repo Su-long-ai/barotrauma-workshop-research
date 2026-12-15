@@ -24,6 +24,7 @@ on:
       - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_D5_PUMPS8/**'
       - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_COOLING90/**'
       - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_DRAINAGE90/**'
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r68_dynamic_preflight.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/build_r68_shoulder_maintenance.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r68_shoulder_delta.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/inspect_r67_legacy_structural_flags.py'
@@ -248,6 +249,14 @@ jobs:
           print("R68 shoulder fix closes 2298/2322; remaining >186 IDs:",sorted(outside))
           PY
 
+      - name: Preflight licensed dynamic targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          ev="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r68_shoulder_static"
+          python projects/qyz_omega_ship_2026-12-12/scripts/validate_r68_dynamic_preflight.py "$R68_SUB" "$ev/DYNAMIC_PREFLIGHT.json"
+          cat "$ev/DYNAMIC_PREFLIGHT.json"
+
       - name: Persist exact candidate and receipts
         shell: bash
         run: |
@@ -296,7 +305,8 @@ jobs:
             projects/qyz_omega_ship_2026-12-12/scripts/run_r68_reused_dynamic_matrix_local.py \
             projects/qyz_omega_ship_2026-12-12/scripts/run_r68_campaign_reload_local.py \
             projects/qyz_omega_ship_2026-12-12/scripts/run_r68_g6_canonical_local.py \
-            projects/qyz_omega_ship_2026-12-12/scripts/run_r68_full_licensed_acceptance_local.py
+            projects/qyz_omega_ship_2026-12-12/scripts/run_r68_full_licensed_acceptance_local.py \
+            projects/qyz_omega_ship_2026-12-12/scripts/validate_r68_dynamic_preflight.py
 
       - name: Parse R68 Lua probes
         shell: bash
