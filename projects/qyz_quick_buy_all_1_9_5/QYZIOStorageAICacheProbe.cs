@@ -54,9 +54,9 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         }
 
         private static readonly int TargetBotCount =
-            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_BOTS", 4, 1, 12);
+            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_BOTS", 4, 1, 24);
         private static readonly int BoxCount =
-            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_BOXES", 50, 4, 600);
+            ReadProbeInt("QYZ_QBA_AI_CACHE_PROBE_BOXES", 50, 4, 1000);
         private static readonly int UnitsPerBox =
             // This stress fixture seeds vanilla steel. 1000 is the verified
             // per-slot virtual capacity for this fixture; larger aggregate
@@ -69,13 +69,13 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                 "QYZ_QBA_AI_CACHE_PROBE_MAX_PHYSICAL",
                 Math.Max(250, checked(BoxCount * 4 + 50)),
                 50,
-                3000);
+                6000);
         private static readonly int MaxRealItemGrowth =
             ReadProbeInt(
                 "QYZ_QBA_AI_CACHE_PROBE_MAX_REAL_GROWTH",
                 Math.Max(400, checked(BoxCount + MaxPhysicalStressUnits + 100)),
                 200,
-                4000);
+                8000);
         private static readonly string ProbeMode =
             (Environment.GetEnvironmentVariable("QYZ_QBA_AI_CACHE_PROBE_MODE") ??
              "stress").Trim().ToLowerInvariant();
