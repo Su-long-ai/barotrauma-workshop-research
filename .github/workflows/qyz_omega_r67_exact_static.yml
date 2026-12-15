@@ -18,6 +18,12 @@ on:
       - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_SHOULDER_AI/**'
       - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_MOBILITY/**'
       - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_WEAPON16/**'
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/run_r68_campaign_reload_local.py'
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/run_r68_g6_canonical_local.py'
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/run_r68_full_licensed_acceptance_local.py'
+      - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_D5_PUMPS8/**'
+      - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_COOLING90/**'
+      - 'projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_DRAINAGE90/**'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/build_r68_shoulder_maintenance.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r68_shoulder_delta.py'
       - 'projects/qyz_omega_ship_2026-12-12/scripts/inspect_r67_legacy_structural_flags.py'
@@ -287,7 +293,10 @@ jobs:
           python -m py_compile \
             projects/qyz_omega_ship_2026-12-12/scripts/local_probe_runner_r68.py \
             projects/qyz_omega_ship_2026-12-12/scripts/run_r68_shoulder_ai_local.py \
-            projects/qyz_omega_ship_2026-12-12/scripts/run_r68_reused_dynamic_matrix_local.py
+            projects/qyz_omega_ship_2026-12-12/scripts/run_r68_reused_dynamic_matrix_local.py \
+            projects/qyz_omega_ship_2026-12-12/scripts/run_r68_campaign_reload_local.py \
+            projects/qyz_omega_ship_2026-12-12/scripts/run_r68_g6_canonical_local.py \
+            projects/qyz_omega_ship_2026-12-12/scripts/run_r68_full_licensed_acceptance_local.py
 
       - name: Parse R68 Lua probes
         shell: bash
@@ -298,3 +307,6 @@ jobs:
           luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_SHOULDER_AI/Lua/Autorun/probe.lua
           luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_MOBILITY/Lua/Autorun/probe.lua
           luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_WEAPON16/Lua/Autorun/probe.lua
+          luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_D5_PUMPS8/Lua/Autorun/probe.lua
+          luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_COOLING90/Lua/Autorun/probe.lua
+          luac -p projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R68_DRAINAGE90/Lua/Autorun/probe.lua
