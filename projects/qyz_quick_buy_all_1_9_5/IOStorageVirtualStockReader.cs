@@ -417,10 +417,26 @@ namespace QuickBuyAllMod
                                 (rawIdentifier?.ToString() ?? "")
                                     .Trim()
                                     .ToLowerInvariant();
-                            if (identifier.Length == 0) { continue; }
+                            if (identifier.Length == 0)
+                            {
+                                // A positive virtual count whose item identity cannot
+                                // be resolved is real in-scope stock that QBA cannot
+                                // safely account for. Do not silently treat it as zero.
+                                snapshot.ScopeManagerReadFailures++;
+                                continue;
+                            }
 
                             float condition = 100f;
-                            if (getStoredCondition != null)
+                            if (getStoredCondition == null)
+                            {
+                                // Condition participates in public-ammo reserve
+                                // weighting. Missing condition capability must make
+                                // the snapshot incomplete rather than pretending all
+                                // virtual stock is pristine.
+                                snapshot.ReflectionFailures++;
+                                snapshot.ScopeManagerReadFailures++;
+                            }
+                            else
                             {
                                 try
                                 {
@@ -437,6 +453,7 @@ namespace QuickBuyAllMod
                                 {
                                     condition = 100f;
                                     snapshot.ReflectionFailures++;
+                                    snapshot.ScopeManagerReadFailures++;
                                 }
                             }
 
