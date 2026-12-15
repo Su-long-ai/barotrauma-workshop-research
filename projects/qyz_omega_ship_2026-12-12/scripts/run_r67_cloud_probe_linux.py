@@ -20,10 +20,15 @@ root=ET.Element("config",{
 cps=ET.SubElement(root,"contentpackages")
 ET.SubElement(cps,"corepackage",{"path":"Content/ContentPackages/Vanilla.xml"})
 regs=ET.SubElement(cps,"regularpackages")
-for x in [
+packages=[]
+hh=server/"DLC"/"Home & Harbor"/"filelist.xml"
+if hh.exists():
+    packages.append("DLC/Home & Harbor/filelist.xml")
+packages.extend([
     "LocalMods/LuaCsForBarotrauma/filelist.xml",
     "LocalMods/QYZ_OMEGA_R67_CLOUD_D5/filelist.xml",
-]:
+])
+for x in packages:
     ET.SubElement(regs,"package",{"path":x,"enabled":"true"})
 tree=ET.ElementTree(root);ET.indent(tree,space="  ")
 tree.write(server/"config_player.xml",encoding="utf-8",xml_declaration=True)
@@ -110,6 +115,8 @@ material=[
 dynamic_pass=("PASS=true" in probe_result) and server_started and round_started and not material
 report={
     "candidate":"R67-D5-MAINT-TOPOLOGY",
+    "home_harbor_file_present":hh.exists(),
+    "enabled_packages":packages,
     "server_started":server_started,
     "round_started":round_started,
     "probe_boot":(probe/"boot.txt").exists(),
