@@ -1,0 +1,117 @@
+{
+  "schema": "qyz.b1-release-dependency-closure.v1",
+  "candidate": "B1_FINAL",
+  "composition_sha256": "71f5aec4e79c656637784d14f17cd37e7198fc8cdfb8ff2da04e722cbf15f59e",
+  "game_version": "1.15.38.1",
+  "closure_status": "PASS_EXACT",
+  "all_public_readbacks_ok": true,
+  "active_public_workshop_count": 28,
+  "active_private_support_count": 14,
+  "private_support_ids_exposed": false,
+  "subscription_only_ids": [
+    "2772926011",
+    "3846940041"
+  ],
+  "subscription_only_count": 2,
+  "exact_collection_member_count_when_released": 44,
+  "public_required_edges": [
+    {
+      "parent": "2184257427",
+      "child": "2772926011"
+    },
+    {
+      "parent": "2772926011",
+      "child": "2184257427"
+    },
+    {
+      "parent": "2772926011",
+      "child": "2559634234"
+    },
+    {
+      "parent": "3073925793",
+      "child": "2518816103"
+    },
+    {
+      "parent": "3574799606",
+      "child": "2559634234"
+    },
+    {
+      "parent": "3603749650",
+      "child": "2559634234"
+    },
+    {
+      "parent": "3623124595",
+      "child": "2559634234"
+    },
+    {
+      "parent": "3638836658",
+      "child": "3231293294"
+    },
+    {
+      "parent": "3646358075",
+      "child": "3846940041"
+    },
+    {
+      "parent": "3659141035",
+      "child": "2510534927"
+    },
+    {
+      "parent": "3736991687",
+      "child": "2764968387"
+    },
+    {
+      "parent": "3783463427",
+      "child": "2559634234"
+    },
+    {
+      "parent": "3822006749",
+      "child": "2559634234"
+    },
+    {
+      "parent": "3847124130",
+      "child": "2559634234"
+    }
+  ],
+  "recursive_public_workshop_count": 30,
+  "recursive_public_workshop_closure": [
+    "2184257427",
+    "2389600483",
+    "2510534927",
+    "2518816103",
+    "2544952900",
+    "2559634234",
+    "2764968387",
+    "2772926011",
+    "2811300302",
+    "2964069479",
+    "3073925793",
+    "3116931023",
+    "3231293294",
+    "3574799606",
+    "3603749650",
+    "3623124595",
+    "3638836658",
+    "3646358075",
+    "3659141035",
+    "3696204435",
+    "3732248096",
+    "3736991687",
+    "3745737955",
+    "3783463427",
+    "3822006749",
+    "3846940041",
+    "3847124130",
+    "3850067179",
+    "3851090051",
+    "3854340017"
+  ],
+  "source_live_required_items_receipt": "release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json",
+  "source_run_id": null,
+  "method": "anonymous Steam CM PublishedFile.GetDetails#1 includechildren=true; exact active roots plus subscription-only required items",
+  "pass": true,
+  "notes": [
+    "Revision 22 has 28 enabled Workshop roots and exactly two subscription-only Required Items.",
+    "Live Steam CM recursion reports no missing Required Items across the 30 explicit public items.",
+    "The 14 local support roots are counted in release membership but private support IDs are not exposed in this public receipt."
+  ]
+}
