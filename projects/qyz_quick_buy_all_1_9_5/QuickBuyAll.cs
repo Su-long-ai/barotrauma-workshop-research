@@ -42,7 +42,7 @@ namespace QuickBuyAllMod
         private const int MaxObservedUsePerCycle = 2000;
 
         private const string StateFileName = "smart_stock_state.json";
-        private const int StateVersion = 3;
+        private const int StateVersion = 4;
 
         private ISimpleHookService hookService;
         private IDebugConsole consoleService;
@@ -229,6 +229,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             public Dictionary<string, int> StationPurchased { get; set; } =
                 new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             public bool StationRestockExecuted { get; set; }
+            public bool StationAutoSellExecuted { get; set; }
         }
 
         private sealed class LearningRecord
@@ -292,7 +293,8 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                     LastTotalItems = ReadJsonInt(root, "LastTotalItems", -1),
                     LastManagedItems = ReadJsonInt(root, "LastManagedItems", -1),
                     LastPurchaseStationKey = ReadJsonString(root, "LastPurchaseStationKey", ""),
-                    StationRestockExecuted = ReadJsonBool(root, "StationRestockExecuted", false)
+                    StationRestockExecuted = ReadJsonBool(root, "StationRestockExecuted", false),
+                    StationAutoSellExecuted = ReadJsonBool(root, "StationAutoSellExecuted", false)
                 };
 
                 if (root.TryGetProperty("Items", out JsonElement itemsElement) &&
@@ -396,7 +398,8 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 StationPurchased = source.StationPurchased != null
                     ? new Dictionary<string, int>(source.StationPurchased, StringComparer.OrdinalIgnoreCase)
                     : new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase),
-                StationRestockExecuted = source.StationRestockExecuted
+                StationRestockExecuted = source.StationRestockExecuted,
+                StationAutoSellExecuted = source.StationAutoSellExecuted
             };
             foreach (var pair in source.Items ?? new Dictionary<string, LearningRecord>())
             {
@@ -420,7 +423,8 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 StationPurchased = source.StationPurchased != null
                     ? new Dictionary<string, int>(source.StationPurchased, StringComparer.OrdinalIgnoreCase)
                     : new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase),
-                StationRestockExecuted = source.StationRestockExecuted
+                StationRestockExecuted = source.StationRestockExecuted,
+                StationAutoSellExecuted = source.StationAutoSellExecuted
             };
 
             foreach (KeyValuePair<string, LearningRecord> pair in
@@ -566,6 +570,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                     }
                     writer.WriteEndObject();
                     writer.WriteBoolean("StationRestockExecuted", snapshot.StationRestockExecuted);
+                    writer.WriteBoolean("StationAutoSellExecuted", snapshot.StationAutoSellExecuted);
                     writer.WriteEndObject();
                 }
 

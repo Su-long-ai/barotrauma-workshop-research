@@ -287,13 +287,21 @@ namespace QuickBuyAllMod
                     .Where(i => i?.Prefab != null)
                     .ToList() ?? new List<Item>();
                 List<Item> logisticsItems = GetV192LogisticsInventoryItems();
+                IOStorageVirtualStockSnapshot virtualStock =
+                    GetV192VirtualStockSnapshot(logisticsItems);
                 int crewCount = GetV192CrewCount();
 
                 List<StockSignal> signals = needs
                     .Where(IsV192AutoManagedNeed)
                     .Select(n => BuildV16Signal(n, logisticsItems, crewCount))
                     .ToList();
-                ApplyV192CapabilityDemand(signals, needs, logisticsItems, crewCount);
+                ApplyV192CapabilityDemand(
+                    signals,
+                    needs,
+                    logisticsItems,
+                    futureReserved,
+                    virtualStock,
+                    crewCount);
 
                 var sellableIds = new HashSet<string>(
                     (cargo.GetSellableItemsFromSub() ?? Enumerable.Empty<Item>())
@@ -610,6 +618,8 @@ namespace QuickBuyAllMod
                 List<Item> allSubItems = Submarine.MainSub?.GetItems(alsoFromConnectedSubs: true)
                     .Where(i => i?.Prefab != null)
                     .ToList() ?? new List<Item>();
+                IOStorageVirtualStockSnapshot virtualStock =
+                    GetV192VirtualStockSnapshot(allSubItems);
                 int crewCount = GetV192CrewCount();
 
                 List<StockSignal> signals = needs
@@ -665,6 +675,8 @@ namespace QuickBuyAllMod
                     store,
                     needs,
                     pending,
+                    virtualStock,
+                    requirements,
                     sellReservations);
                 EquipmentSalePlan sale = SmartTradePolicy.BuildSalePlan(
                     tradeContext,

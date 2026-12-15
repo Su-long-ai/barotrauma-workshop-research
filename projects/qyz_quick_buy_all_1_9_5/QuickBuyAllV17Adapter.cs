@@ -200,7 +200,7 @@ namespace QuickBuyAllMod
 
                 int postSaleSold = 0;
                 int postSaleValue = 0;
-                if (previewStore != null)
+                if (previewStore != null && !(state?.StationAutoSellExecuted ?? false))
                 {
                     List<Item> postPurchaseItems = Submarine.MainSub?.GetItems(alsoFromConnectedSubs: true)
                         .Where(i => i?.Prefab != null)
@@ -261,6 +261,10 @@ namespace QuickBuyAllMod
                 int totalBought = consumableBought + durableBought;
                 bool canPersistLocalReceiptState =
                     PurchaseReceiptPolicy.CanPersistLocalReceiptState(GameMain.IsSingleplayer);
+                if (canPersistLocalReceiptState && postSaleSold > 0)
+                {
+                    MarkV17StationAutoSellExecuted();
+                }
                 if (canPersistLocalReceiptState && (totalBought > 0 || postSaleSold > 0))
                 {
                     MarkV17StationRestockExecuted();
@@ -1245,6 +1249,7 @@ namespace QuickBuyAllMod
                     new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                 state.StationPurchased.Clear();
                 state.StationRestockExecuted = false;
+                state.StationAutoSellExecuted = false;
             }
         }
 
@@ -1253,6 +1258,14 @@ namespace QuickBuyAllMod
             if (state != null)
             {
                 state.StationRestockExecuted = true;
+            }
+        }
+
+        private void MarkV17StationAutoSellExecuted()
+        {
+            if (state != null)
+            {
+                state.StationAutoSellExecuted = true;
             }
         }
 
