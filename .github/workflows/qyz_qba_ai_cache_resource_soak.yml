@@ -22,7 +22,9 @@ jobs:
       QYZ_QBA_AI_CACHE_HOT_SOURCES: '3'
       QYZ_QBA_AI_CACHE_METRICS_SECONDS: '0.25'
       QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL: '3'
-      QYZ_QBA_AI_CACHE_DIRECT_PREFETCH: '1'
+      QYZ_QBA_AI_CACHE_DIRECT_PREFETCH: '0'
+      QYZ_QBA_AI_CACHE_ADAPTIVE_PREFETCH: '0'
+      QYZ_QBA_AI_CACHE_HYBRID_PREFETCH_MANAGER_THRESHOLD: '5000'
       QYZ_QBA_AI_CACHE_PROBE_BOTS: '12'
       QYZ_QBA_AI_CACHE_PROBE_BOXES: '300'
       QYZ_QBA_AI_CACHE_PROBE_UNITS_PER_BOX: '1000'
@@ -177,7 +179,14 @@ jobs:
           assert r['MultiSkuPassed'],r
           assert r['BridgeReflectionFailures']==0,r
           assert r['BridgePrefetchRestoreFailures']==0,r
+          assert r['BridgeDirectPrefetchEnabled'] is False,r
+          assert r['BridgeAdaptivePrefetchEnabled'] is False,r
+          assert r['BridgeManagerBumps']>0,r
+          assert r['BridgePrefetchSucceeded']==0,r
+          assert r['BridgePrefetchVirtualConsumed']==0,r
           assert m['ReflectionFailures']==0,m
+          assert m['DirectPrefetchEnabled'] is False,m
+          assert m['AdaptivePrefetchEnabled'] is False,m
           assert m['LastError']=='',m
           assert int(m['ActiveLeases'])==0,m
 
