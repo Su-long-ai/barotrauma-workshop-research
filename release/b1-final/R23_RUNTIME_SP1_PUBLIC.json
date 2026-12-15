@@ -1,0 +1,39 @@
+{
+  "schema": "qyz.b1-r23-runtime-sp1-public.v1",
+  "candidate": "B1_FINAL",
+  "product_revision": 23,
+  "composition_sha256": "1bafb8159094f9dcafa9023fce6703c156ef96b0882b05875bfb667ec75f2251",
+  "game_version": "1.15.38.1",
+  "source": {
+    "workflow": "Final B0 one-click release gate / CURRENT_FINAL",
+    "workflow_run_id": "49556508754",
+    "workflow_sha": "8477d84af2815ad2512627727d31c197bc6d7f5c",
+    "artifact_id": "16887887431",
+    "artifact_digest": "sha256:b1f1cb42c5136fff420cae4ac2048b8d7ab4a173967012da71d5cecd9e4adf51"
+  },
+  "runtime": {
+    "status": "PASS_EXACT",
+    "hard_errors": 0,
+    "enabled_packages_excluding_vanilla": 41,
+    "workshop_packages": 27,
+    "local_support_packages": 14,
+    "evidence": [
+      "projects/product_candidate/runtime/b1_final_r23_exact_v1/RESULT.json",
+      "projects/product_candidate/runtime/b1_final_r23_exact_v1/BINDING.json",
+      "projects/product_candidate/runtime/b1_final_r23_exact_v1/ACTIONS_RECEIPT.json"
+    ]
+  },
+  "sp1": {
+    "status": "PASS_EXACT",
+    "reference": "[LRSS] D-15歼星舰",
+    "candidate": "DTV-N",
+    "reference_server_started": true,
+    "reference_round_started": true,
+    "candidate_server_started": true,
+    "candidate_round_started": true,
+    "candidate_identity_confirmed": true,
+    "hard_errors": 0,
+    "validation_status": "PASS",
+    "evidence": "projects/product_candidate/runtime/b1_final_r23_exact_v1/SP1_RESULT.json"
+  }
+}

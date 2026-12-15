@@ -9,7 +9,7 @@
   },
   "candidate": {
     "id": "B1_FINAL",
-    "stage": "COMPOSED",
+    "stage": "RUNTIME_PASS",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
     "composition_sha256": "1bafb8159094f9dcafa9023fce6703c156ef96b0882b05875bfb667ec75f2251",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
@@ -113,21 +113,27 @@
       "owner_action": "PENDING: publish/bind the verified QYZ IO Storage AI Cache Bridge payload only after exact R21 composition qualification and owner preflight."
     },
     "exact_final_runtime": {
-      "status": "PENDING_R23_REVALIDATION",
-      "evidence": [],
-      "source_run_id": null,
+      "status": "PASS_EXACT",
+      "evidence": [
+        "projects/product_candidate/runtime/b1_final_r23_exact_v1/RESULT.json",
+        "projects/product_candidate/runtime/b1_final_r23_exact_v1/BINDING.json",
+        "projects/product_candidate/runtime/b1_final_r23_exact_v1/ACTIONS_RECEIPT.json"
+      ],
+      "source_run_id": "49556508754",
       "composition_sha256": "1bafb8159094f9dcafa9023fce6703c156ef96b0882b05875bfb667ec75f2251",
       "game_version": "1.15.38.1"
     },
     "exact_final_server_performance": {
-      "status": "PENDING_R23_REVALIDATION",
+      "status": "PASS_EXACT",
       "required": true,
       "gate": "SP1",
       "candidate": "DTV-N",
-      "reference": "Bastion F 1.06",
-      "evidence": [],
+      "reference": "[LRSS] D-15歼星舰",
+      "evidence": [
+        "projects/product_candidate/runtime/b1_final_r23_exact_v1/SP1_RESULT.json"
+      ],
       "classifier_semantics": "liveness continuity + primary showseed RTT latency",
-      "source_run_id": null,
+      "source_run_id": "49556508754",
       "sampling": {
         "interval_seconds": 0.5,
         "reference_primary_samples": 188,

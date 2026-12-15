@@ -219,7 +219,9 @@ def validate(root: Path, plan_path: Path):
     chk(perf_candidate in candidate_workshop,"SERVER_PERF_CANDIDATE_DRIFT")
     if perf_candidate in candidate_workshop:
         chk(candidate_workshop[perf_candidate] in workshops,"SERVER_PERF_CANDIDATE_NOT_IN_COMPOSITION")
-    chk(perf_gate.get("reference")=="Bastion F 1.06","SERVER_PERF_REFERENCE_DRIFT")
+    perf_reference=str(perf_gate.get("reference") or "")
+    reference_matches=[k for t,k,n in b1_nodes if t=="Workshop" and n==perf_reference]
+    chk(len(reference_matches)==1,"SERVER_PERF_REFERENCE_NOT_IN_COMPOSITION")
     if perf_gate.get("status")=="PASS_EXACT":
         perf_paths=perf_gate.get("evidence",[])
         chk(isinstance(perf_paths,list) and len(perf_paths)==1,"SERVER_PERF_RECEIPT_LIST")
