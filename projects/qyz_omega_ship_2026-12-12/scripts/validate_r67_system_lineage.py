@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+import gzip,json,pathlib,sys,xml.etree.ElementTree as ET
+from collections import defaultdict
+
+if len(sys.argv)<4:
+    raise SystemExit("usage: validate_r67_system_lineage.py <r38.sub> <r41.sub> <r67.sub> [out.json]")
+p38,p41,p67=map(pathlib.Path,sys.argv[1:4])
+outp=pathlib.Path(sys.argv[4]) if len(sys.argv)>4 else pathlib.Path("R67_SYSTEM_LINEAGE.json")
+
+def root(p):
+    raw=p.read_bytes()
+    return ET.fromstring(gzip.decompress(raw) if raw[:2]==b"\x1f\x8b" else raw)
+r38,r41,r67=map(root,(p38,p41,p67))
+
+def items(r):
+    xs=[e for e in list(r) if e.tag=="Item" and e.attrib.get("ID")]
+    d={e.attrib["ID"]:e for e in xs}
+    assert len(d)==len(xs)
+    return d
+i38,i41,i67=map(items,(r38,r41,r67))
+
+def exact(a,b): return ET.tostring(a,encoding="utf-8")==ET.tostring(b,encoding="utf-8")
+def canon_without_rect(e):
+    c=ET.fromstring(ET.tostring(e,encoding="utf-8"))
+    c.attrib.pop("rect",None)
+    return ET.tostring(c,encoding="utf-8")
+def has_component(e,name): return e.find(name) is not None
+def ids_with_component(d,name): return {iid for iid,e in d.items() if has_component(e,name)}
+def ident(e): return e.attrib.get("identifier","")
+
+# Weapon lineage: exact serialized weapon turret entities from the proven R38 16/16 gate.
+w38=ids_with_component(i38,"Turret")
+w67=ids_with_component(i67,"Turret")
+assert len(w38)==16,(len(w38),sorted((x,ident(i38[x])) for x in w38))
+assert w38==w67,(sorted(w38-w67),sorted(w67-w38))
+weapon_changed=[iid for iid in sorted(w38,key=int) if not exact(i38[iid],i67[iid])]
+assert not weapon_changed,weapon_changed
+
+# Propulsion/helm lineage from the proven R38 mobility gate.
+eng38=ids_with_component(i38,"Engine"); eng67=ids_with_component(i67,"Engine")
+steer38=ids_with_component(i38,"Steering"); steer67=ids_with_component(i67,"Steering")
+assert eng38==eng67,(eng38,eng67)
+assert steer38==steer67,(steer38,steer67)
+engine_changed=[iid for iid in sorted(eng38,key=int) if not exact(i38[iid],i67[iid])]
+steering_changed=[iid for iid in sorted(steer38,key=int) if not exact(i38[iid],i67[iid])]
+assert not engine_changed,engine_changed
+assert not steering_changed,steering_changed
+
+# Pump functional configuration may move geometrically in R61/R62, but its serialized
+# functional state/components must otherwise match the R41 severe-breach-ready lineage.
+pump41=ids_with_component(i41,"Pump"); pump67=ids_with_component(i67,"Pump")
+common_pumps=pump41 & pump67
+removed_pumps=pump41-pump67
+added_pumps=pump67-pump41
+assert not removed_pumps,sorted(removed_pumps,key=int)
+pump_function_changed=[
+    iid for iid in sorted(common_pumps,key=int)
+    if canon_without_rect(i41[iid])!=canon_without_rect(i67[iid])
+]
+# R64 deliberately cuts three motion-sensor wires from D4-D5 hatch set_state,
+# but pump entities themselves should not change functionally.
+assert not pump_function_changed,pump_function_changed
+
+# R64 singularity stabilizer repair must be retained exactly as a semantic relation.
+reactors=[e for e in i67.values() if ident(e)=="singularityreactor"]
+stabs=sorted([e for e in i67.values() if ident(e)=="singularityreactorstabilizer1"],key=lambda e:int(e.attrib["ID"]))
+assert len(reactors)==1 and len(stabs)==3,(len(reactors),len(stabs))
+reactor=reactors[0]; rid=reactor.attrib["ID"]; sids=[e.attrib["ID"] for e in stabs]
+assert reactor.attrib.get("linked","").split(",")==sids,(rid,reactor.attrib.get("linked"),sids)
+assert [e.attrib.get("linked") for e in stabs]==[rid]*3,[e.attrib.get("linked") for e in stabs]
+
+# R61J/K dual power crossfeeds are retained with exact intended endpoints.
+def wire_endpoints(d,wid):
+    eps=[]
+    for iid,e in d.items():
+        cp=e.find("ConnectionPanel")
+        if cp is None: continue
+        for p in list(cp):
+            for lk in p.findall("link"):
+                if lk.attrib.get("w")==wid:
+                    eps.append((iid,p.tag,p.attrib.get("name",""),lk.attrib.get("i","")))
+    return sorted(eps)
+assert "2546" in i67 and ident(i67["2546"])=="redwire"
+assert "2547" in i67 and ident(i67["2547"])=="redwire"
+xf={
+ "2546":wire_endpoints(i67,"2546"),
+ "2547":wire_endpoints(i67,"2547"),
+}
+assert xf["2546"]==sorted([("1648","output","power","1"),("2217","input","power_in","0")]),xf["2546"]
+assert xf["2547"]==sorted([("1648","output","power","1"),("2201","input","power_in","0")]),xf["2547"]
+
+# R64 manual D4-D5 hatches: auto-open output wires remain absent, physical links remain.
+for wid in ("2340","2356","2372"):
+    assert wid not in i67,wid
+hatches={"1385":"1853","1394":"1857","1403":"1861"}
+for iid,gid in hatches.items():
+    e=i67[iid]
+    assert ident(e)=="descendanthatchwbuttons",(iid,ident(e))
+    assert e.attrib.get("linked")==gid,(iid,e.attrib.get("linked"),gid)
+    cp=e.find("ConnectionPanel");assert cp is not None
+    ss=next(p for p in list(cp) if p.tag=="input" and p.attrib.get("name")=="set_state")
+    assert len(ss.findall("link"))==0,(iid,[x.attrib for x in ss.findall("link")])
+
+# Severe-breach target wall from R41 remains byte-identical. AI response still requires
+# re-test because the navigation graph changed later.
+st41={e.attrib["ID"]:e for e in list(r41) if e.tag=="Structure" and e.attrib.get("ID")}
+st67={e.attrib["ID"]:e for e in list(r67) if e.tag=="Structure" and e.attrib.get("ID")}
+assert "1319" in st41 and "1319" in st67
+breach_wall_identical=exact(st41["1319"],st67["1319"])
+assert breach_wall_identical
+
+# Report useful component counts, including whether oxygen components are serialized.
+component_names=["Turret","Engine","Steering","Pump","PowerContainer","OxygenGenerator","Vent","Reactor"]
+counts={}
+for name in component_names:
+    counts[name]={"r38":len(ids_with_component(i38,name)),"r41":len(ids_with_component(i41,name)),"r67":len(ids_with_component(i67,name))}
+
+report={
+ "candidate":"R67-D5-MAINT-TOPOLOGY",
+ "weapon_r38_16of16_entity_set_preserved":True,
+ "weapon_turret_ids":sorted(map(int,w67)),
+ "engine_entity_set_preserved_from_r38":True,
+ "engine_ids":sorted(map(int,eng67)),
+ "steering_entity_set_preserved_from_r38":True,
+ "steering_ids":sorted(map(int,steer67)),
+ "r41_pumps_removed":sorted(map(int,removed_pumps)),
+ "r67_pumps_added_since_r41":sorted(map(int,added_pumps)),
+ "common_pump_functional_config_preserved_ignoring_rect":True,
+ "singularity_reactor_id":int(rid),
+ "singularity_stabilizer_ids":list(map(int,sids)),
+ "singularity_links_valid":True,
+ "dual_crossfeeds":xf,
+ "manual_d4_d5_hatches_valid":True,
+ "r41_severe_breach_wall_1319_byte_identical":True,
+ "component_counts":counts,
+ "inheritance":{
+   "weapon_hardware":"R38 dynamic 16/16 firing result can be inherited for unchanged exact Turret entities",
+   "mobility_hardware":"R38 engine/steering entity result can be inherited for unchanged exact entities",
+   "pump_hardware":"R41 pump functional serialization retained for all common pumps; geometry was intentionally moved later and is separately gated",
+   "severe_breach_ai":"NOT inherited: wall is unchanged, but AI navigation changed and must be dynamically re-run",
+   "campaign":"NOT inherited as final acceptance: load/transition must be re-run on the final R67 candidate",
+ },
+ "static_pass":True,
+}
+outp.parent.mkdir(parents=True,exist_ok=True)
+outp.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
+print(json.dumps(report,ensure_ascii=True,indent=2))
