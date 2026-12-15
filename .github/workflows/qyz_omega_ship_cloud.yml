@@ -638,12 +638,59 @@ jobs:
           luacs="$lib/steamapps/workshop/content/602960/2559634234"
           test -f "$luacs/filelist.xml"
 
+          # Optional private Home & Harbor injection. The archive is never
+          # committed or uploaded; it exists only inside this ephemeral runner.
+          if [ -n "${{ inputs.dlc_url }}" ]; then
+            dlczip="$RUNNER_TEMP/Home-Harbor-r67.zip"
+            dlcout="$RUNNER_TEMP/Home-Harbor-r67-extracted"
+            curl -L --fail --retry 4 --retry-delay 2 "${{ inputs.dlc_url }}" -o "$dlczip"
+            if [ -n "${{ inputs.dlc_sha256 }}" ]; then
+              actual_dlc="$(sha256sum "$dlczip" | awk '{print $1}')"
+              expected_dlc="$(printf '%s' "${{ inputs.dlc_sha256 }}" | tr '[:upper:]' '[:lower:]')"
+              test "$actual_dlc" = "$expected_dlc"
+            fi
+            rm -rf "$dlcout"; mkdir -p "$dlcout"
+            python - "$dlczip" "$dlcout" <<'PY'
+import pathlib,sys,zipfile
+z=pathlib.Path(sys.argv[1]); out=pathlib.Path(sys.argv[2])
+with zipfile.ZipFile(z) as f:f.extractall(out)
+PY
+            hh="$(find "$dlcout" -type f -name filelist.xml -print | while read -r x; do
+              if grep -qi 'Home & Harbor' "$x"; then dirname "$x"; break; fi
+            done)"
+            test -n "$hh"
+            mkdir -p "$sv/DLC"
+            rm -rf "$sv/DLC/Home & Harbor"
+            cp -a "$hh" "$sv/DLC/Home & Harbor"
+          fi
+
           mkdir -p "$sv/LocalMods"
           cp -a "$luacs" "$sv/LocalMods/LuaCsForBarotrauma"
           cp -a projects/qyz_omega_ship_2026-12-12/probes/QYZ_OMEGA_R67_CLOUD_D5 \
             "$sv/LocalMods/QYZ_OMEGA_R67_CLOUD_D5"
           chmod +x "$sv/DedicatedServer" 2>/dev/null || true
           echo "QYZ_R67_SERVER=$sv" >> "$GITHUB_ENV"
+
+      - name: R67 Home & Harbor preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          ev="projects/qyz_omega_ship_2026-12-12/evidence/cloud/r67_d5_dynamic"
+          mkdir -p "$ev"
+          if [ ! -f "$QYZ_R67_SERVER/DLC/Home & Harbor/filelist.xml" ]; then
+            cat > "$ev/ENVIRONMENT_BLOCKED.json" <<'JSON'
+          {
+            "candidate": "R67-D5-MAINT-TOPOLOGY",
+            "dynamic_verdict": "NOT_RUN",
+            "reason": "HOME_HARBOR_MISSING",
+            "candidate_failure": false,
+            "note": "Anonymous Dedicated Server does not include paid Home & Harbor content. Supply workflow_dispatch dlc_url (+ optional dlc_sha256) or use the licensed local server."
+          }
+          JSON
+            cat "$ev/ENVIRONMENT_BLOCKED.json"
+            exit 78
+          fi
+          echo "Home & Harbor preflight PASS"
 
       - name: Real R67 D5 maintenance dynamic acceptance
         shell: bash
