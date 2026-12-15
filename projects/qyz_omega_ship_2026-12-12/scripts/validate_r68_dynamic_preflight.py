@@ -28,6 +28,19 @@ plasma_thruster_turrets=sum(
     e.attrib.get("identifier")=="plasmathruster" and any(c.tag=="Turret" for c in e)
     for e in items
 )
+turret_inventory=[]
+for e in items:
+    turret_children=[c for c in e if c.tag=="Turret"]
+    if turret_children:
+        turret_inventory.append({
+            "id":e.attrib.get("ID"),
+            "identifier":e.attrib.get("identifier",""),
+            "name":e.attrib.get("name",""),
+            "turret_count":len(turret_children),
+            "turret_attrs":[dict(c.attrib) for c in turret_children],
+            "child_tags":[c.tag for c in e],
+        })
+
 shoulder_pumps_present=all(
     any(
         e.attrib.get("ID")==str(i) and e.attrib.get("identifier")=="descendantsmallpump"
@@ -46,6 +59,7 @@ r={
     "weapon_turrets_excluding_plasmathruster":weapon_turrets,
     "plasma_thruster_turrets":plasma_thruster_turrets,
     "shoulder_pumps_present":shoulder_pumps_present,
+    "turret_inventory":turret_inventory,
 }
 r["pass"]=(
     sha==EXPECTED
