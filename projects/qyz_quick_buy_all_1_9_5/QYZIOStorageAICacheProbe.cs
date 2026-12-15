@@ -1072,6 +1072,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             if (!bridge.DirectPrefetchEnabled)
             {
                 bool hybridScale =
+                    bridge.AdaptivePrefetchEnabled &&
                     bridge.HybridPrefetchManagerThreshold > 0 &&
                     bridge.ManagerCount >=
                         bridge.HybridPrefetchManagerThreshold;
@@ -1952,6 +1953,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             result.MultiSkuManagerBumpDelta = bumpDelta;
 
             bool hybridScale =
+                bridge.AdaptivePrefetchEnabled &&
                 !bridge.DirectPrefetchEnabled &&
                 bridge.HybridPrefetchManagerThreshold > 0 &&
                 bridge.ManagerCount >=
@@ -2044,6 +2046,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
                     bridge.MaxIndexMs < 100.0;
 
                 bool hybridScale =
+                    bridge.AdaptivePrefetchEnabled &&
                     !bridge.DirectPrefetchEnabled &&
                     bridge.HybridPrefetchManagerThreshold > 0 &&
                     bridge.ManagerCount >=
@@ -2199,6 +2202,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             if (m == null) { return; }
             result.BridgeIoStorageDetected = m.IoStorageDetected;
             result.BridgeDirectPrefetchEnabled = m.DirectPrefetchEnabled;
+            result.BridgeAdaptivePrefetchEnabled = m.AdaptivePrefetchEnabled;
             result.BridgeHybridPrefetchManagerThreshold =
                 m.HybridPrefetchManagerThreshold;
             result.BridgeHybridPrefetchActivations =
@@ -2459,6 +2463,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
         {
             public bool IoStorageDetected { get; set; }
             public bool DirectPrefetchEnabled { get; set; }
+            public bool AdaptivePrefetchEnabled { get; set; }
             public int HybridPrefetchManagerThreshold { get; set; }
             public long HybridPrefetchActivations { get; set; }
             public long HybridPrefetchAttempts { get; set; }
@@ -2584,6 +2589,7 @@ namespace QYZ.QuickBuyAll.AICacheProbe
             public bool PerformancePassed { get; set; }
             public bool BridgeIoStorageDetected { get; set; }
             public bool BridgeDirectPrefetchEnabled { get; set; }
+            public bool BridgeAdaptivePrefetchEnabled { get; set; }
             public int BridgeHybridPrefetchManagerThreshold { get; set; }
             public long BridgeHybridPrefetchActivations { get; set; }
             public long BridgeHybridPrefetchAttempts { get; set; }
