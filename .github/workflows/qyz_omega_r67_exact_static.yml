@@ -1,6 +1,12 @@
 name: QYZ OMEGA R67 exact static regression
 
 on:
+  push:
+    branches:
+      - agent/qyz-omega-r67-cloud-20261216
+    paths:
+      - '.github/workflows/qyz_omega_r67_exact_static.yml'
+      - 'projects/qyz_omega_ship_2026-12-12/scripts/validate_r67_backup.py'
   workflow_dispatch:
 
 permissions:
