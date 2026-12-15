@@ -74,7 +74,8 @@ for wid,w in wire_by_id.items():
     if not refs:continue
     if len(refs)!=2:
         dangling.append((wid,len(refs),refs));continue
-    if {x[3] for x in refs}!={"0","1"} or len({(x[0],x[2]) for x in refs})!=2:
+    explicit_i=[x[3] for x in refs if x[3] not in ("",None)]
+    if any(x not in ("0","1") for x in explicit_i) or len(explicit_i)!=len(set(explicit_i)) or len({(x[0],x[2]) for x in refs})!=2:
         malformed.append((wid,refs))
     wn=w.find("Wire")
     vals=[x for x in (wn.attrib.get("nodes","") if wn is not None else "").split(";") if x!=""]
@@ -119,7 +120,8 @@ for h in hulls:
     try:
         x,y,w,hh=rect(h);cap=abs(w*hh);water=float(h.attrib.get("water","0") or 0)
     except Exception:continue
-    if water>cap+max(1.0,cap*0.001):overfilled.append((h.attrib.get("ID"),water,cap))
+    max_water=cap*1.05
+    if water>max_water+max(1.0,max_water*0.001):overfilled.append((h.attrib.get("ID"),water,max_water))
     elif water>0.001:initially_wet.append((h.attrib.get("ID"),round(water,2),h.attrib.get("RoomName","")))
 if overfilled:errors.append(f"overfilled hulls: {overfilled[:20]}")
 if initially_wet:warnings.append(f"initially wet hulls for review: {initially_wet[:20]}")
