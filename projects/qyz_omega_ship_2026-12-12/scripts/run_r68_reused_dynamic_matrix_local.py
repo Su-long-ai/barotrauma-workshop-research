@@ -29,6 +29,7 @@ tests=[
  ("QYZ_OMEGA_R68_D5_PUMPS8",0,150,"DONE=true"),
  ("QYZ_OMEGA_R68_COOLING90",0,105,"DONE=true"),
  ("QYZ_OMEGA_R68_DRAINAGE90",0,112,"DONE=true"),
+ ("QYZ_OMEGA_R68_POWER_STORAGE_REPAIR",0,95,"DONE=true"),
 ]
 rows=[]
 for probe,bots,wait,token in tests:
@@ -52,7 +53,7 @@ for probe,bots,wait,token in tests:
 summary={
     "candidate":"R68-SHOULDER-MAINT",
     "sha256":EXPECTED,
-    "matrix":"licensed-local-phase1-plus-d5-cooling-drainage",
+    "matrix":"licensed-local-complete-core-plus-power-storage-outliers",
     "tests":rows,
     "passed":sum(x["pass"] for x in rows),
     "total":len(rows),
