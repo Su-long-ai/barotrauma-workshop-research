@@ -24,6 +24,14 @@ python .\scripts\run_r68_isolated_rounds.py --install-root "<installed Barotraum
 
 To run the dedicated case, remove `--preflight`. Verify `MATRIX.json` and each per-case receipt. The runner matches Git blob digests even when the checkout converted LF to CRLF, confirms the exact ship at round start, distinguishes successful results from absent ones and refuses to treat a process-launch failure as a ship failure.
 
+## Verified: a stock campaign saves and reloads on a second server process
+
+A new native MultiplayerCampaign selected the exact R68 ship, opened the first outpost round and exited cleanly. Its isolated save was **173,052 bytes**, SHA256 `9dc907ad1d62be19eb9a80bdd16b7d492f1d5b4c92e740879c0b29575f49a0b0`. A separately started server used the stock loader with that explicit private file, recognized the native campaign and loaded the exact R68 submarine into another round. Both phases started/ended normally, loaded the official DLC, exited 0 and reported no hard error. The reload used no live client and did not enumerate the player's default saves.
+
+## Open sandbox validation
+
+The older shoulder probe could not resolve raw serialized IDs 2298/2322 in the server's runtime item table, despite resolving both named hulls. The candidate contains one stock `descendantsmallpump` in each named shoulder. The probe now checks that unique hull/prefab binding before applying the same native repair assertions. No test threshold or part of the submarine was modified. Likewise legacy `<Lua>` package entries were rejected by the installed server before LuaCs initialized, so the private runner now stages the same checked script as `<Other>`, as the successful fixtures already did. The package source blobs remain pinned and the normalization is recorded per case.
+
 ## Not accepted by this note
 
-Remaining nine pinned sandbox scenarios, fresh-process campaign save/reload, production G6 multi-stop transition, and graphical client. None is marked PASS here. Do not promote R68 as fully playable from this single round.
+Remaining sandbox scenarios, production G6 multi-stop transition, and graphical client. None is marked PASS here. Do not promote R68 as fully playable from the mobility/initial-campaign rounds.
