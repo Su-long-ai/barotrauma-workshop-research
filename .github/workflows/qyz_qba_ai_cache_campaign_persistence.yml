@@ -1,0 +1,249 @@
+name: QYZ IO Storage AI Cache campaign persistence acceptance
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  campaign-persistence:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    env:
+      IO_STORAGE_ID: '3646358075'
+      QYZ_QBA_AI_CACHE_POLL_SECONDS: '0.10'
+      QYZ_QBA_AI_CACHE_INDEX_SECONDS: '0.50'
+      QYZ_QBA_AI_CACHE_TTL_SECONDS: '2'
+      QYZ_QBA_AI_CACHE_PRESERVE_MIN: '8'
+      QYZ_QBA_AI_CACHE_HOT_SOURCES: '3'
+      QYZ_QBA_AI_CACHE_METRICS_SECONDS: '0.25'
+      QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL: '1'
+      QYZ_QBA_AI_CACHE_DIRECT_PREFETCH: '0'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install WinPTY driver dependency
+        shell: pwsh
+        run: python -m pip install --disable-pip-version-check pywinpty
+
+      - name: Define isolated server paths
+        shell: pwsh
+        run: |
+          $server = Join-Path $env:RUNNER_TEMP 'qyz-cache-campaign-server'
+          $steam = Join-Path $env:RUNNER_TEMP 'qyz-steamcmd'
+          $workshop = Join-Path $env:RUNNER_TEMP 'qyz-cache-workshop'
+          "BARO_SERVER=$server" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "STEAMCMD_ROOT=$steam" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "WORKSHOP_ROOT=$workshop" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Install current dedicated server and IO Storage
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force -Path $env:BARO_SERVER,$env:STEAMCMD_ROOT,$env:WORKSHOP_ROOT | Out-Null
+          $zip = Join-Path $env:RUNNER_TEMP 'steamcmd.zip'
+          Invoke-WebRequest -UseBasicParsing -Uri 'https://steamcdn-a.akamaihd.net/client/installer/steamcmd.zip' -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $env:STEAMCMD_ROOT -Force
+
+          $serverOk = $false
+          for ($i=1; $i -le 6; $i++) {
+            & (Join-Path $env:STEAMCMD_ROOT 'steamcmd.exe') +force_install_dir $env:BARO_SERVER +login anonymous +app_update 1026340 validate +quit
+            if (($LASTEXITCODE -eq 0) -and (Test-Path (Join-Path $env:BARO_SERVER 'DedicatedServer.exe'))) {
+              $serverOk = $true
+              break
+            }
+            Start-Sleep -Seconds (3 * $i)
+          }
+          if (-not $serverOk) { throw 'dedicated server install failed' }
+
+          $ioOk = $false
+          for ($i=1; $i -le 6; $i++) {
+            & (Join-Path $env:STEAMCMD_ROOT 'steamcmd.exe') +force_install_dir $env:WORKSHOP_ROOT +login anonymous +workshop_download_item 602960 $env:IO_STORAGE_ID validate +quit
+            $ioDir = Join-Path $env:WORKSHOP_ROOT ('steamapps\workshop\content\602960\' + $env:IO_STORAGE_ID)
+            if (($LASTEXITCODE -eq 0) -and (Test-Path (Join-Path $ioDir 'filelist.xml'))) {
+              $ioOk = $true
+              break
+            }
+            Start-Sleep -Seconds (3 * $i)
+          }
+          if (-not $ioOk) { throw 'IO Storage workshop install failed' }
+
+      - name: Build and stage bridge plus persistence probe
+        shell: pwsh
+        working-directory: projects/qyz_quick_buy_all_1_9_5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet build IOStorageAICacheBridge.csproj -c Release -p:ServerRoot="$env:BARO_SERVER"
+          if ($LASTEXITCODE -ne 0) { throw 'bridge build failed' }
+          dotnet build QYZIOStorageAICacheProbe.csproj -c Release -p:ServerRoot="$env:BARO_SERVER"
+          if ($LASTEXITCODE -ne 0) { throw 'probe build failed' }
+
+          $mods = Join-Path $env:BARO_SERVER 'LocalMods'
+          New-Item -ItemType Directory -Force -Path $mods | Out-Null
+          $ioDir = Join-Path $env:WORKSHOP_ROOT ('steamapps\workshop\content\602960\' + $env:IO_STORAGE_ID)
+          Copy-Item -Recurse -Force $ioDir (Join-Path $mods $env:IO_STORAGE_ID)
+
+          $cache = Join-Path $mods 'QYZ_QBA_AICache'
+          New-Item -ItemType Directory -Force -Path (Join-Path $cache 'bin') | Out-Null
+          Copy-Item -Force 'bin_ai_cache\QYZIOStorageAICacheBridge.dll' (Join-Path $cache 'bin')
+          Copy-Item -Force 'cache_package\filelist.xml' $cache
+          Copy-Item -Force 'cache_package\PluginInfo.xml' $cache
+
+          $probe = Join-Path $mods 'QYZ_QBA_AICacheProbe'
+          New-Item -ItemType Directory -Force -Path (Join-Path $probe 'bin') | Out-Null
+          Copy-Item -Force 'bin_ai_cache_probe\QYZIOStorageAICacheProbe.dll' (Join-Path $probe 'bin')
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ContentPackage name="QYZ IO Storage AI Cache Probe" modversion="0.1.0" corepackage="False" gameversion="1.15.38.1">
+            <PluginInfo file="%ModDir%/PluginInfo.xml" />
+          </ContentPackage>
+          '@ | Set-Content -Encoding utf8 (Join-Path $probe 'filelist.xml')
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <PluginInfo notSyncedInMultiplayer="true">
+            <MainAssemblyInfo AssemblyPath="%ModDir%/bin/QYZIOStorageAICacheProbe.dll" Platforms="Windows" Targets="Server" />
+          </PluginInfo>
+          '@ | Set-Content -Encoding utf8 (Join-Path $probe 'PluginInfo.xml')
+
+      - name: Bootstrap vanilla dedicated-server config
+        shell: pwsh
+        run: |
+          @'
+          import pathlib, re, threading, time
+          from winpty import PtyProcess
+          root=pathlib.Path(r"""${{ runner.temp }}""")/"qyz-cache-campaign-server"
+          p=PtyProcess.spawn(str(root/"DedicatedServer.exe"),cwd=str(root),dimensions=(200,80))
+          buf=[]; stop=False
+          def reader():
+              while not stop and p.isalive():
+                  try: buf.append(p.read(4096))
+                  except Exception: break
+          t=threading.Thread(target=reader,daemon=True);t.start()
+          end=time.time()+60
+          while time.time()<end and p.isalive():
+              if re.search(r"Server started","".join(buf),re.I): break
+              time.sleep(.25)
+          if not re.search(r"Server started","".join(buf),re.I):
+              raise SystemExit("bootstrap server did not start")
+          p.write("exit\r\n"); time.sleep(2)
+          try:
+              if p.isalive(): p.terminate(force=True)
+          except Exception: pass
+          '@ | python -
+
+      - name: Enable IO Storage bridge and probe
+        shell: pwsh
+        run: |
+          @'
+          import os
+          import pathlib
+          import xml.etree.ElementTree as ET
+          root=pathlib.Path(os.environ["BARO_SERVER"])
+          cfg=root/"config_player.xml"
+          if not cfg.exists():
+              raise SystemExit("config_player.xml missing")
+          tree=ET.parse(cfg)
+          x=tree.getroot()
+          x.set("autoordermodlist","false")
+          cp=x.find("contentpackages")
+          if cp is None: cp=ET.SubElement(x,"contentpackages")
+          regs=cp.find("regularpackages")
+          if regs is None: regs=ET.SubElement(cp,"regularpackages")
+          regs.clear()
+          for path in (
+              "LocalMods/3646358075/filelist.xml",
+              "LocalMods/QYZ_QBA_AICache/filelist.xml",
+              "LocalMods/QYZ_QBA_AICacheProbe/filelist.xml",
+          ):
+              ET.SubElement(regs,"package",{"path":path})
+          tree.write(cfg,encoding="utf-8",xml_declaration=True)
+          '@ | python -
+
+      - name: Seed 777 virtual units in a real campaign round and save
+        shell: pwsh
+        run: |
+          $env:QYZ_QBA_AI_CACHE_PROBE_MODE = 'persist-seed'
+          $out = Join-Path $env:RUNNER_TEMP 'qba-cache-persist-seed.log'
+          python scripts/probe_qba_cache_campaign_persistence.py $env:BARO_SERVER $out seed qyz-cache-persistence Barsuk
+          if ($LASTEXITCODE -ne 0) { throw 'campaign persistence seed failed' }
+          Copy-Item -Force (Join-Path $env:BARO_SERVER 'LocalMods\QYZ_QBA_AICacheProbe\result.json') (Join-Path $env:RUNNER_TEMP 'qba-cache-persist-seed-result.json')
+
+      - name: Validate seed receipt
+        shell: pwsh
+        run: |
+          @'
+          import json, os, pathlib
+          p=pathlib.Path(os.environ["RUNNER_TEMP"])/"qba-cache-persist-seed-result.json"
+          r=json.loads(p.read_text(encoding="utf-8-sig"))
+          assert r["Status"]=="PASS",r
+          assert r["PersistenceMode"]=="persist-seed",r
+          assert r["PersistenceSeeded"] is True,r
+          assert r["PersistenceNestedInSavedInventory"] is True,r
+          assert r["PersistenceFriendlyOutpost"] is True,r
+          assert r["PersistenceSaveAndQuitRequested"] is True,r
+          assert r["PersistenceSaveAndQuitReturned"] is True,r
+          assert int(r["PersistenceVirtualUnits"])>=700,r
+          assert r["RoundSeen"] is True,r
+          '@ | python -
+
+      - name: Reload campaign and verify virtual stock survives
+        shell: pwsh
+        run: |
+          $env:QYZ_QBA_AI_CACHE_PROBE_MODE = 'persist-verify'
+          $out = Join-Path $env:RUNNER_TEMP 'qba-cache-persist-verify-1.log'
+          python scripts/probe_qba_cache_campaign_persistence.py $env:BARO_SERVER $out verify qyz-cache-persistence Barsuk
+          if ($LASTEXITCODE -ne 0) { throw 'campaign persistence verify 1 failed' }
+          Copy-Item -Force (Join-Path $env:BARO_SERVER 'LocalMods\QYZ_QBA_AICacheProbe\result.json') (Join-Path $env:RUNNER_TEMP 'qba-cache-persist-verify-1-result.json')
+
+      - name: Restart server and verify the same campaign a second time
+        shell: pwsh
+        run: |
+          $env:QYZ_QBA_AI_CACHE_PROBE_MODE = 'persist-verify'
+          $out = Join-Path $env:RUNNER_TEMP 'qba-cache-persist-verify-2.log'
+          python scripts/probe_qba_cache_campaign_persistence.py $env:BARO_SERVER $out verify qyz-cache-persistence Barsuk
+          if ($LASTEXITCODE -ne 0) { throw 'campaign persistence verify 2 failed' }
+          Copy-Item -Force (Join-Path $env:BARO_SERVER 'LocalMods\QYZ_QBA_AICacheProbe\result.json') (Join-Path $env:RUNNER_TEMP 'qba-cache-persist-verify-2-result.json')
+
+      - name: Validate both reload receipts
+        shell: pwsh
+        run: |
+          @'
+          import json, os, pathlib
+          root=pathlib.Path(os.environ["RUNNER_TEMP"])
+          for name in ("qba-cache-persist-verify-1-result.json","qba-cache-persist-verify-2-result.json"):
+              r=json.loads((root/name).read_text(encoding="utf-8-sig"))
+              assert r["Status"]=="PASS",(name,r)
+              assert r["PersistenceMode"]=="persist-verify",(name,r)
+              assert int(r["PersistenceMatchedBoxes"])>=1,(name,r)
+              assert int(r["PersistenceVirtualUnits"])>=700,(name,r)
+              assert r["RoundSeen"] is True,(name,r)
+          '@ | python -
+
+      - name: Upload campaign-persistence evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-io-storage-ai-cache-campaign-persistence
+          path: |
+            ${{ runner.temp }}\qba-cache-persist-seed.log
+            ${{ runner.temp }}\qba-cache-persist-seed.json
+            ${{ runner.temp }}\qba-cache-persist-seed-result.json
+            ${{ runner.temp }}\qba-cache-persist-verify-1.log
+            ${{ runner.temp }}\qba-cache-persist-verify-1.json
+            ${{ runner.temp }}\qba-cache-persist-verify-1-result.json
+            ${{ runner.temp }}\qba-cache-persist-verify-2.log
+            ${{ runner.temp }}\qba-cache-persist-verify-2.json
+            ${{ runner.temp }}\qba-cache-persist-verify-2-result.json
+            ${{ runner.temp }}\qyz-cache-campaign-server\LocalMods\QYZ_QBA_AICache\cache_metrics.json
+          if-no-files-found: warn

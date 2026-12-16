@@ -1,0 +1,22 @@
+{
+  "schema": "qyz.workshop-subscribability-blocker.v1",
+  "candidate_before": "B1_FINAL R22",
+  "game_version": "1.15.38.1",
+  "workshop_id": "3850067179",
+  "title": "Bastion F 1.06",
+  "observed_at_local": "2026-12-15T21:03:56+08:00",
+  "method": "Barotrauma steam_api64.dll / ISteamUGC::SubscribeItem with SteamAppId=602960, callback RemoteStorageSubscribePublishedFileResult_t",
+  "pre_item_state": 0,
+  "api_call_completed": true,
+  "api_call_transport_failed": false,
+  "callback_result_code": 9,
+  "callback_result_name": "k_EResultFileNotFound",
+  "post_item_state": 0,
+  "anonymous_cm_details_result": 1,
+  "anonymous_cm_title": "Bastion F 1.06",
+  "finding": "Metadata readback alone was a false-positive release signal: the item still resolves through PublishedFile.GetDetails but the owner/client subscription path cannot subscribe it.",
+  "product_action": "Remove the unsubscribable Workshop root from current B1 batch compositions and B1_FINAL; retain B0/R20 historical evidence unchanged.",
+  "replacement_required": false,
+  "reason": "D-15 and DTV-N remain in the current fleet surface, so shipping reliability is improved without introducing another dependency or maintenance root.",
+  "blocker_confirmed": true
+}

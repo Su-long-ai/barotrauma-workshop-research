@@ -85,7 +85,7 @@ def audit(profile:Path, subscription_only=None):
     return {
       "schema":"qyz.steam-required-items-cm-audit.v1",
       "transport":"anonymous Steam CM PublishedFile.GetDetails#1 includechildren=true",
-      "profile":str(profile),
+      "profile":str(profile).replace("\\","/"),
       "active_workshop_ids":active,"active_workshop_count":len(active),
       "subscription_only_ids":subscription_only,"subscription_only_count":len(subscription_only),
       "explicit_workshop_ids":explicit,"explicit_workshop_count":len(explicit),

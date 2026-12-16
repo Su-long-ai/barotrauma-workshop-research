@@ -1,6 +1,19 @@
-# QYZ Quick Buy All 1.9.5
+# QYZ Quick Buy All 1.9.6.2
 
 Production candidate after the 2026-12-12 live purchase audit and 2026-12-13 Windows-client hardening.
+
+
+## Current 1.9.6.2 release
+
+1.9.6.2 is the current production build. It integrates IO Storage virtual-stock accounting, condition-aware public ammo reserve logic, bounded virtual durable coverage, manual Buy/SellSub cart preservation, discontinuity-safe inventory learning, and reload-safe station auto-sale epochs.
+
+Validated production hashes:
+
+- Loader SHA256: `B4EBB0ECA2939823B1704DD4E3ECEEE67C59A5667C76E45CD13CB82C7DF70051`
+- Runtime SHA256: `AA65E9FBAC5F895D22AD7E18EAFA5B1700F1015C2ACCF9903A7F9F6F1FB3427B`
+
+Windows exact-commit acceptance, Steam publication/readback, and ordinary installed-client startup are recorded in [CLIENT_ACCEPTANCE_1_9_6_2_2026-12-15.md](CLIENT_ACCEPTANCE_1_9_6_2_2026-12-15.md). Dedicated-server/cache stress evidence is recorded in [SERVER_ACCEPTANCE_1_9_6_2_VIRTUAL_CACHE_2026-12-15.md](SERVER_ACCEPTANCE_1_9_6_2_VIRTUAL_CACHE_2026-12-15.md).
+
 
 ## Logistics fix
 
@@ -75,17 +88,15 @@ The exact private/local owner-support layer is validated on the real Windows cli
 
 ## Published Workshop build
 
-**1.9.5 is published to the existing private Steam Workshop item 3854340017.** No replacement/new item was created, so collection references remain valid.
+**1.9.6.2 is published to the existing public Steam Workshop item 3854340017.** No replacement/new item was created, so collection references remain valid.
 
-Post-publish Steamworks readback:
+Post-publish owner + raw-download readback:
 
-- remote latest update: 2026-12-13 09:03:39Z
-- Workshop manifest: `2062073418082958860`
-- raw Workshop `filelist.xml`: `modversion="1.9.5"`
-- Loader and Runtime SHA-256 hashes exactly match the production artifacts documented above
-- Steam reports the item installed and not needing an update
-- a clean ordinary Barotrauma startup loads Runtime 1.9.5 successfully
-
+- remote latest update: `2026-12-15T09:31:17Z`
+- raw Workshop `filelist.xml`: `modversion="1.9.6.2"`
+- raw Loader/Runtime SHA256 exactly match the production artifacts above
+- normal Barotrauma Workshop-installed startup loads Runtime 1.9.6.2 successfully
+- existing collection `3852311895` already contains this item
 
 ## 1.9.6.1 live-audit integration
 

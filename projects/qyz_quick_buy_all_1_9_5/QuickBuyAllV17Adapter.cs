@@ -31,6 +31,7 @@ namespace QuickBuyAllMod
                 out var onboard,
                 out var pending,
                 out var cartReservations,
+                out IOStorageVirtualStockSnapshot virtualStock,
                 out int totalItems,
                 out int managedItems,
                 out int pendingItems,
@@ -60,7 +61,13 @@ namespace QuickBuyAllMod
                     .Select(n => BuildV16Signal(n, allSubItems, crewCount))
                     .ToList();
 
-                ApplyV192CapabilityDemand(signals, needs, allSubItems, crewCount);
+                ApplyV192CapabilityDemand(
+                    signals,
+                    needs,
+                    allSubItems,
+                    futureReserved,
+                    virtualStock,
+                    crewCount);
 
                 // v1.8 sits in front of the proven v1.6 planner as a conservative
                 // hysteresis/entity-budget gate. If it ever fails, retain the exact
@@ -126,6 +133,8 @@ namespace QuickBuyAllMod
                     previewStore,
                     needs,
                     pending,
+                    virtualStock,
+                    durableRequirements,
                     preSellReservations);
                 var preSale = SmartTradePolicy.BuildSalePlan(
                     preTradeContext,
@@ -190,7 +199,7 @@ namespace QuickBuyAllMod
 
                 int postSaleSold = 0;
                 int postSaleValue = 0;
-                if (previewStore != null)
+                if (previewStore != null && !(state?.StationAutoSellExecuted ?? false))
                 {
                     List<Item> postPurchaseItems = Submarine.MainSub?.GetItems(alsoFromConnectedSubs: true)
                         .Where(i => i?.Prefab != null)
@@ -213,12 +222,19 @@ namespace QuickBuyAllMod
 
                     Dictionary<string, int> postPurchasePending =
                         GetPendingCounts(location, cargo, out _);
+                    // Reuse the complete pre-transaction virtual snapshot. This whole
+                    // restock transaction runs synchronously on the game thread, so a second
+                    // reflective read only creates a new transient-failure window without
+                    // adding useful freshness.
+                    IOStorageVirtualStockSnapshot postVirtualStock = virtualStock;
                     List<EquipmentAsset> postPurchaseAssets = BuildOwnedDurableAssets(
                         cargo,
                         postPurchaseItems,
                         previewStore,
                         needs,
                         postPurchasePending,
+                        postVirtualStock,
+                        durableRequirements,
                         postSellReservations);
                     EquipmentSalePlan postSale = SmartTradePolicy.BuildSalePlan(
                         postSaleContext,
@@ -247,6 +263,10 @@ namespace QuickBuyAllMod
                 int totalBought = consumableBought + durableBought;
                 bool canPersistLocalReceiptState =
                     PurchaseReceiptPolicy.CanPersistLocalReceiptState(GameMain.IsSingleplayer);
+                if (canPersistLocalReceiptState && postSaleSold > 0)
+                {
+                    MarkV17StationAutoSellExecuted();
+                }
                 if (canPersistLocalReceiptState && (totalBought > 0 || postSaleSold > 0))
                 {
                     MarkV17StationRestockExecuted();
@@ -267,7 +287,7 @@ namespace QuickBuyAllMod
                 long netCashCost = totalSpent - postSaleValue;
 
                 consoleService.NewMessage(
-                    $"Quick Buy All Runtime v1.9.6.2: bought {totalBought:N0} items " +
+                    $"Quick Buy All Runtime v1.9.6.3: bought {totalBought:N0} items " +
                     $"({consumableBought:N0} consumable, {durableBought:N0} durable), " +
                     $"auto-sold {postSaleSold:N0} exact-prefix redundant durable items for {postSaleValue:N0} Mk; " +
                     $"gross spend {totalSpent:N0} Mk, net cash cost {netCashCost:N0} Mk. " +
@@ -703,6 +723,8 @@ namespace QuickBuyAllMod
             Location.StoreInfo previewStore,
             List<Need> needs,
             Dictionary<string, int> pending,
+            IOStorageVirtualStockSnapshot virtualStock,
+            IEnumerable<EquipmentRequirement> requirements,
             SellCrateReservations manualSellReservations = null)
         {
             List<Item> nativeSellableOrdered =
@@ -813,6 +835,91 @@ namespace QuickBuyAllMod
                 }
             }
 
+            if (virtualStock?.Available == true &&
+                virtualStock.Entries != null &&
+                requirements != null)
+            {
+                var requirementByFamily = requirements
+                    .Where(r => r != null && !string.IsNullOrWhiteSpace(r.Family))
+                    .GroupBy(r => r.Family, StringComparer.Ordinal)
+                    .ToDictionary(
+                        g => g.Key,
+                        g => g.Max(r => Math.Max(0, r.Active) + Math.Max(0, r.Reserve)),
+                        StringComparer.Ordinal);
+                var prefabById = ItemPrefab.Prefabs
+                    .Where(p => p != null)
+                    .GroupBy(
+                        p => NormalizeId(p.Identifier.ToString()),
+                        StringComparer.OrdinalIgnoreCase)
+                    .Where(g => !string.IsNullOrWhiteSpace(g.Key))
+                    .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+                foreach (Need need in needs ?? new List<Need>())
+                {
+                    if (need?.Prefab != null)
+                    {
+                        prefabById[need.Id] = need.Prefab;
+                    }
+                }
+                var representedByFamily = result
+                    .Where(a => a != null && !string.IsNullOrWhiteSpace(a.Family))
+                    .GroupBy(a => a.Family, StringComparer.Ordinal)
+                    .ToDictionary(g => g.Key, g => g.Count(), StringComparer.Ordinal);
+
+                foreach (IOStorageVirtualStockEntry entry in virtualStock.Entries)
+                {
+                    if (entry == null || entry.Count <= 0) { continue; }
+                    string id = NormalizeId(entry.Identifier);
+                    if (!prefabById.TryGetValue(id, out ItemPrefab virtualPrefab) ||
+                        virtualPrefab == null ||
+                        !IsV17DurablePrefab(virtualPrefab))
+                    {
+                        continue;
+                    }
+
+                    string family = GetV17DurableFamily(virtualPrefab);
+                    if (string.IsNullOrWhiteSpace(family) ||
+                        !requirementByFamily.TryGetValue(family, out int target) ||
+                        target <= 0)
+                    {
+                        continue;
+                    }
+
+                    representedByFamily.TryGetValue(family, out int represented);
+                    int add =
+                        QYZ.QuickBuyAll.V18.VirtualStockPlanningPolicy.BoundedCoverageAssets(
+                            entry.Count,
+                            target,
+                            represented);
+                    if (add <= 0) { continue; }
+
+                    double condition01 = Math.Max(
+                        0.0,
+                        Math.Min(1.0, entry.ConditionPercentage / 100.0));
+                    for (int i = 0; i < add; i++)
+                    {
+                        result.Add(new EquipmentAsset
+                        {
+                            InstanceKey = "virtual:" + id + ":" + represented + ":" + i,
+                            ItemId = id,
+                            Family = family,
+                            Utility = GetV17Utility(virtualPrefab),
+                            UtilityConfidence = GetV17UtilityConfidence(virtualPrefab),
+                            Condition01 = condition01,
+                            SellValue = 0,
+                            AmmoFamily = GetV17AmmoFamily(virtualPrefab),
+                            CapabilityTags = GetV17CapabilityTags(virtualPrefab),
+                            UsedRecently = false,
+                            NativeSellable = false,
+                            NativeSaleOrdinal = int.MaxValue,
+                            Protected = true,
+                            AcquiredStation = -999,
+                            Origin = EquipmentOrigin.Submarine
+                        });
+                    }
+                    representedByFamily[family] = represented + add;
+                }
+            }
+
             return result;
         }
 
@@ -870,6 +977,7 @@ namespace QuickBuyAllMod
                     out var onboard,
                     out var pending,
                     out var cartReservations,
+                    out IOStorageVirtualStockSnapshot virtualStock,
                     out int totalItems,
                     out int managedItems,
                     out int pendingItems,
@@ -930,6 +1038,8 @@ namespace QuickBuyAllMod
                     store,
                     needs,
                     pending,
+                    virtualStock,
+                    requirements,
                     sellReservations);
                 var sale = SmartTradePolicy.BuildSalePlan(tradeContext, assets, requirements);
                 sale = AppendV192SurplusCommoditySale(
@@ -986,6 +1096,7 @@ namespace QuickBuyAllMod
                 out var onboard,
                 out var pending,
                 out var cartReservations,
+                out IOStorageVirtualStockSnapshot virtualStock,
                 out int totalItems,
                 out int managedItems,
                 out int pendingItems,
@@ -1014,7 +1125,13 @@ namespace QuickBuyAllMod
                     .Where(IsV192AutoManagedNeed)
                     .Select(n => BuildV16Signal(n, allItems, crewCount))
                     .ToList();
-                ApplyV192CapabilityDemand(signals, needs, allItems, crewCount);
+                ApplyV192CapabilityDemand(
+                    signals,
+                    needs,
+                    allItems,
+                    futureReserved,
+                    virtualStock,
+                    crewCount);
 
                 var signalById = signals
                     .Where(x => x != null && !string.IsNullOrWhiteSpace(x.ItemId))
@@ -1132,6 +1249,7 @@ namespace QuickBuyAllMod
                     new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                 state.StationPurchased.Clear();
                 state.StationRestockExecuted = false;
+                state.StationAutoSellExecuted = false;
             }
         }
 
@@ -1140,6 +1258,14 @@ namespace QuickBuyAllMod
             if (state != null)
             {
                 state.StationRestockExecuted = true;
+            }
+        }
+
+        private void MarkV17StationAutoSellExecuted()
+        {
+            if (state != null)
+            {
+                state.StationAutoSellExecuted = true;
             }
         }
 
@@ -1200,6 +1326,8 @@ namespace QuickBuyAllMod
             List<StockSignal> signals,
             List<Need> needs,
             List<Item> allLogisticsItems,
+            Dictionary<string, int> futureReserved,
+            IOStorageVirtualStockSnapshot virtualStock,
             int crewCount)
         {
             if (signals == null || signals.Count == 0) { return; }
@@ -1210,11 +1338,17 @@ namespace QuickBuyAllMod
             var needById = (needs ?? new List<Need>())
                 .Where(n => n?.Prefab != null)
                 .ToDictionary(n => n.Id, StringComparer.OrdinalIgnoreCase);
-
-            var onboardById = allLogisticsItems
-                .Where(i => i?.Prefab != null)
-                .GroupBy(i => NormalizeId(i.Prefab.Identifier.ToString()), StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(g => g.Key, g => g.Count(), StringComparer.OrdinalIgnoreCase);
+            var prefabById = ItemPrefab.Prefabs
+                .Where(p => p != null)
+                .GroupBy(
+                    p => NormalizeId(p.Identifier.ToString()),
+                    StringComparer.OrdinalIgnoreCase)
+                .Where(g => !string.IsNullOrWhiteSpace(g.Key))
+                .ToDictionary(g => g.Key, g => g.First(), StringComparer.OrdinalIgnoreCase);
+            foreach (Need need in needs ?? new List<Need>())
+            {
+                if (need?.Prefab != null) { prefabById[need.Id] = need.Prefab; }
+            }
 
             Dictionary<string, int> fallbackInstalledAmmo =
                 GetV192InstalledAmmoFamilyCounts(allLogisticsItems);
@@ -1292,8 +1426,47 @@ namespace QuickBuyAllMod
                     familyOwnedEffective[family] = contribution;
             }
 
-            // Need.Current = onboard + pending. Add only pending to the already-counted
-            // physical family inventory.
+            // Virtual IO Storage stock is a third source alongside physical
+            // inventory and future-reserved deliveries/cart entries. Keep it
+            // explicit so condition-aware ammo is not mistaken for pending stock.
+            if (virtualStock?.Available == true && virtualStock.Entries != null)
+            {
+                foreach (IOStorageVirtualStockEntry entry in virtualStock.Entries)
+                {
+                    if (entry == null || entry.Count <= 0) { continue; }
+                    string id = NormalizeId(entry.Identifier);
+                    if (!prefabById.TryGetValue(id, out ItemPrefab virtualPrefab) ||
+                        virtualPrefab == null)
+                    {
+                        continue;
+                    }
+
+                    string family = ResolveFamily(virtualPrefab);
+                    if (string.IsNullOrWhiteSpace(family)) { continue; }
+
+                    double perUnit = family.StartsWith(
+                        "ammo",
+                        StringComparison.OrdinalIgnoreCase)
+                        ? AmmoReservePolicy.GetVirtualPublicSpareEquivalent(
+                            virtualPrefab,
+                            entry.ConditionPercentage,
+                            entry.Owner)
+                        : AmmoReservePolicy.GetConditionBasedCriticalEquivalent(
+                            virtualPrefab,
+                            entry.ConditionPercentage);
+                    double contribution = QYZ.QuickBuyAll.V18.VirtualStockPlanningPolicy.EffectiveUnits(entry.Count, perUnit);
+                    if (contribution <= 0.0001) { continue; }
+
+                    if (familyOwnedEffective.TryGetValue(family, out double old))
+                        familyOwnedEffective[family] = old + contribution;
+                    else
+                        familyOwnedEffective[family] = contribution;
+                }
+            }
+
+            // Future deliveries and the player's manual Buy cart are already
+            // authoritative ledgers. Add them directly rather than deriving them
+            // from Owned-physical, which would double-count virtual stock.
             foreach (StockSignal signal in signals)
             {
                 if (!needById.TryGetValue(signal.ItemId, out Need need)) { continue; }
@@ -1301,14 +1474,18 @@ namespace QuickBuyAllMod
                 signal.DemandFamily = family ?? "";
                 if (string.IsNullOrWhiteSpace(signal.DemandFamily)) { continue; }
 
-                int onboard = onboardById.TryGetValue(signal.ItemId, out int have) ? have : 0;
-                int pending = Math.Max(0, signal.Owned - onboard);
-                if (pending > 0)
+                int reserved = 0;
+                if (futureReserved != null)
+                {
+                    futureReserved.TryGetValue(signal.ItemId, out reserved);
+                    reserved = Math.Max(0, reserved);
+                }
+                if (reserved > 0)
                 {
                     if (familyOwnedEffective.TryGetValue(signal.DemandFamily, out double old))
-                        familyOwnedEffective[signal.DemandFamily] = old + pending;
+                        familyOwnedEffective[signal.DemandFamily] = old + reserved;
                     else
-                        familyOwnedEffective[signal.DemandFamily] = pending;
+                        familyOwnedEffective[signal.DemandFamily] = reserved;
                 }
             }
 
@@ -1320,7 +1497,8 @@ namespace QuickBuyAllMod
             {
                 string family = group.Key;
                 int owned = familyOwnedEffective.TryGetValue(family, out double n)
-                    ? Math.Max(0, (int)Math.Floor(n + 1e-9))
+                    ? QYZ.QuickBuyAll.V18.VirtualStockPlanningPolicy
+                        .SaturatingNonNegativeInt(n)
                     : 0;
                 double ema = group.Sum(x => Math.Max(0.0, x.LearnedAverageConsumption));
                 double peak = group.Max(x => Math.Max(0.0, x.RecentPeakConsumption));

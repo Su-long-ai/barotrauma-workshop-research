@@ -139,7 +139,7 @@ def main():
     ap.add_argument("--server",type=pathlib.Path,required=True)
     ap.add_argument("--out",type=pathlib.Path,required=True)
     ap.add_argument("--composition",required=True)
-    ap.add_argument("--reference",default="Bastion F 1.06")
+    ap.add_argument("--reference",default="[LRSS] D-15歼星舰")
     ap.add_argument("--candidate",required=True)
     ap.add_argument("--game-version")
     ap.add_argument("--warmup",type=float,default=15.0)

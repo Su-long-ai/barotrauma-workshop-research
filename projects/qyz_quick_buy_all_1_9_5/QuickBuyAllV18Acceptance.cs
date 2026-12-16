@@ -59,6 +59,19 @@ namespace QuickBuyAllV18Acceptance
             result["station_epoch_isolates_different_campaign_saves"] =
                 StationTradeEpochPolicy.IsNewTradeEpoch(epoch0, otherSave);
 
+            result["virtual_snapshot_absent_provider_does_not_block"] =
+                !VirtualStockPlanningPolicy.ShouldDeferAutoMutation(
+                    providerDetected: false,
+                    snapshotComplete: false);
+            result["virtual_snapshot_complete_provider_does_not_block"] =
+                !VirtualStockPlanningPolicy.ShouldDeferAutoMutation(
+                    providerDetected: true,
+                    snapshotComplete: true);
+            result["virtual_snapshot_detected_but_incomplete_fails_closed"] =
+                VirtualStockPlanningPolicy.ShouldDeferAutoMutation(
+                    providerDetected: true,
+                    snapshotComplete: false);
+
             Dictionary<string, int> authoritativePending =
                 PendingPurchasePolicy.BuildCounts(
                     new[]
@@ -1098,6 +1111,116 @@ namespace QuickBuyAllV18Acceptance
                 replanCycle.FinalReplanUsed &&
                 finalBuy.CashReserveAmount == pinnedReserve &&
                 finalDurable.CashReserve == pinnedReserve;
+
+            result["virtual_stock_saturates_extreme_positive_count"] =
+                VirtualStockPlanningPolicy.SaturatingNonNegativeInt(
+                    (double)int.MaxValue + 1000000.0) == int.MaxValue;
+            result["virtual_stock_saturating_count_rejects_negative_and_nan"] =
+                VirtualStockPlanningPolicy.SaturatingNonNegativeInt(-1.0) == 0 &&
+                VirtualStockPlanningPolicy.SaturatingNonNegativeInt(double.NaN) == 0;
+
+            int boundedVirtualDurables =
+                VirtualStockPlanningPolicy.BoundedCoverageAssets(
+                    virtualCount: 500000,
+                    targetCount: 6,
+                    alreadyRepresented: 0);
+            result["virtual_durable_500k_is_bounded_to_requirement"] =
+                boundedVirtualDurables == 6;
+            result["virtual_durable_never_expands_past_remaining_coverage"] =
+                VirtualStockPlanningPolicy.BoundedCoverageAssets(
+                    virtualCount: 500000,
+                    targetCount: 6,
+                    alreadyRepresented: 5) == 1;
+
+            var virtualOwnedAssets = Enumerable.Range(0, boundedVirtualDurables)
+                .Select(i => new EquipmentAsset
+                {
+                    InstanceKey = "virtual:weldingtool:" + i,
+                    ItemId = "weldingtool",
+                    Family = "utility:repair",
+                    Utility = 20.0,
+                    UtilityConfidence = 1.0,
+                    Condition01 = 1.0,
+                    NativeSellable = false,
+                    Protected = true,
+                    Origin = EquipmentOrigin.Submarine
+                })
+                .ToList();
+            var virtualCoverageRequirement = new EquipmentRequirement
+            {
+                Family = "utility:repair",
+                Active = 4,
+                Reserve = 2,
+                MinUpgradeRatio = 0.18
+            };
+            var duplicateDurableOffer = new EquipmentOffer
+            {
+                OfferKey = "store:weldingtool",
+                ItemId = "weldingtool",
+                Family = "utility:repair",
+                Utility = 20.0,
+                UtilityConfidence = 1.0,
+                UnitPrice = 100,
+                Available = 20
+            };
+            EquipmentAcquisitionPlan virtualCoveragePlan =
+                SmartTradePolicy.BuildAcquisitionPlan(
+                    new SmartTradeContext
+                    {
+                        Balance = 10000,
+                        CashReserve = 0,
+                        StoreBalance = 10000,
+                        StationIndex = 1
+                    },
+                    virtualOwnedAssets,
+                    new[] { duplicateDurableOffer },
+                    new[] { virtualCoverageRequirement });
+            result["virtual_durable_coverage_suppresses_duplicate_purchase"] =
+                virtualCoveragePlan.Lines.Count == 0 &&
+                virtualCoveragePlan.TotalCost == 0;
+
+            double halfAmmo =
+                VirtualStockPlanningPolicy.EffectiveUnits(
+                    count: 8,
+                    perUnitEquivalent: 0.5);
+            result["virtual_ammo_condition_counts_effective_not_raw_units"] =
+                Math.Abs(halfAmmo - 4.0) < 1e-9;
+            result["virtual_ammo_plus_physical_plus_reserved_can_close_family_deficit"] =
+                VirtualStockPlanningPolicy.RemainingFamilyDeficit(
+                    target: 8,
+                    physicalEquivalent: 2.0,
+                    virtualEquivalent: halfAmmo,
+                    futureReserved: 2) == 0;
+            result["virtual_ammo_partial_stock_preserves_real_shortage"] =
+                VirtualStockPlanningPolicy.RemainingFamilyDeficit(
+                    target: 8,
+                    physicalEquivalent: 1.0,
+                    virtualEquivalent: 2.0,
+                    futureReserved: 1) == 4;
+
+            result["virtual_ammo_fixed_public_storage_counts_as_spare"] =
+                AmmoContainmentPolicy.IsPublicVirtualSpareOwner(
+                    removedOrDeconstructionMarked: false,
+                    portableAmmoAggregate: false,
+                    weaponOrTurret: false,
+                    loaderOrAmmoSource: false,
+                    nestedInCharacter: false,
+                    blockedAncestor: false);
+            result["virtual_ammo_loader_is_not_public_spare"] =
+                !AmmoContainmentPolicy.IsPublicVirtualSpareOwner(
+                    false, false, false, true, false, false);
+            result["virtual_ammo_turret_is_not_public_spare"] =
+                !AmmoContainmentPolicy.IsPublicVirtualSpareOwner(
+                    false, false, true, false, false, false);
+            result["virtual_ammo_carried_storage_is_not_public_spare"] =
+                !AmmoContainmentPolicy.IsPublicVirtualSpareOwner(
+                    false, false, false, false, true, false);
+            result["virtual_ammo_nested_under_ammo_aggregate_is_not_public_spare"] =
+                !AmmoContainmentPolicy.IsPublicVirtualSpareOwner(
+                    false, false, false, false, false, true);
+            result["virtual_ammo_deconstruction_mark_is_not_public_spare"] =
+                !AmmoContainmentPolicy.IsPublicVirtualSpareOwner(
+                    true, false, false, false, false, false);
 
             return result;
         }

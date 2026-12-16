@@ -110,17 +110,14 @@
     },
     {
       "id": "fleet-expansion",
-      "stage": "RUNTIME_PASS",
-      "intent": "Expand beyond the two-vessel B0 baseline with DTV-N, retaining carrier/craft value while replacing the SP1-blocked Haiyequ default.",
+      "stage": "COMPOSED",
+      "intent": "Retain the surviving D-15 baseline vessel and expand with DTV-N; prune Bastion F 1.06 from the current product because the real Steam owner/client subscription path returns k_EResultFileNotFound.",
       "registry_ids": [
         "workshop:3851090051"
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_FLEET_EXPANSION_DTVN_DIRECT_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/COMPONENT_BINDING.json",
-          "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [
@@ -136,11 +133,17 @@
       "revalidation_reset": {
         "from_stage": "RUNTIME_PASS",
         "to_stage": "COMPOSED",
-        "reason": "Fleet expansion inherits the hostile-world baseline replacement, so its exact DTV-N composition was rebound with MCFE in revision 20.",
-        "trigger": "The inherited world package identity changed while DTV-N itself stayed frozen.",
-        "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/COMPONENT_BINDING.json",
-        "achieved_stage": "RUNTIME_PASS"
-      }
+        "reason": "Revision 23 removes Bastion F 1.06 from the current fleet/product surface after ISteamUGC::SubscribeItem completed with k_EResultFileNotFound.",
+        "trigger": "The fleet composition and final public Workshop set changed; exact runtime/SP1/G8/client evidence must bind to the new composition hash.",
+        "evidence": "release/b1-final/R23_BASTION_SUBSCRIBABILITY_BLOCKER.json",
+        "achieved_stage": "COMPOSED"
+      },
+      "baseline_replacements": [
+        {
+          "remove": "W:3850067179",
+          "add": null
+        }
+      ]
     },
     {
       "id": "qol-client-cn",
@@ -171,37 +174,42 @@
     },
     {
       "id": "qol-utility-expansion",
-      "stage": "RUNTIME_PASS",
-      "intent": "Keep More Orders as the single high-value utility expansion for the single-player AI use case; remove Medical Icons from default because its incremental value does not justify another client bridge and persistence gate.",
+      "stage": "COMPOSED",
+      "intent": "Keep More Orders as the focused command utility; use IO Storage plus the QYZ AI cache bridge for scalable storage/AI retrieval; and enable QYZ Quick Buy All as the single smart station-logistics controller that consumes the same virtual-stock view.",
       "registry_ids": [
         "workshop:3574799606",
-        "support:QYZ More Orders CN Delta 1.2.2"
+        "support:QYZ More Orders CN Delta 1.2.2",
+        "workshop:3646358075",
+        "workshop:3854340017"
       ],
       "artifacts": {
         "composition": "projects/product_candidate/B1_QOL_UTILITY_V1.xml",
-        "runtime_evidence": [
-          "projects/product_candidate/runtime/b1_final_r18_exact_v1/RESULT.json",
-          "projects/product_candidate/runtime/b1_final_r18_exact_v1/COMPONENT_BINDING.json"
-        ],
+        "runtime_evidence": [],
         "client_evidence": []
       },
       "inherits_batches": [
         "qol-client-cn"
       ],
-      "support_additions": [],
+      "support_additions": [
+        {
+          "kind": "Local",
+          "name": "QYZ IO Storage AI Cache Bridge"
+        }
+      ],
       "revalidation_reset": {
-        "from_stage": "RUNTIME_PASS",
+        "from_stage": "COMPOSED",
         "to_stage": "COMPOSED",
-        "reason": "qol-utility-expansion is being rebound from the superseded 1.15.34.1 target to the current Steam runtime 1.15.38.1.",
-        "trigger": "The authoritative target game version changed after the current Steam dedicated server and campaign saves reported 1.15.38.1; old version-bound receipts cannot be promoted unchanged.",
-        "evidence": "docs/governance/B1_R18_GAME_VERSION_MIGRATION.json"
+        "reason": "Revision 22 adds the owner-published QYZ Quick Buy All 1.9.6.2 Workshop root after Windows-client acceptance proved virtual-stock-aware buying and reload-safe auto-sale behavior.",
+        "trigger": "The exact final public Workshop set changed from 27 to 28 roots, so full-profile dependency/runtime/SP1/G8/client evidence must bind to the new composition hash.",
+        "evidence": "projects/qyz_quick_buy_all_1_9_5/CLIENT_ACCEPTANCE_1_9_6_2_2026-12-15.md",
+        "achieved_stage": "COMPOSED"
       }
     }
   ],
   "baseline_composition": "projects/product_candidate/B0_BASELINE_V1.xml",
   "final_candidate": {
     "id": "B1_FINAL",
-    "stage": "RUNTIME_PASS",
+    "stage": "CLIENT_PASS",
     "included_batches": [
       "military-core",
       "hostile-counterbalance",
@@ -212,42 +220,44 @@
     "artifacts": {
       "composition": "projects/product_candidate/B1_FINAL_V1.xml",
       "runtime_evidence": [
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RUNTIME_RESULT.json",
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RUNTIME_BINDING.json",
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/ACTIONS_RECEIPT.json"
+        "projects/product_candidate/runtime/b1_final_r23_exact_v1/RESULT.json",
+        "projects/product_candidate/runtime/b1_final_r23_exact_v1/BINDING.json",
+        "projects/product_candidate/runtime/b1_final_r23_exact_v1/ACTIONS_RECEIPT.json"
       ],
-      "client_evidence": [],
-      "g8_evidence": [
-        "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/G8_RESULT.json"
-      ]
+      "client_evidence": [
+        "release/b1-final/R23_WINDOWS_CLIENT_PUBLIC.json"
+      ],
+      "g8_evidence": []
     },
     "curation_exception": {
       "status": "ACTIVE",
       "kind": "HIGH_VALUE_LARGE_MOD",
-      "candidate": "More Content for Europa replacing the narrower T.S.M baseline world slot",
+      "candidate": "Revision 23 retains the MCFE-for-TSM replacement and the verified IO Storage + QYZ AI Cache Bridge + QYZ Quick Buy All logistics stack, while pruning unsubscribable Bastion F 1.06.",
       "quality_dimensions": [
         "COVERAGE",
-        "DEPTH",
         "MATURITY",
+        "DEPENDENCY_SIMPLICITY",
+        "COMPATIBILITY",
+        "PERFORMANCE",
         "MAINTENANCE",
         "UNIQUENESS"
       ],
-      "coverage_gain": "Adds outposts, beacon stations, wrecks, enemy submarines, factions, missions and player submarines in one maintained public root.",
-      "uniqueness": "Consolidates several world-content categories in a single package rather than adding multiple narrow Workshop roots to the final collection.",
-      "maintenance_delta": "Package count remains 26 Workshop plus 13 support; the change removes one public root and one local support while adding one public root and one local support.",
-      "consolidation_plan": "Retire T.S.M and its CN delta from B1 revision 20, keep B0 only as rollback, and avoid adding overlapping narrow world packages unless they replace existing coverage.",
-      "review_trigger": "Re-review only on MCFE payload drift, a major Barotrauma compatibility change, or a reproduced client/runtime regression."
+      "coverage_gain": "IO Storage virtualizes bulk campaign inventory, the QYZ bridge exposes a bounded real hot set to bot search, and Quick Buy consumes the same physical + virtual stock model to avoid duplicate procurement while preserving ammo/durable reserve semantics.",
+      "uniqueness": "The three-part stack uses one authoritative virtual-storage backend, one bot-facing hot-cache bridge, and one logistics controller; it avoids competing storage databases, duplicate inventory ledgers, and per-item purchase patches.",
+      "maintenance_delta": "The candidate now has 27 public Workshop roots and 14 local supports; removing the broken Bastion root lowers churn and restores real end-user subscribability without adding a replacement dependency.",
+      "consolidation_plan": "Keep IO Storage as the only virtual-storage backend, QYZ AI Cache Bridge as its bot-facing hot-cache controller, and QYZ Quick Buy All as the only automatic station logistics controller.",
+      "review_trigger": "Re-review on IO Storage/QBA payload drift, Barotrauma inventory/AI/store API changes, any Workshop root becoming unsubscribable, or reproduced client/server performance loss."
     },
     "revalidation_reset": {
-      "from_stage": "RUNTIME_PASS",
+      "from_stage": "COMPOSED",
       "to_stage": "COMPOSED",
-      "reason": "Revision 20 replaces the baseline T.S.M world slot with More Content for Europa and replaces its CN support one-for-one.",
-      "trigger": "A shipped package identity changed, so exact runtime, G6, G7, SP1, world behavior/persistence, localization and dependency closure were rebound.",
-      "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/QUALIFICATION.json",
-      "achieved_stage": "RUNTIME_PASS"
+      "reason": "Revision 23 removes Bastion F 1.06 after the real Steam owner/client SubscribeItem path returned k_EResultFileNotFound.",
+      "trigger": "The final composition hash and public root set changed; exact dependency/runtime/SP1/G8/full-client/support/readback gates must bind to Revision 23 before release.",
+      "evidence": "release/b1-final/R23_BASTION_SUBSCRIBABILITY_BLOCKER.json",
+      "achieved_stage": "CLIENT_PASS"
     },
-    "product_revision": 20,
-    "composition_sha256": "12e0aa5fa55b68c0f234f50e886d1cc0c25ff6a54e023a7ccae35b9e30e2082d"
+    "product_revision": 23,
+    "composition_sha256": "1bafb8159094f9dcafa9023fce6703c156ef96b0882b05875bfb667ec75f2251"
   },
   "game_version": "1.15.38.1",
   "selection_policy_revision": 3

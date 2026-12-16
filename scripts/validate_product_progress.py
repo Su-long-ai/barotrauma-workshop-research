@@ -165,24 +165,28 @@ def direct_baseline_replacements(obj):
         if not isinstance(spec, dict):
             raise ValueError("baseline_replacements entries must be objects")
         remove = str(spec.get("remove") or "").strip()
-        add = str(spec.get("add") or "").strip()
-        if not (remove.startswith(("W:","L:")) and add.startswith(("W:","L:"))):
-            raise ValueError(f"baseline replacement tokens must use W:/L: prefixes: {spec!r}")
-        if remove == add:
+        raw_add = spec.get("add")
+        add = None if raw_add is None or str(raw_add).strip()=="" else str(raw_add).strip()
+        if not remove.startswith(("W:","L:")):
+            raise ValueError(f"baseline replacement remove token must use W:/L: prefix: {spec!r}")
+        if add is not None and not add.startswith(("W:","L:")):
+            raise ValueError(f"baseline replacement add token must use W:/L: prefix or null: {spec!r}")
+        if add is not None and remove == add:
             raise ValueError(f"baseline replacement must change identity: {remove}")
         if remove in out and out[remove] != add:
             raise ValueError(f"baseline replacement remove token reused: {remove}")
-        if add in used_add and out.get(remove) != add:
+        if add is not None and add in used_add and out.get(remove) != add:
             raise ValueError(f"baseline replacement add token reused: {add}")
         out[remove] = add
-        used_add.add(add)
+        if add is not None:
+            used_add.add(add)
     return out
 
 def merge_replacements(dst, src):
     for remove, add in src.items():
         if remove in dst and dst[remove] != add:
             raise ValueError(f"conflicting inherited baseline replacement for {remove}: {dst[remove]} vs {add}")
-        if add in dst.values() and dst.get(remove) != add:
+        if add is not None and add in dst.values() and dst.get(remove) != add:
             raise ValueError(f"baseline replacement target reused by multiple removals: {add}")
         dst[remove] = add
     return dst
@@ -208,11 +212,12 @@ def validate_replaced_baseline(baseline, candidate, replacements, allowed_delta,
     for remove, add in replacements.items():
         if remove not in baseline_set:
             errors.append(f"{label}: replacement remove token is not in B0 baseline: {remove}")
-        if add not in allowed_delta:
-            errors.append(f"{label}: replacement add token is not a declared product addition: {add}")
-        if add in baseline_set and add != remove:
-            errors.append(f"{label}: replacement add token already exists in B0 baseline: {add}")
-    expected = [replacements.get(tok, tok) for tok in baseline]
+        if add is not None:
+            if add not in allowed_delta:
+                errors.append(f"{label}: replacement add token is not a declared product addition: {add}")
+            if add in baseline_set and add != remove:
+                errors.append(f"{label}: replacement add token already exists in B0 baseline: {add}")
+    expected = [mapped for tok in baseline if (mapped := replacements.get(tok, tok)) is not None]
     if len(expected) != len(set(expected)):
         errors.append(f"{label}: replacement mapping creates duplicate baseline identities")
         return errors, expected

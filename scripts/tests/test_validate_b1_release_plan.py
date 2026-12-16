@@ -17,10 +17,17 @@ class TestB1ReleasePlan(unittest.TestCase):
         r=self.run_plan(self.base())
         self.assertEqual(r["status"],"PASS_STRUCTURAL_NOT_READY")
         self.assertFalse(r["ready"]); self.assertFalse(r["errors"])
-        for closed in ("SUBSCRIPTION_DEPENDENCY_CLOSURE","EXACT_FINAL_RUNTIME","EXACT_FINAL_SERVER_PERFORMANCE","EXACT_FINAL_G8"):
+        for closed in ("SUBSCRIPTION_DEPENDENCY_CLOSURE","LIVE_STEAM_REQUIRED_ITEMS"):
             self.assertNotIn(closed,r["blockers"])
-        self.assertNotIn("LIVE_STEAM_REQUIRED_ITEMS",r["blockers"])
-        for blocker in ("OWNER_PRIVATE_SUPPORT_BINDINGS","EXACT_FINAL_WINDOWS_CLIENT","OWNER_DOUBLE_READBACK"):
+        for blocker in (
+            "PUBLIC_WORKSHOP_BYTE_LOCK",
+            "OWNER_PRIVATE_SUPPORT_BINDINGS",
+            "EXACT_FINAL_RUNTIME",
+            "EXACT_FINAL_SERVER_PERFORMANCE",
+            "EXACT_FINAL_WINDOWS_CLIENT",
+            "EXACT_FINAL_G8",
+            "OWNER_DOUBLE_READBACK",
+        ):
             self.assertIn(blocker,r["blockers"])
 
     def test_live_steam_required_items_gap_is_fail_closed(self):

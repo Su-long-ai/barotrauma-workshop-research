@@ -14,7 +14,7 @@ using Barotrauma.Plugins;
 using Barotrauma.Items.Components;
 
 [assembly: System.Reflection.AssemblyTitle("QYZ QBA Round Lifecycle Probe")]
-[assembly: System.Reflection.AssemblyVersion("1.9.6.2")]
+[assembly: System.Reflection.AssemblyVersion("1.9.6.3")]
 [assembly: System.Reflection.AssemblyCompany("OpenAI")]
 [assembly: System.Reflection.AssemblyMetadata("Authors", "OpenAI")]
 [assembly: System.Reflection.AssemblyMetadata("GameVersion", "1.15.38.1")]

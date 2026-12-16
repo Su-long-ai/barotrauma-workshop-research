@@ -2,12 +2,36 @@ name: QYZ Quick Buy All 1.9.5 dedicated server acceptance
 
 on:
   workflow_dispatch:
+    inputs:
+      scope:
+        description: Acceptance scope
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - qba
+          - cache
+          - campaign
+          - soak
+  pull_request:
+    paths:
+      - 'projects/qyz_quick_buy_all_1_9_5/QuickBuyAll*.cs'
+      - 'projects/qyz_quick_buy_all_1_9_5/*Policy.cs'
+      - 'projects/qyz_quick_buy_all_1_9_5/IOStorageAICacheBridge.cs'
+      - 'projects/qyz_quick_buy_all_1_9_5/IOStorageVirtualStockReader.cs'
+      - 'projects/qyz_quick_buy_all_1_9_5/QYZIOStorageAICacheProbe.cs'
+      - 'projects/qyz_quick_buy_all_1_9_5/*.csproj'
+      - 'projects/qyz_quick_buy_all_1_9_5/cache_package/**'
+      - 'projects/qyz_quick_buy_all_1_9_5/package/**'
+      - '.github/workflows/qyz_quick_buy_all_1_9_5_server_acceptance.yml'
 
 permissions:
   contents: read
 
 jobs:
   qba-server:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'all' || inputs.scope == 'qba'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     defaults:
@@ -39,13 +63,15 @@ jobs:
           import pathlib, xml.etree.ElementTree as ET
           root=pathlib.Path('.')
           pkg=ET.parse(root/'package/filelist.xml').getroot()
-          assert pkg.attrib.get('modversion') == '1.9.6.2', pkg.attrib
+          expected_version=pkg.attrib.get('modversion')
+          assert expected_version, pkg.attrib
+          assert tuple(map(int, expected_version.split('.'))) >= (1, 9, 6, 3), expected_version
           assert pkg.attrib.get('gameversion') == '1.15.38.1', pkg.attrib
           assert pkg.attrib.get('steamworkshopid') == '3854340017', pkg.attrib
 
           runtime=(root/'QuickBuyAll.cs').read_text(encoding='utf-8')
-          assert 'AssemblyVersion("1.9.6.2")' in runtime
-          assert 'AssemblyFileVersion("1.9.6.2")' in runtime
+          assert f'AssemblyVersion("{expected_version}")' in runtime
+          assert f'AssemblyFileVersion("{expected_version}")' in runtime
           assert 'AssemblyMetadata("Authors", "OpenAI")' in runtime
           assert 'AssemblyMetadata("GameVersion", "1.15.38.1")' in runtime
           assert 'Runtime 1.9.4' not in runtime
@@ -78,15 +104,24 @@ jobs:
           for name in production_sources:
               src=(root/name).read_text(encoding='utf-8')
               assert 'Character.CharacterList' not in src, f'{name} regressed to global Team1 character scanning'
-          assert 'GetV192CrewCount()' in (root/'QuickBuyAllV17Adapter.cs').read_text(encoding='utf-8')
+          adapter=(root/'QuickBuyAllV17Adapter.cs').read_text(encoding='utf-8')
+          assert 'GetV192CrewCount()' in adapter
           assert 'GetV192CrewCount()' in (root/'QuickBuyAllV18Adapter.cs').read_text(encoding='utf-8')
           assert 'GetV192CrewCharacters().FirstOrDefault()' in (root/'QuickBuyAllV20CraftAdapter.cs').read_text(encoding='utf-8')
           print('CREW_SCOPE_GATE_PASS')
 
+          assert 'GetV192VirtualStockSnapshot' in runtime
+          assert 'IOStorageVirtualStockReader.Read' in runtime
+          assert 'VirtualStockPlanningPolicy.EffectiveUnits' in runtime
+          assert 'GetVirtualPublicSpareEquivalent' in adapter
+          assert 'VirtualStockPlanningPolicy.BoundedCoverageAssets' in adapter
+          assert 'futureReserved' in adapter
+          print('VIRTUAL_STOCK_QBA_INTEGRATION_STATIC_GATE_PASS')
+
           loader=(root/'QuickBuyAllHotLoader.cs').read_text(encoding='utf-8')
           assert 'AssemblyMetadata("Authors", "OpenAI")' in loader
-          assert 'AssemblyVersion("1.9.6.2")' in loader
-          assert 'Quick Buy All 1.9.6.2 hot-loader ready' in loader
+          assert f'AssemblyVersion("{expected_version}")' in loader
+          assert f'Quick Buy All {expected_version} hot-loader ready' in loader
           assert 'Quick Buy All 1.9.5 hot-loader ready' not in loader
           assert 'LoaderRoundEndHookId' in loader
           assert 'LegacyRuntimeRoundEndHookId' in loader
@@ -117,6 +152,8 @@ jobs:
           missing_client_sources=sorted(runtime_sources-client_sources)
           assert not missing_client_sources, missing_client_sources
           assert 'QuickBuyAllV18ClientAcceptance.cs' in client_sources
+          assert 'IOStorageVirtualStockReader.cs' in runtime_sources
+          assert 'VirtualStockPlanningPolicy.cs' in runtime_sources
           print('CLIENT_ACCEPTANCE_SOURCE_PARITY_GATE_PASS',len(runtime_sources))
 
           runtime_info=(root/'package/PluginInfo.Runtime.xml').read_text(encoding='utf-8')
@@ -356,3 +393,547 @@ jobs:
             /tmp/qba-server-probe-1.json
             /tmp/qba-server-probe-2.json
           if-no-files-found: warn
+
+  ai-cache-server:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'all' || inputs.scope == 'cache'
+    name: ai-cache-${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: bump-50k-4bot
+            bots: '4'
+            boxes: '50'
+            units_per_box: '1000'
+            direct_prefetch: '0'
+            max_prefetch: '1'
+          - name: bump-500k-6bot
+            bots: '6'
+            boxes: '500'
+            units_per_box: '1000'
+            direct_prefetch: '0'
+            max_prefetch: '1'
+          - name: direct-50k-4bot
+            bots: '4'
+            boxes: '50'
+            units_per_box: '1000'
+            direct_prefetch: '1'
+            max_prefetch: '1'
+          - name: direct-200k-6bot
+            bots: '6'
+            boxes: '200'
+            units_per_box: '1000'
+            direct_prefetch: '1'
+            max_prefetch: '2'
+          - name: direct-500k-6bot
+            bots: '6'
+            boxes: '500'
+            units_per_box: '1000'
+            direct_prefetch: '1'
+            max_prefetch: '2'
+          - name: bump-300k-12bot-300box
+            bots: '12'
+            boxes: '300'
+            units_per_box: '1000'
+            direct_prefetch: '0'
+            max_prefetch: '1'
+          - name: direct-300k-12bot-300box
+            bots: '12'
+            boxes: '300'
+            units_per_box: '1000'
+            direct_prefetch: '1'
+            max_prefetch: '3'
+          - name: bump-200k-8bot-200box
+            bots: '8'
+            boxes: '200'
+            units_per_box: '1000'
+            direct_prefetch: '0'
+            max_prefetch: '1'
+          - name: direct-200k-8bot-200box
+            bots: '8'
+            boxes: '200'
+            units_per_box: '1000'
+            direct_prefetch: '1'
+            max_prefetch: '4'
+          - name: pure-bump-500k-12bot-500box
+            bots: '12'
+            boxes: '500'
+            units_per_box: '1000'
+            direct_prefetch: '0'
+            max_prefetch: '1'
+            hybrid_threshold: '5000'
+          - name: adaptive-1000k-12bot-1000box
+            bots: '12'
+            boxes: '1000'
+            units_per_box: '1000'
+            direct_prefetch: '0'
+            adaptive_prefetch: '1'
+            max_prefetch: '4'
+            hybrid_threshold: '128'
+    defaults:
+      run:
+        working-directory: projects/qyz_quick_buy_all_1_9_5
+    env:
+      BARO_SERVER: /tmp/qyz-ai-cache-server
+      STEAMCMD_ROOT: /tmp/qyz-steamcmd
+      WORKSHOP_ROOT: /tmp/qyz-workshop
+      IO_STORAGE_ID: '3646358075'
+      QYZ_QBA_AI_CACHE_POLL_SECONDS: '0.10'
+      QYZ_QBA_AI_CACHE_INDEX_SECONDS: '0.50'
+      # Keep acceptance rounds short while still exercising cache expiry.
+      QYZ_QBA_AI_CACHE_TTL_SECONDS: '2'
+      QYZ_QBA_AI_CACHE_PRESERVE_MIN: '8'
+      QYZ_QBA_AI_CACHE_HOT_SOURCES: '3'
+      QYZ_QBA_AI_CACHE_METRICS_SECONDS: '0.25'
+      QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL: ${{ matrix.max_prefetch }}
+      QYZ_QBA_AI_CACHE_DIRECT_PREFETCH: ${{ matrix.direct_prefetch }}
+      QYZ_QBA_AI_CACHE_ADAPTIVE_PREFETCH: ${{ matrix.adaptive_prefetch }}
+      QYZ_QBA_AI_CACHE_HYBRID_PREFETCH_MANAGER_THRESHOLD: ${{ matrix.hybrid_threshold }}
+      QYZ_QBA_AI_CACHE_PROBE_BOTS: ${{ matrix.bots }}
+      QYZ_QBA_AI_CACHE_PROBE_BOXES: ${{ matrix.boxes }}
+      QYZ_QBA_AI_CACHE_PROBE_UNITS_PER_BOX: ${{ matrix.units_per_box }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Install SteamCMD, dedicated server, and IO Storage
+        run: |
+          set -euxo pipefail
+          mkdir -p "$STEAMCMD_ROOT" "$BARO_SERVER" "$WORKSHOP_ROOT"
+          curl -L --retry 3 -o "$STEAMCMD_ROOT/steamcmd_linux.tar.gz"             https://steamcdn-a.akamaihd.net/client/installer/steamcmd_linux.tar.gz
+          tar -xzf "$STEAMCMD_ROOT/steamcmd_linux.tar.gz" -C "$STEAMCMD_ROOT"
+
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            set +e
+            "$STEAMCMD_ROOT/steamcmd.sh"               +force_install_dir "$BARO_SERVER"               +login anonymous               +app_update 1026340 validate               +quit 2>&1 | tee -a /tmp/ai-cache-server-install.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            if [ "$rc" -eq 0 ] && [ -f "$BARO_SERVER/DedicatedServer.dll" ]; then
+              ok=1
+              break
+            fi
+            sleep $((i * 3))
+          done
+          test "$ok" -eq 1
+
+          : > /tmp/ai-cache-workshop-install.log
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            set +e
+            "$STEAMCMD_ROOT/steamcmd.sh"               +force_install_dir "$WORKSHOP_ROOT"               +login anonymous               +workshop_download_item 602960 "$IO_STORAGE_ID" validate               +quit 2>&1 | tee -a /tmp/ai-cache-workshop-install.log
+            rc=${PIPESTATUS[0]}
+            set -e
+            IO_DIR="$WORKSHOP_ROOT/steamapps/workshop/content/602960/$IO_STORAGE_ID"
+            if [ "$rc" -eq 0 ] && [ -f "$IO_DIR/filelist.xml" ]; then
+              ok=1
+              break
+            fi
+            sleep $((i * 3))
+          done
+          test "$ok" -eq 1
+
+          mkdir -p "$HOME/.steam/sdk64"
+          if [ -f "$BARO_SERVER/linux64/steamclient.so" ]; then
+            cp "$BARO_SERVER/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          elif [ -f "$STEAMCMD_ROOT/linux64/steamclient.so" ]; then
+            cp "$STEAMCMD_ROOT/linux64/steamclient.so" "$HOME/.steam/sdk64/steamclient.so"
+          fi
+          chmod +x "$BARO_SERVER"/DedicatedServer* || true
+
+      - name: Build bridge and real-round probe
+        run: |
+          set -euxo pipefail
+          dotnet build IOStorageAICacheBridge.csproj -c Release -p:ServerRoot="$BARO_SERVER"
+          dotnet build QYZIOStorageAICacheProbe.csproj -c Release -p:ServerRoot="$BARO_SERVER"
+          test -f bin_ai_cache/QYZIOStorageAICacheBridge.dll
+          test -f bin_ai_cache_probe/QYZIOStorageAICacheProbe.dll
+
+      - name: Stage IO Storage, bridge, and probe packages
+        run: |
+          set -euxo pipefail
+          IO_DIR="$WORKSHOP_ROOT/steamapps/workshop/content/602960/$IO_STORAGE_ID"
+          mkdir -p "$BARO_SERVER/LocalMods"
+          cp -a "$IO_DIR" "$BARO_SERVER/LocalMods/$IO_STORAGE_ID"
+
+          mkdir -p "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/bin"
+          cp bin_ai_cache/QYZIOStorageAICacheBridge.dll             "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/bin/"
+          cp cache_package/filelist.xml             "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/filelist.xml"
+          cp cache_package/PluginInfo.xml             "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/PluginInfo.xml"
+
+          mkdir -p "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/bin"
+          cp bin_ai_cache_probe/QYZIOStorageAICacheProbe.dll             "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/bin/"
+          cat > "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/filelist.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <ContentPackage name="QYZ IO Storage AI Cache Probe" modversion="0.1.0" corepackage="False" gameversion="1.15.38.1">
+            <PluginInfo file="%ModDir%/PluginInfo.xml" />
+          </ContentPackage>
+          XML
+          cat > "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/PluginInfo.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <PluginInfo notSyncedInMultiplayer="true">
+            <MainAssemblyInfo AssemblyPath="%ModDir%/bin/QYZIOStorageAICacheProbe.dll" Platforms="Linux" Targets="Server" />
+          </PluginInfo>
+          XML
+
+      - name: Bootstrap isolated server config
+        run: |
+          set +e
+          cd "$BARO_SERVER"
+          tail -f /dev/null | timeout 25s ./DedicatedServer 2>&1 | tee /tmp/ai-cache-bootstrap.log
+          exit 0
+
+      - name: Enable acceptance packages
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+
+          root=os.environ['BARO_SERVER']
+          cfg=os.path.join(root,'config_player.xml')
+          if not os.path.exists(cfg):
+              raise SystemExit('config_player.xml not generated')
+
+          tree=ET.parse(cfg)
+          x=tree.getroot()
+          cp=x.find('contentpackages')
+          if cp is None:
+              cp=ET.SubElement(x,'contentpackages')
+          rp=cp.find('regularpackages')
+          if rp is None:
+              rp=ET.SubElement(cp,'regularpackages')
+          rp.clear()
+          for path in (
+              'LocalMods/3646358075/filelist.xml',
+              'LocalMods/QYZ_QBA_AICache/filelist.xml',
+              'LocalMods/QYZ_QBA_AICacheProbe/filelist.xml',
+          ):
+              ET.SubElement(rp,'package',{'path':path})
+          tree.write(cfg,encoding='utf-8',xml_declaration=True)
+          PY
+
+      - name: Dedicated server AI-cache acceptance run 1
+        run: |
+          set -euxo pipefail
+          rm -f "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/result.json"
+          rm -f "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/cache_metrics.json"
+          cd "$BARO_SERVER"
+          set +e
+          tail -f /dev/null | timeout 120s ./DedicatedServer             -name QYZCacheCI1 -port 27222 -queryport 27223 -public false -nopassword             2>&1 | tee /tmp/ai-cache-run-1.log
+          set -e
+          test -s LocalMods/QYZ_QBA_AICacheProbe/result.json
+          test -s LocalMods/QYZ_QBA_AICache/cache_metrics.json
+          cp LocalMods/QYZ_QBA_AICacheProbe/result.json /tmp/ai-cache-result-1.json
+          cp LocalMods/QYZ_QBA_AICache/cache_metrics.json /tmp/ai-cache-metrics-1.json
+
+      - name: Validate acceptance run 1
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import json
+          r=json.load(open('/tmp/ai-cache-result-1.json',encoding='utf-8'))
+          m=json.load(open('/tmp/ai-cache-metrics-1.json',encoding='utf-8'))
+
+          bots=int(r['ConfiguredBotCount'])
+          logical=int(r['ConfiguredLogicalUnits'])
+          max_physical=int(r['ConfiguredMaxPhysical'])
+          direct=bool(r['BridgeDirectPrefetchEnabled'])
+          adaptive=bool(r['BridgeAdaptivePrefetchEnabled'])
+          assert r['Status']=='PASS', r
+          assert r['RoundSeen'] is True, r
+          assert bots==int(r['ConfiguredBotCount']) and bots>0, r
+          assert r['BotsObserved']==bots, r
+          assert r['LogicalUnitsBeforeDemand']==logical, r
+          assert r['VirtualUnitsBeforeDemand']>=logical-max_physical, r
+          assert r['PhysicalSteelBeforeDemand']<=max_physical, r
+          assert r['RealItemGrowthForStress']<=r['ConfiguredMaxRealGrowth'], r
+          assert r['QbaVirtualStockReaderAvailable'], r
+          assert r['QbaVirtualStockReaderFailures']==0, r
+          assert r['QbaVirtualStockReaderMs']<100.0, r
+          boxes=int(r['ConfiguredBoxCount'])
+          max_scope_drift=max(2, boxes//100)
+          assert r['QbaStressManagersInScope']+r['QbaStressManagersOutOfScope']==boxes, r
+          assert r['QbaStressManagersOutOfScope']<=max_scope_drift, r
+          assert r['QbaStressManagersSeen']==r['QbaStressManagersInScope'], r
+          assert r['QbaVirtualSteelSeen']==r['QbaScopedVirtualSteelExpected'], r
+          assert r['QbaLogicalSteelSeen']==r['QbaScopedLogicalSteelExpected'], r
+          assert r['QbaVirtualInventoryAccountingPassed'], r
+          assert r['BotsSatisfied']==bots, r
+          assert r['AiDemandBridgePassed'], r
+          assert r['OffSubSourceScopePassed'], r
+          assert r['QbaOffSubReaderScopePassed'], r
+          assert r['QbaOffSubUnitsLeaked']==0, r
+          assert r['OffSubConsumeDelta']==0, r
+          assert r['LogicalUnitsFinal']==logical, r
+          assert r['NegativeVirtualSlots']==0, r
+          assert r['ConservationPassed'], r
+          assert r['LeaseRestorePassed'], r
+          assert r['PerformancePassed'], r
+          assert r['MultiSkuStarted'], r
+          assert r['MultiSkuSpawnCallbacks']==4, r
+          assert r['MultiSkuSeededSources']==4, r
+          assert r['MultiSkuVirtualizationPassed'], r
+          assert r['MultiSkuDemandsIssued']==4, r
+          assert r['MultiSkuSourcesReady']==4, r
+          assert r['MultiSkuConservationPassed'], r
+          assert r['MultiSkuPassed'], r
+          assert r['BridgeReflectionFailures']==0, r
+          assert r['BridgePrefetchRestoreFailures']==0, r
+          assert r['BridgePrefetchQueueFailures']==0, r
+          assert r['BridgePrefetchCallbackFailures']==0, r
+          assert r['MaxPhysicalSteelObserved']<=max_physical+100, r
+          assert r['BridgePollAverageMs']<20.0, r
+          assert r['BridgeMaxPollMs']<100.0, r
+          assert r['BridgeMaxIndexMs']<100.0, r
+
+          assert m['IoStorageDetected'] is True, m
+          assert bool(m['DirectPrefetchEnabled'])==direct, m
+          assert bool(m['AdaptivePrefetchEnabled'])==adaptive, m
+          assert m['MaxHotSourcesPerDemand']==3, m
+          assert m['ReflectionFailures']==0, m
+          assert m['LastError']=='', m
+          threshold=int(r['BridgeHybridPrefetchManagerThreshold'])
+          manager_count=int(r['BridgeManagerCount'])
+          hybrid=adaptive and (not direct) and threshold>0 and manager_count>=threshold
+          assert int(m['HybridPrefetchManagerThreshold'])==threshold, (m,r)
+          assert int(m['ManagerCount'])==manager_count, (m,r)
+          if direct:
+              assert r['MultiSkuBotsSatisfied']==4, r
+              assert r['BridgeHybridPrefetchSucceeded']==0, r
+              assert r['MultiSkuHybridPrefetchDelta']==0, r
+              assert r['MultiSkuPrefetchDelta']>=4, r
+              assert r['TagDemandPassed'], r
+              assert r['MultiDemandPassed'], r
+              assert r['FilterRejectRollbackPassed'], r
+              assert r['ConditionRejectPassed'], r
+              assert r['UnsupportedDemandPassed'], r
+              assert r['BridgePrefetchSucceeded']>=bots, r
+              assert r['BridgePrefetchVirtualConsumed']>=bots, r
+              assert m['PrefetchSucceeded']>=bots, m
+              assert m['PrefetchVirtualConsumed']>=bots, m
+          elif hybrid:
+              assert r['MultiSkuBotsSatisfied']==4, r
+              assert r['BridgeHybridPrefetchActivations']>0, r
+              assert r['BridgeHybridPrefetchAttempts']>0, r
+              assert r['BridgeHybridPrefetchSucceeded']>0, r
+              assert r['MultiSkuHybridPrefetchDelta']>0, r
+              assert r['BridgePrefetchSucceeded']>0, r
+              assert r['BridgePrefetchVirtualConsumed']>0, r
+              assert m['HybridPrefetchSucceeded']>0, m
+              assert m['PrefetchSucceeded']>0, m
+              assert m['PrefetchVirtualConsumed']>0, m
+          else:
+              assert (not adaptive) or manager_count < threshold, (adaptive,manager_count,threshold)
+              assert r['BridgeHybridPrefetchActivations']==0, r
+              assert r['BridgeHybridPrefetchAttempts']==0, r
+              assert r['BridgeHybridPrefetchSucceeded']==0, r
+              assert r['MultiSkuHybridPrefetchDelta']==0, r
+              assert r['MultiSkuManagerBumpDelta']>=4, r
+              assert r['BridgeManagerBumps']>0, r
+              assert r['BridgeImmediateRefillQueued']>0, r
+              assert r['BridgeRefillRescansScheduled']>0, r
+              assert r['BridgeRefillReadySearchResets']>0, r
+              assert r['BridgeRefillTimeoutSearchResets']==0, r
+              assert r['BridgeObjectiveSearchResets']>0, r
+              assert r['BridgeManagerRestores']>0, r
+              assert r['BridgePrefetchSucceeded']==0, r
+              assert r['BridgePrefetchVirtualConsumed']==0, r
+              assert m['ManagerBumps']>0, m
+              assert m['ImmediateRefillQueued']>0, m
+              assert m['RefillRescansScheduled']>0, m
+              assert m['RefillReadySearchResets']>0, m
+              assert m['RefillTimeoutSearchResets']==0, m
+              assert m['ObjectiveSearchResets']>0, m
+              assert m['ManagerRestores']>0, m
+              assert m['PrefetchSucceeded']==0, m
+              assert m['PrefetchVirtualConsumed']==0, m
+          PY
+          ! grep -Eqi 'Unhandled exception|Fatal error|IO Storage AI Cache Probe.*FAIL' /tmp/ai-cache-run-1.log
+
+      - name: Dedicated server AI-cache acceptance run 2
+        run: |
+          set -euxo pipefail
+          rm -f "$BARO_SERVER/LocalMods/QYZ_QBA_AICacheProbe/result.json"
+          rm -f "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/cache_metrics.json"
+          cd "$BARO_SERVER"
+          set +e
+          tail -f /dev/null | timeout 120s ./DedicatedServer             -name QYZCacheCI2 -port 27222 -queryport 27223 -public false -nopassword             2>&1 | tee /tmp/ai-cache-run-2.log
+          set -e
+          test -s LocalMods/QYZ_QBA_AICacheProbe/result.json
+          test -s LocalMods/QYZ_QBA_AICache/cache_metrics.json
+          cp LocalMods/QYZ_QBA_AICacheProbe/result.json /tmp/ai-cache-result-2.json
+          cp LocalMods/QYZ_QBA_AICache/cache_metrics.json /tmp/ai-cache-metrics-2.json
+
+      - name: Validate restart determinism
+        run: |
+          set -euxo pipefail
+          python3 - <<'PY'
+          import json
+          for idx in (1,2):
+              r=json.load(open(f'/tmp/ai-cache-result-{idx}.json',encoding='utf-8'))
+              bots=int(r['ConfiguredBotCount'])
+              logical=int(r['ConfiguredLogicalUnits'])
+              direct=bool(r['BridgeDirectPrefetchEnabled'])
+              adaptive=bool(r['BridgeAdaptivePrefetchEnabled'])
+              assert r['Status']=='PASS', r
+              assert r['LogicalUnitsFinal']==logical, r
+              assert r['ConservationPassed'], r
+              assert r['PerformancePassed'], r
+              boxes=int(r['ConfiguredBoxCount'])
+              max_scope_drift=max(2, boxes//100)
+              assert r['QbaVirtualStockReaderAvailable'], r
+              assert r['QbaVirtualStockReaderFailures']==0, r
+              assert r['QbaVirtualStockReaderMs']<100.0, r
+              assert r['QbaStressManagersInScope']+r['QbaStressManagersOutOfScope']==boxes, r
+              assert r['QbaStressManagersOutOfScope']<=max_scope_drift, r
+              assert r['QbaStressManagersSeen']==r['QbaStressManagersInScope'], r
+              assert r['QbaVirtualSteelSeen']==r['QbaScopedVirtualSteelExpected'], r
+              assert r['QbaLogicalSteelSeen']==r['QbaScopedLogicalSteelExpected'], r
+              assert r['QbaVirtualInventoryAccountingPassed'], r
+              assert r['BotsSatisfied']==bots, r
+              assert r['AiDemandBridgePassed'], r
+              assert r['OffSubSourceScopePassed'], r
+              assert r['LeaseRestorePassed'], r
+              assert r['MultiSkuStarted'], r
+              assert r['MultiSkuSeededSources']==4, r
+              assert r['MultiSkuSourcesReady']==4, r
+              assert r['MultiSkuConservationPassed'], r
+              assert r['MultiSkuPassed'], r
+              assert r['BridgeReflectionFailures']==0, r
+              assert r['BridgeMaxPollMs']<100.0, r
+              assert r['BridgeMaxIndexMs']<100.0, r
+
+              m=json.load(open(f'/tmp/ai-cache-metrics-{idx}.json',encoding='utf-8'))
+              assert bool(m['DirectPrefetchEnabled'])==direct, m
+              assert bool(m['AdaptivePrefetchEnabled'])==adaptive, m
+              assert m['MaxHotSourcesPerDemand']==3, m
+              assert m['PrefetchRestoreFailures']==0, m
+              assert m['ReflectionFailures']==0, m
+              threshold=int(r['BridgeHybridPrefetchManagerThreshold'])
+              manager_count=int(r['BridgeManagerCount'])
+              hybrid=adaptive and (not direct) and threshold>0 and manager_count>=threshold
+              assert int(m['HybridPrefetchManagerThreshold'])==threshold, (m,r)
+              assert int(m['ManagerCount'])==manager_count, (m,r)
+              if direct:
+                  assert r['MultiSkuBotsSatisfied']==4, r
+                  assert r['BridgeHybridPrefetchSucceeded']==0, r
+                  assert r['MultiSkuHybridPrefetchDelta']==0, r
+                  assert r['MultiSkuPrefetchDelta']>=4, r
+                  assert r['TagDemandPassed'], r
+                  assert r['MultiDemandPassed'], r
+                  assert r['FilterRejectRollbackPassed'], r
+                  assert r['ConditionRejectPassed'], r
+                  assert r['UnsupportedDemandPassed'], r
+                  assert r['BridgePrefetchSucceeded']>=bots, r
+                  assert r['BridgePrefetchVirtualConsumed']>=bots, r
+                  assert m['PrefetchSucceeded']>=bots, m
+                  assert m['PrefetchVirtualConsumed']>=bots, m
+              elif hybrid:
+                  assert r['MultiSkuBotsSatisfied']==4, r
+                  assert r['BridgeHybridPrefetchActivations']>0, r
+                  assert r['BridgeHybridPrefetchAttempts']>0, r
+                  assert r['BridgeHybridPrefetchSucceeded']>0, r
+                  assert r['MultiSkuHybridPrefetchDelta']>0, r
+                  assert r['BridgePrefetchSucceeded']>0, r
+                  assert r['BridgePrefetchVirtualConsumed']>0, r
+                  assert m['HybridPrefetchSucceeded']>0, m
+                  assert m['PrefetchSucceeded']>0, m
+                  assert m['PrefetchVirtualConsumed']>0, m
+              else:
+                  assert (not adaptive) or manager_count < threshold, (adaptive,manager_count,threshold)
+                  assert r['BridgeHybridPrefetchActivations']==0, r
+                  assert r['BridgeHybridPrefetchAttempts']==0, r
+                  assert r['BridgeHybridPrefetchSucceeded']==0, r
+                  assert r['MultiSkuHybridPrefetchDelta']==0, r
+                  assert r['MultiSkuManagerBumpDelta']>=4, r
+                  assert r['BridgeManagerBumps']>0, r
+                  assert r['BridgeRefillRescansScheduled']>0, r
+                  assert r['BridgeRefillReadySearchResets']>0, r
+                  assert r['BridgeRefillTimeoutSearchResets']==0, r
+                  assert r['BridgeObjectiveSearchResets']>0, r
+                  assert r['BridgePrefetchSucceeded']==0, r
+                  assert r['BridgePrefetchVirtualConsumed']==0, r
+                  assert m['ManagerBumps']>0, m
+                  assert m['ImmediateRefillQueued']>0, m
+                  assert m['RefillRescansScheduled']>0, m
+                  assert m['RefillReadySearchResets']>0, m
+                  assert m['RefillTimeoutSearchResets']==0, m
+                  assert m['ObjectiveSearchResets']>0, m
+                  assert m['ManagerRestores']>0, m
+                  assert m['PrefetchSucceeded']==0, m
+                  assert m['PrefetchVirtualConsumed']==0, m
+          PY
+          ! grep -Eqi 'Unhandled exception|Fatal error|IO Storage AI Cache Probe.*FAIL' /tmp/ai-cache-run-2.log
+
+      - name: Missing IO Storage is a safe no-op
+        if: matrix.name == 'bump-50k-4bot'
+        run: |
+          set -euxo pipefail
+          cp "$BARO_SERVER/config_player.xml" /tmp/ai-cache-config-with-io.xml
+          python3 - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          cfg=os.path.join(os.environ['BARO_SERVER'],'config_player.xml')
+          tree=ET.parse(cfg)
+          x=tree.getroot()
+          cp=x.find('contentpackages')
+          rp=cp.find('regularpackages')
+          rp.clear()
+          ET.SubElement(rp,'package',{'path':'LocalMods/QYZ_QBA_AICache/filelist.xml'})
+          tree.write(cfg,encoding='utf-8',xml_declaration=True)
+          PY
+
+          rm -f "$BARO_SERVER/LocalMods/QYZ_QBA_AICache/cache_metrics.json"
+          cd "$BARO_SERVER"
+          set +e
+          tail -f /dev/null | timeout 25s ./DedicatedServer             -name QYZCacheNoIO -port 27222 -queryport 27223 -public false -nopassword             2>&1 | tee /tmp/ai-cache-no-io.log
+          set -e
+
+          test -f LocalMods/QYZ_QBA_AICache/cache_metrics.json
+          cp LocalMods/QYZ_QBA_AICache/cache_metrics.json /tmp/ai-cache-no-io-metrics.json
+          python3 - <<'PY'
+          import json
+          m=json.load(open('/tmp/ai-cache-no-io-metrics.json',encoding='utf-8'))
+          assert m['IoStorageDetected'] is False, m
+          assert m['Polls']==0, m
+          assert m['PrefetchQueued']==0, m
+          assert m['IndexRebuilds']==0, m
+          assert m['ReflectionFailures']==0, m
+          assert m['LastError']=='', m
+          PY
+          ! grep -Eqi 'Unhandled exception|Fatal error' /tmp/ai-cache-no-io.log
+          cp /tmp/ai-cache-config-with-io.xml "$BARO_SERVER/config_player.xml"
+
+      - name: Upload dedicated-server evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qyz-io-storage-ai-cache-server-acceptance-${{ matrix.name }}
+          path: |
+            /tmp/ai-cache-server-install.log
+            /tmp/ai-cache-workshop-install.log
+            /tmp/ai-cache-bootstrap.log
+            /tmp/ai-cache-run-1.log
+            /tmp/ai-cache-run-2.log
+            /tmp/ai-cache-no-io.log
+            /tmp/ai-cache-result-1.json
+            /tmp/ai-cache-result-2.json
+            /tmp/ai-cache-metrics-1.json
+            /tmp/ai-cache-metrics-2.json
+            /tmp/ai-cache-no-io-metrics.json
+          if-no-files-found: warn
+
+  ai-cache-campaign-persistence:
+    if: github.event_name != 'workflow_dispatch' || inputs.scope == 'all' || inputs.scope == 'campaign'
+    uses: ./.github/workflows/qyz_qba_ai_cache_campaign_persistence.yml
+
+  ai-cache-resource-soak:
+    if: github.event_name == 'workflow_dispatch' && (inputs.scope == 'all' || inputs.scope == 'soak')
+    uses: ./.github/workflows/qyz_qba_ai_cache_resource_soak.yml

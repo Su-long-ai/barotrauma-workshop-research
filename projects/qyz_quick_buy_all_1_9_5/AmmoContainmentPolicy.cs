@@ -2,6 +2,23 @@ namespace QYZ.QuickBuyAll.V17
 {
     internal static class AmmoContainmentPolicy
     {
+        public static bool IsPublicVirtualSpareOwner(
+            bool removedOrDeconstructionMarked,
+            bool portableAmmoAggregate,
+            bool weaponOrTurret,
+            bool loaderOrAmmoSource,
+            bool nestedInCharacter,
+            bool blockedAncestor)
+        {
+            return
+                !removedOrDeconstructionMarked &&
+                !portableAmmoAggregate &&
+                !weaponOrTurret &&
+                !loaderOrAmmoSource &&
+                !nestedInCharacter &&
+                !blockedAncestor;
+        }
+
         public static bool IsPortableAmmoAggregate(
             bool ownerIsAmmo,
             bool strongAmmoAggregateIdentity,
