@@ -284,6 +284,36 @@ def stage_probe_manifest(folder: Path, original: bytes, autorun: str) -> bool:
     return False
 
 
+def receipt_verdict(rep: dict, token: str) -> str:
+    """Distinguish a native assertion from a host or probe that did not run."""
+    if rep.get("timeout_owned_process"):
+        return "HOST_TIMEOUT"
+    if not rep.get("licensed_DLC_loaded"):
+        return "LICENSED_RUNTIME_NOT_CONFIRMED"
+    if not rep.get("canonical_ship_loaded") or not rep.get("round_started"):
+        return "ROUND_NOT_VERIFIED"
+    result = rep.get("result", "")
+    driver = set(rep.get("driver", "").splitlines())
+    if "round_end_before_result=true" in driver:
+        if rep.get("server_ended_no_players"):
+            return "EMPTY_CREW_ROUND_ENDED"
+        return "EARLY_ROUND_END"
+    if rep.get("server_exit") != 0 or not rep.get("round_ended") or rep.get("hard_errors"):
+        return "NATIVE_RUNTIME_ERROR"
+    # Lower-level probe setup fails without exercising any native repair action.
+    # Older shoulder probes, for instance, used serialized IDs that were remapped.
+    if re.search(r"(?m)^case\d+_error=setup[ \t]*$", result):
+        return "PROBE_SETUP_FAILURE"
+    lines = set(result.splitlines())
+    observed = [line for line in lines if line in ("PASS=true", "PASS=false")]
+    if len(observed) != 1 or (token == "DONE=true" and "DONE=true" not in lines):
+        return "PROBE_RESULT_INCOMPLETE"
+    pass_text = observed[0].split("=")[1]
+    if "probe_output=" + pass_text not in driver:
+        return "PROBE_RESULT_INCOMPLETE"
+    return "PASS" if pass_text == "true" else "NATIVE_ASSERTION_FAILED"
+
+
 def run_case(dst: Path, case: dict) -> dict:
     name = case["name"]
     if not re.fullmatch(r"QYZ_OMEGA_R[A-Z0-9_]+", name):
@@ -345,9 +375,9 @@ def run_case(dst: Path, case: dict) -> dict:
     rep["hard_errors"]=[line for line in raw.splitlines() if HARD.search(line) or also_hard.search(line)][:25]
     m=PASS_LINE.search(rep["result"])
     rep["probe_status"]=m.group(1) if m else "not_completed"
-    rep["PASS"]=bool(rep["canonical_ship_loaded"] and rep["licensed_DLC_loaded"] and rep["round_started"]
-        and rep["round_ended"] and rep["server_exit"]==0 and not rep["hard_errors"] and rep["probe_status"]=="true"
-        and (case["token"]!="DONE=true" or "DONE=true" in rep["result"]))
+    rep["server_ended_no_players"] = bool(re.search(r"Ending round \(no players left standing", raw, re.I))
+    rep["verdict"] = receipt_verdict(rep, case["token"])
+    rep["PASS"] = rep["verdict"] == "PASS"
     return rep
 
 
@@ -392,7 +422,7 @@ def main() -> int:
         try:
             rep=run_case(root,case)
         except Exception as exc:
-            rep={"name":case["name"],"PASS":False,"error":repr(exc)}
+            rep={"name":case["name"],"PASS":False,"verdict":"HARNESS_ERROR","error":repr(exc)}
         summary["results"].append({k:v for k,v in rep.items() if k not in ("result","driver")})
         (root/f"{case['name']}.json").write_text(json.dumps(rep,ensure_ascii=True,indent=2)+"\n",encoding="utf-8")
         (root/"MATRIX.json").write_text(json.dumps(summary,ensure_ascii=True,indent=2)+"\n",encoding="utf-8")
