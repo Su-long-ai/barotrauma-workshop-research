@@ -267,6 +267,23 @@ def exact_text(path: Path, expected_blob: str) -> bytes:
     raise ValueError(f"Pinned probe does not match: {path.name}")
 
 
+def stage_probe_manifest(folder: Path, original: bytes, autorun: str) -> bool:
+    manifest = ET.fromstring(original)
+    entries = [node for node in manifest if node.get("file") == "%ModDir%/" + autorun]
+    if len(entries) != 1 or entries[0].tag not in ("Other", "Lua"):
+        raise ValueError("Expected exactly one stock-inert or legacy Lua autorun registration.")
+    if entries[0].tag == "Lua":
+        # The native content loader initializes before LuaCs has registered
+        # plugin types. LuaCs discovers Lua/Autorun independently of this tag.
+        # Normalize only the private package's metadata; leave the probe bytes,
+        # dependencies and .sub unchanged.
+        entries[0].tag = "Other"
+        xml(folder / "filelist.xml", manifest)
+        return True
+    (folder / "filelist.xml").write_bytes(original)
+    return False
+
+
 def run_case(dst: Path, case: dict) -> dict:
     name = case["name"]
     if not re.fullmatch(r"QYZ_OMEGA_R[A-Z0-9_]+", name):
@@ -280,7 +297,8 @@ def run_case(dst: Path, case: dict) -> dict:
     rep = {"name":name, "candidate_sha256": SHA, "ref": REF, "probe_blob": case["probeBlob"], "PASS": False}
     lua = folder / paths[0]
     lua.parent.mkdir(parents=True)
-    (folder / "filelist.xml").write_bytes(filelist)
+    rep["manifest_lua_tag_normalized"] = stage_probe_manifest(folder, filelist, paths[0])
+    rep["manifest_source_blob"] = case["blob"]
     control = (DRIVER.replace("__PROBE__", name).replace("__NEEDS_DONE__", "true" if case["token"]=="DONE=true" else "false")
                .replace("__WAIT__", str(case["wait"]+75)).replace("__BOTS__", str(case["bots"])))
     lua.write_bytes(probe + b"\n\n-- Disposable private test harness (original above is byte exact)\n\n" + control.encode("utf-8"))
@@ -323,7 +341,7 @@ def run_case(dst: Path, case: dict) -> dict:
     rep["licensed_DLC_loaded"]=bool(re.search(r"HomeAndHarborServer.*DLC loaded",raw))
     rep["round_started"]="Round started." in raw and (folder/"roundstart.txt").is_file()
     rep["round_ended"]="round_end_hook=true" in rep["driver"]
-    also_hard=re.compile(r"InvalidOperationException|Failed to load content|Could not find .*prefab|LuaRuntimeError|LuaScriptRuntimeException",re.I)
+    also_hard=re.compile(r"InvalidOperationException|Failed to load content|Could not find .*prefab|Invalid content type|LuaRuntimeError|LuaScriptRuntimeException",re.I)
     rep["hard_errors"]=[line for line in raw.splitlines() if HARD.search(line) or also_hard.search(line)][:25]
     m=PASS_LINE.search(rep["result"])
     rep["probe_status"]=m.group(1) if m else "not_completed"
