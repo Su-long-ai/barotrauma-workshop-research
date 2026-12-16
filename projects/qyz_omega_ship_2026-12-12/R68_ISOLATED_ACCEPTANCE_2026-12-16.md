@@ -32,6 +32,14 @@ A new native MultiplayerCampaign selected the exact R68 ship, opened the first o
 
 The older shoulder probe could not resolve raw serialized IDs 2298/2322 in the server's runtime item table, despite resolving both named hulls. The candidate contains one stock `descendantsmallpump` in each named shoulder. The probe now checks that unique hull/prefab binding before applying the same native repair assertions. No test threshold or part of the submarine was modified. Likewise legacy `<Lua>` package entries were rejected by the installed server before LuaCs initialized, so the private runner now stages the same checked script as `<Other>`, as the successful fixtures already did. The package source blobs remain pinned and the normalization is recorded per case.
 
+## Acceptance checkpoint: what failed and what was interrupted
+
+The corrected shoulder fixture did start a real licensed R68 round. The two planned pumps were unambiguously bound (runtime IDs **2115/2139**, canonical serialized IDs **2298/2322**). Both stock repair orders were accepted and both mechanics had wrenches, but neither entered the shoulder or improved the damaged pump from 25% by the 20-second limit. Treat **that fixture** as a native assertion failure. It does not yet distinguish blocked movement from a repair-objective prerequisite; the native `GoTo` versus same-room repair control must still be read back.
+
+The last directly observed D5 log showed live native repair attempts and then automatic end-of-round because no player was left standing at the stock 120-second limit. Treat that run as **incomplete**, not proof that all eight pumps failed, and do not shorten the test threshold to hide it. A repeat must supply a normal isolated test witness that keeps the round alive, or report explicitly that its probe did not finish. Do not connect to an external or live player server.
+
+The isolated runner now records separate verdicts for a completed native check, setup failure, an empty-crew early end, and a host timeout. The [receipt regression](scripts/test_r68_isolated_receipt_verdict.py) covers 13 scenarios without launching a client or server. No new runtime result was inferred from those unit tests.
+
 ## Not accepted by this note
 
 Remaining sandbox scenarios, production G6 multi-stop transition, and graphical client. None is marked PASS here. Do not promote R68 as fully playable from the mobility/initial-campaign rounds.
