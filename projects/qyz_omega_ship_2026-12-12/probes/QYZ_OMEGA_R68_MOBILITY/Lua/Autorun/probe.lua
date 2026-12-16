@@ -30,7 +30,7 @@ local function mainEngines(sub)
       local e=nil;pcall(function()e=it.GetComponentString("Engine")end)
       if e then
         local id=ident(it)
-        if id=="descendantengine2" or id=="descendantengine3" or id=="descendantengine4" then
+        if id=="descendantengine" or id=="descendantlargeengine" then
           a[#a+1]={it=it,e=e}
         end
       end
