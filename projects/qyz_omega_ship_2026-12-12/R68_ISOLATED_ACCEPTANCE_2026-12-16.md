@@ -1,0 +1,29 @@
+# R68 isolated licensed DedicatedServer acceptance — 2026-12-16
+
+Scope: QYZ OMEGA R68 SHOULDER MAINT, exact ship SHA256
+`18b471ebfb3c0439cdb6062fe89af08a4ffdfba6a43fd8f9d4973f7ee7e44ca4`.
+The submarine was *not* modified.
+
+## Verified: forward/reverse mobility in a real R68 round
+
+- Installed Windows DedicatedServer **1.15.38.1**, native Home & Harbor loaded, SHA256 `5931cd955a1aac310384be5f78a2c88cb57069affba9ffb91724203f3626202a`.
+- Submarine reported from the loaded game entity: **乾元·极 [R68 SHOULDER MAINT]**. Sandbox seed `s9vy6k4u`. Native round start and end both observed; server exited **0**, no hard errors.
+- Pinned mobility assertions from `9e52c432684b37cb970ab933c44ff94153146983` (Git blob `b2b49ce65b20a50807c2c851f46f922f7fd59501`). One disposable test package appends the process driver after the exact assertions; shipping hull and propulsion unchanged.
+- Three intended engine entities were found: **179**, **1428**, **1429**. Native steering response: **+8587.803 px** forward and **−13858.836 px** net reverse. Peak/min X velocity **+5.504 / −4.234** in game units; all three engines produced reverse force. Stock force values unchanged.
+- The 30-second reverse attempt already demonstrated negative velocity but sampled before the boat passed its reversal point. The corrected test waited 60 seconds and kept the original negative net displacement gate. It now passes, not merely by a changed threshold.
+
+## Isolation requirements
+
+Do not test through the player's live client or mutate the installed config, saves, Workshop, foreground window, or other running process. Licensed assets stay on the owning Windows machine. The new [sandbox-only runner](scripts/run_r68_isolated_rounds.py) makes a fresh private runtime from an existing licensed installation and a trusted LuaCs test package, uses a separate test save root, non-public server settings, ephemeral ports and hidden, below-normal-priority process creation. It only stops the child it started. It needs multiple gigabytes of staging space. The original game need not be closed.
+
+Start with `--preflight`: it does not launch anything. The exact committed launcher blob `18d002a38d13059cd6e90bddfc27d29c62a51521` passed the Windows no-launch readback for all ten pinned probe names, including a CRLF checkout simulation. The mobility PASS above came from the equivalent one-probe driver; do not infer the remaining gates from this preflight.
+
+```powershell
+python .\scripts\run_r68_isolated_rounds.py --install-root "<installed Barotrauma>" --luacs-root "<approved LuaCsForBarotrauma>" --ship "<canonical .sub>" --workspace "<existing separate scratch>" --preflight MOBILITY
+```
+
+To run the dedicated case, remove `--preflight`. Verify `MATRIX.json` and each per-case receipt. The runner matches Git blob digests even when the checkout converted LF to CRLF, confirms the exact ship at round start, distinguishes successful results from absent ones and refuses to treat a process-launch failure as a ship failure.
+
+## Not accepted by this note
+
+Remaining nine pinned sandbox scenarios, fresh-process campaign save/reload, production G6 multi-stop transition, and graphical client. None is marked PASS here. Do not promote R68 as fully playable from this single round.
