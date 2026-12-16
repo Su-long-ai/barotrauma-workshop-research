@@ -27,10 +27,21 @@ local function hullByName(sub,n)
     end
 end
 
-local function itemByID(sub,id)
+local function uniqueShoulderPump(sub,hull)
+    -- A .sub entity ID is serialized in its own namespace; the server can
+    -- remap it on load. Match exactly one stock pump in the target hull.
+    local found=nil;local count=0
+    if not hull then return nil,0 end
     for it in Item.ItemList do
-        if it.Submarine==sub and it.ID==id then return it end
+        local match=false
+        pcall(function()
+            match=(it.Submarine==sub and it.CurrentHull==hull
+                and ident(it)=="descendantsmallpump")
+        end)
+        if match then found=it;count=count+1 end
     end
+    if count~=1 then return nil,count end
+    return found,count
 end
 
 local function pathWpNear(sub,h,pos)
@@ -147,9 +158,11 @@ Hook.Add("roundStart","qyz.r68.shoulder.ai",function()
             end
 
             local spec=cases[i]
-            local target=itemByID(sub,spec.id)
             local src=hullByName(sub,spec.src)
             local dst=hullByName(sub,spec.dst)
+            local target,matches=uniqueShoulderPump(sub,dst)
+            add("case"..i.."_serialized_id",spec.id)
+            add("case"..i.."_target_candidates",matches)
             if not target or not src or not dst then
                 add("case"..i.."_error","setup")
                 add("case"..i.."_target",target~=nil)
