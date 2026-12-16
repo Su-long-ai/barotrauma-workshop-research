@@ -101,12 +101,12 @@ Hook.Add("roundStart","qyz.r68.mobility",function()
           local vx2=num(function()return sub.Velocity.X end,0)
           if vx2<revMinV then revMinV=vx2 end
           local fs2,mn,_=forces(es);if mn<revMinForce then revMinForce=mn end
-          if rt==0 or rt==5 or rt==10 or rt==20 or rt>=30 then
+          if rt==0 or rt==5 or rt==10 or rt==20 or rt>=60 then
             add("rev_t"..rt.."_vx",vx2);add("rev_t"..rt.."_x",num(function()return sub.WorldPosition.X end,0))
             for i,f in ipairs(fs2)do add("rev_t"..rt.."_engine"..i.."_force",f)end
             write()
           end
-          if rt>=30 then
+          if rt>=60 then
             local xr=num(function()return sub.WorldPosition.X end,0)
             pcall(function()
               steer.SteeringInput=Vector2(0,0);steer.TargetVelocity=Vector2(0,0)
