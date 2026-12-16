@@ -472,30 +472,32 @@ namespace QYZ.QuickBuyAll.AICache
                     // nearby legal sources and let vanilla AI acquire the real item.
                     // On very large storage graphs this is also the fail-soft fallback
                     // when adaptive prefetch cannot legally satisfy an objective.
-                    List<PendingRefillSource> refillSources = hotSources
-                        .Select(source => new PendingRefillSource
-                        {
-                            Source = source,
-                            PhysicalBefore = CountPhysicalSourceItems(source)
-                        })
-                        .ToList();
-
-                    bool refillQueued = false;
+                    // Ranked sources are fallbacks, not a simultaneous fanout.
+                    // A floor increase can cause an asynchronous refill even if
+                    // TryImmediateRefill does not queue one during this call.
                     foreach (SlotRef source in hotSources)
                     {
+                        int physicalBefore = CountPhysicalSourceItems(source);
                         metrics.HotSourceTouches++;
-                        refillQueued |= TouchAndRefill(source);
-                    }
-                    if (refillQueued)
-                    {
+                        bool refillQueued = TouchAndRefill(source, out bool floorRaised);
+                        if (!refillQueued && !floorRaised) { continue; }
+
                         pendingRefillRescans[character.ID] =
                             new PendingRefillRescan
                             {
                                 Objective = getItem,
-                                Sources = refillSources,
+                                Sources = new List<PendingRefillSource>
+                                {
+                                    new PendingRefillSource
+                                    {
+                                        Source = source,
+                                        PhysicalBefore = physicalBefore
+                                    }
+                                },
                                 QueuedAtMs = Environment.TickCount64
                             };
                         metrics.RefillRescansScheduled++;
+                        break;
                     }
                 }
             }
@@ -1293,8 +1295,9 @@ namespace QYZ.QuickBuyAll.AICache
             }
         }
 
-        private bool TouchAndRefill(SlotRef slot)
+        private bool TouchAndRefill(SlotRef slot, out bool floorRaised)
         {
+            floorRaised = false;
             ushort ownerId = slot.Owner.ID;
             long nowMs = Environment.TickCount64;
 
@@ -1337,6 +1340,7 @@ namespace QYZ.QuickBuyAll.AICache
                 {
                     lease.AppliedMin = demandPreserveMin;
                     lease.AppliedMax = appliedMax;
+                    floorRaised = true;
                     metrics.ManagerBumps++;
                 }
             }
