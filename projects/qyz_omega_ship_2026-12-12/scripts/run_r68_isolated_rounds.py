@@ -38,7 +38,7 @@ MANIFEST = [
             "Lua/Autorun/probe.lua"
         ],
         "blob": "21713c5a11f769c0cb56cde7a5c13f055246dd8b",
-        "probeBlob": "babb55a02ef179c687daed9323f1f0d145942ce2"
+        "probeBlob": "65c23396b29946bbcf6c0ce347416e488f4aef14"
     },
     {
         "name": "QYZ_OMEGA_R68_WEAPON16",
@@ -361,7 +361,7 @@ def main() -> int:
         exact_text(folder/"filelist.xml", case["blob"])
         exact_text(folder/case["files"][0], case["probeBlob"])
     if ns.preflight:
-        print(json.dumps({"candidate_sha256":SHA,"probe_ref":REF,"cases":[c["name"] for c in chosen]},indent=2))
+        print(json.dumps({"candidate_sha256":SHA,"baseline_probe_ref":REF,"cases":[c["name"] for c in chosen]},indent=2))
         return 0
     if not hasattr(subprocess,"CREATE_NO_WINDOW"):
         raise RuntimeError("This licensed acceptance path requires Windows.")
