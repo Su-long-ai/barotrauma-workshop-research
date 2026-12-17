@@ -139,15 +139,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Unit-test B1 byte-lock verifier and emit exact 26-root plan
+      - name: Unit-test B1 byte-lock verifier and emit accepted exact download plan
         shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           python scripts/tests/test_b1_public_payload_drift.py -v
+          if ($LASTEXITCODE -ne 0) { throw 'B1 byte-lock unit tests failed' }
           $root = Join-Path $env:RUNNER_TEMP 'b1-drift'
           New-Item -ItemType Directory -Force $root | Out-Null
           python scripts/verify_b1_public_payload.py plan --out (Join-Path $root 'ids.txt')
-          if ((Get-Content (Join-Path $root 'ids.txt')).Count -ne 26) { throw 'B1 download plan is not exactly 26 roots' }
-      - name: Download the 26 B1 roots with the same Windows SteamCMD semantics as runtime acceptance
+          if ($LASTEXITCODE -ne 0) { throw 'B1 has no accepted exact byte lock; download and release stay blocked' }
+          $plan = Get-Content release/b1-final/PUBLIC_RELEASE_PLAN.json -Raw | ConvertFrom-Json
+          $expected = $plan.candidate.active_workshop_count
+          $ids = @(Get-Content (Join-Path $root 'ids.txt') | Where-Object { $_ })
+          if ($ids.Count -ne $expected) { throw 'B1 download plan root count differs from the exact release plan' }
+      - name: Download the accepted B1 roots with the same Windows SteamCMD semantics as runtime acceptance
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
