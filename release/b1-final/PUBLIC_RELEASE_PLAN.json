@@ -11,13 +11,13 @@
     "id": "B1_FINAL",
     "stage": "COMPOSED",
     "composition": "projects/product_candidate/B1_FINAL_V1.xml",
-    "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
+    "composition_sha256": "71f5aec4e79c656637784d14f17cd37e7198fc8cdfb8ff2da04e722cbf15f59e",
     "binding": "projects/product_candidate/B1_FINAL_V1_BINDING.json",
-    "nodes_including_vanilla": 42,
-    "active_workshop_count": 27,
+    "nodes_including_vanilla": 43,
+    "active_workshop_count": 28,
     "active_local_support_count": 14,
     "composition_hash_mode": "sha256_lf_canonical",
-    "product_revision": 21
+    "product_revision": 22
   },
   "active_order": {
     "workshop_ids": [
@@ -31,6 +31,7 @@
       "3623124595",
       "2559634234",
       "3646358075",
+      "3854340017",
       "3696204435",
       "3847124130",
       "2811300302",
@@ -81,9 +82,9 @@
   },
   "release_gates": {
     "subscription_dependency_closure": {
-      "status": "PENDING_R21_REVALIDATION",
-      "evidence": "projects/product_candidate/runtime/b1_final_r20_mcfe_for_tsm_v1/RELEASE_DEPENDENCY_CLOSURE.json",
-      "exact_collection_member_count": 43,
+      "status": "PASS_EXACT",
+      "evidence": "release/b1-final/R22_DEPENDENCY_CLOSURE_PUBLIC.json",
+      "exact_collection_member_count": 44,
       "subscription_only_ids": [
         "2772926011",
         "3846940041"
@@ -92,7 +93,7 @@
       "subscription_only_reason": "2772926011 remains required by New Wrecks live Steam metadata; 3846940041 (Lua Linker) is newly required by IO Storage. Both are subscribed for dependency closure but are not enabled as B1_FINAL roots."
     },
     "owner_private_support_bindings": {
-      "status": "PENDING_R21_SUPPORT_BINDING",
+      "status": "PENDING_R22_SUPPORT_REBIND",
       "evidence": [
         "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"
       ],
@@ -112,14 +113,14 @@
       "owner_action": "PENDING: publish/bind the verified QYZ IO Storage AI Cache Bridge payload only after exact R21 composition qualification and owner preflight."
     },
     "exact_final_runtime": {
-      "status": "PENDING_R21_REVALIDATION",
+      "status": "PENDING_R22_REVALIDATION",
       "evidence": [],
       "source_run_id": null,
-      "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
+      "composition_sha256": "71f5aec4e79c656637784d14f17cd37e7198fc8cdfb8ff2da04e722cbf15f59e",
       "game_version": "1.15.38.1"
     },
     "exact_final_server_performance": {
-      "status": "PENDING_R21_REVALIDATION",
+      "status": "PENDING_R22_REVALIDATION",
       "required": true,
       "gate": "SP1",
       "candidate": "DTV-N",
@@ -135,28 +136,30 @@
       }
     },
     "exact_final_windows_client": {
-      "status": "PENDING_R21_REVALIDATION",
-      "evidence": []
+      "status": "PENDING_R22_FULL_CLIENT",
+      "evidence": [
+        "projects/qyz_quick_buy_all_1_9_5/CLIENT_ACCEPTANCE_1_9_6_2_2026-12-15.md"
+      ]
     },
     "exact_final_g8": {
-      "status": "PENDING_R21_REVALIDATION",
+      "status": "PENDING_R22_REVALIDATION",
       "evidence": [],
-      "product_revision": 21,
+      "product_revision": 22,
       "game_version": "1.15.38.1"
     },
     "owner_double_readback": {
-      "status": "PENDING_R21",
+      "status": "PENDING_R22",
       "evidence": []
     },
     "public_workshop_byte_lock": {
-      "status": "PENDING_R21_REVALIDATION",
+      "status": "PENDING_R22_REVALIDATION",
       "required": true,
       "lock": null,
       "evidence": null,
       "source_run_id": null,
       "source_job_id": null,
-      "workshop_count": 27,
-      "composition_sha256": "ab16833d291b5dec5c64bd7f80242fb6070af0831a0658f2df167c43cacd5cca",
+      "workshop_count": 28,
+      "composition_sha256": "71f5aec4e79c656637784d14f17cd37e7198fc8cdfb8ff2da04e722cbf15f59e",
       "drift_ids": [],
       "unavailable_ids": [],
       "steam_write_allowed_while_other_gates_pending": true
@@ -166,23 +169,23 @@
       "required": true,
       "evidence": "release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json",
       "transport": "anonymous Steam CM PublishedFile.GetDetails#1 includechildren=true",
-      "explicit_workshop_count": 29,
-      "recursive_workshop_count": 29,
+      "explicit_workshop_count": 30,
+      "recursive_workshop_count": 30,
       "missing_required_items": [],
       "blocker": null,
-      "active_workshop_count": 27,
+      "active_workshop_count": 28,
       "subscription_only_ids": [
         "2772926011",
         "3846940041"
       ],
       "subscription_only_count": 2,
-      "source_run_id": "LOCAL_CM_2026-12-14_R21"
+      "source_run_id": "LOCAL_CM_2026-12-15_R22"
     }
   },
   "decision": {
     "ready": false,
     "steam_update_allowed": false,
-    "reason": "Revision 21 is a new COMPOSED candidate that adds IO Storage plus QYZ AI Cache Bridge. Revision 20 remains the released private-collection rollback; no R21 Steam write is authorized until exact dependency/runtime/G7/SP1/G8/client/support/readback gates are re-closed."
+    "reason": "Revision 22 adds the verified QYZ Quick Buy All 1.9.6.2 Workshop root to the Revision 21 IO Storage/cache candidate. B0/R20 remains the rollback release; no B1 collection write is authorized until exact R22 dependency/runtime/SP1/G8/full-client/support/readback gates are rebound."
   },
   "release_receipt": null,
   "previous_release_receipt": "release/b1-final/OWNER_RELEASE_R20_PUBLIC.json"

@@ -1,4 +1,4 @@
-name: QYZ Quick Buy All 1.9.5 full R20 public collection acceptance
+name: QYZ Quick Buy All 1.9.5 current public collection acceptance
 
 on:
   workflow_dispatch:
@@ -21,13 +21,19 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Derive exact frozen R20 public member set
+      - name: Derive current public member set plus R20 fleet closure
         run: |
           set -euxo pipefail
           python3 - <<'PY'
           import json,pathlib,xml.etree.ElementTree as ET
           core=ET.parse('projects/product_candidate/B1_FINAL_V1.xml').getroot()
           core_ids=[x.attrib['id'] for x in core if x.tag.split('}')[-1]=='Workshop']
+          plan=json.load(open('release/b1-final/PUBLIC_RELEASE_PLAN.json',encoding='utf-8'))
+          dep=json.load(open('release/b1-final/LIVE_STEAM_REQUIRED_ITEMS_CM_AUDIT.json',encoding='utf-8'))
+          active=list(plan['active_order']['workshop_ids'])
+          subscription_only=list(dep['subscription_only_ids'])
+          explicit=list(dep['explicit_workshop_ids'])
+          assert core_ids==active,(core_ids,active)
           receipts=[
             'release/b1-final/R20_FLEET_LIBRARY_UPDATE_2026-12-11.json',
             'release/b1-final/R20_FLEET_SAFE11_UPDATE_2026-12-11.json',
@@ -46,14 +52,16 @@ jobs:
             elif 'addition' in j: vals=[j['addition']]
             for x in vals:
               fleet.append(str(x['id'] if isinstance(x,dict) else x))
-          assert len(core_ids)==26, core_ids
+          fleet=list(dict.fromkeys(fleet))
           assert len(fleet)==41, fleet
-          enabled=[]
-          for x in core_ids+fleet:
-            if x not in enabled: enabled.append(x)
-          assert len(enabled)==67, (len(enabled),enabled)
-          download=enabled+['2772926011']
-          assert len(set(download))==68
+          assert not (set(fleet)&set(explicit)),sorted(set(fleet)&set(explicit))
+          assert len(subscription_only)==len(set(subscription_only)),subscription_only
+          assert not (set(core_ids)&set(subscription_only)),sorted(set(core_ids)&set(subscription_only))
+          assert set(explicit)==set(core_ids+subscription_only),(explicit,core_ids,subscription_only)
+          enabled=list(dict.fromkeys(core_ids+fleet))
+          assert len(enabled)==len(core_ids)+len(fleet),(len(enabled),len(core_ids),len(fleet))
+          download=list(dict.fromkeys(enabled+subscription_only))
+          assert len(download)==len(enabled)+len(subscription_only),(len(download),len(enabled),len(subscription_only))
           pathlib.Path('/tmp/qba-enabled-public-ids.txt').write_text('\n'.join(enabled)+'\n')
           pathlib.Path('/tmp/qba-download-public-ids.txt').write_text('\n'.join(download)+'\n')
           pathlib.Path('/tmp/qba-fleet-ids.txt').write_text('\n'.join(fleet)+'\n')
@@ -85,7 +93,7 @@ jobs:
           cp /tmp/baroserver/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so" || cp /tmp/steamcmd/linux64/steamclient.so "$HOME/.steam/sdk64/steamclient.so"
           chmod +x /tmp/baroserver/DedicatedServer* || true
 
-      - name: Download all 68 public/subscription-only items
+      - name: Download all current public/subscription-only items
         run: |
           set -euxo pipefail
           : > /tmp/workshop-download.log
@@ -126,7 +134,8 @@ jobs:
           python3 - <<'PY'
           import json
           x=json.load(open('/tmp/qba-item-census.json',encoding='utf-8'))
-          assert x['enabled_package_count'] == 67, x
+          expected=sum(1 for line in open('/tmp/qba-enabled-public-ids.txt',encoding='utf-8') if line.strip())
+          assert x['enabled_package_count'] == expected, (x,expected)
           assert x['packages_with_declared_item_ids'] > 0, x
           assert x['declared_mod_union_new_vs_vanilla'] > 0, x
           print('STATIC_DECLARED_MOD_ITEM_CONTENT_CONFIRMED',x['declared_mod_union_new_vs_vanilla'])
@@ -159,7 +168,7 @@ jobs:
           tail -f /dev/null | timeout 25s ./DedicatedServer > /tmp/public-bootstrap.log 2>&1
           exit 0
 
-      - name: Enable 67 public roots in frozen order and approve assemblies
+      - name: Enable current public roots in authoritative order and approve assemblies
         run: |
           set -euxo pipefail
           python3 - <<'PY'
@@ -173,7 +182,7 @@ jobs:
           if regs is None: regs=ET.SubElement(cps,'regularpackages')
           regs.clear()
           ids=[x.strip() for x in pathlib.Path('/tmp/qba-enabled-public-ids.txt').read_text().splitlines() if x.strip()]
-          assert len(ids)==67
+          assert ids and len(ids)==len(set(ids)),ids
           for wid in ids:
             p=server/'LocalMods'/wid/'filelist.xml'
             assert p.exists(), p

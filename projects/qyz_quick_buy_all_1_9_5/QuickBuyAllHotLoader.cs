@@ -242,7 +242,7 @@ namespace QuickBuyAllHotLoaderMod
                 TryRemoveLuaCsHook(eventName, LoaderRoundEndHookId);
 
                 MethodInfo add =
-                    LuaCsHookReflectionPolicy.FindIdentifiedAddMethod(hook.GetType());
+                    QuickBuyAllMod.LuaCsHookReflectionPolicy.FindIdentifiedAddMethod(hook.GetType());
                 if (add == null) { return; }
 
                 MethodInfo callback = GetType().GetMethod(
@@ -259,7 +259,7 @@ namespace QuickBuyAllHotLoaderMod
 
                 add.Invoke(
                     hook,
-                    LuaCsHookReflectionPolicy.BuildIdentifiedAddArguments(
+                    QuickBuyAllMod.LuaCsHookReflectionPolicy.BuildIdentifiedAddArguments(
                         add,
                         eventName,
                         LoaderRoundEndHookId,

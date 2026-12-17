@@ -42,7 +42,7 @@ namespace QuickBuyAllMod
         private const int MaxObservedUsePerCycle = 2000;
 
         private const string StateFileName = "smart_stock_state.json";
-        private const int StateVersion = 3;
+        private const int StateVersion = 4;
 
         private ISimpleHookService hookService;
         private IDebugConsole consoleService;
@@ -229,6 +229,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             public Dictionary<string, int> StationPurchased { get; set; } =
                 new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             public bool StationRestockExecuted { get; set; }
+            public bool StationAutoSellExecuted { get; set; }
         }
 
         private sealed class LearningRecord
@@ -292,7 +293,8 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                     LastTotalItems = ReadJsonInt(root, "LastTotalItems", -1),
                     LastManagedItems = ReadJsonInt(root, "LastManagedItems", -1),
                     LastPurchaseStationKey = ReadJsonString(root, "LastPurchaseStationKey", ""),
-                    StationRestockExecuted = ReadJsonBool(root, "StationRestockExecuted", false)
+                    StationRestockExecuted = ReadJsonBool(root, "StationRestockExecuted", false),
+                    StationAutoSellExecuted = ReadJsonBool(root, "StationAutoSellExecuted", false)
                 };
 
                 if (root.TryGetProperty("Items", out JsonElement itemsElement) &&
@@ -396,7 +398,8 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 StationPurchased = source.StationPurchased != null
                     ? new Dictionary<string, int>(source.StationPurchased, StringComparer.OrdinalIgnoreCase)
                     : new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase),
-                StationRestockExecuted = source.StationRestockExecuted
+                StationRestockExecuted = source.StationRestockExecuted,
+                StationAutoSellExecuted = source.StationAutoSellExecuted
             };
             foreach (var pair in source.Items ?? new Dictionary<string, LearningRecord>())
             {
@@ -420,7 +423,8 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 StationPurchased = source.StationPurchased != null
                     ? new Dictionary<string, int>(source.StationPurchased, StringComparer.OrdinalIgnoreCase)
                     : new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase),
-                StationRestockExecuted = source.StationRestockExecuted
+                StationRestockExecuted = source.StationRestockExecuted,
+                StationAutoSellExecuted = source.StationAutoSellExecuted
             };
 
             foreach (KeyValuePair<string, LearningRecord> pair in
@@ -566,6 +570,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                     }
                     writer.WriteEndObject();
                     writer.WriteBoolean("StationRestockExecuted", snapshot.StationRestockExecuted);
+                    writer.WriteBoolean("StationAutoSellExecuted", snapshot.StationAutoSellExecuted);
                     writer.WriteEndObject();
                 }
 
@@ -857,6 +862,34 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             return result;
         }
 
+        private static IOStorageVirtualStockSnapshot GetV192VirtualStockSnapshot(
+            IEnumerable<Item> logisticsItems = null)
+        {
+            try
+            {
+                var allowedOwners = new HashSet<Item>();
+                Submarine mainSub = Submarine.MainSub;
+                if (mainSub != null)
+                {
+                    foreach (Item item in mainSub.GetItems(alsoFromConnectedSubs: true))
+                    {
+                        if (item != null && !item.Removed) { allowedOwners.Add(item); }
+                    }
+                }
+
+                foreach (Item item in logisticsItems ?? Enumerable.Empty<Item>())
+                {
+                    if (item != null && !item.Removed) { allowedOwners.Add(item); }
+                }
+
+                return IOStorageVirtualStockReader.Read(allowedOwners);
+            }
+            catch
+            {
+                return new IOStorageVirtualStockSnapshot();
+            }
+        }
+
         private static Dictionary<string, int> GetCurrentSubCounts(
             out int totalItems,
             out int managedBuyableItems)
@@ -874,7 +907,8 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
             var effectiveCounts =
                 new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (Item item in GetV192LogisticsInventoryItems())
+            List<Item> logisticsItems = GetV192LogisticsInventoryItems();
+            foreach (Item item in logisticsItems)
             {
                 if (item?.Prefab == null) { continue; }
 
@@ -912,11 +946,69 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 }
             }
 
+            // IO Storage deliberately collapses large inventories into virtual
+            // slot counts. Add those logical units back into QBA stock accounting,
+            // while keeping totalItems/managedBuyableItems physical-only so the
+            // entity-performance headroom still measures real world objects.
+            IOStorageVirtualStockSnapshot virtualStock =
+                GetV192VirtualStockSnapshot(logisticsItems);
+            if (virtualStock.Available)
+            {
+                var prefabsById =
+                    new Dictionary<string, ItemPrefab>(
+                        StringComparer.OrdinalIgnoreCase);
+                foreach (ItemPrefab prefab in ItemPrefab.Prefabs)
+                {
+                    if (prefab == null) { continue; }
+                    string prefabId = NormalizeId(prefab.Identifier.ToString());
+                    if (prefabId.Length > 0 && !prefabsById.ContainsKey(prefabId))
+                    {
+                        prefabsById[prefabId] = prefab;
+                    }
+                }
+
+                foreach (IOStorageVirtualStockEntry entry in virtualStock.Entries)
+                {
+                    if (entry == null || entry.Count <= 0) { continue; }
+                    string id = NormalizeId(entry.Identifier);
+                    if (id.Length == 0) { continue; }
+
+                    double perUnit = 1.0;
+                    if (prefabsById.TryGetValue(id, out ItemPrefab prefab))
+                    {
+                        try
+                        {
+                            TradeItemClassification classification =
+                                TradeItemClassifier.Classify(prefab);
+                            perUnit =
+                                classification.SupplyKind ==
+                                    QYZ.QuickBuyAll.V16.SupplyKind.Ammo
+                                ? AmmoReservePolicy.GetVirtualPublicSpareEquivalent(
+                                    prefab,
+                                    entry.ConditionPercentage,
+                                    entry.Owner)
+                                : AmmoReservePolicy.GetConditionBasedCriticalEquivalent(
+                                    prefab,
+                                    entry.ConditionPercentage);
+                        }
+                        catch { perUnit = 1.0; }
+                    }
+
+                    double contribution = QYZ.QuickBuyAll.V18.VirtualStockPlanningPolicy.EffectiveUnits(entry.Count, perUnit);
+                    if (contribution <= 0.0001) { continue; }
+
+                    if (effectiveCounts.TryGetValue(id, out double old))
+                        effectiveCounts[id] = old + contribution;
+                    else
+                        effectiveCounts[id] = contribution;
+                }
+            }
+
             foreach (KeyValuePair<string, double> pair in effectiveCounts)
             {
-                counts[pair.Key] = Math.Max(
-                    0,
-                    (int)Math.Floor(pair.Value + 1e-9));
+                counts[pair.Key] =
+                    QYZ.QuickBuyAll.V18.VirtualStockPlanningPolicy
+                        .SaturatingNonNegativeInt(pair.Value);
             }
 
             return counts;
@@ -1385,7 +1477,7 @@ private static readonly HashSet<string> BulkMaterials = new HashSet<string>(Stri
                 if (desired <= 0 || capacityBudget <= 0) { break; }
                 if (offer.Available <= 0) { continue; }
 
-                int affordable = SmartBuyPolicy.MaxAffordableQuantity(
+                int affordable = QYZ.QuickBuyAll.V16.SmartBuyPolicy.MaxAffordableQuantity(
                     moneyBudget,
                     offer.UnitPrice,
                     desired);

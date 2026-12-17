@@ -1,4 +1,4 @@
-name: QYZ Quick Buy All 1.9.5 R20 81-member full-combination server
+name: QYZ Quick Buy All 1.9.5 current full-combination server
 
 on:
   workflow_dispatch:
@@ -18,7 +18,7 @@ jobs:
         with:
           dotnet-version: '8.0.x'
 
-      - name: Reconstruct exact frozen R20 81-member shape
+      - name: Reconstruct current authoritative product shape plus R20 fleet closure
         run: |
           set -euxo pipefail
           python3 - <<'PY'
@@ -32,10 +32,13 @@ jobs:
           support_names=list(plan['active_order']['local_support_names'])
           subscription_only=list(dep['subscription_only_ids'])
           explicit_core=list(dep['explicit_workshop_ids'])
-          assert len(core_active)==26, len(core_active)
-          assert len(support_names)==13, len(support_names)
-          assert len(subscription_only)==1, subscription_only
-          assert len(explicit_core)==27, len(explicit_core)
+          assert core_active and len(core_active)==len(set(core_active)), core_active
+          assert len(support_names)==len(set(support_names)), support_names
+          assert len(subscription_only)==len(set(subscription_only)), subscription_only
+          assert len(explicit_core)==len(set(explicit_core)), explicit_core
+          assert not (set(core_active)&set(subscription_only)), sorted(set(core_active)&set(subscription_only))
+          assert len(explicit_core)==len(core_active)+len(subscription_only), (len(explicit_core),len(core_active),len(subscription_only))
+          assert set(explicit_core)==set(core_active+subscription_only), (explicit_core,core_active,subscription_only)
 
           fleet=[]
           for rel in closure['evidence']:
@@ -51,10 +54,10 @@ jobs:
 
           download_ids=list(dict.fromkeys(explicit_core+fleet))
           enabled_workshop=list(dict.fromkeys(core_active+fleet))
-          assert len(download_ids)==68, len(download_ids)
-          assert len(enabled_workshop)==67, len(enabled_workshop)
-          assert len(enabled_workshop)+len(support_names)==80
-          assert len(enabled_workshop)+len(support_names)+len(subscription_only)==81
+          assert len(download_ids)==len(explicit_core)+len(fleet), len(download_ids)
+          assert len(enabled_workshop)==len(core_active)+len(fleet), len(enabled_workshop)
+          expected_enabled_count=len(enabled_workshop)+len(support_names)
+          expected_collection_count=expected_enabled_count+len(subscription_only)
 
           profile=ET.parse(root/plan['candidate']['composition']).getroot()
           ordered=[]
@@ -76,8 +79,8 @@ jobs:
             'download_ids':download_ids,
             'enabled_workshop':enabled_workshop,
             'core_order':ordered,
-            'expected_enabled_count':80,
-            'expected_collection_count':81,
+            'expected_enabled_count':expected_enabled_count,
+            'expected_collection_count':expected_collection_count,
           }
           pathlib.Path('/tmp/r20-full-shape.json').write_text(json.dumps(out,indent=2,ensure_ascii=False),encoding='utf-8')
           lines=['@ShutdownOnFailedCommand 0','force_install_dir /tmp/steamlib','login anonymous']
@@ -112,7 +115,7 @@ jobs:
           fi
           chmod +x /tmp/baroserver/DedicatedServer* || true
 
-      - name: Download all 68 public Workshop members with retries
+      - name: Download all current public Workshop members with retries
         run: |
           set -euxo pipefail
           : > /tmp/workshop-download.log
@@ -253,7 +256,7 @@ jobs:
               print('SUPPORT_SOURCE',name,receipt[name])
           print('SUPPORT_MISSING',missing)
           assert not missing,missing
-          assert len(support_paths)==13,len(support_paths)
+          assert len(support_paths)==len(shape['support_names']),(len(support_paths),len(shape['support_names']))
           out={'workshop_paths':workshop_paths,'support_paths':support_paths}
           pathlib.Path('/tmp/package-paths.json').write_text(json.dumps(out,indent=2,ensure_ascii=False),encoding='utf-8')
           pathlib.Path('/tmp/support-source-receipt.json').write_text(json.dumps(receipt,indent=2,ensure_ascii=False),encoding='utf-8')
@@ -279,7 +282,7 @@ jobs:
           </PluginInfo>
           XML
 
-      - name: Bootstrap vanilla config and enable exact 80-package load shape
+      - name: Bootstrap vanilla config and enable current authoritative load shape
         run: |
           set -euxo pipefail
           cd /tmp/baroserver
@@ -309,8 +312,8 @@ jobs:
               ET.SubElement(regs,'package',{'path':p}); enabled.append(p)
           probe='LocalMods/QYZ_QBA_ServerProbe/filelist.xml'
           ET.SubElement(regs,'package',{'path':probe})
-          assert len(enabled)==80,(len(enabled),enabled)
-          assert len(set(enabled))==80
+          assert len(enabled)==shape['expected_enabled_count'],(len(enabled),shape['expected_enabled_count'],enabled)
+          assert len(set(enabled))==shape['expected_enabled_count']
           tree.write(cfg,encoding='utf-8',xml_declaration=True)
           pathlib.Path('/tmp/enabled-package-paths.txt').write_text('\n'.join(enabled)+'\n',encoding='utf-8')
           print('PRODUCT_ENABLED',len(enabled),'PLUS_PROBE',len(enabled)+1)

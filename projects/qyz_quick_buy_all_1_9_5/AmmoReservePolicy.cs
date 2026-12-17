@@ -80,6 +80,148 @@ namespace QuickBuyAllMod
             return conditionFraction;
         }
 
+        internal static double GetVirtualPublicSpareEquivalent(
+            ItemPrefab prefab,
+            float conditionPercentage)
+            => GetVirtualPublicSpareEquivalent(
+                prefab,
+                conditionPercentage,
+                ownerItem: null,
+                requireOwnerContext: false);
+
+        internal static double GetVirtualPublicSpareEquivalent(
+            ItemPrefab prefab,
+            float conditionPercentage,
+            Item ownerItem)
+            => GetVirtualPublicSpareEquivalent(
+                prefab,
+                conditionPercentage,
+                ownerItem,
+                requireOwnerContext: true);
+
+        private static double GetVirtualPublicSpareEquivalent(
+            ItemPrefab prefab,
+            float conditionPercentage,
+            Item ownerItem,
+            bool requireOwnerContext)
+        {
+            if (prefab == null) { return 0.0; }
+            try
+            {
+                if (TradeItemClassifier.Classify(prefab).SupplyKind != SupplyKind.Ammo)
+                {
+                    return 0.0;
+                }
+            }
+            catch
+            {
+                return 0.0;
+            }
+
+            if (requireOwnerContext && !IsPublicSpareVirtualOwner(ownerItem))
+            {
+                return 0.0;
+            }
+
+            return Math.Clamp(conditionPercentage / 100.0, 0.0, 1.0);
+        }
+
+        internal static bool IsPublicSpareVirtualOwner(Item ownerItem)
+        {
+            if (ownerItem == null) { return false; }
+
+            bool removedOrMarked =
+                ownerItem.Removed || IsMarkedForDeconstruction(ownerItem);
+            bool portableAmmoAggregate = IsPortableAmmoAggregate(ownerItem);
+            bool weaponOrTurret = false;
+            bool loaderOrAmmoSource = false;
+            try
+            {
+                weaponOrTurret =
+                    ownerItem.GetComponent<RangedWeapon>() != null ||
+                    ownerItem.GetComponent<Turret>() != null;
+            }
+            catch { }
+
+            try
+            {
+                string id = (ownerItem.Prefab?.Identifier.ToString() ?? "")
+                    .Trim()
+                    .ToLowerInvariant();
+                loaderOrAmmoSource =
+                    id.Contains("loader", StringComparison.Ordinal) ||
+                    id.Contains("ammosource", StringComparison.Ordinal);
+            }
+            catch { }
+
+            bool nestedInCharacter = false;
+            bool blockedAncestor = false;
+            var seen = new HashSet<Item>();
+            Item current = ownerItem;
+            while (current?.ParentInventory != null)
+            {
+                Entity parent = current.ParentInventory.Owner;
+                if (parent is Character)
+                {
+                    nestedInCharacter = true;
+                    break;
+                }
+
+                if (parent is Item parentItem)
+                {
+                    if (!seen.Add(parentItem))
+                    {
+                        blockedAncestor = true;
+                        break;
+                    }
+
+                    bool parentWeapon = false;
+                    bool parentLoader = false;
+                    try
+                    {
+                        parentWeapon =
+                            parentItem.GetComponent<RangedWeapon>() != null ||
+                            parentItem.GetComponent<Turret>() != null;
+                    }
+                    catch { }
+                    try
+                    {
+                        string parentId =
+                            (parentItem.Prefab?.Identifier.ToString() ?? "")
+                                .Trim()
+                                .ToLowerInvariant();
+                        parentLoader =
+                            parentId.Contains("loader", StringComparison.Ordinal) ||
+                            parentId.Contains("ammosource", StringComparison.Ordinal);
+                    }
+                    catch { }
+
+                    if (IsPortableAmmoAggregate(parentItem) ||
+                        parentWeapon ||
+                        parentLoader ||
+                        IsMarkedForDeconstruction(parentItem))
+                    {
+                        blockedAncestor = true;
+                        break;
+                    }
+
+                    current = parentItem;
+                    continue;
+                }
+
+                break;
+            }
+
+            return QYZ.QuickBuyAll.V17.AmmoContainmentPolicy
+                .IsPublicVirtualSpareOwner(
+                    removedOrMarked,
+                    portableAmmoAggregate,
+                    weaponOrTurret,
+                    loaderOrAmmoSource,
+                    nestedInCharacter,
+                    blockedAncestor);
+        }
+
         internal static bool IsPortableAmmoAggregate(Item ownerItem)
         {
             if (ownerItem?.Prefab == null || ownerItem.Removed) { return false; }
@@ -192,8 +334,19 @@ namespace QuickBuyAllMod
             if (item?.Prefab == null || item.Removed) { return 0.0; }
             if (IsMarkedForDeconstruction(item)) { return 0.0; }
 
+            float condition = 100f;
+            try { condition = item.ConditionPercentage; } catch { }
+            return GetConditionBasedCriticalEquivalent(item.Prefab, condition);
+        }
+
+        internal static double GetConditionBasedCriticalEquivalent(
+            ItemPrefab prefab,
+            float conditionPercentage)
+        {
+            if (prefab == null) { return 0.0; }
+
             TradeItemClassification classification;
-            try { classification = TradeItemClassifier.Classify(item.Prefab); }
+            try { classification = TradeItemClassifier.Classify(prefab); }
             catch { return 1.0; }
 
             if (classification.SupplyKind != SupplyKind.Critical) { return 1.0; }
@@ -201,7 +354,7 @@ namespace QuickBuyAllMod
             bool conditionRepresentsRemainingResource = false;
             try
             {
-                TradeItemDescriptor descriptor = TradeItemDescriptor.FromPrefab(item.Prefab);
+                TradeItemDescriptor descriptor = TradeItemDescriptor.FromPrefab(prefab);
                 HashSet<string> tags = descriptor?.Tags ??
                     new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -217,14 +370,7 @@ namespace QuickBuyAllMod
 
             if (!conditionRepresentsRemainingResource) { return 1.0; }
 
-            try
-            {
-                return Math.Clamp(item.ConditionPercentage / 100.0, 0.0, 1.0);
-            }
-            catch
-            {
-                return 1.0;
-            }
+            return Math.Clamp(conditionPercentage / 100.0, 0.0, 1.0);
         }
 
         internal static int CountInstalledTurretConsumers(

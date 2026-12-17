@@ -7,6 +7,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using Barotrauma;
+using Barotrauma.Items.Components;
 using Barotrauma.Plugins;
 
 [assembly: AssemblyTitle("QYZ IO Storage AI Cache Bridge")]
@@ -46,6 +47,8 @@ namespace QYZ.QuickBuyAll.AICache
             new HashSet<AIObjectiveGetItem>();
         private readonly Dictionary<string, long> prefetchRetryAfterMs =
             new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<ushort, PendingRefillRescan> pendingRefillRescans =
+            new Dictionary<ushort, PendingRefillRescan>();
         private static readonly FieldInfo CheckInventoryField =
             typeof(AIObjectiveGetItem).GetField("checkInventory",
                 BindingFlags.Instance | BindingFlags.NonPublic);
@@ -77,8 +80,12 @@ namespace QYZ.QuickBuyAll.AICache
             "QYZ_QBA_AI_CACHE_MAX_PREFETCH_PER_POLL", 1, 1, 8);
         private readonly int maxHotSourcesPerDemand = ReadEnvInt(
             "QYZ_QBA_AI_CACHE_HOT_SOURCES", 3, 1, 8);
+        private readonly long refillRescanTimeoutMs = (long)(1000.0 * ReadEnvDouble(
+            "QYZ_QBA_AI_CACHE_REFILL_RESCAN_TIMEOUT_SECONDS", 1.5, 0.25, 10.0));
         private readonly bool directPrefetchEnabled = ReadEnvBool(
             "QYZ_QBA_AI_CACHE_DIRECT_PREFETCH", false);
+        private readonly int hybridPrefetchManagerThreshold = ReadEnvInt(
+            "QYZ_QBA_AI_CACHE_HYBRID_PREFETCH_MANAGER_THRESHOLD", 128, 32, 5000);
 
         public void Init()
         {
@@ -289,6 +296,49 @@ namespace QYZ.QuickBuyAll.AICache
                     metrics.GetItemObjectives++;
                     if (getItem.TargetItem == null) { metrics.UnresolvedGetItemObjectives++; }
 
+                    if (!directPrefetchEnabled &&
+                        pendingRefillRescans.TryGetValue(
+                            character.ID,
+                            out PendingRefillRescan pendingRescan))
+                    {
+                        if (!ReferenceEquals(pendingRescan.Objective, getItem) ||
+                            getItem.TargetItem != null)
+                        {
+                            pendingRefillRescans.Remove(character.ID);
+                        }
+                        else
+                        {
+                            bool ready = pendingRescan.Sources.Any(
+                                source =>
+                                    CountPhysicalSourceItems(source.Source) >
+                                    source.PhysicalBefore);
+                            bool timedOut =
+                                Environment.TickCount64 -
+                                pendingRescan.QueuedAtMs >=
+                                refillRescanTimeoutMs;
+                            if (!ready && !timedOut)
+                            {
+                                metrics.RefillRescanAwaitPolls++;
+                                continue;
+                            }
+
+                            pendingRefillRescans.Remove(character.ID);
+                            getItem.Reset();
+                            metrics.ObjectiveSearchResets++;
+                            if (ready)
+                            {
+                                metrics.RefillReadySearchResets++;
+                            }
+                            else
+                            {
+                                metrics.RefillTimeoutSearchResets++;
+                            }
+                            // Give vanilla AI one full update after Reset() before
+                            // touching the same objective again.
+                            continue;
+                        }
+                    }
+
                     string[] requests = getItem.IdentifiersOrTags?
                         .Select(x => Normalize(x.ToString()))
                         .Where(x => !string.IsNullOrWhiteSpace(x))
@@ -306,11 +356,16 @@ namespace QYZ.QuickBuyAll.AICache
                         continue;
                     }
 
+                    bool adaptivePrefetch =
+                        !directPrefetchEnabled &&
+                        metrics.ManagerCount >= hybridPrefetchManagerThreshold;
+                    bool usePrefetch = directPrefetchEnabled || adaptivePrefetch;
+
                     List<SlotRef> hotSources = FindBestSlots(
                         requests,
                         character,
                         getItem,
-                        directPrefetchEnabled ? 1 : maxHotSourcesPerDemand);
+                        usePrefetch ? 1 : maxHotSourcesPerDemand);
                     if (hotSources.Count == 0)
                     {
                         metrics.CacheMissNoVirtualSource++;
@@ -320,51 +375,81 @@ namespace QYZ.QuickBuyAll.AICache
                     SlotRef best = hotSources[0];
                     metrics.VirtualDemandMatches++;
 
-                    if (!directPrefetchEnabled)
+                    if (usePrefetch)
                     {
-                        // Production behavior: warm a bounded physical working set
-                        // at a few nearby legal source locations. This gives vanilla
-                        // AI alternatives when the geometrically nearest box is not
-                        // path-reachable, without running extra pathfinders here.
-                        bool refillQueued = false;
-                        foreach (SlotRef source in hotSources)
+                        bool canPrefetch = CanUseL1Prefetch(getItem, character);
+                        bool budgetAvailable =
+                            prefetchesThisPoll < maxPrefetchPerPoll;
+
+                        if (adaptivePrefetch)
                         {
-                            metrics.HotSourceTouches++;
-                            refillQueued |= TouchAndRefill(source);
+                            metrics.HybridPrefetchActivations++;
                         }
-                        if (refillQueued)
+
+                        if (canPrefetch && budgetAvailable)
                         {
-                            // AIObjectiveGetItem snapshots the submarine item list
-                            // while searching. Force a fresh scan after materializing.
-                            getItem.Reset();
-                            metrics.ObjectiveSearchResets++;
+                            if (adaptivePrefetch)
+                            {
+                                metrics.HybridPrefetchAttempts++;
+                            }
+
+                            if (TryPrefetchToBot(
+                                best,
+                                character,
+                                getItem,
+                                adaptivePrefetch))
+                            {
+                                prefetchesThisPoll++;
+                                continue;
+                            }
+
+                            metrics.PrefetchSkipped++;
                         }
-                        continue;
+                        else if (!budgetAvailable)
+                        {
+                            metrics.PrefetchBudgetDeferrals++;
+                        }
+
+                        // Explicit direct mode preserves its historical semantics:
+                        // unsupported or budget-deferred objectives wait for a later
+                        // poll. Adaptive mode is fail-soft and falls through to the
+                        // vanilla-compatible bump/refill path below.
+                        if (directPrefetchEnabled)
+                        {
+                            continue;
+                        }
+
+                        metrics.HybridPrefetchFallbackBumps++;
                     }
 
-                    // Experimental fallback only. Disabled by default because it
-                    // changes vanilla acquisition semantics by spawning directly in
-                    // the requesting bot's inventory. Do not also warm physical
-                    // sources in this mode: that would duplicate work and create
-                    // unnecessary frame spikes.
-                    if (!CanUseL1Prefetch(getItem, character))
-                    {
-                        continue;
-                    }
+                    // Normal production path: warm a bounded physical working set at
+                    // nearby legal sources and let vanilla AI acquire the real item.
+                    // On very large storage graphs this is also the fail-soft fallback
+                    // when adaptive prefetch cannot legally satisfy an objective.
+                    List<PendingRefillSource> refillSources = hotSources
+                        .Select(source => new PendingRefillSource
+                        {
+                            Source = source,
+                            PhysicalBefore = CountPhysicalSourceItems(source)
+                        })
+                        .ToList();
 
-                    if (prefetchesThisPoll >= maxPrefetchPerPoll)
+                    bool refillQueued = false;
+                    foreach (SlotRef source in hotSources)
                     {
-                        metrics.PrefetchBudgetDeferrals++;
-                        continue;
+                        metrics.HotSourceTouches++;
+                        refillQueued |= TouchAndRefill(source);
                     }
-
-                    if (TryPrefetchToBot(best, character, getItem))
+                    if (refillQueued)
                     {
-                        prefetchesThisPoll++;
-                    }
-                    else
-                    {
-                        metrics.PrefetchSkipped++;
+                        pendingRefillRescans[character.ID] =
+                            new PendingRefillRescan
+                            {
+                                Objective = getItem,
+                                Sources = refillSources,
+                                QueuedAtMs = Environment.TickCount64
+                            };
+                        metrics.RefillRescansScheduled++;
                     }
                 }
             }
@@ -470,24 +555,36 @@ namespace QYZ.QuickBuyAll.AICache
             }
 
             Submarine mySub = character.Submarine;
-
-            // Use the same entity-domain predicate that Submarine.GetItems()
-            // ultimately relies on. This correctly handles loose portable items
-            // whose Item.Submarine may be null while CurrentHull still places
-            // them inside the player's submarine.
-            if (mySub == null ||
-                !mySub.IsEntityFoundOnThisSub(
-                    sourceOwner,
-                    includingConnectedSubs: true))
-            {
-                metrics.SourceScopeRejections++;
-                return false;
-            }
-
             Submarine sourceSub =
                 sourceOwner.Submarine ??
                 sourceOwner.CurrentHull?.Submarine ??
                 sourceOwner.ParentInventory?.Owner?.Submarine;
+
+            bool inSearchDomain = false;
+            if (mySub != null && sourceSub != null)
+            {
+                if (sourceOwner.Submarine != null)
+                {
+                    inSearchDomain = mySub.IsEntityFoundOnThisSub(
+                        sourceOwner,
+                        includingConnectedSubs: true);
+                }
+                else
+                {
+                    // A loose portable box may have no Item.Submarine even though
+                    // CurrentHull or its parent inventory places it on this craft.
+                    inSearchDomain =
+                        mySub.IsConnectedTo(sourceSub) &&
+                        sourceSub.TeamID == mySub.TeamID &&
+                        sourceSub.Info?.Type == mySub.Info?.Type;
+                }
+            }
+
+            if (!inSearchDomain)
+            {
+                metrics.SourceScopeRejections++;
+                return false;
+            }
 
             if (sourceSub == null ||
                 !character.IsOnFriendlyTeam(sourceSub.TeamID))
@@ -584,7 +681,8 @@ namespace QYZ.QuickBuyAll.AICache
         private bool TryPrefetchToBot(
             SlotRef slot,
             Character character,
-            AIObjectiveGetItem getItem)
+            AIObjectiveGetItem getItem,
+            bool hybridPrefetch)
         {
             if (slot == null || slot.Manager == null || slot.Owner == null ||
                 slot.Owner.Removed || slot.VirtualCount <= 0 ||
@@ -696,6 +794,10 @@ namespace QYZ.QuickBuyAll.AICache
                             {
                                 prefetchRetryAfterMs.Remove(key);
                                 metrics.PrefetchSucceeded++;
+                                if (hybridPrefetch)
+                                {
+                                    metrics.HybridPrefetchSucceeded++;
+                                }
                                 return;
                             }
 
@@ -927,6 +1029,33 @@ namespace QYZ.QuickBuyAll.AICache
             return resolved;
         }
 
+        private static int CountPhysicalSourceItems(SlotRef source)
+        {
+            if (source?.Owner == null || source.Owner.Removed ||
+                string.IsNullOrWhiteSpace(source.ItemId))
+            {
+                return 0;
+            }
+
+            try
+            {
+                ItemContainer container =
+                    source.Owner.GetComponent<ItemContainer>();
+                if (container?.Inventory == null) { return 0; }
+                return container.Inventory.AllItems.Count(item =>
+                    item != null &&
+                    !item.Removed &&
+                    string.Equals(
+                        Normalize(item.Prefab?.Identifier.ToString()),
+                        source.ItemId,
+                        StringComparison.OrdinalIgnoreCase));
+            }
+            catch
+            {
+                return 0;
+            }
+        }
+
         private bool TouchAndRefill(SlotRef slot)
         {
             ushort ownerId = slot.Owner.ID;
@@ -1051,8 +1180,11 @@ namespace QYZ.QuickBuyAll.AICache
                 metrics.MetricsIntervalSeconds = metricsIntervalSeconds;
                 metrics.MaxPrefetchPerPoll = maxPrefetchPerPoll;
                 metrics.MaxHotSourcesPerDemand = maxHotSourcesPerDemand;
+                metrics.RefillRescanTimeoutMs = refillRescanTimeoutMs;
                 metrics.DirectPrefetchEnabled = directPrefetchEnabled;
-                File.WriteAllText(MetricsPath, JsonSerializer.Serialize(metrics,
+                metrics.HybridPrefetchManagerThreshold =
+                    hybridPrefetchManagerThreshold;
+                WriteTextAtomically(MetricsPath, JsonSerializer.Serialize(metrics,
                     new JsonSerializerOptions { WriteIndented = true }));
             }
             catch { }
@@ -1061,8 +1193,16 @@ namespace QYZ.QuickBuyAll.AICache
         public void Dispose()
         {
             try { RestoreAllLeases(); } catch { }
+            pendingRefillRescans.Clear();
             try { hooks?.DeregisterHook<PluginOnPreUpdateDelegate>(OnPreUpdate); } catch { }
             WriteMetrics();
+        }
+
+        private static void WriteTextAtomically(string path, string contents)
+        {
+            string tempPath = path + ".tmp";
+            File.WriteAllText(tempPath, contents);
+            File.Move(tempPath, path, true);
         }
 
         private static string Normalize(string value)
@@ -1113,6 +1253,20 @@ namespace QYZ.QuickBuyAll.AICache
             public int Slot;
             public string ItemId;
             public int VirtualCount;
+        }
+
+        internal sealed class PendingRefillSource
+        {
+            public SlotRef Source;
+            public int PhysicalBefore;
+        }
+
+        internal sealed class PendingRefillRescan
+        {
+            public AIObjectiveGetItem Objective;
+            public List<PendingRefillSource> Sources =
+                new List<PendingRefillSource>();
+            public long QueuedAtMs;
         }
 
         internal sealed class ManagerLease
@@ -1501,7 +1655,13 @@ namespace QYZ.QuickBuyAll.AICache
         public double MetricsIntervalSeconds { get; set; }
         public int MaxPrefetchPerPoll { get; set; }
         public int MaxHotSourcesPerDemand { get; set; }
+        public long RefillRescanTimeoutMs { get; set; }
         public bool DirectPrefetchEnabled { get; set; }
+        public int HybridPrefetchManagerThreshold { get; set; }
+        public long HybridPrefetchActivations { get; set; }
+        public long HybridPrefetchAttempts { get; set; }
+        public long HybridPrefetchSucceeded { get; set; }
+        public long HybridPrefetchFallbackBumps { get; set; }
         public long Polls { get; set; }
         public long BotsObserved { get; set; }
         public long GetItemObjectives { get; set; }
@@ -1516,6 +1676,10 @@ namespace QYZ.QuickBuyAll.AICache
         public long ImmediateRefillQueued { get; set; }
         public long HotSourceTouches { get; set; }
         public long ObjectiveSearchResets { get; set; }
+        public long RefillRescansScheduled { get; set; }
+        public long RefillRescanAwaitPolls { get; set; }
+        public long RefillReadySearchResets { get; set; }
+        public long RefillTimeoutSearchResets { get; set; }
         public long ManagerRestores { get; set; }
         public long PrefetchQueued { get; set; }
         public long PrefetchSucceeded { get; set; }
