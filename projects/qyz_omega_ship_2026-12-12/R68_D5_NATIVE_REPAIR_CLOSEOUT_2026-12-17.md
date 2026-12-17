@@ -16,3 +16,14 @@ All 12 fresh workers were alive at their case deadlines and properly equipped; z
 Two isolated candidate geometries preserve all eight D5 pump prefabs, positions, IDs, settings, containment, power wires and original hull-level water. One candidate supplies missing graph edges and lowers the existing ladder-foot nodes by 32 px; the second additionally introduces two stock, normally closed hatch-and-ladder paths in the two missing zones, with matched Gap and real floor opening. Both preserve the earlier position-only shoulder repair. The original 8-pump probe is byte-locked at `4c1fdfb5ac9bb96345f244e816434732e790585f`; it still uses the original D4 starting rule, eight physical pump objects, 14 s deadline and the unchanged >=80%/native repair/target-hull verdict. Runtime candidate results are required before promotion.
 
 The user's live game, desktop foreground, Steam and campaign files were not used by these test servers. No graphical gameplay, released ship update, or promotion is claimed.
+
+## First native candidate comparison
+
+Both variants loaded on licensed 1.15.40.0 and reached the unchanged byte-locked eight-pump verdict (native start and end, exit 0, no hard server errors). Neither should be installed or promoted.
+
+| Candidate SHA-256 | Change | Original eight-pump gate |
+| --- | --- | --- |
+| `305817b3911e1e2c0b7019f22baed4953d9c5affd8a69323ded558018dfb5299` | Corridor and ladder waypoint changes only, apart from already-known shoulder positioning | **3/8** (#2, #5, #8). |
+| `37b3fbe395c7669288d1654729596d50bae78d48373c6a3fd87e0dac72d77872` | Same graph plus two direct normally closed official hatch/ladder assemblies | **2/8** (#2, #8). Z4 pumps #6 and #7's mechanic enters the correct room this time but cannot reach the device; #5 regresses to 25%. Z2 #3 still takes the old detour. |
+
+The contrast rules out a waypoint-only correction and shows why reaching the room cannot stand in for a repair. The third isolated candidate restores the original landing nodes, offsets the new direct entry points away from ambiguous source/exit waypoints, and uses the **same official deck prefab at its default 0.5 scale** on short jamb aprons (no device parameter edits). This adds physical head clearance by the ladders. Its acceptance is still pending; do not present it as a repaired ship.
