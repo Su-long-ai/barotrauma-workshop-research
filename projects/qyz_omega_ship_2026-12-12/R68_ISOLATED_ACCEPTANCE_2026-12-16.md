@@ -40,6 +40,14 @@ The last directly observed D5 log showed live native repair attempts and then au
 
 The isolated runner now records separate verdicts for a completed native check, setup failure, an empty-crew early end, and a host timeout. The [receipt regression](scripts/test_r68_isolated_receipt_verdict.py) covers 13 scenarios without launching a client or server. No new runtime result was inferred from those unit tests.
 
+## Recovered terminal receipts (read back December 17)
+
+Exact R68 hash and official Windows **1.15.38.1** stayed unchanged. Four of the nine additional isolated cases completed and passed: native ordinary-leak repair, the four distant battery/supercapacitor maintenance points, stabilizer cooling, and broad drainage. Each accepted case started and ended its own actual round and exited cleanly. This is in addition to the mobility and campaign initial-outpost/save-reload passes above.
+
+- **Shoulder maintenance FAIL, reproduced.** Both target pumps remained at 25%. The follow-up found that the stock repair objective's `AIObjectiveGoTo` declared the pump route unreachable. A direct waypoint `GoTo` stayed on the original interior side at 12 seconds. The initial same-hull control could interact with the pump; after five seconds the test character was outside the hull in water, and the character died by the 13-second snapshot. This is not a successful local repair control and is not proof that adding more waypoints will fix the physical transition. Inspect the native obstruction and pressure containment before adjusting the ship.
+- **Severe-breach fixture mismatch, with native repair observed.** Legacy R41 gate requires at least three pumps in the selected damaged room. Exact R68's target room contained one. The unchanged probe therefore returned false, even though stock AI stopped the leak after **31 s**, peak water was **43.08%**, final water and damage were **0**, and **all six** AI were alive. Keep the old gate and the observed successful sub-measurements distinct.
+- **D5 all-pump maintenance, 16 in-game weapon operations, compound damage:** no final verdict before automatic round end. Partial traces showed real work, including compound damage leaking stopped by 15 s and a 4.849% maximum at the 90 s sample. These are not three passes or three hull failures.
+
 ## Not accepted by this note
 
-Remaining sandbox scenarios, production G6 multi-stop transition, and graphical client. None is marked PASS here. Do not promote R68 as fully playable from the mobility/initial-campaign rounds.
+The failed or incomplete cases above remain open, together with production G6 multi-stop transition and graphical client. Do not promote R68 as fully playable from the observed subset.
