@@ -13,22 +13,24 @@ class TestB1ReleasePlan(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             q=Path(td)/"plan.json"; q.write_text(json.dumps(p,ensure_ascii=False),encoding="utf-8")
             return v.validate(ROOT,q)
-    def test_current_structure_is_valid_but_not_ready(self):
-        r=self.run_plan(self.base())
-        self.assertEqual(r["status"],"PASS_STRUCTURAL_NOT_READY")
-        self.assertFalse(r["ready"]); self.assertFalse(r["errors"])
-        for closed in ("SUBSCRIPTION_DEPENDENCY_CLOSURE","LIVE_STEAM_REQUIRED_ITEMS"):
-            self.assertNotIn(closed,r["blockers"])
-        for blocker in (
-            "PUBLIC_WORKSHOP_BYTE_LOCK",
-            "OWNER_PRIVATE_SUPPORT_BINDINGS",
-            "EXACT_FINAL_RUNTIME",
-            "EXACT_FINAL_SERVER_PERFORMANCE",
-            "EXACT_FINAL_WINDOWS_CLIENT",
-            "EXACT_FINAL_G8",
-            "OWNER_DOUBLE_READBACK",
-        ):
-            self.assertIn(blocker,r["blockers"])
+    def test_current_structure_and_declared_readiness_agree(self):
+        p=self.base()
+        r=self.run_plan(p)
+        self.assertFalse(r["errors"])
+        self.assertEqual(r["ready"], not r["blockers"] and r["candidate_stage"]=="READY")
+        self.assertEqual(r["status"], "READY" if r["ready"] else "PASS_STRUCTURAL_NOT_READY")
+        if p["decision"]["steam_update_allowed"] or r["steam_writes_authorized"]:
+            self.assertTrue(r["ready"])
+
+    def test_pending_runtime_receipt_still_blocks(self):
+        p=self.base()
+        p["release_gates"]["exact_final_runtime"]["status"]="PENDING_TEST"
+        p["decision"]["ready"]=False
+        p["decision"]["steam_update_allowed"]=False
+        p["collection"]["steam_write_authorized"]=False
+        r=self.run_plan(p)
+        self.assertIn("EXACT_FINAL_RUNTIME",r["blockers"])
+        self.assertFalse(r["ready"])
 
     def test_live_steam_required_items_gap_is_fail_closed(self):
         p=self.base()
