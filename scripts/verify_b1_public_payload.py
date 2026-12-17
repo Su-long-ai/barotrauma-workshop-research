@@ -10,7 +10,6 @@ import re
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
-LOCK_PATH = HERE / "release/b1-final/PUBLIC_WORKSHOP_LOCK_R20.json"
 PLAN_PATH = HERE / "release/b1-final/PUBLIC_RELEASE_PLAN.json"
 H = re.compile(r"[0-9a-f]{64}\Z")
 ID = re.compile(r"[1-9][0-9]{5,12}\Z")
@@ -34,8 +33,11 @@ def treehash(root):
 
 def validate_lock(lock, plan=None):
     rows = lock.get("workshop") or []
-    if lock.get("workshop_count") != 26 or len(rows) != 26:
-        raise ValueError("B1 lock must contain exactly 26 Workshop roots")
+    count = lock.get("workshop_count")
+    if type(count) is not int or count < 1 or len(rows) != count:
+        raise ValueError("B1 lock must declare exactly its nonempty Workshop root count")
+    if type(lock.get("product_revision")) is not int or lock["product_revision"] < 1:
+        raise ValueError("invalid B1 lock product revision")
     ids = [str(row.get("id", "")) for row in rows]
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate Workshop id in B1 lock")
@@ -52,11 +54,25 @@ def validate_lock(lock, plan=None):
         plan_ids = [str(x) for x in active_order.get("workshop_ids", [])]
         if candidate.get("composition_sha256") != lock.get("composition_sha256"):
             raise ValueError("B1 lock composition differs from release plan")
-        if int(candidate.get("active_workshop_count", 0)) != 26:
-            raise ValueError("release plan does not describe 26 active Workshop roots")
+        if candidate.get("product_revision") != lock["product_revision"]:
+            raise ValueError("B1 lock revision differs from release plan")
+        if candidate.get("active_workshop_count") != count or len(plan_ids) != count:
+            raise ValueError("B1 lock root count differs from release plan")
         if ids != plan_ids:
             raise ValueError("B1 lock Workshop ids/order differ from release plan")
     return rows
+
+
+def approved_lock_path(plan, root=HERE):
+    gate = (plan.get("release_gates") or {}).get("public_workshop_byte_lock") or {}
+    value = gate.get("lock")
+    if gate.get("required") is not True or gate.get("status") != "PASS_EXACT" or not isinstance(value, str) or not value.strip():
+        raise ValueError("B1 release plan has no accepted exact Workshop byte lock for this composition")
+    root = Path(root).resolve()
+    lock = (root / value).resolve()
+    if Path(value).is_absolute() or not lock.is_relative_to(root / "release" / "b1-final"):
+        raise ValueError("B1 accepted Workshop lock path is outside the release area")
+    return lock
 
 
 def inspect(roots, row):
@@ -107,13 +123,13 @@ def run(lock, roots):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["plan", "check"])
-    parser.add_argument("--lock", type=Path, default=LOCK_PATH)
+    parser.add_argument("--lock", type=Path, help="Explicit candidate lock; otherwise use the lock accepted by the release plan")
     parser.add_argument("--release-plan", type=Path, default=PLAN_PATH)
     parser.add_argument("--content", type=Path, action="append", default=[])
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    lock = load(args.lock)
     plan = load(args.release_plan)
+    lock = load(args.lock if args.lock is not None else approved_lock_path(plan))
     rows = validate_lock(lock, plan)
     args.out.parent.mkdir(parents=True, exist_ok=True)
     if args.mode == "plan":
@@ -122,6 +138,7 @@ def main():
     if not args.content:
         parser.error("check requires at least one --content root")
     result = run(lock, args.content)
+    result["lock_use"] = "explicit_candidate" if args.lock is not None else "accepted_release_plan"
     args.out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for check in result["checks"]:
         print(check["id"], check["result"])
