@@ -6,6 +6,7 @@ local root="LocalMods/QYZ_OMEGA_R68_WEAPON16/"
 local lines={}
 local active,activeIndex,passed,last= nil,0,0,0
 local targets={}
+local hardpoints={}
 local finished=false
 local function add(k,v) lines[#lines+1]=k.."="..tostring(v) end
 local function write() File.Write(root.."RESULT.txt",table.concat(lines,"\n").."\n") end
@@ -24,7 +25,7 @@ local function runNext()
     if finished or not Game.RoundStarted then return end
     activeIndex=activeIndex+1
     if activeIndex>#targets then
-        add("tested",last);add("passed",passed);add("PASS",last==16 and passed==16);add("DONE",true)
+        add("tested",last);add("passed",passed);add("PASS",last==15 and passed==15 and #hardpoints==1);add("DONE",true)
         write();stop();return
     end
     local i=activeIndex
@@ -47,7 +48,7 @@ local function runNext()
     end,4800)
 end
 local function round()
-    lines={};targets={};active=nil;activeIndex=0;passed=0;last=0;finished=false
+    lines={};targets={};hardpoints={};active=nil;activeIndex=0;passed=0;last=0;finished=false
     File.Write(root.."roundstart.txt","roundStart\n")
     Timer.Wait(function()
         if not Game.RoundStarted then return end
@@ -57,15 +58,23 @@ local function round()
                 local ident=wrap(function()return it.Prefab.Identifier.Value end,"unknown")
                 if it.Submarine==sub and ident~="plasmathruster" then
                     local t=wrap(function()return it.GetComponentString("Turret")end,nil)
-                    if t then targets[#targets+1]={it=it,t=t,ident=ident} end
+                    if t and (ident=="turrethardpoint" or ident=="largeturrethardpoint") then
+                        hardpoints[#hardpoints+1]={it=it,ident=ident}
+                    elseif t then
+                        targets[#targets+1]={it=it,t=t,ident=ident}
+                    end
                 end
             end
         end
         table.sort(targets,function(a,b)return a.it.ID<b.it.ID end)
         add("probe","native-tick-direct-trigger")
-        add("turrets",#targets)
-        if #targets~=16 then
-            add("error","incorrect_turret_count");add("PASS",false);add("DONE",true);write();stop();return
+        add("mounted_weapons",#targets)
+        add("unarmed_hardpoints",#hardpoints)
+        for i,x in ipairs(hardpoints) do
+            add("hardpoint"..i.."_id",x.it.ID);add("hardpoint"..i.."_identifier",x.ident)
+        end
+        if #targets~=15 or #hardpoints~=1 then
+            add("error","unexpected_canonical_armament");add("PASS",false);add("DONE",true);write();stop();return
         end
         for i,x in ipairs(targets) do add(label(i,"id"),x.it.ID);add(label(i,"identifier"),x.ident) end
         Hook.Add("think","qyz.r68.weapon16.native.cadence",function()
