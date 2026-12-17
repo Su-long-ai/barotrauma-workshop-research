@@ -1,5 +1,7 @@
 # R21 / R23 exact gate closeout — 2026-12-17
 
+**Publication follow-up:** Quick Buy 1.9.6.3 has since been independently verified on the original public Workshop item 3854340017. [Exact submission and downloaded-byte receipt](../../projects/qyz_quick_buy_all_1_9_5/WORKSHOP_PUBLICATION_1_9_6_3_2026-12-17.md). The staged/pending lines below are historical; the separate R23 composition and Cache Bridge gates did not become ready when QBA was updated.
+
 Do not infer the live composition from the original pull-request title/body. [PR #198](https://github.com/Su-long-ai/barotrauma-workshop-research/pull/198) still describes the R21 increment (IO Storage and its AI Cache Bridge), but the exact plan at source `5ad193a1735781346007a6c2182bf1c4e16f7d29` is **R23**, `1bafb8159094f9dcafa9023fce6703c156ef96b0882b05875bfb667ec75f2251`, with **27 public roots + 14 local supports (42 nodes including Vanilla)**. No changes to subscriptions, Workshop, private support permissions, PR readiness, or merge/release were made.
 
 ## What is verified, and which version
