@@ -1,5 +1,7 @@
 # D5 repair route isolation on licensed Barotrauma 1.15.40.0
 
+**Latest outcome:** the exact R69 candidate passed the canonical and extended native campaign tests and was uploaded to an author-private Workshop item. Graphical-client acceptance was waived for this upload and was not performed. Earlier stage notes below are historical.
+
 Exact stock R68 ship SHA-256 `18b471ebfb3c0439cdb6062fe89af08a4ffdfba6a43fd8f9d4973f7ee7e44ca4`; official native server revision `dc101808c1` and automatically loaded installed Home & Harbor DLC. The previous frozen 8-pump test was **2/8**. Two clean background control servers tested the six failures with a new mechanic, stock diving suit and wrench for each pump, the same 14 s window and native repair. The close-range control starts the worker at an actual Path waypoint in the target hull; the cross-deck control keeps the original D4 source-room rule. These diagnostic results do not replace the original 8-target gate.
 
 | Pump in original run | From within target D5 hull | From original D4 source with a fresh mechanic |
@@ -44,13 +46,13 @@ The third candidate `4292c09882e9afa3c5c6643b88b3f57f76f4ca6b283173991c5636d00b2
 
 ## Same-candidate pre-publish follow-up: campaign and weapon components
 
-**No Workshop submission; this is still gated on graphical gameplay and the true multi-stop campaign path.**
+**At this earlier step, no Workshop upload had been made; the multi-stop gate and graphical acceptance were still outstanding.**
 
 - Licensed, isolated Windows Dedicated Server 1.15.40.0 loaded the exact ship whose SHA-256 is `0f5eb3f33f5f1567e17e174abeb2fe973d973885c720533cbfecdb1580a5b591`. Fresh process A created a stock multiplayer campaign, started and ended the round, and saved a **174,173-byte** disposable archive, SHA-256 `13160f25bb23690528690dc85a000a17aee57b6ab926e0ab8e2bb2151bd3a7dc`. Fresh process B loaded the explicit isolated archive, started and ended a new native round, and saved **174,461 bytes**, SHA-256 `05e80eb792349f178c788a9dc946b731fbb25ef099fc8d7c10e868002b73f7f2`. Both native exits were 0 with no hard runtime errors. The reloaded submarine came from the save's own embedded .sub in the isolated temp directory, not from reloading the source file from disk.
 - Independent read-only extraction used the game's LE32/UTF-16/GZIP archive framing, verified the only embedded submarine, and matched the D5-relative physical signatures of **all 8 pumps, all 5 shaft hatches, and all 10 thinned deck segments** between the exact candidate and the freshly re-saved embedded ship. This checks persistence of the tested repair layout; it is not a byte-equality assertion for a mutable campaign or a multi-stop route.
 - A separate real Native Dedicated Server run used [the classified continuous-trigger probe](https://github.com/Su-long-ai/barotrauma-workshop-research/commit/3195df24ec29a43ada268e33a5a8021e05ee9654) on this exact candidate. **15/15 mounted weapons** registered native fire times, the original single empty official hardpoint was separately counted, StartRound/EndRound succeeded, exit code was 0 and no hard server errors were seen. Ship-wide arcs and graphical periscope ownership/control were not tested by this direct-trigger probe.
 
-The available Dot cloud machine currently provides a dedicated-server runtime only, no installed graphical Barotrauma client or active display session. No Windows foreground, real game, default save, Steam setting, public visibility, subscription, or collection was modified to do this. Outstanding: real graphical driving/control and visuals, multi-stop campaign gate, and repeatability beyond these frozen cases. Do not publish the candidate until its remaining required gates pass; exact prior history is not a substitute.
+The available Dot cloud machine currently provides a dedicated-server runtime only, no installed graphical Barotrauma client or active display session. No Windows foreground, real game, default save, Steam setting, public visibility, subscription, or collection was modified to do this. Outstanding: real graphical driving/control and visuals, multi-stop campaign gate, and repeatability beyond these frozen cases. At that step, prior history was not a substitute for the candidate's remaining gates. See the later notes for the owner's graphical waiver and verified native completion.
 
 ## Exact-candidate movement, release preview, and first real multi-station leg
 
